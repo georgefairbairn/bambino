@@ -2,12 +2,17 @@ import { v } from 'convex/values';
 import { paginationOptsValidator } from 'convex/server';
 import { mutation, query, QueryCtx, MutationCtx } from './_generated/server';
 import { Doc, Id } from './_generated/dataModel';
+import { internal } from './_generated/api';
 import { convexError } from './errors';
 
 // Cap on selectionIds accepted by the bulk mutations (#203). The dashboard's
 // "select all" only ever covers the loaded list, so 200 is generous while
 // still bounding the sequential per-item DB calls a single mutation makes.
 const BULK_SELECTION_LIMIT = 200;
+
+// Swiping through a partner's likes can match many names in a minute. Only a
+// match that follows a quiet spell sends a push.
+const MATCH_PUSH_QUIET_MS = 10 * 60 * 1000;
 
 // ---- Selection counter helpers (#183) -------------------------------------
 
@@ -220,9 +225,10 @@ async function checkForMatchAndCreate(
     return null;
   }
 
-  const existingPartnerMatch = await ctx.db
+  const latestPartnerMatch = await ctx.db
     .query('matches')
     .withIndex('by_user1_user2', (q) => q.eq('user1Id', user1Id).eq('user2Id', user2Id))
+    .order('desc')
     .first();
 
   const now = Date.now();
@@ -262,11 +268,23 @@ async function checkForMatchAndCreate(
 
   const name = await ctx.db.get(nameId);
 
+  // The liker sees the match in the app; tell the partner. The name stays out
+  // of the text because matches past the first are premium.
+  if (!latestPartnerMatch || now - latestPartnerMatch.matchedAt >= MATCH_PUSH_QUIET_MS) {
+    const liker = await ctx.db.get(likingUserId);
+    await ctx.scheduler.runAfter(0, internal.notifications.sendPushNotification, {
+      userId: partnerId,
+      title: "It's a match!",
+      body: `You and ${liker?.name ?? 'your partner'} liked the same name.`,
+      data: { type: 'match', matchId: survivingMatchId },
+    });
+  }
+
   return {
     matchId: survivingMatchId,
     name,
     matchedAt: now,
-    isFirstMatch: existingPartnerMatch === null,
+    isFirstMatch: latestPartnerMatch === null,
   };
 }
 
