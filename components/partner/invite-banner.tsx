@@ -73,7 +73,7 @@ export function InviteBanner({ expanded, shareCode, liked, height }: InviteBanne
     >
       <View style={[styles.row, { shadowColor: colors.secondary }]}>
         <Ionicons name="people-outline" size={18} color={colors.tabActive} />
-        <Text style={styles.message} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+        <Text style={styles.message} numberOfLines={2}>
           {message}
         </Text>
         <Pressable
