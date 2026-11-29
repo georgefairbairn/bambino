@@ -62,8 +62,7 @@ export function InviteBanner({ expanded, shareCode, liked, height }: InviteBanne
     }
   };
 
-  const message =
-    liked >= 2 ? `${liked} liked names waiting for your partner` : 'Matching takes two';
+  const message = liked >= 2 ? `${liked} names waiting for your partner` : 'Matching takes two';
 
   return (
     <Animated.View
@@ -74,7 +73,7 @@ export function InviteBanner({ expanded, shareCode, liked, height }: InviteBanne
     >
       <View style={[styles.row, { shadowColor: colors.secondary }]}>
         <Ionicons name="people-outline" size={18} color={colors.tabActive} />
-        <Text style={styles.message} numberOfLines={1}>
+        <Text style={styles.message} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
           {message}
         </Text>
         <Pressable
