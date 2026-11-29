@@ -384,7 +384,7 @@ section {
 /* With JavaScript: the section is tall, the phone pins, one step shows at a time. */
 
 .tour.is-live {
-  height: calc(var(--steps) * 60vh + 100vh);
+  height: calc(var(--steps) * 100vh + 100vh);
 }
 
 .tour.is-live .tour-pin {
