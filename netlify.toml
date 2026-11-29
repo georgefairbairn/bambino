@@ -5,7 +5,9 @@
   command = "node build.mjs"
   publish = "public"
   # Only rebuild when the site changed, not on every app commit. Paths are relative to base.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+  # Production compares with the parent commit: the cached commit can be the PR's own
+  # preview, whose content matches the squash merge, which would cancel the deploy.
+  ignore = "if [ \"$CONTEXT\" = production ]; then git diff --quiet $COMMIT_REF^ $COMMIT_REF -- .; else git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- .; fi"
 
 [build.environment]
   NODE_VERSION = "22"

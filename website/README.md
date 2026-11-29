@@ -13,7 +13,7 @@ node website/build.mjs   # writes website/public
 
 ## Deploy
 
-The Netlify project **bambino-dev** serves bambinobaby.xyz from `master`. `netlify.toml` at the repo root configures it (base `website`, `node build.mjs`, publish `public`) and skips builds unless something under `website/` changed. `website/public` is committed too, so any static host can serve it without a build.
+The Netlify project **bambino-dev** serves bambinobaby.xyz from `master`. `netlify.toml` at the repo root configures it (base `website`, `node build.mjs`, publish `public`) and skips builds unless something under `website/` changed. Production checks only the latest commit on `master`, so merge PRs as a single squash commit. `website/public` is committed too, so any static host can serve it without a build.
 
 ## Media from the ads
 
