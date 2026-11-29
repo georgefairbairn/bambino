@@ -105,25 +105,14 @@
     );
   };
 
-  // Progress through the section's scrollable length, 0 → 1.
-  const progress = () => {
-    const rect = tour.getBoundingClientRect();
-    const scrollable = rect.height - window.innerHeight;
-    return scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
-  };
-
   // Scroll positions are measured in steps: 0 where the phone pins, steps.length
   // where it lets go, and step i is centred on i + 0.5.
   const stepLength = () => (tour.offsetHeight - window.innerHeight) / steps.length;
   const tourTop = () => tour.getBoundingClientRect().top + window.scrollY;
   const positionAt = (y) => (y - tourTop()) / stepLength();
 
-  const scrollToStep = (i) => {
-    window.scrollTo({
-      top: tourTop() + (i + 0.5) * stepLength(),
-      behavior: reduceMotion ? 'auto' : 'smooth',
-    });
-  };
+  const stepY = (i) => tourTop() + (i + 0.5) * stepLength();
+  const scrollBehavior = reduceMotion ? 'auto' : 'smooth';
 
   let queued = false;
   const update = () => {
@@ -146,18 +135,30 @@
   let gliding = false;
   let glideTimer;
 
-  const glideTo = (i) => {
+  // A glide is over once its scrolling has gone quiet: the browser can fire a
+  // few more scroll events after reaching the target, and those must not read
+  // as the start of a new gesture.
+  const endGlideAfter = (ms) => {
+    clearTimeout(glideTimer);
+    glideTimer = setTimeout(() => {
+      gliding = false;
+      gestureStart = null;
+    }, ms);
+  };
+
+  const glideToY = (y) => {
     gliding = true;
     gestureStart = null;
     clearTimeout(settleTimer);
-    clearTimeout(glideTimer);
-    glideTimer = setTimeout(() => (gliding = false), 1000);
-    scrollToStep(i);
+    endGlideAfter(400); // in case it doesn't move at all
+    window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: scrollBehavior });
   };
+  const glideTo = (i) => glideToY(stepY(i));
   const takeOver = () => {
     gliding = false;
     clearTimeout(glideTimer);
   };
+  const tourBottom = () => tourTop() + tour.offsetHeight;
 
   const settle = () => {
     const start = gestureStart;
@@ -165,15 +166,25 @@
     if (start === null || direction === 0) return;
     const n = steps.length;
     const position = positionAt(window.scrollY);
+    if (Math.abs(position - start) < 0.05) return; // barely moved: not a gesture
+    const onScreen = window.innerHeight / stepLength(); // the tour shows within this many steps of either end
     let target;
     if (start >= 0 && start < n) {
-      // Started on a step: move exactly one, or let go off either end.
+      // Started on a step: move exactly one. Off either end, glide all the way
+      // out, so a short swipe never leaves the tour half-scrolled.
       target = Math.floor(start) + direction;
-      if (target < 0 || target > n - 1) return;
-    } else if (direction > 0 && start < 0 && position > -window.innerHeight / stepLength()) {
-      target = 0; // coming down from the hero
-    } else if (direction < 0 && start >= n && position < n + 0.5) {
-      target = n - 1; // coming back up from below
+      if (target > n - 1) {
+        if (window.scrollY < tourBottom() - 2) glideToY(tourBottom());
+        return;
+      }
+      if (target < 0) {
+        if (window.scrollY > 0) glideToY(0);
+        return;
+      }
+    } else if (direction > 0 && start < 0 && position > -onScreen) {
+      target = 0; // coming down from the hero with the tour in view
+    } else if (direction < 0 && start >= n && position < n + onScreen) {
+      target = n - 1; // coming back up from below with the tour in view
     } else {
       return;
     }
@@ -186,7 +197,9 @@
   };
 
   const onScroll = () => {
-    if (!gliding) {
+    if (gliding) {
+      endGlideAfter(150);
+    } else {
       if (gestureStart === null) gestureStart = positionAt(lastY);
       direction = Math.sign(window.scrollY - lastY) || direction;
       scheduleSettle();
