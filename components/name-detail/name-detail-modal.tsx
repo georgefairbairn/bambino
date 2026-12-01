@@ -216,9 +216,16 @@ export function NameDetailModal({
   declineMessage,
 }: NameDetailModalProps) {
   const { colors } = useTheme();
-  const [listSelectedGender, setListSelectedGender] = useState<'male' | 'female'>(
-    name?.primaryGender ?? 'male',
-  );
+  // Held per name: this stays mounted while `name` changes, so a plain default
+  // would be computed once, usually before there is a name to read it from.
+  const [genderChoice, setGenderChoice] = useState<{
+    nameId: string;
+    gender: 'male' | 'female';
+  } | null>(null);
+  const listSelectedGender =
+    genderChoice && genderChoice.nameId === name?._id
+      ? genderChoice.gender
+      : (name?.primaryGender ?? 'male');
   const listDisplayGender: 'male' | 'female' =
     name?.gender === 'neutral' ? listSelectedGender : (name?.gender as 'male' | 'female');
 
@@ -253,7 +260,7 @@ export function NameDetailModal({
         contentContainerStyle={styles.scrollContainer}
       >
         {context === 'swipe' ? (
-          <PopularityDetailContent name={name} />
+          <PopularityDetailContent key={name._id} name={name} />
         ) : (
           <>
             {/* Badges */}
@@ -318,7 +325,10 @@ export function NameDetailModal({
             </View>
 
             {name.gender === 'neutral' && (
-              <GenderPillToggle selected={listSelectedGender} onSelect={setListSelectedGender} />
+              <GenderPillToggle
+                selected={listSelectedGender}
+                onSelect={(gender) => setGenderChoice({ nameId: name._id, gender })}
+              />
             )}
 
             {/* Popularity chart */}

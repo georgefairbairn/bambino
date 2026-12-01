@@ -29,6 +29,9 @@ const DISMISS_VELOCITY = 900;
 interface AnimatedBottomSheetProps {
   visible: boolean;
   onClose: () => void;
+  /** iOS only: fires once the sheet is fully gone, when it's safe to present a
+   *  system sheet. iOS drops one presented while this is still dismissing. */
+  onDismissed?: () => void;
   children: ReactNode;
   maxHeight?: string;
   backgroundColor?: string;
@@ -40,6 +43,7 @@ interface AnimatedBottomSheetProps {
 export function AnimatedBottomSheet({
   visible,
   onClose,
+  onDismissed,
   children,
   maxHeight = '85%',
   backgroundColor = '#fff',
@@ -180,7 +184,13 @@ export function AnimatedBottomSheet({
   }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Modal visible={visible} transparent statusBarTranslucent onRequestClose={animateOut}>
+    <Modal
+      visible={visible}
+      transparent
+      statusBarTranslucent
+      onRequestClose={animateOut}
+      onDismiss={onDismissed}
+    >
       {/* GestureHandlerRootView is required INSIDE a RN Modal — the root one in
           app/_layout.tsx doesn't reach across the modal's separate view hierarchy,
           so without this the drag gesture silently never fires. */}
