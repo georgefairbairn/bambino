@@ -135,16 +135,48 @@ NativeWind enables `className` on RN components. `cssInterop` is configured in `
 
 ## Workflow
 
+Bambino is run as a "software factory": Claude departments do the work, George sets direction and makes high-level calls. Gates (CI, tests, rollouts, monitoring) replace routine human approval.
+
+### Backlog
+
+- All work lives in **GitHub Issues**. Every PR links an issue (`Closes #n`).
+- Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
+- Notion holds long-lived docs only (legal, brand). There is no PLAN.md.
+
+### Departments
+
+Each department has a charter skill in `.claude/skills/`. Load it before doing that department's work.
+
+| Department | Cadence | Charter |
+| --- | --- | --- |
+| Ops | Daily | `ops-charter` |
+| Engineering | On demand | `eng-charter` |
+| Release | Weekly train | `release-charter` |
+| Growth | Weekly | `growth-charter` |
+| Chief of staff | Monday brief | `weekly-brief` |
+
+Anything public-facing (review replies, store copy, website, ads, social) follows `brand-voice`.
+
+### Autonomy tiers
+
+Merging to master deploys Convex to production and redeploys the website (Netlify), so every merge must pass its gates first.
+
+| Tier | Scope | Gate |
+| --- | --- | --- |
+| Claude alone | Branches, PRs, issues, triage, drafts, analysis | None |
+| Auto-merge on green | `website/`, `ads/`, docs, `.claude/`, Dependabot patch/minor | CI green |
+| Gated merge | App code, `convex/` | CI + Convex tests + Maestro e2e (George's approval until those gates exist) |
+| Gated release | OTA updates, store builds | Gates above, phased rollout, Sentry watchdog (George's approval until those exist) |
+| George only | Raising ad spend, pricing/paywall, deleting user data, credentials and account settings | Always George |
+
+### Hard rules
+
+- Never skip, disable or weaken a test or gate to get green.
+- Never force-push master or rewrite shared history.
+- Never run destructive mutations against production Convex data.
+- Public replies and posts never promise features or dates.
+- If a department's run fails twice in a row, stop and raise it in the Monday brief.
+
 ### PR Strategy
 
-- One PR per Notion task (1:1 mapping)
-
-### After Merging a PR
-
-1. Update the associated Notion task status to complete
-2. Add the GitHub PR URL to the Notion task
-3. Update `PLAN.md` to mark the completed task(s)
-
-### Planning Reference
-
-Always refer to `PLAN.md` for the current development roadmap and task status.
+- One PR per issue.

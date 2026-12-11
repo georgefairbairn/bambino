@@ -46,7 +46,8 @@ app-example
 /android
 
 # Claude Code
-.claude/
+.claude/*
+!.claude/skills/
 .mcp.json
 
 # Superpowers
