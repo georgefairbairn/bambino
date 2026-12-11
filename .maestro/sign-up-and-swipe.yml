@@ -1,0 +1,114 @@
+# New user signs up, gets through onboarding, swipes, and finds their likes
+# in the Shortlist.
+#
+# Runs against the dev backend (Clerk dev instance + Convex dev deployment).
+# Every run signs up a brand-new +clerk_test address: Clerk dev instances
+# accept the fixed code 424242 for those, so no inbox or stored secret is
+# needed and runs never share state.
+appId: xyz.bambinobaby.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runScript: scripts/new-account.js
+
+- extendedWaitUntil:
+    visible: "Don't have an account?.*"
+    timeout: 30000
+# The sign-in screen fades its rows in; tap the link once they settle, and
+# tap again if the first tap landed mid-animation.
+- waitForAnimationToEnd:
+    timeout: 5000
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Create your account'
+          commands:
+            - tapOn: 'Sign Up'
+      - extendedWaitUntil:
+          visible: 'Create your account'
+          timeout: 8000
+
+# The fields have placeholders, not labels, so tap them by text.
+- tapOn: 'Email'
+- inputText: ${output.email}
+# e2e builds switch off iOS's "Use Strong Password?" sheet on this field
+# (see IS_E2E_BUILD), since it sits outside the app where Maestro can't reach.
+- tapOn: 'Password'
+- inputText: ${output.password}
+# Maestro's hideKeyboard swipes on iOS, which can move this screen. Tap the
+# heading instead to drop the keyboard.
+- tapOn: 'Create your account'
+- tapOn:
+    text: 'Sign Up'
+    index: 0
+# Give iOS time to raise its "Save Password?" alert (a pause, not a check).
+- extendedWaitUntil:
+    visible: 'this text never appears'
+    timeout: 4000
+    optional: true
+
+# iOS then asks "Save Password?" in a system alert over the app. Dismiss it
+# with Not Now until the verification screen is reachable.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Verify your email'
+          commands:
+            - tapOn:
+                text: 'Not Now'
+                optional: true
+            # Only tap blind when neither app screen is showing, i.e. the
+            # alert hides them; on the sign-up screen this point is Google.
+            - runFlow:
+                when:
+                  notVisible: 'Verify your email|Create your account'
+                commands:
+                  - tapOn:
+                      point: '32%,63%'
+      - extendedWaitUntil:
+          visible: 'Verify your email'
+          timeout: 10000
+- tapOn: '000000'
+- inputText: '424242'
+- tapOn: 'Verify Email'
+
+# Onboarding carousel: Next until the last screen, then Get Started.
+- extendedWaitUntil:
+    visible: 'Next'
+    timeout: 30000
+- repeat:
+    while:
+      visible: 'Next'
+    commands:
+      - tapOn: 'Next'
+- tapOn: 'Get Started'
+
+# Swipe screen: names load from the dev backend.
+- extendedWaitUntil:
+    visible: 'Liked names'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- takeScreenshot: explore
+- swipe:
+    direction: RIGHT
+    duration: 400
+- swipe:
+    direction: LEFT
+    duration: 400
+- swipe:
+    direction: RIGHT
+    duration: 400
+
+# Two likes (the left swipe is a pass) land in the Shortlist.
+- tapOn: 'Shortlist'
+- extendedWaitUntil:
+    visible: '2 names'
+    timeout: 15000
+- takeScreenshot: shortlist

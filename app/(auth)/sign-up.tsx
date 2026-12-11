@@ -12,6 +12,7 @@ import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { trackEvent, Events } from '@/lib/analytics';
 import { getClerkErrorMessage, reportClerkError } from '@/lib/clerk-errors';
+import { IS_E2E_BUILD } from '@/lib/e2e';
 import { SSO_REDIRECT_URL } from '@/lib/sso';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -254,8 +255,10 @@ export default function SignUp() {
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            textContentType="newPassword"
-            autoComplete="new-password"
+            // iOS's "Use Strong Password?" sheet sits outside the app, where the
+            // e2e tests can't reach it, so e2e builds opt this field out of it.
+            textContentType={IS_E2E_BUILD ? 'oneTimeCode' : 'newPassword'}
+            autoComplete={IS_E2E_BUILD ? 'off' : 'new-password'}
           />
         </Animated.View>
 
