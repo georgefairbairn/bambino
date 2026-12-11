@@ -18,6 +18,8 @@ npm run extract-names    # Extract candidate names from SSA data files
 npm run enrich-names     # Enrich extracted names via Claude API (needs ANTHROPIC_API_KEY)
 ```
 
+E2E tests are Maestro flows in `.maestro/` (shared steps in `.maestro/subflows/`). The "E2E (iOS)" check runs them on PRs via `.eas/workflows/e2e-ios.yml`: an `e2e-test` simulator build against Clerk dev + Convex dev, with purchases going to RevenueCat's Test Store (product `bambino_premium_test`, attached to the `premium` entitlement and the default offering). A new user-facing flow gets a new flow file there.
+
 ## Architecture
 
 **Bambino** is an Expo React Native app for baby name discovery. Partners swipe on names (Tinder-style), and mutual likes become matches.
