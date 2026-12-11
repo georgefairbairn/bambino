@@ -38,7 +38,9 @@ appId: xyz.bambinobaby.app
 # (see IS_E2E_BUILD), since it sits outside the app where Maestro can't reach.
 - tapOn: 'Password'
 - inputText: ${output.password}
-- hideKeyboard
+# Maestro's hideKeyboard swipes on iOS, which can move this screen. Tap the
+# heading instead to drop the keyboard.
+- tapOn: 'Create your account'
 - tapOn:
     text: 'Sign Up'
     index: 0
