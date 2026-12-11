@@ -164,10 +164,12 @@ Merging to master deploys Convex to production and redeploys the website (Netlif
 | Tier | Scope | Gate |
 | --- | --- | --- |
 | Claude alone | Branches, PRs, issues, triage, drafts, analysis | None |
-| Auto-merge on green | `website/`, `ads/`, docs, `.claude/`, Dependabot patch/minor | CI green |
-| Gated merge | App code, `convex/` | CI + Convex tests + Maestro e2e (George's approval until those gates exist) |
+| Claude merges | Any PR that Claude has reviewed and judges correct: `website/`, `ads/`, docs, `.claude/`, Dependabot, app code, `convex/` | CI green, no conflicts, plus Convex tests and Maestro e2e once those gates exist |
+| George in the loop | Design decisions and anything that changes what users see in the app UI | George OKs the design (screenshots in the PR) before merge |
 | Gated release | OTA updates, store builds | Gates above, phased rollout, Sentry watchdog (George's approval until those exist) |
 | George only | Raising ad spend, pricing/paywall, deleting user data, credentials and account settings | Always George |
+
+George gave standing approval on 2026-12-11 for Claude to merge PRs it judges correct. Judging means reading the diff against its issue, not just waiting for green checks, since tests are still thin.
 
 ### Hard rules
 
