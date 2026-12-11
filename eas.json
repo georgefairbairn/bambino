@@ -40,6 +40,17 @@
       "ios": {
         "autoIncrement": true
       }
+    },
+    "e2e-test": {
+      "withoutCredentials": true,
+      "env": {
+        "APP_ENV": "development",
+        "EXPO_PUBLIC_CONVEX_URL": "https://sincere-greyhound-838.convex.cloud",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_YXNzdXJlZC1sb2JzdGVyLTkuY2xlcmsuYWNjb3VudHMuZGV2JA"
+      },
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {

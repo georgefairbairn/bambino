@@ -1,0 +1,58 @@
+# New user signs up, gets through onboarding and swipes.
+#
+# Runs against the dev backend (Clerk dev instance + Convex dev deployment).
+# Every run signs up a brand-new +clerk_test address: Clerk dev instances
+# accept the fixed code 424242 for those, so no inbox or stored secret is
+# needed and runs never share state.
+appId: xyz.bambinobaby.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runScript: scripts/new-account.js
+
+- extendedWaitUntil:
+    visible: "Don't have an account?.*"
+    timeout: 30000
+- tapOn: 'Sign Up'
+
+- tapOn: 'Email'
+- inputText: ${output.email}
+- tapOn: 'Password'
+- inputText: ${output.password}
+- hideKeyboard
+- tapOn:
+    text: 'Sign Up'
+    index: 0
+
+- extendedWaitUntil:
+    visible: 'Verify your email'
+    timeout: 20000
+- tapOn: '000000'
+- inputText: '424242'
+- hideKeyboard
+- tapOn: 'Verify Email'
+
+# Onboarding carousel: Next until the last screen, then Get Started.
+- extendedWaitUntil:
+    visible: 'Next|Get Started'
+    timeout: 30000
+- repeat:
+    while:
+      visible: 'Next'
+    commands:
+      - tapOn: 'Next'
+- tapOn: 'Get Started'
+
+# Swipe screen.
+- extendedWaitUntil:
+    visible: 'Like'
+    timeout: 30000
+- takeScreenshot: explore
+- tapOn: 'Like'
+- tapOn: 'Pass'
+- tapOn: 'Like'
+
+# Both likes show up in the liked list.
+- tapOn: 'Liked names'
+- takeScreenshot: liked

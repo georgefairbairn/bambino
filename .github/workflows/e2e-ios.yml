@@ -1,0 +1,75 @@
+name: E2E (iOS)
+
+# End-to-end gate for app changes (#369). Runs the EAS workflow in
+# .eas/workflows/e2e-ios.yml (simulator build + Maestro flows against the dev
+# backend) and waits for it, so the result is a check on the PR. EAS build
+# minutes cost money, so PRs that don't touch the app pass straight through;
+# the job always reports, so it can be a required check.
+
+on:
+  pull_request:
+
+concurrency:
+  group: e2e-ios-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E (iOS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect app changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|assets/|convex/|\.maestro/|\.eas/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No app changes; skipping the simulator run."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check for EXPO_TOKEN
+        if: steps.changes.outputs.app == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN is not available to this run (fork and Dependabot PRs can't read it)."
+            exit 1
+          fi
+
+      - name: Setup Node
+        if: steps.changes.outputs.app == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup EAS
+        if: steps.changes.outputs.app == 'true'
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        if: steps.changes.outputs.app == 'true'
+        run: npm ci
+
+      - name: Run Maestro flows on EAS
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          set -o pipefail
+          eas workflow:run .eas/workflows/e2e-ios.yml --non-interactive --wait --json | tee run.json
+          status=$(node -e "const r=require('./run.json'); console.log(r.status ?? r.workflowRun?.status ?? '')")
+          echo "EAS workflow status: $status"
+          [ "$status" = "SUCCESS" ]
