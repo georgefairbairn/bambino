@@ -13,8 +13,7 @@ appId: xyz.bambinobaby.app
     visible: 'Liked names'
     timeout: 30000
 - tapOn: 'Settings'
-# The banner is one Pressable, so iOS reads its texts as a single label
-# ("Go Premium, See all your matches..., Upgrade").
+# The banner's accessibility label starts "Go Premium".
 - extendedWaitUntil:
     visible: 'Go Premium.*'
     timeout: 15000
