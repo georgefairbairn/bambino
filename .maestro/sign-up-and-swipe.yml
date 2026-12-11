@@ -36,7 +36,9 @@ appId: xyz.bambinobaby.app
 - inputText: ${output.email}
 - tapOn: 'Password'
 # iOS offers a "Use Strong Password?" sheet on new-password fields; it
-# swallows typing, so close it when it shows up.
+# swallows typing, so close it when it shows up. It slides in, so let it land.
+- waitForAnimationToEnd:
+    timeout: 3000
 - runFlow:
     when:
       visible: 'Use Strong Password?'
