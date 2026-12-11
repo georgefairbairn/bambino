@@ -35,25 +35,49 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Email'
 - inputText: ${output.email}
 - tapOn: 'Password'
-# iOS offers a "Use Strong Password?" sheet on new-password fields; it
-# swallows typing, so close it when it shows up. It slides in, so let it land.
+# iOS slides up a "Use Strong Password?" sheet on new-password fields. It
+# runs outside the app, so Maestro can't see it, and it swallows typing.
+# Close it with its X (top right of the sheet). On a fresh simulator it
+# always appears; checked by hand on an EAS cloud simulator.
 - waitForAnimationToEnd:
     timeout: 3000
-- runFlow:
-    when:
-      visible: 'Use Strong Password?'
-    commands:
-      - tapOn: 'Close'
-      - tapOn: 'Password'
+- tapOn:
+    point: '92%,58%'
 - inputText: ${output.password}
 - hideKeyboard
 - tapOn:
     text: 'Sign Up'
     index: 0
-
+# Give iOS time to raise its "Save Password?" alert (a pause, not a check).
 - extendedWaitUntil:
-    visible: 'Verify your email'
-    timeout: 20000
+    visible: 'this text never appears'
+    timeout: 4000
+    optional: true
+
+# iOS then asks "Save Password?" in a system alert over the app. Dismiss it
+# with Not Now until the verification screen is reachable.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Verify your email'
+          commands:
+            - tapOn:
+                text: 'Not Now'
+                optional: true
+            # Only tap blind when neither app screen is showing, i.e. the
+            # alert hides them; on the sign-up screen this point is Google.
+            - runFlow:
+                when:
+                  notVisible: 'Verify your email|Create your account'
+                commands:
+                  - tapOn:
+                      point: '32%,63%'
+      - extendedWaitUntil:
+          visible: 'Verify your email'
+          timeout: 10000
+- tapOn: '000000'
 - inputText: '424242'
 - tapOn: 'Verify Email'
 
@@ -73,7 +97,7 @@ appId: xyz.bambinobaby.app
     visible: 'Liked names'
     timeout: 30000
 - extendedWaitUntil:
-    visible: 'RANK'
+    visible: 'Pronounce name'
     timeout: 30000
 - takeScreenshot: explore
 - swipe:
@@ -86,7 +110,9 @@ appId: xyz.bambinobaby.app
     direction: RIGHT
     duration: 400
 
-# The likes land in the Shortlist.
+# Two likes (the left swipe is a pass) land in the Shortlist.
 - tapOn: 'Shortlist'
-- assertNotVisible: 'No Liked Names Yet'
+- extendedWaitUntil:
+    visible: '2 names'
+    timeout: 15000
 - takeScreenshot: shortlist
