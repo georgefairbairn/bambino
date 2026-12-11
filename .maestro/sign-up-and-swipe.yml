@@ -39,8 +39,11 @@ appId: xyz.bambinobaby.app
 # runs outside the app, so Maestro can't see it, and it swallows typing.
 # Close it with its X (top right of the sheet). On a fresh simulator it
 # always appears; checked by hand on an EAS cloud simulator.
-- waitForAnimationToEnd:
-    timeout: 3000
+# Maestro can't see the sheet's animation either, so pause for it to land.
+- extendedWaitUntil:
+    visible: 'this text never appears'
+    timeout: 2500
+    optional: true
 - tapOn:
     point: '92%,58%'
 - inputText: ${output.password}
