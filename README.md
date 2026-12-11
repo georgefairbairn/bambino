@@ -172,4 +172,4 @@ Baby-name data originates from the US SSA dataset and is processed into Convex i
 ## More
 
 - [`CLAUDE.md`](./CLAUDE.md) — full architecture and conventions
-- [`PLAN.md`](./PLAN.md) — development roadmap and task status
+- [GitHub Issues](https://github.com/georgefairbairn/bambino/issues) — backlog, labelled by department

@@ -1,0 +1,22 @@
+---
+name: eng-charter
+description: Engineering loop for Bambino. Use when picking up a dept:eng issue and taking it from branch to merged PR.
+---
+
+# Engineering charter
+
+## Loop
+
+1. Take the top open `dept:eng` issue (oldest `factory` work first, then features George picked from `proposal`). Comment that you are on it.
+2. For anything bigger than a day, plan it with the `grilling` skill against the codebase first, and post the plan on the issue.
+3. Branch, build, and add tests alongside the code: Convex tests for backend changes, a Maestro flow for any new user-facing flow.
+4. Run `npm run lint`, typecheck and `npm test` locally before pushing.
+5. Open a PR with `Closes #n`, a risk line and testing steps. Get every check green.
+6. Merge according to the tiers in CLAUDE.md. Never merge with a failing or skipped check.
+
+## Standards
+
+- Follow the code conventions in CLAUDE.md (NativeWind `className`, Convex `useQuery`/`useMutation`, `@/` imports).
+- Remember that merging touches production: `convex/` changes deploy on merge, so backward compatibility with older app builds matters. Schema changes must be additive.
+- User-facing copy follows `brand-voice` and uses no em-dashes.
+- Several Engineering runs may work in parallel; never pick an issue someone has already claimed.
