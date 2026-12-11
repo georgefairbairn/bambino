@@ -1,4 +1,5 @@
-# New user signs up, gets through onboarding and swipes.
+# New user signs up, gets through onboarding, swipes, and finds their likes
+# in the Shortlist.
 #
 # Runs against the dev backend (Clerk dev instance + Convex dev deployment).
 # Every run signs up a brand-new +clerk_test address: Clerk dev instances
@@ -15,10 +16,22 @@ appId: xyz.bambinobaby.app
     visible: "Don't have an account?.*"
     timeout: 30000
 - tapOn: 'Sign Up'
+- extendedWaitUntil:
+    visible: 'Create your account'
+    timeout: 10000
 
+# The fields have placeholders, not labels, so tap them by text.
 - tapOn: 'Email'
 - inputText: ${output.email}
 - tapOn: 'Password'
+# iOS offers a "Use Strong Password?" sheet on new-password fields; it
+# swallows typing, so close it when it shows up.
+- runFlow:
+    when:
+      visible: 'Use Strong Password?'
+    commands:
+      - tapOn: 'Close'
+      - tapOn: 'Password'
 - inputText: ${output.password}
 - hideKeyboard
 - tapOn:
@@ -28,14 +41,12 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible: 'Verify your email'
     timeout: 20000
-- tapOn: '000000'
 - inputText: '424242'
-- hideKeyboard
 - tapOn: 'Verify Email'
 
 # Onboarding carousel: Next until the last screen, then Get Started.
 - extendedWaitUntil:
-    visible: 'Next|Get Started'
+    visible: 'Next'
     timeout: 30000
 - repeat:
     while:
@@ -44,15 +55,25 @@ appId: xyz.bambinobaby.app
       - tapOn: 'Next'
 - tapOn: 'Get Started'
 
-# Swipe screen.
+# Swipe screen: names load from the dev backend.
 - extendedWaitUntil:
-    visible: 'Like'
+    visible: 'Liked names'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: 'RANK'
     timeout: 30000
 - takeScreenshot: explore
-- tapOn: 'Like'
-- tapOn: 'Pass'
-- tapOn: 'Like'
+- swipe:
+    direction: RIGHT
+    duration: 400
+- swipe:
+    direction: LEFT
+    duration: 400
+- swipe:
+    direction: RIGHT
+    duration: 400
 
-# Both likes show up in the liked list.
-- tapOn: 'Liked names'
-- takeScreenshot: liked
+# The likes land in the Shortlist.
+- tapOn: 'Shortlist'
+- assertNotVisible: 'No Liked Names Yet'
+- takeScreenshot: shortlist
