@@ -9,6 +9,7 @@ npm start                # Start Expo dev server
 npm run ios              # Build & run on iOS (dev client)
 npm run android          # Build & run on Android (dev client)
 npm run lint             # Run ESLint with Prettier
+npm test                 # Convex backend tests (convex-test + vitest; fixtures in convex/test.helpers.ts)
 npx convex dev           # Start Convex backend dev server (must run alongside Expo)
 npm run seed:names       # Seed baby names into Convex
 npm run seed:popularity  # Seed historical popularity data
