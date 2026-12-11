@@ -15,10 +15,21 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible: "Don't have an account?.*"
     timeout: 30000
-- tapOn: 'Sign Up'
-- extendedWaitUntil:
-    visible: 'Create your account'
-    timeout: 10000
+# The sign-in screen fades its rows in; tap the link once they settle, and
+# tap again if the first tap landed mid-animation.
+- waitForAnimationToEnd:
+    timeout: 5000
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Create your account'
+          commands:
+            - tapOn: 'Sign Up'
+      - extendedWaitUntil:
+          visible: 'Create your account'
+          timeout: 8000
 
 # The fields have placeholders, not labels, so tap them by text.
 - tapOn: 'Email'
