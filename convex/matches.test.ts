@@ -42,7 +42,10 @@ describe('proposals', () => {
     expect((await readMatch(t, second))?.isChosen).toBe(false);
     expect((await asA.query(api.matches.getChosenName, {}))?._id).toBe(first);
     const pushes = await scheduledPushes(t);
-    expect(pushes.at(-1)).toMatchObject({ userId: aId, data: { type: 'proposal_accepted' } });
+    expect(pushes[pushes.length - 1]).toMatchObject({
+      userId: aId,
+      data: { type: 'proposal_accepted' },
+    });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
   });
 
@@ -133,7 +136,7 @@ describe('proposals', () => {
     expect(match?.isChosen).toBe(false);
     expect(match?.proposalStatus).toBeUndefined();
     expect(await asA.query(api.matches.getChosenName, {})).toBeNull();
-    expect((await scheduledPushes(t)).at(-1)).toMatchObject({
+    expect((await scheduledPushes(t)).slice(-1)[0]).toMatchObject({
       userId: bId,
       data: { type: 'chosen_cleared' },
     });
