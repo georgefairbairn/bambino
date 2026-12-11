@@ -1,0 +1,62 @@
+# A new user opens the paywall from Settings, cancels, sees a failed
+# purchase, then buys premium and the server confirms it (#370).
+#
+# e2e builds use RevenueCat's Test Store, so instead of Apple's payment sheet
+# the SDK shows a "Test Store Purchase" alert with buttons for each outcome.
+# The premium badge in Settings comes from Convex (syncPremium checks with
+# RevenueCat), so seeing it proves the whole path, not just the SDK.
+appId: xyz.bambinobaby.app
+---
+- runFlow: subflows/sign-up.yml
+
+- extendedWaitUntil:
+    visible: 'Liked names'
+    timeout: 30000
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Go Premium'
+    timeout: 15000
+- tapOn: 'Upgrade'
+
+# The price comes from the store, so wait for it before buying.
+- extendedWaitUntil:
+    visible: 'Unlock for .*'
+    timeout: 20000
+- takeScreenshot: paywall
+
+# Cancel: back on the paywall, nothing bought.
+- tapOn: 'Unlock for .*'
+- extendedWaitUntil:
+    visible: 'Test Store Purchase'
+    timeout: 15000
+- tapOn: 'Cancel'
+- extendedWaitUntil:
+    visible: 'Unlock for .*'
+    timeout: 10000
+
+# Failed purchase: still on the paywall, still not premium.
+- tapOn: 'Unlock for .*'
+- extendedWaitUntil:
+    visible: 'Test failed purchase'
+    timeout: 15000
+- tapOn: 'Test failed purchase'
+- extendedWaitUntil:
+    visible: 'Unlock for .*'
+    timeout: 10000
+
+# Successful purchase: celebration, then Settings shows premium.
+- tapOn: 'Unlock for .*'
+- extendedWaitUntil:
+    visible: 'Test valid purchase'
+    timeout: 15000
+- tapOn: 'Test valid purchase'
+- extendedWaitUntil:
+    visible: 'Welcome to Bambino Premium!'
+    timeout: 30000
+- takeScreenshot: purchased
+- tapOn: 'Start Exploring'
+- extendedWaitUntil:
+    visible: 'Premium Active'
+    timeout: 30000
+- assertNotVisible: 'Go Premium'
+- takeScreenshot: premium-active
