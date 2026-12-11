@@ -12,7 +12,7 @@ description: Engineering loop for Bambino. Use when picking up a dept:eng issue 
 3. Branch, build, and add tests alongside the code: Convex tests for backend changes, a Maestro flow for any new user-facing flow.
 4. Run `npm run lint`, typecheck and `npm test` locally before pushing.
 5. Open a PR with `Closes #n`, a risk line and testing steps. Get every check green.
-6. Merge according to the tiers in CLAUDE.md. Never merge with a failing or skipped check.
+6. Merge according to the tiers in CLAUDE.md. Never merge with a failing or skipped check. If the PR changes the app UI or makes a design decision, put screenshots in the PR and get George's OK first; otherwise merge it yourself once you judge it correct.
 
 ## Standards
 
