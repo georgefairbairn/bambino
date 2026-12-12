@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { usePurchases } from '@/hooks/use-purchases';
+import { FREE_DAILY_SWIPES } from '@/constants/purchases';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
@@ -15,7 +16,7 @@ import { trackEvent, Events } from '@/lib/analytics';
 interface PaywallProps {
   visible: boolean;
   onClose: () => void;
-  trigger?: 'match_limit';
+  trigger?: 'match_limit' | 'swipe_allowance';
 }
 
 function pluralName(n: number) {
@@ -80,12 +81,18 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
   const partnerName: string | undefined = partnerInfo?.partner?.name;
   const couple = partnerName ? `You and ${partnerName}` : 'You and your partner';
 
-  const title = hasCount
-    ? `${couple} both liked ${total} ${pluralName(total)}`
-    : 'Unlock every match';
-  const subtitle = hasCount
-    ? `You’ve only seen ${visibleCount === 1 ? 'one' : visibleCount}. Unlock every match and propose the name you agree on.`
-    : 'See every name you both liked, and propose the one you agree on.';
+  const isSwipeTrigger = trigger === 'swipe_allowance';
+
+  const title = isSwipeTrigger
+    ? 'Keep swiping today'
+    : hasCount
+      ? `${couple} both liked ${total} ${pluralName(total)}`
+      : 'Unlock every match';
+  const subtitle = isSwipeTrigger
+    ? 'Swipe as many names as you like, see every match, and propose the one you agree on.'
+    : hasCount
+      ? `You’ve only seen ${visibleCount === 1 ? 'one' : visibleCount}. Unlock every match and propose the name you agree on.`
+      : 'See every name you both liked, and propose the one you agree on.';
 
   // Purchase is never blocked on the count loading, so the CTA carries no number.
   const ctaLabel = price ? `Unlock for ${price}` : 'Unlock';
@@ -176,6 +183,18 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
             <Text style={[styles.comparisonHeader, { color: colors.primary }]}>Premium</Text>
           </View>
           <View style={styles.rowSeparator} />
+          {isSwipeTrigger && (
+            <>
+              <View style={styles.comparisonRow}>
+                <Text style={styles.comparisonLabel}>Swipes a day</Text>
+                <Text style={styles.comparisonValue}>{FREE_DAILY_SWIPES}</Text>
+                <Text style={[styles.comparisonValuePremium, { color: colors.primary }]}>
+                  Unlimited
+                </Text>
+              </View>
+              <View style={styles.rowSeparator} />
+            </>
+          )}
           <View style={styles.comparisonRow}>
             <Text style={styles.comparisonLabel}>Matches</Text>
             <Text style={styles.comparisonValue}>1</Text>
@@ -190,7 +209,9 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
         </View>
 
         <Text style={styles.freeFeatures}>
-          Swiping, your shortlist and partner linking stay free.
+          {isSwipeTrigger
+            ? 'Your shortlist and partner linking stay free. Linked partners swipe without limits.'
+            : 'Swiping, your shortlist and partner linking stay free.'}
         </Text>
 
         {/* Reassurance sits before the button, not between the two actions. */}

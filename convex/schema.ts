@@ -37,6 +37,11 @@ export default defineSchema({
     // decremented by undo. Originally gated the free-tier swipe limit (#165);
     // that cap is gone (swiping is free) and this is now analytics only.
     lifetimeSwipeCount: v.optional(v.number()),
+    // Daily free swipe allowance (#394). swipeAllowanceDay is the client's
+    // local calendar day (YYYY-MM-DD) that swipeAllowanceUsed counts new
+    // swipes for; a different day key starts the count again from zero.
+    swipeAllowanceDay: v.optional(v.string()),
+    swipeAllowanceUsed: v.optional(v.number()),
     shareCode: v.optional(v.string()),
     partnerId: v.optional(v.id('users')),
     genderFilter: v.optional(v.union(v.literal('boy'), v.literal('girl'), v.literal('both'))),

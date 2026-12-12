@@ -1,0 +1,43 @@
+# A new user without a partner swipes through today's free allowance (#394),
+# sees the "link your partner or unlock" sheet with its refill countdown, and
+# can open the Premium paywall from it.
+#
+# Reuses the sign-up flow (which leaves the user on the Shortlist after three
+# swipes), then swipes left until the sheet appears. Left swipes avoid the
+# like-based nudges (invite sheet, App Store review prompt).
+appId: xyz.bambinobaby.app
+---
+- runFlow: sign-up-and-swipe.yml
+- tapOn: 'Explore'
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+
+- repeat:
+    times: 110
+    while:
+      notVisible:
+        id: 'swipe-allowance-sheet'
+    commands:
+      - runFlow:
+          when:
+            visible: 'Not now'
+          commands:
+            - tapOn: 'Not now'
+      - swipe:
+          direction: LEFT
+          duration: 300
+
+- extendedWaitUntil:
+    visible:
+      id: 'swipe-allowance-sheet'
+    timeout: 15000
+- assertVisible: 'Free swipes refill in.*'
+- assertVisible: 'Invite Your Partner'
+- takeScreenshot: swipe-allowance-sheet
+
+- tapOn: 'Unlock Premium'
+- extendedWaitUntil:
+    visible: 'Keep swiping today'
+    timeout: 10000
+- takeScreenshot: swipe-allowance-paywall

@@ -21,6 +21,8 @@ import { CARD_WIDTH, CARD_HEIGHT_FULL } from '@/constants/swipe';
 import { useA11yPreferences } from '@/hooks/use-a11y-preferences';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
 import { useReviewPrompt } from '@/hooks/use-review-prompt';
+import { localDayKey } from '@/lib/local-day';
+import { SwipeAllowanceSheet } from './swipe-allowance-sheet';
 
 interface SwipeCardStackProps {
   // Fired once per successfully-recorded swipe. Used by the filter-discovery
@@ -115,6 +117,7 @@ export function SwipeCardStack({
   );
   const [hintEligible, setHintEligible] = useState(true);
   const [showListenHint, setShowListenHint] = useState(false);
+  const [showAllowanceSheet, setShowAllowanceSheet] = useState(false);
 
   const promptForPush = usePushPrimingPrompt();
 
@@ -229,6 +232,7 @@ export function SwipeCardStack({
         const result = await recordSelection({
           nameId: currentName._id,
           selectionType,
+          dayKey: localDayKey(),
         });
 
         trackEvent(Events.NAME_SWIPED, { direction: selectionType });
@@ -249,11 +253,20 @@ export function SwipeCardStack({
           setShowMatchToast(false);
         }
       } catch (error: unknown) {
-        Sentry.captureException(error);
         // Roll back the optimistic removal so the card returns to the queue.
         setLocalQueue((prev) => [currentName, ...prev]);
         if (optimisticMatch) setShowMatchToast(false);
-        const { message } = decodeConvexError(error, 'Something went wrong. Please try again.');
+        const { code, message } = decodeConvexError(
+          error,
+          'Something went wrong. Please try again.',
+        );
+        // Out of today's free swipes (#394): expected, not an error. Offer the
+        // ways to keep going instead of a toast.
+        if (code === 'DAILY_SWIPE_LIMIT') {
+          setShowAllowanceSheet(true);
+          return;
+        }
+        Sentry.captureException(error);
         setErrorToastMessage(message);
         setShowErrorToast(true);
       }
@@ -346,6 +359,10 @@ export function SwipeCardStack({
         name={localQueue[0] ?? null}
         context="swipe"
         onClose={() => setShowDetailModal(false)}
+      />
+      <SwipeAllowanceSheet
+        visible={showAllowanceSheet}
+        onClose={() => setShowAllowanceSheet(false)}
       />
     </View>
   );
