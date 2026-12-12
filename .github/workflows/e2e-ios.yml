@@ -135,6 +135,10 @@ jobs:
 
       - name: Run Maestro flows
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        env:
+          # Shared macOS runners can be slow to start Maestro's XCTest driver
+          # (default 120s), which fails a run before any step executes.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
         run: |
           mkdir -p e2e-artifacts
           # Gate flows, then any screenshot flows in .maestro/screenshots/
