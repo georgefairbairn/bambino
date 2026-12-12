@@ -49,7 +49,9 @@ for (let i = 0; i < entries.length; i += BATCH_SIZE) {
 }
 console.log(`Inserted ${inserted} new names.`);
 
-if (inserted > 0) {
+// Always refresh, even when nothing new was inserted: an earlier run may have
+// inserted the names and stopped before these steps. All are idempotent.
+if (entries.length > 0) {
   const flag = prod ? ' --prod' : '';
   for (const [label, script] of [
     ['Derived categories', 'compute-categories.ts'],
