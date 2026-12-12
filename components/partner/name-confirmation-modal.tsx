@@ -61,7 +61,7 @@ export function NameConfirmationModal({
   const handleConfirm = async () => {
     const trimmedFirst = firstName.trim();
     if (!trimmedFirst) {
-      setError('First name is required');
+      setError('Add your first name.');
       return;
     }
 
@@ -81,7 +81,7 @@ export function NameConfirmationModal({
       onConfirmed();
     } catch (err) {
       Sentry.captureException(err);
-      setError('Failed to update profile. Please try again.');
+      setError("Couldn't save your profile. Try again.");
     } finally {
       setIsConfirming(false);
     }

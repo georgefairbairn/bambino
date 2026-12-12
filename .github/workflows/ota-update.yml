@@ -160,7 +160,7 @@ jobs:
 
       - name: Tag, release and milestone
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
           SHA: ${{ needs.ota.outputs.sha }}
           GROUP: ${{ needs.ota.outputs.group }}
           RUNTIME: ${{ needs.ota.outputs.runtime }}

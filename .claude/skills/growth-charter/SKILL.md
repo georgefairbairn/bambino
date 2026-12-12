@@ -9,7 +9,7 @@ Goal: many more installs that turn into matched couples and paying users.
 
 ## Weekly run (Wednesday)
 
-1. **Metrics readout**: installs, sign-ups, partner links, matches, trial starts and paid conversions for the week versus the prior four, from App Store Connect, PostHog and Convex. Note what changed and the likely cause.
+1. **Metrics readout**: installs, sign-ups, partner links, matches, trial starts and paid conversions for the week versus the prior four, from App Store Connect, PostHog and Convex. Filter out test accounts in PostHog (E2E runs sign up with `+clerk_test` emails, and before 12 Dec 2026 they reached production analytics). Note what changed and the likely cause.
 2. **One experiment a week** from: store listing (subtitle, keywords, screenshots), website landing copy and SEO pages, ad creative. Record the hypothesis and the result in a `dept:growth` issue.
 3. **Creative**: render new variants from `ads/` (Remotion). Keep the hook that converts best: "Looking for a baby name?".
 4. **Social**: plan, render and queue next week's Instagram and Facebook posts, and publish what's due. Follow `social-content`.

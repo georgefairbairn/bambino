@@ -14,8 +14,8 @@ export function useProfilePhoto(user: UserResource | null | undefined) {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
       Alert.alert(
-        'Permission Required',
-        'Please allow photo library access in your device settings to update your profile photo.',
+        'Allow photo access',
+        'To choose a profile photo, let Bambino use your photos in Settings.',
       );
       return;
     }
@@ -36,10 +36,7 @@ export function useProfilePhoto(user: UserResource | null | undefined) {
     // with an actionable message instead of sending `base64,undefined` to Clerk
     // and trapping the user in a retry loop (#180).
     if (!asset || !asset.base64) {
-      Alert.alert(
-        'Could not read image',
-        'Please try a different photo. (HEIC images sometimes fail; try converting to JPG.)',
-      );
+      Alert.alert("Couldn't open that photo", 'Try a different one.');
       Sentry.captureMessage('Profile photo: missing asset or base64', {
         level: 'warning',
         extra: {
@@ -71,16 +68,16 @@ export function useProfilePhoto(user: UserResource | null | undefined) {
           });
         }
         Alert.alert(
-          'Error',
+          "Couldn't update your photo",
           code === 'image_too_large'
             ? 'That photo is too large. Try a smaller one.'
-            : 'Failed to update profile photo. Please try again.',
+            : 'Check your connection and try again.',
         );
       } else {
         if (__DEV__) {
           console.error('Profile photo upload failed:', error);
         }
-        Alert.alert('Error', 'Failed to update profile photo. Please try again.');
+        Alert.alert("Couldn't update your photo", 'Check your connection and try again.');
       }
     } finally {
       setIsUploading(false);
@@ -97,7 +94,7 @@ export function useProfilePhoto(user: UserResource | null | undefined) {
       // #205: typed catch — the message is generic, so we only need Sentry to
       // capture the (unknown) error; no `as any` shape access required.
       Sentry.captureException(error);
-      Alert.alert('Error', 'Failed to remove profile photo. Please try again.');
+      Alert.alert("Couldn't remove your photo", 'Check your connection and try again.');
     } finally {
       setIsUploading(false);
     }

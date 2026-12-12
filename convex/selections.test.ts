@@ -1,6 +1,11 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { api } from './_generated/api';
 import { allMatches, getUser, newTest, seedName, seedPair, seedUser } from './test.helpers';
+
+// A new match schedules a push notification. Fake timers keep those scheduled
+// functions from firing after a test has finished.
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
 
 describe('recordSelection', () => {
   test('a like with no partner records the selection and no match', async () => {

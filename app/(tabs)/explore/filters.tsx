@@ -47,8 +47,11 @@ export default function Filters() {
     if (loaded.current || !user) return;
     loaded.current = true;
     setGenderFilter((user.genderFilter as GenderFilter) ?? 'both');
-    setOriginFilter(user.originFilter?.length ? user.originFilter : null);
-    setCategoryFilter(user.categoryFilter?.length ? user.categoryFilter : null);
+    // Empty arrays mean "all"; the *None flags mark "nothing selected" (#422).
+    setOriginFilter(user.originNone ? [] : user.originFilter?.length ? user.originFilter : null);
+    setCategoryFilter(
+      user.categoryNone ? [] : user.categoryFilter?.length ? user.categoryFilter : null,
+    );
   }, [user]);
 
   // Refs track latest state so saveFilters can read current values
@@ -67,6 +70,8 @@ export default function Filters() {
           genderFilter: gender,
           originFilter: origin ?? [],
           categoryFilter: category ?? [],
+          originNone: origin !== null && origin.length === 0,
+          categoryNone: category !== null && category.length === 0,
         });
         trackEvent(Events.FILTERS_CHANGED, {
           gender_filter: gender,
@@ -77,7 +82,7 @@ export default function Filters() {
         });
       } catch (error) {
         Sentry.captureException(error);
-        Alert.alert('Error', 'Failed to save filters. Please try again.');
+        Alert.alert("Couldn't save your filters", 'Check your connection and try again.');
       }
     },
     [updateFilters],
@@ -213,9 +218,7 @@ export default function Filters() {
                 },
               ]}
             >
-              <Text style={styles.bannerText}>
-                Filter by gender, origin, or category to see names that fit you.
-              </Text>
+              <Text style={styles.bannerText}>Narrow the names by gender, origin or style.</Text>
               <Pressable
                 onPress={() => setShowBanner(false)}
                 accessibilityLabel="Dismiss"
