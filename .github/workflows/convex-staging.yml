@@ -40,7 +40,11 @@ jobs:
           if echo "$changed" | grep -qE '^(data/ssa/|scripts/import-ssa-data\.ts$|scripts/lib/ssa\.ts$)'; then
             echo "ssa=true" >> "$GITHUB_OUTPUT"
           fi
-          if echo "$changed" | grep -qE '^(convex/|data/ssa/|scripts/import-ssa-data\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
+          # New names for the pool (data/name-additions/) are imported into dev too.
+          if echo "$changed" | grep -qE '^(data/name-additions/|scripts/import-name-additions\.ts$)'; then
+            echo "names=true" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$changed" | grep -qE '^(convex/|data/ssa/|data/name-additions/|scripts/import-ssa-data\.ts$|scripts/import-name-additions\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
             echo "convex=true" >> "$GITHUB_OUTPUT"
           else
             echo "No backend changes; nothing to stage."
@@ -90,3 +94,10 @@ jobs:
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: npx tsx scripts/import-ssa-data.ts
+
+      - name: Import new names into dev
+        if: steps.changes.outputs.names == 'true'
+        timeout-minutes: 60
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: npx tsx scripts/import-name-additions.ts
