@@ -78,12 +78,27 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Verify Email'
 
 # Onboarding carousel: Next until the last screen, then Get Started.
+# iOS can raise "Save Password?" late, after verification, over the
+# carousel, so dismiss it whenever it shows up here too.
 - extendedWaitUntil:
-    visible: 'Next'
+    visible: 'Next|Not Now'
     timeout: 30000
+- tapOn:
+    text: 'Not Now'
+    optional: true
 - repeat:
     while:
-      visible: 'Next'
+      visible: 'Next|Not Now'
     commands:
-      - tapOn: 'Next'
+      - tapOn:
+          text: 'Not Now'
+          optional: true
+      - runFlow:
+          when:
+            visible: 'Next'
+          commands:
+            - tapOn: 'Next'
+- tapOn:
+    text: 'Not Now'
+    optional: true
 - tapOn: 'Get Started'
