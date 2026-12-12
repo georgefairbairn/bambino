@@ -54,16 +54,6 @@ jobs:
             echo "app=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Start booting a simulator
-        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
-        run: |
-          # Booting takes 2-5 minutes; start it now so it overlaps npm ci and
-          # the build or repack. "Boot a simulator" below waits for it.
-          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
-          echo "Simulator: $udid"
-          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-
       - name: Setup Node
         if: steps.changes.outputs.app == 'true'
         uses: actions/setup-node@v6
@@ -147,8 +137,13 @@ jobs:
       - name: Boot a simulator and install the app
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
         run: |
-          xcrun simctl bootstatus "$SIM_UDID" -b
-          xcrun simctl install "$SIM_UDID" e2e-build/Bambino.app
+          # Booting earlier, alongside the build, starved the 3-CPU runner and
+          # doubled the Xcode build (#488), so boot here.
+          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
+          echo "Simulator: $udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" e2e-build/Bambino.app
 
       - name: Run Maestro flows
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
