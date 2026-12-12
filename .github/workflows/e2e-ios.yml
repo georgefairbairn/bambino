@@ -25,9 +25,11 @@ concurrency:
 jobs:
   e2e:
     name: E2E (iOS)
-    # macos-26 defaults to Xcode 26.x; Expo SDK 55 needs Xcode 26 and SDK 56+
-    # needs 26.4 (#463). macos-15 still defaults to Xcode 16.4.
-    runs-on: macos-26
+    # macos-15, with Xcode 26 selected below (Expo SDK 55+ needs Xcode 26).
+    # macos-26 has newer Xcode, but its simulators kept failing TLS
+    # certificate checks (CERTIFICATE_VERIFY_FAILED to Clerk, RevenueCat and
+    # Facebook) while the runner itself reached those hosts fine (#463).
+    runs-on: macos-15
     timeout-minutes: 90
     permissions:
       contents: write # publishes screenshots to the e2e-screenshots branch
@@ -55,6 +57,15 @@ jobs:
             echo "No app changes; skipping the simulator run."
             echo "app=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Select Xcode 26
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          # macos-15 defaults to Xcode 16.4; use its newest Xcode 26.
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
 
       - name: Setup Node
         if: steps.changes.outputs.app == 'true'
@@ -141,11 +152,8 @@ jobs:
         run: |
           # Booting earlier, alongside the build, starved the 3-CPU runner and
           # doubled the Xcode build (#488), so boot here.
-          # Prefer the iOS 26.2 runtime: it's what the gate ran on under macos-15,
-          # and on macos-26 the newest runtime (26.5) kept failing TLS to Clerk
-          # and timing out while the runner itself reached Clerk fine (#463).
-          # Falls back to the newest runtime with an iPhone.
-          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();ios.sort((a,b)=>(b.endsWith('iOS-26-2')?1:0)-(a.endsWith('iOS-26-2')?1:0));for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
+          # Newest iOS runtime with an iPhone (iOS 26.2 on macos-15).
+          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
           echo "Simulator: $udid"
           xcrun simctl list devices | grep "$udid" || true
           xcrun simctl list runtimes | grep -i ios || true
