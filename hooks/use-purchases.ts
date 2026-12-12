@@ -11,6 +11,8 @@ const REVENUECAT_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY ?? '';
 
 let isConfigured = false;
 
+const OFFERINGS_ATTEMPTS = 3;
+
 /** Resolves once RevenueCat knows who is signed in, so purchases land on their account. */
 let identified: Promise<void> = Promise.resolve();
 
@@ -76,19 +78,36 @@ export function usePurchases() {
         await identified;
         const customerInfo = await Purchases.getCustomerInfo();
         checkEntitlement(customerInfo);
-
-        const offerings = await Purchases.getOfferings();
-        if (offerings.current?.availablePackages) {
-          setPackages(offerings.current.availablePackages);
-        }
       } catch (error) {
         Sentry.captureException(error);
-      } finally {
-        setIsLoading(false);
       }
+
+      // Offerings are fetched once per paywall, so a single failed request
+      // (a slow network, or RevenueCat still starting up) used to leave
+      // "Unable to load pricing" up until the app restarted. Retry a few
+      // times before giving up.
+      for (let attempt = 1; attempt <= OFFERINGS_ATTEMPTS; attempt++) {
+        if (cancelled) return;
+        try {
+          const offerings = await Purchases.getOfferings();
+          const available = offerings.current?.availablePackages ?? [];
+          if (available.length > 0 || attempt === OFFERINGS_ATTEMPTS) {
+            if (!cancelled) setPackages(available);
+            break;
+          }
+        } catch (error) {
+          if (attempt === OFFERINGS_ATTEMPTS) Sentry.captureException(error);
+        }
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+      }
+      if (!cancelled) setIsLoading(false);
     }
 
+    let cancelled = false;
     init();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const checkEntitlement = useCallback((customerInfo: CustomerInfo) => {
