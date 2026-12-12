@@ -8,7 +8,8 @@
 appId: xyz.bambinobaby.app
 ---
 - runFlow: sign-up-and-swipe.yml
-- tapOn: 'Explore'
+# The tab's accessibility label, which is what Maestro matches on iOS.
+- tapOn: 'Explore names'
 - extendedWaitUntil:
     visible: 'Pronounce name'
     timeout: 30000
