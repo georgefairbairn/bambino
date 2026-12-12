@@ -42,6 +42,10 @@ export default defineSchema({
     // swipes for; a different day key starts the count again from zero.
     swipeAllowanceDay: v.optional(v.string()),
     swipeAllowanceUsed: v.optional(v.number()),
+    // One-off +100 swipes for linking a partner (#394). Granted once per
+    // account ever (linkBonusGranted), then spent after the daily allowance.
+    swipeBonusRemaining: v.optional(v.number()),
+    linkBonusGranted: v.optional(v.boolean()),
     shareCode: v.optional(v.string()),
     partnerId: v.optional(v.id('users')),
     genderFilter: v.optional(v.union(v.literal('boy'), v.literal('girl'), v.literal('both'))),

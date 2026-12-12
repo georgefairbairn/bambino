@@ -1,8 +1,8 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { api } from './_generated/api';
 import type { Id } from './_generated/dataModel';
-import { FREE_DAILY_SWIPES } from '../constants/purchases';
-import { FREE_DAILY_SWIPE_ALLOWANCE } from './selections';
+import { FREE_DAILY_SWIPES, LINK_BONUS_SWIPES as APP_LINK_BONUS } from '../constants/purchases';
+import { FREE_DAILY_SWIPE_ALLOWANCE, LINK_BONUS_SWIPES } from './selections';
 import { getUser, newTest, seedName, seedPair, seedUser, type TestConvex } from './test.helpers';
 
 const DAY = '2026-12-11';
@@ -16,9 +16,10 @@ async function seedNames(t: TestConvex, count: number): Promise<Id<'names'>[]> {
 describe('daily swipe allowance (#394)', () => {
   test('the app shows the same allowance the server enforces', () => {
     expect(FREE_DAILY_SWIPES).toBe(FREE_DAILY_SWIPE_ALLOWANCE);
+    expect(APP_LINK_BONUS).toBe(LINK_BONUS_SWIPES);
   });
 
-  test('an unlinked free user is stopped after the allowance, and nothing is recorded', async () => {
+  test('a free user is stopped after the allowance, and nothing is recorded', async () => {
     const t = newTest();
     const userId = await seedUser(t, {
       clerkId: 'clerk_solo',
@@ -93,7 +94,7 @@ describe('daily swipe allowance (#394)', () => {
     expect((await getUser(t, userId))?.swipeAllowanceUsed).toBe(FREE_DAILY_SWIPE_ALLOWANCE);
   });
 
-  test('linked partners are never limited', async () => {
+  test('linked partners are limited too, unless one of them has Premium', async () => {
     const t = newTest();
     const { aId, asA } = await seedPair(t);
     await t.run((ctx) =>
@@ -101,14 +102,79 @@ describe('daily swipe allowance (#394)', () => {
     );
     const [nameId] = await seedNames(t, 1);
 
-    const result = await asA.mutation(api.selections.recordSelection, {
-      nameId: nameId!,
+    await expect(
+      asA.mutation(api.selections.recordSelection, {
+        nameId: nameId!,
+        selectionType: 'like',
+        dayKey: DAY,
+      }),
+    ).rejects.toThrow(/DAILY_SWIPE_LIMIT/);
+
+    const paid = newTest();
+    const pair = await seedPair(paid, { bPremium: true });
+    await paid.run((ctx) =>
+      ctx.db.patch(pair.aId, {
+        swipeAllowanceDay: DAY,
+        swipeAllowanceUsed: FREE_DAILY_SWIPE_ALLOWANCE,
+      }),
+    );
+    const [paidName] = await seedNames(paid, 1);
+    const result = await pair.asA.mutation(api.selections.recordSelection, {
+      nameId: paidName!,
       selectionType: 'like',
       dayKey: DAY,
     });
     expect(result.selectionId).not.toBeNull();
-    const allowance = await asA.query(api.selections.getSwipeAllowance, { dayKey: DAY });
+    const allowance = await pair.asA.query(api.selections.getSwipeAllowance, { dayKey: DAY });
     expect(allowance).toMatchObject({ limited: false, remaining: null });
+  });
+
+  test('bonus swipes are spent after the daily allowance runs out', async () => {
+    const t = newTest();
+    const userId = await seedUser(t, {
+      clerkId: 'clerk_bonus',
+      swipeAllowanceDay: DAY,
+      swipeAllowanceUsed: FREE_DAILY_SWIPE_ALLOWANCE,
+      swipeBonusRemaining: 1,
+    });
+    const [first, second] = await seedNames(t, 2);
+    const asUser = t.withIdentity({ subject: 'clerk_bonus' });
+
+    expect(await asUser.query(api.selections.getSwipeAllowance, { dayKey: DAY })).toMatchObject({
+      limited: true,
+      bonus: 1,
+      remaining: 1,
+    });
+    await asUser.mutation(api.selections.recordSelection, {
+      nameId: first!,
+      selectionType: 'like',
+      dayKey: DAY,
+    });
+    const user = await getUser(t, userId);
+    expect(user?.swipeBonusRemaining).toBe(0);
+    expect(user?.swipeAllowanceUsed).toBe(FREE_DAILY_SWIPE_ALLOWANCE);
+
+    await expect(
+      asUser.mutation(api.selections.recordSelection, {
+        nameId: second!,
+        selectionType: 'like',
+        dayKey: DAY,
+      }),
+    ).rejects.toThrow(/DAILY_SWIPE_LIMIT/);
+  });
+
+  test('a fresh day uses the daily allowance before any bonus', async () => {
+    const t = newTest();
+    const userId = await seedUser(t, { clerkId: 'clerk_bonus', swipeBonusRemaining: 5 });
+    const [nameId] = await seedNames(t, 1);
+    await t.withIdentity({ subject: 'clerk_bonus' }).mutation(api.selections.recordSelection, {
+      nameId: nameId!,
+      selectionType: 'like',
+      dayKey: DAY,
+    });
+    const user = await getUser(t, userId);
+    expect(user?.swipeBonusRemaining).toBe(5);
+    expect(user?.swipeAllowanceUsed).toBe(1);
   });
 
   test('premium users without a partner are never limited', async () => {
@@ -159,5 +225,37 @@ describe('daily swipe allowance (#394)', () => {
         dayKey: 'tomorrow',
       }),
     ).rejects.toThrow(/INVALID_DAY_KEY/);
+  });
+});
+
+describe('link bonus (#394)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  test('both partners get the bonus the first time they link, and only once', async () => {
+    const t = newTest();
+    const aId = await seedUser(t, { clerkId: 'clerk_a', name: 'Alex', shareCode: 'ABCD2345' });
+    const bId = await seedUser(t, {
+      clerkId: 'clerk_b',
+      name: 'Blair',
+      swipeBonusRemaining: 3,
+    });
+    const asB = t.withIdentity({ subject: 'clerk_b' });
+
+    const result = await asB.mutation(api.partners.linkPartner, { code: 'ABCD2345' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(result).toMatchObject({ success: true, bonusSwipes: LINK_BONUS_SWIPES });
+    expect((await getUser(t, aId))?.swipeBonusRemaining).toBe(LINK_BONUS_SWIPES);
+    expect((await getUser(t, bId))?.swipeBonusRemaining).toBe(LINK_BONUS_SWIPES + 3);
+
+    // Unlink and relink: no second bonus for either account.
+    await asB.mutation(api.partners.unlinkPartner, {});
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    const code = (await getUser(t, aId))?.shareCode;
+    const again = await asB.mutation(api.partners.linkPartner, { code: code! });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(again).toMatchObject({ success: true, bonusSwipes: 0 });
+    expect((await getUser(t, aId))?.swipeBonusRemaining).toBe(LINK_BONUS_SWIPES);
+    expect((await getUser(t, bId))?.swipeBonusRemaining).toBe(LINK_BONUS_SWIPES + 3);
   });
 });

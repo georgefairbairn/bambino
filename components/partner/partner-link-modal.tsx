@@ -8,6 +8,7 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation } from 'convex/react';
@@ -125,6 +126,12 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
 
       trackEvent(Events.PARTNER_LINKED);
       handleClose();
+      if (result && 'bonusSwipes' in result && result.bonusSwipes > 0) {
+        Alert.alert(
+          "You're linked",
+          `You and your partner each have ${result.bonusSwipes} extra swipes.`,
+        );
+      }
     } catch (err) {
       // linkPartner throws specific ConvexErrors (CANNOT_LINK_SELF,
       // TARGET_ALREADY_HAS_PARTNER, RATE_LIMITED, …) — decode to show the

@@ -1,6 +1,6 @@
 # A new user without a partner swipes through today's free allowance (#394),
-# sees the "link your partner or unlock" sheet with its refill countdown, and
-# can open the Premium paywall from it.
+# sees the "Swipe limit reached" sheet with its reset countdown and its two
+# choices, and can open the Premium page from it.
 #
 # Reuses the sign-up flow (which leaves the user on the Shortlist after three
 # swipes), then swipes left until the sheet appears. Left swipes avoid the
@@ -33,12 +33,15 @@ appId: xyz.bambinobaby.app
     visible:
       id: 'swipe-allowance-sheet'
     timeout: 15000
-- assertVisible: 'Free swipes refill in.*'
-- assertVisible: 'Invite Your Partner'
+- assertVisible: 'Free swipes reset in.*'
+- assertVisible: 'Swipe limit reached'
+- assertVisible: 'Invite your partner.*'
 - takeScreenshot: swipe-allowance-sheet
 
-- tapOn: 'Unlock Premium'
+- tapOn:
+    id: 'swipe-allowance-premium'
 - extendedWaitUntil:
-    visible: 'Keep swiping today'
+    visible: 'Bambino Premium'
     timeout: 10000
+- assertVisible: 'Unlock for .*'
 - takeScreenshot: swipe-allowance-paywall

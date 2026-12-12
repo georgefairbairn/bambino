@@ -272,10 +272,13 @@ async function checkForMatchAndCreate(
 }
 
 /**
- * New swipes a free user without a linked partner gets per local day (#394).
- * Linking a partner or Premium (own or partner's) lifts the limit.
+ * New swipes a free user gets per local day (#394). Only Premium (own or the
+ * partner's) lifts the limit; linking a partner grants a one-off bonus instead.
  */
 export const FREE_DAILY_SWIPE_ALLOWANCE = 100;
+
+/** One-off extra swipes each partner gets the first time they link. */
+export const LINK_BONUS_SWIPES = 100;
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -285,7 +288,6 @@ function swipesUsedOn(user: Doc<'users'>, dayKey: string): number {
 }
 
 async function isSwipeLimited(ctx: QueryCtx, user: Doc<'users'>): Promise<boolean> {
-  if (user.partnerId) return false;
   const premium = await getEffectivePremiumStatusHelper(ctx, user._id);
   return !premium.isPremium;
 }
@@ -298,11 +300,13 @@ export const getSwipeAllowance = query({
     if (!user) return null;
     const limited = await isSwipeLimited(ctx, user);
     const used = swipesUsedOn(user, args.dayKey);
+    const bonus = user.swipeBonusRemaining ?? 0;
     return {
       limited,
       allowance: FREE_DAILY_SWIPE_ALLOWANCE,
       used,
-      remaining: limited ? Math.max(0, FREE_DAILY_SWIPE_ALLOWANCE - used) : null,
+      bonus,
+      remaining: limited ? Math.max(0, FREE_DAILY_SWIPE_ALLOWANCE - used) + bonus : null,
     };
   },
 });
@@ -413,19 +417,23 @@ export const recordSelection = mutation({
     }
 
     // Daily allowance (#394): only a genuinely new swipe consumes one, so
-    // re-swiping an existing selection above is never blocked.
+    // re-swiping an existing selection above is never blocked. The daily
+    // allowance is spent first, then any link bonus.
     const dayKey = args.dayKey;
     const swipesUsedToday = dayKey ? swipesUsedOn(user, dayKey) : 0;
-    if (
-      dayKey &&
-      swipesUsedToday >= FREE_DAILY_SWIPE_ALLOWANCE &&
-      (await isSwipeLimited(ctx, user))
-    ) {
-      throw convexError(
-        'DAILY_SWIPE_LIMIT',
-        `You've used today's ${FREE_DAILY_SWIPE_ALLOWANCE} free swipes.`,
-        { allowance: FREE_DAILY_SWIPE_ALLOWANCE },
-      );
+    let spendBonus = false;
+    if (dayKey && swipesUsedToday >= FREE_DAILY_SWIPE_ALLOWANCE) {
+      if (await isSwipeLimited(ctx, user)) {
+        if ((user.swipeBonusRemaining ?? 0) > 0) {
+          spendBonus = true;
+        } else {
+          throw convexError(
+            'DAILY_SWIPE_LIMIT',
+            `You've used today's ${FREE_DAILY_SWIPE_ALLOWANCE} free swipes.`,
+            { allowance: FREE_DAILY_SWIPE_ALLOWANCE },
+          );
+        }
+      }
     }
 
     const nameDoc = await ctx.db.get(args.nameId);
@@ -465,7 +473,10 @@ export const recordSelection = mutation({
     // A genuinely new swipe — advance the monotonic lifetime counter (#165).
     await ctx.db.patch(user._id, {
       lifetimeSwipeCount: lifetimeSwipeCount + 1,
-      ...(dayKey ? { swipeAllowanceDay: dayKey, swipeAllowanceUsed: swipesUsedToday + 1 } : {}),
+      ...(dayKey && !spendBonus
+        ? { swipeAllowanceDay: dayKey, swipeAllowanceUsed: swipesUsedToday + 1 }
+        : {}),
+      ...(spendBonus ? { swipeBonusRemaining: (user.swipeBonusRemaining ?? 0) - 1 } : {}),
     });
 
     // Counter sync (#183): new selection of countable type → increment

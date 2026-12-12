@@ -10,7 +10,7 @@ details, never stored here: this repo is public).
 WHAT'S NEW IN {{VERSION}}
 {{WHATS_NEW}}
 
-Pricing is unchanged since 1.1.0: a one-time purchase, shared by linked partners, unlocks every match after the first and proposing a final name. There's no subscription. The shortlist and partner linking are free. Swiping is free and unlimited once partners are linked; a user without a linked partner gets 100 free swipes a day, after which a sheet offers to invite a partner or unlock with the same purchase.
+Pricing: a one-time purchase, shared by linked partners, unlocks every match after the first and proposing a final name. There's no subscription. The shortlist and partner linking are free. Free users get 100 swipes a day. Linking a partner gives each of them 100 extra swipes once. After the daily swipes run out, a sheet offers to invite a partner or open the Premium page; Premium (the same one-time purchase, covering both partners) removes the daily limit.
 
 DEMO ACCOUNT (Guideline 2.1: the in-app purchase is testable here)
 
@@ -26,7 +26,7 @@ Partners swipe separately. Names both like become matches, and either can propos
 SUGGESTED REVIEW FLOW
 
 1. Sign in with the account above.
-2. Explore: swipe right to like, left to pass. The demo account is linked, so it has no daily limit. Tap a name for its meaning and popularity. Filters narrow by gender, origin or category.
+2. Explore: swipe right to like, left to pass. The demo account has the free daily limit of 100 swipes; after that the limit sheet appears and the Premium page can be opened from it. Tap a name for its meaning and popularity. Filters narrow by gender, origin or category.
 3. Matches: the first match shows in full. The other 7 are blurred placeholders, locked on the free tier.
 4. Tap a blurred row to open the paywall and buy with your Sandbox Apple ID. All 8 unlock and Propose appears.
 5. Alex's proposal at the top of Matches can be accepted or declined without buying.
