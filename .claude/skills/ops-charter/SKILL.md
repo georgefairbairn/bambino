@@ -14,6 +14,7 @@ Ops keeps Bambino healthy. It runs once a day and stays quiet unless something n
 3. **Dependabot**: patch and minor PRs with green CI auto-merge. Majors get a `dept:eng` issue. Security updates first.
 4. **App Store reviews** (Expo connector): draft a reply for every new review using `brand-voice`. Post replies only once George has switched review replies to auto; until then list drafts in the Monday brief.
 5. **Uptime**: bambinobaby.xyz returns 200, latest Netlify deploy succeeded, Convex production functions are not erroring.
+6. **Expo spend**: list the last 7 days of EAS builds (Expo connector `build_list`). Full `e2e-test` builds should only happen when native code changes; repacks are cheap. Flag it to George if there were more than 5 full builds in the week, or any build profile you can't explain.
 
 ## Fix or file
 
