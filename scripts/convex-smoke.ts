@@ -68,6 +68,33 @@ for (const check of checks) {
   }
 }
 
+// Env vars the backend reads. Only whether each is set is reported, never its
+// value. A missing one is a warning rather than a failure: some (Slack, the
+// webhook secret) are optional on dev, and none is fixed by changing code.
+const ENV_VARS = [
+  'CLERK_JWT_ISSUER_DOMAIN',
+  'REVENUECAT_SECRET_API_KEY',
+  'REVENUECAT_WEBHOOK_AUTH',
+  'SLACK_FEEDBACK_WEBHOOK_URL',
+];
+for (const name of ENV_VARS) {
+  let isSet = false;
+  try {
+    const value = execFileSync('npx', ['convex', 'env', 'get', name], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    isSet = value.trim().length > 0;
+  } catch {
+    isSet = false;
+  }
+  if (isSet) {
+    console.log(`ok   env ${name} is set`);
+  } else {
+    console.log(`::warning::Convex env var ${name} is not set on this deployment`);
+  }
+}
+
 if (failures > 0) {
   console.error(`${failures} of ${checks.length} smoke checks failed`);
   process.exit(1);

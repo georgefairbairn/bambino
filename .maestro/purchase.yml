@@ -2,7 +2,7 @@
 # purchase, then buys premium and the server confirms it (#370).
 #
 # e2e builds use RevenueCat's Test Store, so instead of Apple's payment sheet
-# the SDK shows a "Test Store Purchase" alert with buttons for each outcome.
+# the SDK shows a "Test Purchase" alert with buttons for each outcome.
 # The premium badge in Settings comes from Convex (syncPremium checks with
 # RevenueCat), so seeing it proves the whole path, not just the SDK.
 appId: xyz.bambinobaby.app
@@ -28,7 +28,7 @@ appId: xyz.bambinobaby.app
 # Cancel: back on the paywall, nothing bought.
 - tapOn: 'Unlock for .*'
 - extendedWaitUntil:
-    visible: 'Test Store Purchase'
+    visible: 'Test valid purchase'
     timeout: 15000
 - tapOn: 'Cancel'
 - extendedWaitUntil:
