@@ -12,9 +12,11 @@ appId: xyz.bambinobaby.app
     clearKeychain: true
 - runScript: ../scripts/new-account.js
 
+# The sign-in screen waits for Clerk to load over the network. A cold launch
+# on a shared runner has taken more than 30s (#463), so allow a minute.
 - extendedWaitUntil:
     visible: "Don't have an account?.*"
-    timeout: 30000
+    timeout: 60000
 # The sign-in screen fades its rows in; tap the link once they settle, and
 # tap again if the first tap landed mid-animation.
 - waitForAnimationToEnd:

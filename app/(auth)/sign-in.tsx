@@ -1,7 +1,7 @@
 import { useSignIn, useSignInWithApple, useSSO } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Keyboard, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 
@@ -11,7 +11,13 @@ import { StyledInput } from '@/components/ui/styled-input';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
-import { getClerkErrorMessage, reportClerkError } from '@/lib/clerk-errors';
+import {
+  type AuthMethod,
+  getLastAuthMethod,
+  rememberAuthMethod,
+  setSignUpHandoff,
+} from '@/lib/auth-handoff';
+import { getClerkErrorCode, getClerkErrorMessage, reportClerkError } from '@/lib/clerk-errors';
 import { SSO_REDIRECT_URL } from '@/lib/sso';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -28,9 +34,27 @@ export default function SignIn() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMethod, setLoadingMethod] = useState<'email' | 'google' | 'apple' | null>(null);
   const [error, setError] = useState('');
+  // Set when Clerk has no account for the email: we offer to create one.
+  const [notFoundEmail, setNotFoundEmail] = useState<string | null>(null);
+  const [lastMethod, setLastMethod] = useState<AuthMethod | null>(null);
   const [resetFlow, setResetFlow] = useState<'idle' | 'code' | 'new-password'>('idle');
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
+
+  useEffect(() => {
+    getLastAuthMethod().then(setLastMethod);
+  }, []);
+
+  const handleEmailChange = useCallback((value: string) => {
+    setEmail(value);
+    setNotFoundEmail(null);
+  }, []);
+
+  const handleCreateAccount = useCallback(() => {
+    trackEvent(Events.SIGN_IN_CREATE_ACCOUNT_TAPPED);
+    setSignUpHandoff(email, password);
+    router.replace('/(auth)/sign-up');
+  }, [email, password, router]);
 
   const handleSignIn = useCallback(async () => {
     if (!isLoaded) return;
@@ -42,6 +66,7 @@ export default function SignIn() {
     setIsLoading(true);
     setLoadingMethod('email');
     setError('');
+    setNotFoundEmail(null);
 
     try {
       const result = await signIn.create({
@@ -52,6 +77,7 @@ export default function SignIn() {
       if (result.status === 'complete') {
         await setActive({ session: result.createdSessionId });
         trackEvent(Events.SIGN_IN, { method: 'email' });
+        void rememberAuthMethod('email');
         router.replace('/');
       }
     } catch (err: unknown) {
@@ -59,7 +85,11 @@ export default function SignIn() {
         err,
         "Couldn't sign you in. Check your details and try again.",
       );
-      setError(message);
+      if (getClerkErrorCode(err) === 'form_identifier_not_found') {
+        setNotFoundEmail(email.trim());
+      } else {
+        setError(message);
+      }
       reportClerkError(err, { flow: 'sign_in', method: 'email' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'email', reason: message });
     } finally {
@@ -153,6 +183,7 @@ export default function SignIn() {
       if (createdSessionId && ssoSetActive) {
         await ssoSetActive({ session: createdSessionId });
         trackEvent(Events.SIGN_IN, { method: 'google' });
+        void rememberAuthMethod('google');
         router.replace('/');
       }
     } catch (err: unknown) {
@@ -177,12 +208,16 @@ export default function SignIn() {
       if (createdSessionId && appleSetActive) {
         await appleSetActive({ session: createdSessionId });
         trackEvent(Events.SIGN_IN, { method: 'apple' });
+        void rememberAuthMethod('apple');
         router.replace('/');
       }
     } catch (err: unknown) {
       const appleError = err as { code?: string };
       if (appleError.code === 'ERR_REQUEST_CANCELED') return;
-      const message = getClerkErrorMessage(err, "Couldn't sign in with Apple. Try again.");
+      // Apple's native error is vague ("unknown reason"); usually iCloud isn't
+      // signed in, so say that and offer the other routes.
+      const message =
+        "Apple sign-in didn't work. Check you're signed in to iCloud in Settings, or use Google or email instead.";
       setError(message);
       reportClerkError(err, { flow: 'sign_in', method: 'apple' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'apple', reason: message });
@@ -217,6 +252,26 @@ export default function SignIn() {
 
         {error ? <Text className="mb-4 text-center text-red-600">{error}</Text> : null}
 
+        {resetFlow === 'idle' && notFoundEmail ? (
+          <Animated.View
+            entering={FadeInUp.duration(300)}
+            className="mb-5 rounded-2xl border bg-white p-4"
+            style={{ borderColor: colors.primaryLight }}
+          >
+            <Text style={{ fontFamily: Fonts?.title, fontSize: 17, color: '#2D1B4E' }}>
+              No account for {notFoundEmail} yet
+            </Text>
+            <Text className="mb-3 mt-1 text-sm leading-5" style={{ color: '#6B5B7B' }}>
+              Are you new to Bambino? Create an account with this email, or check it for typos.
+            </Text>
+            <GradientButton
+              title="Create Account"
+              onPress={handleCreateAccount}
+              variant="primary"
+            />
+          </Animated.View>
+        ) : null}
+
         {resetFlow === 'idle' && (
           <>
             <Animated.View entering={FadeInUp.delay(100).duration(400).springify()}>
@@ -224,7 +279,7 @@ export default function SignIn() {
                 className="mb-4"
                 placeholder="Email"
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={handleEmailChange}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 textContentType="username"
@@ -261,10 +316,11 @@ export default function SignIn() {
               <GradientButton
                 title="Sign In"
                 onPress={handleSignIn}
-                variant="primary"
+                variant={notFoundEmail ? 'secondary' : 'primary'}
                 loading={loadingMethod === 'email'}
                 disabled={isLoading}
               />
+              {lastMethod === 'email' ? <LastUsedBadge color={colors.primary} /> : null}
             </Animated.View>
 
             <Animated.View
@@ -288,6 +344,7 @@ export default function SignIn() {
                 loading={loadingMethod === 'google'}
                 disabled={isLoading}
               />
+              {lastMethod === 'google' ? <LastUsedBadge color={colors.primary} /> : null}
             </Animated.View>
 
             <Animated.View
@@ -302,6 +359,7 @@ export default function SignIn() {
                 loading={loadingMethod === 'apple'}
                 disabled={isLoading}
               />
+              {lastMethod === 'apple' ? <LastUsedBadge color={colors.primary} /> : null}
             </Animated.View>
 
             <Animated.View
@@ -391,5 +449,18 @@ export default function SignIn() {
         )}
       </Pressable>
     </GradientBackground>
+  );
+}
+
+/** Small "Last used" pill on the sign-in method this device used last time. */
+function LastUsedBadge({ color }: { color: string }) {
+  return (
+    <View
+      pointerEvents="none"
+      className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5"
+      style={{ borderWidth: 1, borderColor: color }}
+    >
+      <Text style={{ color, fontSize: 11, fontWeight: '700' }}>Last used</Text>
+    </View>
   );
 }

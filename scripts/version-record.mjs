@@ -44,12 +44,18 @@ const args = process.argv.slice(2);
 const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const dryRun = args.includes('--dry-run');
 
+// A pasted secret often ends in a newline, which gh rejects as an invalid
+// Authorization header.
+const ghEnv = { ...process.env };
+if (ghEnv.GH_TOKEN) ghEnv.GH_TOKEN = ghEnv.GH_TOKEN.trim();
+
 function gh(path, { method = 'GET', body } = {}) {
   const cmd = ['api', '-X', method, `repos/${REPO}/${path}`];
   if (body) cmd.push('--input', '-');
   const out = execFileSync('gh', cmd, {
     input: body ? JSON.stringify(body) : undefined,
     encoding: 'utf8',
+    env: ghEnv,
     maxBuffer: 64 * 1024 * 1024,
   });
   return out ? JSON.parse(out) : null;
