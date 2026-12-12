@@ -65,8 +65,20 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: join-confirm-profile
 - tapOn: 'Enter your first name'
 - inputText: 'Robin'
-- tapOn: 'Confirm Your Profile'
-- tapOn: 'Looks Good'
+# Typing can bring up the late "Save Password?" alert, which Maestro can't
+# see (empty hierarchy). Clear it blind, then drop the keyboard by tapping
+# the title and confirm.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Confirm Your Profile|Looks Good'
+          commands:
+            - tapOn:
+                point: '32%,63%'
+      - tapOn: 'Confirm Your Profile'
+      - tapOn: 'Looks Good'
 - extendedWaitUntil:
     visible: "Enter your partner's code"
     timeout: 20000
