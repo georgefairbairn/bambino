@@ -14,6 +14,7 @@ import { trackEvent, Events } from '@/lib/analytics';
 import { getClerkErrorMessage, reportClerkError } from '@/lib/clerk-errors';
 import { IS_E2E_BUILD } from '@/lib/e2e';
 import { SSO_REDIRECT_URL } from '@/lib/sso';
+import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -318,11 +319,7 @@ export default function SignUp() {
           <Text
             className="underline"
             style={{ color: colors.primary }}
-            onPress={() =>
-              WebBrowser.openBrowserAsync(
-                'https://bambino-baby.notion.site/325d3b58308281768597f8bd57581eb7',
-              )
-            }
+            onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}
           >
             Terms of Service
           </Text>{' '}
@@ -330,11 +327,7 @@ export default function SignUp() {
           <Text
             className="underline"
             style={{ color: colors.primary }}
-            onPress={() =>
-              WebBrowser.openBrowserAsync(
-                'https://bambino-baby.notion.site/325d3b58308281158ce6c6cbdd562734',
-              )
-            }
+            onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}
           >
             Privacy Policy
           </Text>
