@@ -410,7 +410,7 @@ export default function Dashboard() {
     try {
       await removeFromLiked({ selectionId });
     } catch (error) {
-      alertSelectionMutationError(error, 'Could not remove this name.');
+      alertSelectionMutationError(error, "Couldn't remove this name. Try again.");
     }
   };
 
@@ -418,7 +418,7 @@ export default function Dashboard() {
     try {
       await restoreToQueue({ selectionId });
     } catch (error) {
-      alertSelectionMutationError(error, 'Could not restore this name.');
+      alertSelectionMutationError(error, "Couldn't restore this name. Try again.");
     }
   };
 
@@ -426,7 +426,7 @@ export default function Dashboard() {
     try {
       await hidePermanently({ selectionId });
     } catch (error) {
-      alertSelectionMutationError(error, 'Could not hide this name.');
+      alertSelectionMutationError(error, "Couldn't hide this name. Try again.");
     }
   };
 
