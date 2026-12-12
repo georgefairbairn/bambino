@@ -5,21 +5,42 @@ description: Weekly release train for Bambino. Use when shipping an OTA update o
 
 # Release charter
 
+Releases run without George (his call, 2026-12-11), because the gates below do the checking. Ship by merging a release file: Claude can't start workflows by hand from its sessions, and a release PR leaves a record of what shipped and why.
+
 ## Weekly train (Tuesday)
 
-1. Anything unreleased on master since the last release? If not, stop.
-2. All gates green on master (CI, Convex tests, Maestro e2e)? If not, file a `dept:ops` issue and skip this week.
+1. Anything unreleased on master since the last release? Compare against the latest file in `releases/`. If nothing new, stop.
+2. Are all gates green on master (CI, Convex staging, E2E)? Is the last watchdog run green? If not, file a `dept:ops` issue and skip this week.
 3. Decide the vehicle:
-   - **JS and assets only** (no native module, config plugin or SDK change): ship an EAS Update to the production channel.
-   - **Native change**: bump the marketing version, run the production build workflow, submit to App Store Connect, release with phased release on.
-4. Write release notes from merged PR titles, in `brand-voice`, for the store "What's New" and the Monday brief.
+   - **JS and assets only** (no native module, config plugin, SDK or `app.config.ts` change since the last store build): an OTA update.
+   - **Anything native**: a store release.
+4. Write the notes from the merged PRs' titles and issues, in `brand-voice`, with no em-dashes. Never promise features or dates.
+5. Open the release PR, wait for green, merge it, and post a short note in the Release thread.
+
+## OTA update
+
+PR adds `releases/ota/<yyyy-mm-dd>-<slug>.md`. Its first line is the update message, followed by the notes. Merging it runs the "OTA update" workflow, which publishes master to 10% of users. After that, the watchdog handles the rollout (see below).
+
+- An update only reaches store builds with the same native fingerprint (`runtimeVersion` policy `fingerprint`). If master has native changes since the last store build, ship a store release instead.
+- The first OTA-capable binary is the first store build after #371. Builds before that never receive updates.
+- George, or anyone with Actions access, can run the workflow by hand: `revert` undoes a rollout, `rollback` sends everyone back to the JS embedded in their build, and `progress` sets the rollout percentage.
+- Sentry events carry `expo-update-id` and `expo-is-embedded-update` tags, so you can tell a bad update from a bad build.
+
+## Store release
+
+PR bumps `version` in `app.config.ts` (semver: patch for fixes, minor for features) and adds `releases/store/<version>.md` with a `## What's new` list. Merging it runs the "Store release" workflow:
+
+1. **Preflight:** checks the version against `app.config.ts` and the live version, the What's New text (present, under 4,000 characters, no em-dash), and the review-notes template. It also checks that the live version's review details still have the demo account and contact, and that no other version is in review.
+2. **Build and upload:** builds the production profile on EAS (build number auto-increments) and uploads it with `eas submit`.
+3. **Reset the App Review demo accounts:** runs `admin:resetAppReviewDemo` on prod, so the reviewer, partner and IAP accounts start clean.
+4. **Submit:** waits for Apple to process the build, creates the version, attaches the build, and sets What's New for every locale. It writes the review details: `docs/app-review-notes.md` with the demo login copied from the live version. Then it turns on the 7-day phased release and submits for review. The version releases automatically after approval.
+
+The release documentation is `docs/app-review-notes.md`, and it must match the app. Before a store release, read it against what shipped since the last one: pricing, the paywall, the demo account's state, sign-in, deletion, UGC and privacy. Fix it in the same release PR. If Apple rejects the build, read the rejection in App Store Connect, fix the cause or the notes, and ship a new patch version.
 
 ## Watchdog (72h after each release)
 
-Check Sentry release health for the new release every few hours:
-- Crash-free sessions below 99.5%, or a new error affecting 1% or more of users on the release: pause the phased release, or republish the previous update for OTA. Then open a `dept:ops` issue and post in the Release thread.
-- Otherwise, let the phased release run to 100%.
-
-## Until the safety net exists
-
-OTA (#371) and the watchdog (#372) are not built yet. Until they are, every release needs George's approval in the Release thread.
+The "Release watchdog" workflow (`scripts/release-watchdog.mjs`) runs every 3 hours:
+- **OTA:** while all is clean, it widens the rollout to 50% after 24h and to 100% after 48h. If more than 5% of launches fail (with at least 20 launches), or a new Sentry error tagged with the update's id reaches 1% of its users (at least 2 users), it reverts the rollout. If the rollout already finished, it rolls everyone back to the embedded JS.
+- **Store:** while the phased release is active, if crash-free sessions fall below 99.5% (with at least 100 sessions), or a new error on the release reaches 1% of users (at least 2), it pauses the phased release.
+- When it acts, it opens a `dept:ops` issue. Then find the cause, fix it on master, release again, and say so in the Release thread. If a paused phased release turns out to be a false alarm, resume it through the App Store Connect API (`phasedReleaseState: ACTIVE`) and say why in the Ops issue.
+- A red watchdog run means it couldn't check something. Treat that as an Ops issue the same day.

@@ -1,0 +1,137 @@
+# App Store release, end to end with no human step. Runs when a release file
+# lands in releases/store/ on master (see releases/README.md), or by hand.
+#
+# preflight (release docs and App Store Connect state) -> production build
+# and upload -> reset the App Review demo accounts -> create the version,
+# attach the build, set What's New and review notes, turn on phased release,
+# submit for review. The release watchdog then watches the phased release.
+name: Store release
+
+on:
+  push:
+    branches: [master]
+    paths: ['releases/store/*.md']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release (releases/store/<version>.md must exist on master)
+        required: true
+        type: string
+
+concurrency:
+  group: store-release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.file.outputs.version }}
+      file: ${{ steps.file.outputs.file }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 2
+
+      - name: Find the release file
+        id: file
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            FILE="releases/store/$INPUT_VERSION.md"
+          else
+            FILE=$(git diff --name-only --diff-filter=AM HEAD^ HEAD -- 'releases/store/*.md' | head -1)
+          fi
+          if [ ! -f "$FILE" ]; then echo "::error::Release file $FILE not found."; exit 1; fi
+          VERSION=$(basename "$FILE" .md)
+          echo "Releasing $VERSION from $FILE"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Check release docs and App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
+        run: node scripts/asc-release.mjs preflight "${{ steps.file.outputs.version }}" "${{ steps.file.outputs.file }}"
+
+  build:
+    name: Build and upload
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Build production
+        run: eas build --platform ios --profile production --non-interactive --wait
+
+      - name: Upload to App Store Connect
+        run: eas submit --platform ios --latest --non-interactive
+
+  reset-demo:
+    name: Reset App Review demo accounts
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Reset demo accounts
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          result=$(npx convex run admin:resetAppReviewDemo '{}')
+          echo "$result"
+          if echo "$result" | grep -q '"error"'; then exit 1; fi
+
+  submit:
+    name: Submit for review
+    needs: [preflight, reset-demo]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Create version, set notes, phased release, submit
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
+        run: node scripts/asc-release.mjs submit "${{ needs.preflight.outputs.version }}" "${{ needs.preflight.outputs.file }}"

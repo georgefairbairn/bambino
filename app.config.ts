@@ -2,6 +2,11 @@ import type { ExpoConfig } from 'expo/config';
 
 const APP_ENV = process.env.APP_ENV ?? 'development';
 const isProduction = APP_ENV === 'production';
+// e2e simulator builds only (eas.json profile e2e-test).
+const isE2E = process.env.EXPO_PUBLIC_E2E === '1';
+if (isE2E && isProduction) {
+  throw new Error('EXPO_PUBLIC_E2E must never be set for production builds');
+}
 
 // Meta app for install attribution on the Instagram ads. Not secrets: both
 // ship in Info.plist. Development builds don't auto-log, so test installs
@@ -18,6 +23,20 @@ const config: ExpoConfig = {
   scheme: 'bambino',
   userInterfaceStyle: 'automatic',
   newArchEnabled: true,
+  // Over-the-air JS updates (#371). The fingerprint runtime version changes
+  // whenever native code does, so an update only reaches builds that can run
+  // it; native changes still need a store build. Release charter has the
+  // publish and rollback steps.
+  runtimeVersion: { policy: 'fingerprint' },
+  updates: {
+    url: 'https://u.expo.dev/83a067c0-5e5c-422f-a89b-9d308f82389a',
+    // e2e builds test the code they were built from, never a published update.
+    enabled: !isE2E,
+    checkAutomatically: 'ON_LOAD',
+    // Launch straight away with what's on the device; a new update downloads
+    // in the background and applies on the next launch.
+    fallbackToCacheTimeout: 0,
+  },
   ios: {
     supportsTablet: false,
     bundleIdentifier: 'xyz.bambinobaby.app',
@@ -205,6 +224,8 @@ const config: ExpoConfig = {
         isAutoInitEnabled: true,
       },
     ],
+    // Lets e2e builds buy from RevenueCat's Test Store (#370).
+    ...(isE2E ? ['./plugins/with-e2e-test-store'] : []),
   ],
   experiments: {
     typedRoutes: true,

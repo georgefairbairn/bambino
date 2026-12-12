@@ -1,0 +1,92 @@
+name: Convex staging
+
+# Staging gate for backend changes (#368). Merging to master deploys convex/
+# straight to production, so a PR that touches convex/ first deploys to the
+# dev deployment and runs read-only smoke checks against it. The deploy itself
+# is half the value: Convex refuses a schema that existing dev data doesn't
+# fit, which is exactly the break that would otherwise hit prod on merge.
+#
+# The job always runs and reports a status, so it can be a required check:
+# PRs that don't touch convex/ pass straight through.
+
+on:
+  pull_request:
+
+# One deploy to the shared dev deployment at a time; a newer push to the same
+# PR supersedes an older run.
+concurrency:
+  group: convex-staging-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  staging:
+    name: Convex staging
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect backend changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          # New SSA name data (ssa-name-data.yml) is imported into dev after the smoke test.
+          if echo "$changed" | grep -qE '^(data/ssa/|scripts/import-ssa-data\.ts$|scripts/lib/ssa\.ts$)'; then
+            echo "ssa=true" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$changed" | grep -qE '^(convex/|data/ssa/|scripts/import-ssa-data\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
+            echo "convex=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No backend changes; nothing to stage."
+            echo "convex=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check for CONVEX_DEPLOY_KEY_DEV
+        if: steps.changes.outputs.convex == 'true'
+        env:
+          KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::CONVEX_DEPLOY_KEY_DEV is not available to this run. It lives in the"
+            echo "'development' GitHub Environment. Fork and Dependabot PRs can't read it, so a"
+            echo "backend change from one of those needs a branch pushed from this repo."
+            exit 1
+          fi
+
+      - name: Setup Node
+        if: steps.changes.outputs.convex == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.changes.outputs.convex == 'true'
+        run: npm ci
+
+      - name: Deploy to the dev deployment
+        if: steps.changes.outputs.convex == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: npx convex deploy
+
+      - name: Smoke test the dev deployment
+        if: steps.changes.outputs.convex == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: npx tsx scripts/convex-smoke.ts
+
+      # Runs here rather than in its own workflow so two jobs never deploy to
+      # the shared dev deployment at once.
+      - name: Import SSA name data into dev
+        if: steps.changes.outputs.ssa == 'true'
+        timeout-minutes: 60
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: npx tsx scripts/import-ssa-data.ts
