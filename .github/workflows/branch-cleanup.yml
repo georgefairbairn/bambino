@@ -1,0 +1,82 @@
+name: Branch cleanup
+
+# Deletes branches whose pull request has merged, since Claude's cloud
+# sessions can't delete branches themselves (the proxy refuses ref deletes).
+# A branch is only deleted when:
+#   - it has no open pull request, and
+#   - a merged pull request's head commit is the branch's current tip
+#     (nothing was pushed after the merge).
+# Branches of closed-but-unmerged PRs, and branches with no PR at all, are
+# kept and listed in the run summary for a person to decide on.
+
+on:
+  schedule:
+    - cron: "17 9 * * 0" # Sundays, before the Monday brief
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List what would be deleted without deleting it
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          KEEP: "master main e2e-screenshots gh-pages"
+        run: |
+          set -euo pipefail
+          owner="${REPO%%/*}"
+          deleted=(); kept=(); orphan=()
+
+          branches=()
+          page=1
+          while :; do
+            batch=$(gh api "repos/$REPO/branches?per_page=100&page=$page" --jq '.[] | "\(.name)\t\(.commit.sha)\t\(.protected)"')
+            [ -z "$batch" ] && break
+            while IFS= read -r line; do branches+=("$line"); done <<< "$batch"
+            page=$((page + 1))
+          done
+
+          for row in "${branches[@]}"; do
+            IFS=$'\t' read -r name sha protected <<< "$row"
+            if [[ " $KEEP " == *" $name "* ]] || [ "$protected" = "true" ]; then continue; fi
+
+            prs=$(gh api -X GET "repos/$REPO/pulls" -f state=all -f head="$owner:$name" -f per_page=100 \
+              --jq '.[] | "\(.state)\t\(.merged_at // "")\t\(.head.sha)\t\(.number)"')
+            if [ -z "$prs" ]; then orphan+=("$name"); continue; fi
+            if grep -q $'^open\t' <<< "$prs"; then continue; fi
+
+            merged_pr=$(awk -F'\t' -v sha="$sha" '$2 != "" && $3 == sha {print $4; exit}' <<< "$prs")
+            if [ -z "$merged_pr" ]; then kept+=("$name"); continue; fi
+
+            if [ "$DRY_RUN" = "true" ]; then
+              deleted+=("$name (#$merged_pr, dry run)")
+            elif gh api -X DELETE "repos/$REPO/git/refs/heads/$name" >/dev/null; then
+              deleted+=("$name (#$merged_pr)")
+            else
+              echo "::warning::Could not delete $name"
+            fi
+          done
+
+          {
+            echo "## Branch cleanup"
+            echo "**Deleted (${#deleted[@]}):**"; for b in "${deleted[@]}"; do echo "- $b"; done
+            echo; echo "**Kept, PR closed without merging (${#kept[@]}):**"; for b in "${kept[@]}"; do echo "- $b"; done
+            echo; echo "**Kept, no PR (${#orphan[@]}):**"; for b in "${orphan[@]}"; do echo "- $b"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"
