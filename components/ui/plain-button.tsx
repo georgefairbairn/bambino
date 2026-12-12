@@ -1,0 +1,53 @@
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { BUTTON_TEXT } from '@/constants/theme';
+
+interface PlainButtonProps {
+  title: string;
+  onPress: () => void;
+  compact?: boolean;
+  disabled?: boolean;
+  testID?: string;
+}
+
+/** The quiet secondary action (Not Now, Later): a real button with a grey outline. */
+export function PlainButton({ title, onPress, compact, disabled, testID }: PlainButtonProps) {
+  return (
+    <Pressable
+      style={({ pressed }) => [
+        styles.button,
+        compact && styles.compact,
+        (pressed || disabled) && styles.dim,
+      ]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      testID={testID}
+    >
+      <Text style={styles.text}>{title}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    height: 50,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: '#E4DDEC',
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+  },
+  compact: {
+    height: 40,
+  },
+  dim: {
+    opacity: 0.7,
+  },
+  text: {
+    ...BUTTON_TEXT.cta,
+    color: '#6B5B7B',
+  },
+});

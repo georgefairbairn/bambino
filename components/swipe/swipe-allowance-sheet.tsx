@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
 import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { ChoiceRow } from '@/components/ui/choice-row';
+import { PlainButton } from '@/components/ui/plain-button';
 import { Paywall } from '@/components/paywall';
-import { BUTTON_TEXT, Fonts } from '@/constants/theme';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { buildInviteMessage } from '@/constants/links';
 import { Events, trackEvent } from '@/lib/analytics';
@@ -29,44 +31,6 @@ function useMidnightCountdown(active: boolean): string {
     return () => clearInterval(id);
   }, [active]);
   return formatCountdown(ms);
-}
-
-/** A full-width choice row: icon, title and one line of detail, with a chevron. */
-function ChoiceRow({
-  icon,
-  title,
-  detail,
-  iconColor,
-  iconBackground,
-  onPress,
-  testID,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  detail: string;
-  iconColor: string;
-  iconBackground: string;
-  onPress: () => void;
-  testID?: string;
-}) {
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${detail}`}
-      testID={testID}
-    >
-      <View style={[styles.choiceIcon, { backgroundColor: iconBackground }]}>
-        <Ionicons name={icon} size={22} color={iconColor} />
-      </View>
-      <View style={styles.choiceText}>
-        <Text style={styles.choiceTitle}>{title}</Text>
-        <Text style={styles.choiceDetail}>{detail}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={20} color="#A89BB5" />
-    </Pressable>
-  );
 }
 
 /**
@@ -170,14 +134,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
           </View>
         )}
 
-        <Pressable
-          style={({ pressed }) => [styles.notNow, pressed && styles.pressed]}
-          onPress={handleDismiss}
-          accessibilityRole="button"
-          accessibilityLabel="Not Now"
-        >
-          <Text style={styles.notNowText}>Not Now</Text>
-        </Pressable>
+        <PlainButton title="Not Now" onPress={handleDismiss} />
       </AnimatedBottomSheet>
 
       <Paywall
@@ -229,59 +186,12 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 12,
   },
-  choice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 14,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: '#E4DDEC',
-    backgroundColor: '#fff',
-  },
   choiceLoading: {
     height: 76,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  choiceIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  choiceText: {
-    flex: 1,
-  },
-  choiceTitle: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '700',
-    color: '#2D1B4E',
-  },
-  choiceDetail: {
-    fontSize: 15,
-    fontFamily: Fonts?.sans,
-    color: '#6B5B7B',
-    marginTop: 2,
-  },
   buttonWrap: {
     marginBottom: 12,
-  },
-  notNow: {
-    height: 48,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: '#E4DDEC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notNowText: {
-    ...BUTTON_TEXT.cta,
-    color: '#6B5B7B',
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });
