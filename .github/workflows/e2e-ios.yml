@@ -25,9 +25,11 @@ concurrency:
 jobs:
   e2e:
     name: E2E (iOS)
-    # macos-26 defaults to Xcode 26.x; Expo SDK 55 needs Xcode 26 and SDK 56+
-    # needs 26.4 (#463). macos-15 still defaults to Xcode 16.4.
-    runs-on: macos-26
+    # macos-15, with Xcode 26 selected below (Expo SDK 55+ needs Xcode 26).
+    # macos-26 has newer Xcode, but its simulators kept failing TLS
+    # certificate checks (CERTIFICATE_VERIFY_FAILED to Clerk, RevenueCat and
+    # Facebook) while the runner itself reached those hosts fine (#463).
+    runs-on: macos-15
     timeout-minutes: 90
     permissions:
       contents: write # publishes screenshots to the e2e-screenshots branch
@@ -43,12 +45,27 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # Master pushes keep the simulator app cached for master's current
+            # fingerprint, whatever the push changed, so PRs repack (~1.5 min)
+            # instead of rebuilding (~25 min). PRs can only restore caches made
+            # on master.
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the simulator run."
             echo "app=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Select Xcode 26
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          # macos-15 defaults to Xcode 16.4; use its newest Xcode 26.
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
 
       - name: Setup Node
         if: steps.changes.outputs.app == 'true'
@@ -84,6 +101,8 @@ jobs:
         with:
           path: e2e-build/Bambino.app
           key: e2e-ios-app-v2-${{ steps.fingerprint.outputs.hash }}
+          # Master only needs to know whether the cache exists.
+          lookup-only: ${{ github.event_name == 'push' }}
 
       - name: Build the simulator app
         if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
@@ -131,8 +150,13 @@ jobs:
       - name: Boot a simulator and install the app
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
         run: |
+          # Booting earlier, alongside the build, starved the 3-CPU runner and
+          # doubled the Xcode build (#488), so boot here.
+          # Newest iOS runtime with an iPhone (iOS 26.2 on macos-15).
           udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
           echo "Simulator: $udid"
+          xcrun simctl list devices | grep "$udid" || true
+          xcrun simctl list runtimes | grep -i ios || true
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" e2e-build/Bambino.app
@@ -140,24 +164,25 @@ jobs:
       - name: Run Maestro flows
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
         env:
-          # Shared macOS runners can be slow to start Maestro's XCTest driver
-          # (default 120s), which fails a run before any step executes.
-          MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
+          # Maestro's XCTest driver sometimes never comes up on shared runners
+          # (#444). Waiting longer doesn't help (5 minutes failed too), but an
+          # immediate retry does, so wait 150s and retry instead.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '150000'
         run: |
           mkdir -p e2e-artifacts
           # Gate flows, then any screenshot flows in .maestro/screenshots/
           # (design review shots for UI PRs, in place of paid cloud simulators).
-          flows=".maestro/sign-up-and-swipe.yml .maestro/purchase.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
+          flows=".maestro/core-journey.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
           for flow in $flows; do
             name=$(basename "$flow" .yml)
             echo "::group::$flow"
             # Maestro's XCTest driver sometimes fails to start on shared
-            # runners before any step runs. Retry only that infra failure,
-            # once, after restarting the simulator; real test failures still
-            # fail the gate on the first attempt.
+            # runners before any step runs. Retry only that infra failure (up
+            # to twice); real test failures still fail the gate on the first
+            # attempt.
             ok=false
-            for attempt in 1 2; do
-              if maestro test "$flow" --format junit --output "e2e-artifacts/$name.xml" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
+            for attempt in 1 2 3; do
+              if maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
                 ok=true; break
               fi
               grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log" || break
@@ -173,19 +198,36 @@ jobs:
                 done
               fi
               echo "::endgroup::"
-              [ "$attempt" = 1 ] || break
-              echo "::warning::Maestro driver didn't start; restarting the simulator and retrying $flow once."
+              [ "$attempt" -lt 3 ] || break
+              echo "::warning::Maestro driver didn't start; retrying $flow."
               pkill -f xcodebuild || true
-              udid=$(xcrun simctl list devices booted -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{for(const v of Object.values(JSON.parse(s).devices))for(const x of v)if(x.state==='Booted'){console.log(x.udid);return}})")
-              echo "Restarting simulator $udid"
-              xcrun simctl shutdown "$udid" || echo "shutdown failed"
-              xcrun simctl boot "$udid"
-              xcrun simctl bootstatus "$udid" -b
+              sleep 5
             done
             if [ "$ok" != true ]; then
               echo "::endgroup::"
               echo "::error::$flow failed. Screen at the point of failure:"
               maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true
+              # The app's own warnings and errors from the simulator (RevenueCat,
+              # Clerk, React Native), since a Release build has no JS console.
+              echo "::group::App log, last 10 minutes (warnings and errors)"
+              xcrun simctl spawn booted log show --last 10m --style compact \
+                --predicate 'process == "Bambino" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "revenuecat" OR eventMessage CONTAINS[c] "offering") AND NOT (subsystem BEGINSWITH "com.apple.TextInput" OR subsystem BEGINSWITH "com.apple.UIKit" OR eventMessage CONTAINS "CHHapticPattern" OR subsystem BEGINSWITH "com.apple.RemoteTextInput")' \
+                2>/dev/null | tail -150 || true
+              echo "::endgroup::"
+              # Can the runner itself reach the app's backends right now? Tells a
+              # runner network problem apart from one inside the simulator.
+              echo "::group::Runner network check"
+              for u in https://assured-lobster-9.clerk.accounts.dev/v1/environment https://api.revenuecat.com/v1/health https://sincere-greyhound-838.convex.cloud; do
+                curl -sS -o /dev/null -m 15 -w "$u %{http_code} %{time_total}s\n" "$u" || echo "$u failed"
+              done
+              echo "::endgroup::"
+              # If the app crashed, the crash report names the thread and frames.
+              for f in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/Bambino*.ips 2>/dev/null | head -2); do
+                echo "::group::Crash report $(basename "$f")"
+                head -c 20000 "$f"
+                echo
+                echo "::endgroup::"
+              done
               exit 1
             fi
             echo "::endgroup::"

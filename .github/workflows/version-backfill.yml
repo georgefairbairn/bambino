@@ -29,7 +29,9 @@ jobs:
       - name: Record each version, oldest first
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          HAS_RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN != '' }}
         run: |
+          echo "Using RELEASE_TOKEN: $HAS_RELEASE_TOKEN"
           grep -v '^#' releases/backfill.tsv | while IFS=$'\t' read -r tag sha build date; do
             [ -n "$tag" ] || continue
             node scripts/version-record.mjs "$tag" --kind=store --sha="$sha" --build="$build" --date="$date"

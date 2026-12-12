@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as categories from "../categories.js";
+import type * as e2e from "../e2e.js";
 import type * as errors from "../errors.js";
 import type * as feedback from "../feedback.js";
 import type * as http from "../http.js";
@@ -33,6 +34,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   categories: typeof categories;
+  e2e: typeof e2e;
   errors: typeof errors;
   feedback: typeof feedback;
   http: typeof http;

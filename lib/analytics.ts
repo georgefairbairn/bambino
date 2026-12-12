@@ -39,6 +39,8 @@ export const Events = {
   SIGN_IN_FAILED: 'sign_in_failed',
   SIGN_UP: 'sign_up',
   SIGN_UP_FAILED: 'sign_up_failed',
+  // "No account for this email" card on sign-in -> Create Account.
+  SIGN_IN_CREATE_ACCOUNT_TAPPED: 'sign_in_create_account_tapped',
   SIGNED_OUT: 'signed_out',
   ACCOUNT_DELETED: 'account_deleted',
 
@@ -92,6 +94,10 @@ export const Events = {
 
   // Match paywall
   MATCH_WALL_SHOWN: 'match_wall_shown',
+
+  // Daily swipe allowance (#394)
+  SWIPE_ALLOWANCE_REACHED: 'swipe_allowance_reached',
+  SWIPE_ALLOWANCE_ACTION: 'swipe_allowance_action',
 
   // Notifications
   PUSH_PERMISSION_REQUESTED: 'push_permission_requested',
