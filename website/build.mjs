@@ -31,6 +31,54 @@ const SUPPORT_URL = '/support/';
 const escapeHtml = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// Real App Store reviews (all 5 stars, Jul-Aug 2026), quoted word for word:
+// a whole sentence or the whole review, never reworded or tidied up. Pull
+// them with App Store Connect (or the Expo connector's appstore_reviews).
+// Only ever add genuine reviews. Mirrors constants/app-reviews.ts in the app.
+const REVIEWS = [
+  {
+    author: 'NCJACKS1',
+    text: 'The matching feature made choosing names so much more fun and stopped us endlessly sending lists back and forth.',
+  },
+  {
+    author: 'bodger66',
+    text: 'So many choices of names and love the fact that I can share with my partner in such a simple way.',
+  },
+  {
+    author: 'BellaK22',
+    text: 'Really easy to use, a great selection of names with helpful filters & a fun way to find a match with your partner',
+  },
+  {
+    author: 'Jmbond93',
+    text: 'There’s a great depth of information for each name, making it much easier to compare options and learn about their meanings and origins.',
+  },
+  {
+    author: 'pingerpleasemary',
+    text: 'It’s also great fun swiping through the names and learning about the origins.',
+  },
+  {
+    author: 'Goose91094',
+    text: 'Super clean app and easy to use. I love the filters on origin of names so you can tweak the names to your preference!',
+  },
+  {
+    author: 'shawthorne93',
+    text: 'Works perfectly, easy to use and gave us some unique ideas for names.',
+  },
+];
+
+const STAR =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z"/></svg>';
+
+const REVIEW_LIST = REVIEWS.map(
+  ({ author, text }) => `<li>
+          <figure>
+            <div class="stars" role="img" aria-label="5 out of 5 stars">${STAR.repeat(5)}</div>
+            <blockquote>“${escapeHtml(text)}”</blockquote>
+            <figcaption>${escapeHtml(author)}<span> · App Store review</span></figcaption>
+          </figure>
+        </li>`,
+).join('\n        ');
+
 // Apple's official badge artwork, shared with the ads (ads/public/app-store-badge.svg).
 const APP_STORE_BADGE = `<a class="app-store-badge" href="${APP_STORE_URL}">
         <img src="/app-store-badge.svg" alt="Download on the App Store" width="180" height="60">
@@ -104,7 +152,9 @@ for (const file of readdirSync(SRC)) {
 
 const home = readFileSync(join(SRC, 'home.html'), 'utf8')
   .replaceAll('{{APP_STORE_BADGE}}', APP_STORE_BADGE)
-  .replaceAll('{{EMAIL}}', EMAIL);
+  .replaceAll('{{EMAIL}}', EMAIL)
+  .replaceAll('{{REVIEWS}}', REVIEW_LIST)
+  .replaceAll('{{APP_STORE_URL}}', APP_STORE_URL);
 
 write(
   '',

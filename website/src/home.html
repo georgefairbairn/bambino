@@ -78,6 +78,23 @@
   </div>
 </section>
 
+<!--
+  Reviews: real App Store reviews (see REVIEWS in build.mjs). With JavaScript
+  one quote shows at a time and they cycle; without it they're all listed.
+-->
+<section class="section-alt reviews" id="reviews" aria-labelledby="reviews-title">
+  <div class="wrap">
+    <h2 class="section-title" id="reviews-title">What parents say</h2>
+    <div class="reviews-carousel">
+      <ul class="reviews-list">
+        {{REVIEWS}}
+      </ul>
+      <div class="reviews-dots" aria-label="Reviews"></div>
+    </div>
+    <a class="reviews-more" href="{{APP_STORE_URL}}?see-all=reviews">Read the reviews on the App Store</a>
+  </div>
+</section>
+
 <section class="cta">
   <div class="wrap">
     <h2 class="section-title">Ready to start swiping?</h2>
@@ -95,3 +112,4 @@
 </section>
 
 <script src="/tour.js" defer></script>
+<script src="/reviews.js" defer></script>
