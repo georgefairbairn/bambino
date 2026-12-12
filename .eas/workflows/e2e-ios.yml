@@ -1,12 +1,45 @@
 # iOS end-to-end tests (#369). Started by the "E2E (iOS)" GitHub Actions job
 # on pull requests that touch app code, so the result lands on the PR as a
-# check. Builds a simulator binary against the dev backend, then runs the
-# Maestro flows in .maestro/ on an iOS simulator.
+# check. Runs the Maestro flows in .maestro/ on an iOS simulator against the
+# dev backend.
+#
+# Full native builds are slow and cost EAS build credit, and most PRs only
+# change JS (#402). The GitHub job passes in the iOS fingerprint of the e2e-test
+# profile. If an e2e-test build with that fingerprint exists (or is in
+# progress), it is repacked with this PR's JS bundle. Only a new fingerprint
+# (native code, config plugins, SDK or eas.json changed) triggers a full build.
 name: e2e-ios
 
+on:
+  workflow_dispatch:
+    inputs:
+      fingerprint:
+        description: iOS fingerprint of the e2e-test profile for this commit
+        type: string
+        required: true
+
 jobs:
+  get_build:
+    name: Find a build with the same native code
+    type: get-build
+    params:
+      platform: ios
+      profile: e2e-test
+      fingerprint_hash: ${{ inputs.fingerprint }}
+      wait_for_in_progress: true
+
+  repack:
+    name: Repack with this PR's JS
+    needs: [get_build]
+    if: ${{ needs.get_build.outputs.build_id }}
+    type: repack
+    params:
+      build_id: ${{ needs.get_build.outputs.build_id }}
+
   build_ios_for_e2e:
     name: Build iOS simulator app
+    needs: [get_build]
+    if: ${{ !needs.get_build.outputs.build_id }}
     type: build
     params:
       platform: ios
@@ -14,10 +47,10 @@ jobs:
 
   maestro_test:
     name: Maestro flows
-    needs: [build_ios_for_e2e]
+    after: [repack, build_ios_for_e2e]
     type: maestro
     params:
-      build_id: ${{ needs.build_ios_for_e2e.outputs.build_id }}
+      build_id: ${{ needs.repack.outputs.build_id || needs.build_ios_for_e2e.outputs.build_id }}
       flow_path:
         - .maestro/sign-up-and-swipe.yml
         - .maestro/purchase.yml
