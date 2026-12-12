@@ -31,13 +31,22 @@ appId: xyz.bambinobaby.app
           visible: 'Create your account'
           timeout: 8000
 
-# The fields have placeholders, not labels, so tap them by text.
-- tapOn: 'Email'
 # Let the keyboard finish coming up before typing: keys sent while it
-# animates in get dropped (one run sent Clerk "ek_test@example.com").
-- waitForAnimationToEnd:
-    timeout: 3000
-- inputText: ${output.email}
+# animates in get dropped (runs have sent Clerk "ek_test@example.com" and
+# "ele.com"). Check the field holds the whole address, and clear and retype
+# it if keys went missing.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: 'sign-up-email'
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - eraseText: 80
+      - inputText: ${output.email}
+      - assertVisible:
+          id: 'sign-up-email'
+          text: ${output.emailPattern}
 # e2e builds switch off iOS's "Use Strong Password?" sheet on this field
 # (see IS_E2E_BUILD), since it sits outside the app where Maestro can't reach.
 - tapOn: 'Password'
