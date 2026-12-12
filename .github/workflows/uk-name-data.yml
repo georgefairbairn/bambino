@@ -51,4 +51,9 @@ jobs:
           git add data/uk
           git diff --cached --quiet && { echo "No changes"; exit 0; }
           git commit -m "data: UK name popularity (#289)"
-          git push
+          # The other country's workflow may push to the same branch at the same time.
+          for i in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
+            sleep 5
+          done
+          exit 1
