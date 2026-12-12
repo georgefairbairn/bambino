@@ -24,6 +24,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 
 const APP_ID = '6773164657';
+// Keep in sync with constants/links.ts. Set on every release so the listing
+// can't drift back to an old host (these fields lock once a version is live).
+const PRIVACY_URL = 'https://bambinobaby.xyz/privacy/';
+const SUPPORT_URL = 'https://bambinobaby.xyz/support/';
 const BUILD_WAIT_MINUTES = 90;
 const env = process.env;
 
@@ -178,10 +182,39 @@ async function submit(version, file) {
   for (const loc of locs.data) {
     await asc(`/v1/appStoreVersionLocalizations/${loc.id}`, {
       method: 'PATCH',
-      data: { type: 'appStoreVersionLocalizations', id: loc.id, attributes: { whatsNew: notes } },
+      data: {
+        type: 'appStoreVersionLocalizations',
+        id: loc.id,
+        attributes: { whatsNew: notes, supportUrl: SUPPORT_URL },
+      },
     });
   }
-  console.log(`Set "What's New" for ${locs.data.map((l) => l.attributes.locale).join(', ')}.`);
+  console.log(
+    `Set "What's New" and support URL for ${locs.data.map((l) => l.attributes.locale).join(', ')}.`,
+  );
+
+  // The privacy policy URL lives on the app info, which only has an editable
+  // copy while a new version is being prepared.
+  const infos = await asc(`/v1/apps/${APP_ID}/appInfos`);
+  const editable = infos.data.find(
+    (info) => (info.attributes.state ?? info.attributes.appStoreState) !== 'READY_FOR_SALE',
+  );
+  if (editable) {
+    const infoLocs = await asc(`/v1/appInfos/${editable.id}/appInfoLocalizations`);
+    for (const loc of infoLocs.data) {
+      await asc(`/v1/appInfoLocalizations/${loc.id}`, {
+        method: 'PATCH',
+        data: {
+          type: 'appInfoLocalizations',
+          id: loc.id,
+          attributes: { privacyPolicyUrl: PRIVACY_URL },
+        },
+      });
+    }
+    console.log('Set privacy policy URL.');
+  } else {
+    console.log('::warning::No editable app info, privacy policy URL left as is.');
+  }
 
   // Review details: contact and demo account from the live version, notes from the repo.
   const prev = (await asc(`/v1/appStoreVersions/${live.id}/appStoreReviewDetail`)).data.attributes;
