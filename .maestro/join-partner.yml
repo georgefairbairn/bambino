@@ -58,6 +58,15 @@ appId: xyz.bambinobaby.app
           optional: true
 - tapOn: 'Continue'
 
+# Before linking, the app asks for the name the partner will see.
+- extendedWaitUntil:
+    visible: 'Confirm Your Profile'
+    timeout: 20000
+- takeScreenshot: join-confirm-profile
+- tapOn: 'Enter your first name'
+- inputText: 'Robin'
+- tapOn: 'Confirm Your Profile'
+- tapOn: 'Looks Good'
 - extendedWaitUntil:
     visible: "Enter your partner's code"
     timeout: 20000
