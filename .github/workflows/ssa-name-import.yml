@@ -1,0 +1,41 @@
+name: SSA name data import
+
+# Loads data/ssa/popularity-<year>.json (prepared by ssa-name-data.yml) into
+# Convex production and refreshes ranks, tiers, categories and filter counts.
+# On the PR, the "Convex staging" job loads it into dev first. Every step is
+# idempotent (scripts/import-ssa-data.ts), so re-running is safe.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "data/ssa/**"
+  workflow_dispatch: {}
+
+jobs:
+  prod:
+    name: Import into production
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    # Same group as convex-deploy.yml, so this never deploys alongside it.
+    concurrency:
+      group: convex-deploy-prod
+      cancel-in-progress: false
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      # master's head, not the triggering commit: if a later merge already
+      # deployed, redeploying an older commit would roll the backend back.
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy master's backend (so LATEST_SSA_YEAR matches the data)
+        run: npx convex deploy
+      - name: Import
+        run: npx tsx scripts/import-ssa-data.ts

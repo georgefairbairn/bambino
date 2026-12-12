@@ -101,10 +101,36 @@ export const COMEBACKS: NameList = {
   ],
 };
 
+const rankRow = (name: string, gender: Gender, rank: number, note: string): ListRow => ({
+  name,
+  gender,
+  stat: `#${rank}`,
+  note,
+});
+
+/** Season and holiday names, ordered by 2023 rank. */
+export const DECEMBER: NameList = {
+  title: 'Names for a December baby',
+  subtitle: 'With their US rank in 2023',
+  rows: [
+    rankRow('Aurora', 'female', 22, 'Latin, “dawn”'),
+    rankRow('Ivy', 'female', 38, 'English, the evergreen climber'),
+    rankRow('Natalie', 'female', 63, 'Latin, “birthday”'),
+    rankRow('Rowan', 'male', 76, 'Irish, the red-berried tree'),
+    rankRow('Juniper', 'female', 113, 'Latin, the evergreen shrub'),
+    rankRow('Jasper', 'male', 122, 'Persian, “treasurer”'),
+    rankRow('Noelle', 'female', 206, 'French, “birth”'),
+    rankRow('Winter', 'female', 369, 'English, the season itself'),
+    rankRow('Holly', 'female', 451, 'English, the holly tree'),
+    rankRow('Noel', 'male', 451, 'French, “birth”'),
+  ],
+};
+
 export const LISTS = {
   'rising-girls': RISING_GIRLS,
   'rising-boys': RISING_BOYS,
   comebacks: COMEBACKS,
+  december: DECEMBER,
 } as const;
 export type ListId = keyof typeof LISTS;
 
@@ -147,3 +173,78 @@ export const GRID: readonly GridPost[] = [
   { slug: 'comebacks', slides: [{ kind: 'list', list: 'comebacks' }] },
   { slug: 'rising-boys', slides: [{ kind: 'list', list: 'rising-boys' }] },
 ];
+
+/* ------------------------------------------------------------------------ */
+/* Social batch 1 (December 2026). Ranks from the app's namePopularity      */
+/* table (data/popularity.json, US SSA, newest year 2023); meanings and     */
+/* pronunciations from the app's names table (data/names.json).             */
+/* ------------------------------------------------------------------------ */
+
+export interface Spotlight {
+  name: string;
+  gender: Gender;
+  phonetic: string;
+  origin: string;
+  meaning: string;
+  /** Rank milestones, oldest first. `null` rank means outside the top 1,000. */
+  ranks: readonly { year: number; rank: number }[];
+}
+
+export const SPOTLIGHTS = {
+  juniper: {
+    name: 'Juniper',
+    gender: 'female',
+    phonetic: 'JOO-nih-per',
+    origin: 'Latin',
+    meaning:
+      'From juniperus, the hardy evergreen shrub long linked with protection, healing and endurance.',
+    ranks: [
+      { year: 1973, rank: 4197 },
+      { year: 2013, rank: 638 },
+      { year: 2023, rank: 113 },
+    ],
+  },
+} as const satisfies Record<string, Spotlight>;
+export type SpotlightId = keyof typeof SPOTLIGHTS;
+
+export interface Tips {
+  eyebrow: string;
+  title: string;
+  items: readonly { head: string; body: string }[];
+}
+
+export const TIPS = {
+  'name-tests': {
+    eyebrow: 'Before you commit',
+    title: 'Four tests for a baby name',
+    items: [
+      { head: 'Say it with your surname', body: 'First, middle and last, out loud, a few times.' },
+      { head: 'Call it across a park', body: 'You will. Make sure it carries.' },
+      { head: 'Check the initials', body: 'Spell them out. Then check them again.' },
+      { head: 'Meet the nickname', body: 'Picture the one it will get anyway. Still happy?' },
+    ],
+  },
+} as const satisfies Record<string, Tips>;
+export type TipsId = keyof typeof TIPS;
+
+export interface VersusSide {
+  name: string;
+  gender: Gender;
+  rank: number;
+  meaning: string;
+}
+
+export interface Versus {
+  title: string;
+  a: VersusSide;
+  b: VersusSide;
+}
+
+export const VERSUS = {
+  'hazel-ivy': {
+    title: 'Which one would you pick?',
+    a: { name: 'Hazel', gender: 'female', rank: 18, meaning: 'The hazel tree' },
+    b: { name: 'Ivy', gender: 'female', rank: 38, meaning: 'The evergreen climber' },
+  },
+} as const satisfies Record<string, Versus>;
+export type VersusId = keyof typeof VERSUS;
