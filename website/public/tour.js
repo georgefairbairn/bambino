@@ -163,7 +163,7 @@
   const frame = () => {
     const rect = tour.getBoundingClientRect();
     const vh = innerHeight;
-    const pos = clamp(-rect.top / (vh * 0.9), 0, n - 0.0001);
+    const pos = clamp(-rect.top / (vh * 0.75), 0, n - 0.0001);
     setStep(Math.floor(pos));
 
     // The phones stand up as the section arrives.

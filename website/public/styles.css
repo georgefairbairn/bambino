@@ -270,8 +270,10 @@ section {
 
 .tour {
   padding: 0;
-  --step: 90vh;
-  --step: 90svh;
+  /* clip, not hidden, so the pinned stage still sticks */
+  overflow-x: clip;
+  --step: 75vh;
+  --step: 75svh;
 }
 
 .tour-grid {
@@ -294,7 +296,7 @@ section {
   z-index: -1;
   top: 42%;
   left: 50%;
-  width: min(760px, 130%);
+  width: min(760px, 100%);
   aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(-50%, -50%);
@@ -824,6 +826,11 @@ section {
   cursor: grabbing;
 }
 
+/* The tour's decks swipe by themselves */
+.tour .deck-card {
+  cursor: default;
+}
+
 .deck-wash {
   position: absolute;
   inset: 0;
@@ -1260,21 +1267,41 @@ section {
   display: flex;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(6px);
+  transform: translateX(40px);
   transition:
-    opacity 0.5s ease,
-    transform 0.5s ease,
-    visibility 0s linear 0.5s;
+    opacity 0.35s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.4s;
+}
+
+.reviews.is-live .reviews-list li.is-past {
+  transform: translateX(-40px);
 }
 
 .reviews.is-live .reviews-list li.is-active {
   opacity: 1;
   visibility: visible;
-  transform: none;
+  transform: translateX(var(--drag, 0px));
   transition:
-    opacity 0.5s ease 0.15s,
-    transform 0.5s ease 0.15s,
+    opacity 0.35s ease 0.05s,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
     visibility 0s;
+}
+
+/* While a finger or the mouse is dragging the card, it follows directly. */
+.reviews.is-live .reviews-carousel.is-dragging li.is-active {
+  transition: none;
+}
+
+.reviews.is-live .reviews-carousel {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.reviews.is-live .reviews-carousel.is-dragging {
+  cursor: grabbing;
 }
 
 .reviews.is-live .reviews-list figure {
@@ -1285,28 +1312,74 @@ section {
   width: 100%;
 }
 
+.reviews-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.reviews-arrow {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mint-soft);
+  color: var(--ink);
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.reviews.is-live .reviews-arrow {
+  display: grid;
+}
+
+.reviews-arrow:hover {
+  background: var(--border-strong);
+}
+
+.reviews-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
 .reviews-dots {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-top: 20px;
 }
 
+/* Each dot has a 24px-tall hit area around the visible pill. */
 .reviews-dots button {
-  width: 8px;
-  height: 8px;
+  position: relative;
+  width: 20px;
+  height: 24px;
   padding: 0;
   border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 0.3s ease;
+}
+
+.reviews-dots button::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  right: 6px;
+  height: 8px;
   border-radius: 999px;
   background: var(--border-strong);
-  cursor: pointer;
-  transition:
-    width 0.3s ease,
-    background 0.3s ease;
+  transition: background 0.3s ease;
 }
 
 .reviews-dots button[aria-current='true'] {
-  width: 24px;
+  width: 36px;
+}
+
+.reviews-dots button[aria-current='true']::after {
   background: var(--mint);
 }
 

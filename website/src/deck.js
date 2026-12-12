@@ -262,6 +262,15 @@
       };
       deck.addEventListener('pointerup', release);
       deck.addEventListener('pointercancel', release);
+      // Once a drag is clearly sideways, stop the browser treating it as a
+      // scroll (iOS Safari would otherwise cancel the drag).
+      deck.addEventListener(
+        'touchmove',
+        (e) => {
+          if (drag && Math.abs(drag.x) > 4) e.preventDefault();
+        },
+        { passive: false },
+      );
     }
 
     addEventListener('resize', () => stack[0] && paint(stack[0], 0));
