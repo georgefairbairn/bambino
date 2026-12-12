@@ -384,7 +384,7 @@ section {
 /* With JavaScript: the section is tall, the phone pins, one step shows at a time. */
 
 .tour.is-live {
-  height: calc(var(--steps) * 60vh + 100vh);
+  height: calc(var(--steps) * 100vh + 100vh);
 }
 
 .tour.is-live .tour-pin {
@@ -595,4 +595,53 @@ section {
   .hero {
     padding-top: 24px;
   }
+}
+
+/* Legal and support pages (rendered from src/*.md) */
+
+.prose {
+  max-width: 760px;
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+
+.prose h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(36px, 6vw, 52px);
+  line-height: 1.1;
+}
+
+.prose h2 {
+  margin: 48px 0 12px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.prose h3 {
+  margin: 28px 0 8px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 16px;
+}
+
+.prose ul {
+  padding-left: 24px;
+}
+
+.prose li + li {
+  margin-top: 6px;
+}
+
+.prose h1 + p em {
+  color: var(--ink-soft);
 }

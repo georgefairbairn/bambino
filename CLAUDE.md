@@ -9,6 +9,7 @@ npm start                # Start Expo dev server
 npm run ios              # Build & run on iOS (dev client)
 npm run android          # Build & run on Android (dev client)
 npm run lint             # Run ESLint with Prettier
+npm test                 # Convex backend tests (convex-test + vitest; fixtures in convex/test.helpers.ts)
 npx convex dev           # Start Convex backend dev server (must run alongside Expo)
 npm run seed:names       # Seed baby names into Convex
 npm run seed:popularity  # Seed historical popularity data
@@ -16,6 +17,8 @@ npm run process:ssa      # Process raw SSA data files
 npm run extract-names    # Extract candidate names from SSA data files
 npm run enrich-names     # Enrich extracted names via Claude API (needs ANTHROPIC_API_KEY)
 ```
+
+E2E tests are Maestro flows in `.maestro/` (shared steps in `.maestro/subflows/`). The "E2E (iOS)" check runs them on PRs via `.eas/workflows/e2e-ios.yml`: an `e2e-test` simulator build against Clerk dev + Convex dev, with purchases going to RevenueCat's Test Store (product `bambino_premium_test`, attached to the `premium` entitlement and the default offering). A new user-facing flow gets a new flow file there.
 
 ## Architecture
 
@@ -135,16 +138,51 @@ NativeWind enables `className` on RN components. `cssInterop` is configured in `
 
 ## Workflow
 
+Bambino is run as a "software factory": Claude departments do the work, George sets direction and makes high-level calls. Gates (CI, tests, rollouts, monitoring) replace routine human approval.
+
+### Backlog
+
+- All work lives in **GitHub Issues**. Every PR links an issue (`Closes #n`).
+- Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`, `dept:finance`. Finance figures never go in GitHub (public repo); they live in the project files. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
+- Notion's private **Bambino HQ** page is the hub for non-coding work: finance (costs and P&L), department overview, key docs, and legal pages until they move to the website. Backlog stays in GitHub. There is no PLAN.md.
+
+### Departments
+
+Each department has a charter skill in `.claude/skills/`. Load it before doing that department's work.
+
+| Department | Cadence | Charter |
+| --- | --- | --- |
+| Ops | Daily | `ops-charter` |
+| Engineering | On demand | `eng-charter` |
+| Release | Weekly train | `release-charter` |
+| Growth | Weekly | `growth-charter` |
+| Finance | Weekly (Monday, before the brief) | `finance-charter` |
+| Chief of staff | Monday brief | `weekly-brief` |
+
+Anything public-facing (review replies, store copy, website, ads, social) follows `brand-voice`.
+
+### Autonomy tiers
+
+Merging to master deploys Convex to production and redeploys the website (Netlify), so every merge must pass its gates first.
+
+| Tier | Scope | Gate |
+| --- | --- | --- |
+| Claude alone | Branches, PRs, issues, triage, drafts, analysis | None |
+| Claude merges | Any PR that Claude has reviewed and judges correct: `website/`, `ads/`, docs, `.claude/`, Dependabot, app code, `convex/` | CI green, no conflicts, plus Convex tests and Maestro e2e once those gates exist |
+| George in the loop | Design decisions and anything that changes what users see in the app UI | George OKs the design (screenshots in the PR) before merge |
+| Gated release | OTA updates, store builds | Gates above, then a merged release file (`releases/`), staged OTA rollout or 7-day phased release, and the release watchdog. No George step (his call, 2026-12-11); see `release-charter` |
+| George only | Raising ad spend, pricing/paywall, deleting user data, credentials and account settings | Always George |
+
+George gave standing approval on 2026-12-11 for Claude to merge PRs it judges correct. Judging means reading the diff against its issue, not just waiting for green checks, since tests are still thin.
+
+### Hard rules
+
+- Never skip, disable or weaken a test or gate to get green.
+- Never force-push master or rewrite shared history.
+- Never run destructive mutations against production Convex data.
+- Public replies and posts never promise features or dates.
+- If a department's run fails twice in a row, stop and raise it in the Monday brief.
+
 ### PR Strategy
 
-- One PR per Notion task (1:1 mapping)
-
-### After Merging a PR
-
-1. Update the associated Notion task status to complete
-2. Add the GitHub PR URL to the Notion task
-3. Update `PLAN.md` to mark the completed task(s)
-
-### Planning Reference
-
-Always refer to `PLAN.md` for the current development roadmap and task status.
+- One PR per issue.

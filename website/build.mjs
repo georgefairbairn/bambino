@@ -2,9 +2,9 @@
 /**
  * Builds the static bambinobaby.xyz site into website/public.
  *
- * The privacy policy and terms live in Notion, the same pages the App Store
- * listing and the app link to, so there is one copy of each. /privacy/ and
- * /terms/ redirect there, giving the site stable URLs of its own.
+ * The privacy policy, terms and support page are written in Markdown
+ * (src/privacy.md, src/terms.md, src/support.md) and rendered into the
+ * shared layout. The App Store listing and the app link to these URLs.
  *
  * Usage: node website/build.mjs
  */
@@ -23,9 +23,10 @@ const EMAIL = 'hello@bambinobaby.xyz';
 const DEVELOPER = 'George Fairbairn';
 const SITE_URL = 'https://bambinobaby.xyz';
 
-// Keep in sync with app/(auth)/sign-up.tsx and app/(tabs)/profile.tsx.
-const PRIVACY_URL = 'https://bambino-baby.notion.site/325d3b58308281158ce6c6cbdd562734';
-const TERMS_URL = 'https://bambino-baby.notion.site/325d3b58308281768597f8bd57581eb7';
+// Keep in sync with constants/links.ts.
+const PRIVACY_URL = '/privacy/';
+const TERMS_URL = '/terms/';
+const SUPPORT_URL = '/support/';
 
 const escapeHtml = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -77,6 +78,7 @@ ${body}
         <a href="${APP_STORE_URL}">App Store</a>
         <a href="${PRIVACY_URL}">Privacy Policy</a>
         <a href="${TERMS_URL}">Terms of Service</a>
+        <a href="${SUPPORT_URL}">Support</a>
         <a href="mailto:${EMAIL}">${EMAIL}</a>
       </nav>
     </div>
@@ -97,7 +99,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
 for (const file of readdirSync(SRC)) {
-  if (!file.endsWith('.html')) copyFileSync(join(SRC, file), join(OUT, file));
+  if (!/\.(html|md)$/.test(file)) copyFileSync(join(SRC, file), join(OUT, file));
 }
 
 const home = readFileSync(join(SRC, 'home.html'), 'utf8')
@@ -115,23 +117,64 @@ write(
   }),
 );
 
-// bambinobaby.xyz/privacy and /terms forward to the Notion pages.
-const redirect = (title, url) => `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>${escapeHtml(title)} | Bambino</title>
-  <meta name="robots" content="noindex">
-  <link rel="canonical" href="${url}">
-  <meta http-equiv="refresh" content="0; url=${url}">
-</head>
-<body>
-  <p><a href="${url}">${escapeHtml(title)}</a></p>
-</body>
-</html>
-`;
+// Just enough Markdown for the legal and support pages: headings, paragraphs,
+// bullet lists, **bold**, *italic*, [links](url), and bare email addresses.
+function inline(text) {
+  return escapeHtml(text)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/(^|[\s(>])([\w.+-]+@[\w-]+\.[\w.]+\w)/g, '$1<a href="mailto:$2">$2</a>');
+}
 
-write('privacy', redirect('Privacy Policy', PRIVACY_URL));
-write('terms', redirect('Terms of Service', TERMS_URL));
+function markdown(source) {
+  const html = [];
+  for (const block of source.trim().split(/\n\s*\n/)) {
+    const lines = block.split('\n');
+    const heading = /^(#{1,3}) (.*)$/.exec(block);
+    if (heading && lines.length === 1) {
+      const level = heading[1].length;
+      html.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+    } else if (lines.every((line) => line.startsWith('- '))) {
+      html.push(
+        `<ul>\n${lines.map((line) => `  <li>${inline(line.slice(2))}</li>`).join('\n')}\n</ul>`,
+      );
+    } else {
+      html.push(`<p>${inline(lines.join(' '))}</p>`);
+    }
+  }
+  return html.join('\n');
+}
+
+const pages = [
+  {
+    path: 'privacy',
+    title: 'Privacy Policy',
+    description: 'What Bambino collects, how it is used, who it is shared with, and your rights.',
+  },
+  {
+    path: 'terms',
+    title: 'Terms of Service',
+    description: 'The terms that govern your use of the Bambino app.',
+  },
+  {
+    path: 'support',
+    title: 'Support',
+    description: 'Answers to common questions about Bambino, and how to reach us.',
+  },
+];
+
+for (const page of pages) {
+  const source = readFileSync(join(SRC, `${page.path}.md`), 'utf8');
+  write(
+    page.path,
+    layout({
+      title: `${page.title} | Bambino`,
+      description: page.description,
+      path: `/${page.path}/`,
+      body: `    <article class="prose wrap">\n${markdown(source)}\n    </article>`,
+    }),
+  );
+}
 
 console.log('Built website/public');

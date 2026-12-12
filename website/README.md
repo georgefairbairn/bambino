@@ -1,19 +1,19 @@
 # bambinobaby.xyz
 
-Static marketing site for Bambino: App Store download link, privacy policy, terms of service, and contact email.
+Static marketing site for Bambino: App Store download link, privacy policy, terms of service, support page and contact email.
 
 ```bash
 node website/build.mjs   # writes website/public
 ```
 
 - `src/home.html` is the landing page body; `build.mjs` wraps it (and every page) in the shared header/footer.
-- The privacy policy and terms are the Notion pages the App Store listing and the app link to. The footer links straight to them, and `/privacy/` and `/terms/` redirect there. If the Notion URLs change, update `build.mjs`, `app/(auth)/sign-up.tsx` and `app/(tabs)/profile.tsx`.
+- `/privacy/`, `/terms/` and `/support/` are built from `src/privacy.md`, `src/terms.md` and `src/support.md` (a small Markdown subset: headings, paragraphs, bullet lists, bold, italic, links). The App Store listing (privacy policy and support URLs) and the app (`constants/links.ts`) point at these URLs, so keep the paths stable. Legal text changes need George's sign-off; bump the "Last updated" line when you change one.
 - `src/` assets (CSS, script, icons, videos) are copied to `public/` as-is.
 - Fonts follow `Fonts` in `constants/theme.ts`: Alfa Slab One for the "bambino" wordmark only, Gabarito 800 for headings, the system font for body text.
 
 ## Deploy
 
-The Netlify project **bambino-dev** serves bambinobaby.xyz from `master`. `netlify.toml` at the repo root configures it (base `website`, `node build.mjs`, publish `public`) and skips builds unless something under `website/` changed. `website/public` is committed too, so any static host can serve it without a build.
+The Netlify project **bambino-dev** serves bambinobaby.xyz from `master`. `netlify.toml` at the repo root configures it (base `website`, `node build.mjs`, publish `public`) and skips builds unless something under `website/` changed. Production checks only the latest commit on `master`, so merge PRs as a single squash commit. `website/public` is committed too, so any static host can serve it without a build.
 
 ## Media from the ads
 
