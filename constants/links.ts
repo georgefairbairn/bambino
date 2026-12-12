@@ -5,7 +5,10 @@
  */
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6773164657';
 
-/** Legal and support pages on bambinobaby.xyz (built from website/src/*.md). */
+/**
+ * Legal and support pages on bambinobaby.xyz (built from website/src/*.md).
+ * scripts/asc-release.mjs sets the same URLs on the App Store listing.
+ */
 export const PRIVACY_URL = 'https://bambinobaby.xyz/privacy/';
 export const TERMS_URL = 'https://bambinobaby.xyz/terms/';
 export const SUPPORT_URL = 'https://bambinobaby.xyz/support/';
