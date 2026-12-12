@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { action, httpAction, internalMutation } from './_generated/server';
 import { applyPremiumChange } from './premium';
+import { reportError } from './sentry';
 
 /** Must match ENTITLEMENT_ID in constants/purchases.ts. */
 const ENTITLEMENT_ID = 'premium';
@@ -118,12 +119,17 @@ export const webhook = httpAction(async (ctx, request) => {
   // The dashboard's "Send test event" uses a made-up purchaser.
   if (!event || event.type === 'TEST') return new Response(null, { status: 200 });
 
-  for (const clerkId of appUserIdsFromEvent(event)) {
-    await ctx.runMutation(internal.revenuecat.setPremiumFromRevenueCat, {
-      clerkId,
-      isPremium: await hasPremium(clerkId),
-    });
+  try {
+    for (const clerkId of appUserIdsFromEvent(event)) {
+      await ctx.runMutation(internal.revenuecat.setPremiumFromRevenueCat, {
+        clerkId,
+        isPremium: await hasPremium(clerkId),
+      });
+    }
+  } catch (error) {
+    await reportError(error, 'revenuecat:webhook', { eventType: event.type });
+    // Rethrow: the webhook returns a 500 and RevenueCat retries.
+    throw error;
   }
-  // Any error above returns a 500, and RevenueCat retries.
   return new Response(null, { status: 200 });
 });
