@@ -53,11 +53,15 @@ function Avatar({ name, gradient }: { name?: string | null; gradient: [string, s
 }
 
 /**
- * One real App Store review, quoted word for word (5 stars, July 2026). Only
- * swap in another genuine review: never paraphrase or invent one.
+ * Real 5-star App Store reviews, quoted word for word. The page shows one at
+ * random. Only add genuine reviews: never paraphrase or invent one.
  */
-const REVIEW_QUOTE =
-  'The matching feature made choosing names so much more fun and stopped us endlessly sending lists back and forth.';
+const REVIEWS = [
+  {
+    author: 'BellaK22',
+    text: 'Really easy to use, a great selection of names with helpful filters & a fun way to find a match with your partner',
+  },
+];
 
 function Benefit({
   icon,
@@ -91,6 +95,9 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
+  const [review] = useState(
+    () => REVIEWS[Math.floor(Math.random() * REVIEWS.length)] ?? REVIEWS[0]!,
+  );
 
   const matchAccess = useQuery(api.matches.getMatchAccess);
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
@@ -209,21 +216,21 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
 
         <View style={styles.benefits}>
           <Benefit
-            icon="heart-outline"
+            icon="heart"
             title="Unlimited swipes"
             detail="No daily limit, for either of you"
             color={iconColor}
             background={iconBackground}
           />
           <Benefit
-            icon="people-outline"
+            icon="people"
             title="Every match"
             detail="See all the names you both like"
             color={iconColor}
             background={iconBackground}
           />
           <Benefit
-            icon="checkmark"
+            icon="checkmark-circle"
             title="Propose a name"
             detail="Suggest a final pick to your partner"
             color={iconColor}
@@ -237,8 +244,8 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
               <Ionicons key={i} name="star" size={14} color="#F59E0B" />
             ))}
           </View>
-          <Text style={styles.reviewQuote}>“{REVIEW_QUOTE}”</Text>
-          <Text style={styles.reviewSource}>App Store review</Text>
+          <Text style={styles.reviewQuote}>“{review.text}”</Text>
+          <Text style={styles.reviewSource}>{review.author}, App Store review</Text>
         </View>
 
         <View style={{ marginBottom: 8 }}>

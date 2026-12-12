@@ -89,7 +89,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
       >
         <View style={styles.header} testID="swipe-allowance-sheet">
           <View style={[styles.timerPill, { backgroundColor: colors.primaryLight }]}>
-            <Ionicons name="hourglass-outline" size={15} color={colors.tabActive} />
+            <Ionicons name="hourglass" size={15} color={colors.tabActive} />
             <Text style={[styles.timerText, { color: colors.tabActive }]}>
               Free swipes reset in {countdown}
             </Text>
@@ -114,7 +114,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
               </View>
             ) : (
               <ChoiceRow
-                icon="share-outline"
+                icon="share-social"
                 title="Invite your partner"
                 detail={`You'll each get ${LINK_BONUS_SWIPES} extra swipes`}
                 iconColor={colors.tabActive}
@@ -123,7 +123,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
               />
             )}
             <ChoiceRow
-              icon="sparkles-outline"
+              icon="sparkles"
               title="Go unlimited"
               detail="One payment covers you both"
               iconColor="#B45309"
