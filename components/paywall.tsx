@@ -10,6 +10,7 @@ import { useTheme } from '@/contexts/theme-context';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { CelebrationModal } from '@/components/matches/celebration-modal';
+import { ReviewCarousel } from '@/components/ui/review-carousel';
 import { trackEvent, Events } from '@/lib/analytics';
 
 interface PaywallProps {
@@ -52,17 +53,6 @@ function Avatar({ name, gradient }: { name?: string | null; gradient: [string, s
   );
 }
 
-/**
- * Real 5-star App Store reviews, quoted word for word. The page shows one at
- * random. Only add genuine reviews: never paraphrase or invent one.
- */
-const REVIEWS = [
-  {
-    author: 'BellaK22',
-    text: 'Really easy to use, a great selection of names with helpful filters & a fun way to find a match with your partner',
-  },
-];
-
 function Benefit({
   icon,
   title,
@@ -95,9 +85,6 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [review] = useState(
-    () => REVIEWS[Math.floor(Math.random() * REVIEWS.length)] ?? REVIEWS[0]!,
-  );
 
   const matchAccess = useQuery(api.matches.getMatchAccess);
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
@@ -240,15 +227,7 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
           />
         </View>
 
-        <View style={styles.review}>
-          <View style={styles.stars} accessibilityLabel="Rated 5 stars">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <Ionicons key={i} name="star" size={14} color="#F59E0B" />
-            ))}
-          </View>
-          <Text style={styles.reviewQuote}>“{review.text}”</Text>
-          <Text style={styles.reviewSource}>{review.author}, App Store review</Text>
-        </View>
+        <ReviewCarousel dotColor={colors.primary} />
 
         <View style={{ marginBottom: 8 }}>
           {!hasPackages && !isLoading ? (
@@ -369,29 +348,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: Fonts?.sans,
     color: '#6B5B7B',
-  },
-  review: {
-    backgroundColor: '#F9F7FB',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 18,
-  },
-  stars: {
-    flexDirection: 'row',
-    gap: 2,
-    marginBottom: 6,
-  },
-  reviewQuote: {
-    fontSize: 15,
-    fontFamily: Fonts?.sans,
-    color: '#2D1B4E',
-    lineHeight: 21,
-  },
-  reviewSource: {
-    fontSize: 13,
-    fontFamily: Fonts?.sans,
-    color: '#6B5B7B',
-    marginTop: 4,
   },
   oneTime: {
     fontSize: 13,
