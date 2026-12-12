@@ -1,7 +1,9 @@
 # Downloads UK baby-name lists into data/uk-raw/ (not committed: the ONS
 # workbook is 12 MB), rebuilds data/uk/popularity.json with
 # scripts/process-uk-data.py, and commits that to the branch it runs on
-# (issue #289). ONS publishes the previous year in July and NRS in March; run it on a fresh branch then and open a PR. Sources, both under the Open Government Licence:
+# (issue #289). ONS publishes the previous year in July and NRS in March;
+# run it on a fresh branch then and open a PR. Sources, both under the Open
+# Government Licence:
 #   ONS, England and Wales: full lists of names given to 3+ babies, 1996-
 #   National Records of Scotland: full lists of babies' first names
 name: UK name data
