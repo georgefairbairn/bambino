@@ -73,7 +73,14 @@ function PremiumBanner({
         end={{ x: 1, y: 1 }}
         style={[styles.premiumBannerGradient, { borderColor: `${colors.primary}40` }]}
       >
-        <Pressable onPress={onPress} style={styles.premiumBannerContent}>
+        {/* Labelled so VoiceOver (and the e2e tests) can find the banner; the
+            gradient around it otherwise hides its text from accessibility. */}
+        <Pressable
+          onPress={onPress}
+          style={styles.premiumBannerContent}
+          accessibilityRole="button"
+          accessibilityLabel="Go Premium. See all your matches and pick a name together"
+        >
           <View style={[styles.premiumIconWrap, { backgroundColor: colors.primary }]}>
             <Ionicons name="star" size={18} color="#fff" />
           </View>

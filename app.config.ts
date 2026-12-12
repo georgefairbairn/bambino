@@ -2,6 +2,11 @@ import type { ExpoConfig } from 'expo/config';
 
 const APP_ENV = process.env.APP_ENV ?? 'development';
 const isProduction = APP_ENV === 'production';
+// e2e simulator builds only (eas.json profile e2e-test).
+const isE2E = process.env.EXPO_PUBLIC_E2E === '1';
+if (isE2E && isProduction) {
+  throw new Error('EXPO_PUBLIC_E2E must never be set for production builds');
+}
 
 // Meta app for install attribution on the Instagram ads. Not secrets: both
 // ship in Info.plist. Development builds don't auto-log, so test installs
@@ -205,6 +210,8 @@ const config: ExpoConfig = {
         isAutoInitEnabled: true,
       },
     ],
+    // Lets e2e builds buy from RevenueCat's Test Store (#370).
+    ...(isE2E ? ['./plugins/with-e2e-test-store'] : []),
   ],
   experiments: {
     typedRoutes: true,
