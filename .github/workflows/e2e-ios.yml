@@ -193,6 +193,13 @@ jobs:
                 --predicate 'process == "Bambino" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "revenuecat" OR eventMessage CONTAINS[c] "offering")' \
                 2>/dev/null | tail -150 || true
               echo "::endgroup::"
+              # If the app crashed, the crash report names the thread and frames.
+              for f in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/Bambino*.ips 2>/dev/null | head -2); do
+                echo "::group::Crash report $(basename "$f")"
+                head -c 20000 "$f"
+                echo
+                echo "::endgroup::"
+              done
               exit 1
             fi
             echo "::endgroup::"
