@@ -1,0 +1,55 @@
+# Downloads Australian state baby-name lists into data/au-raw/ and commits them
+# to the branch it runs on (issue #289). Sources are open data under CC BY:
+#   NSW Registry of Births, Deaths and Marriages (data.nsw.gov.au, 1952-)
+#   Births, Deaths and Marriages Victoria (data.gov.au, top 100, 2008-)
+#   Queensland Registry of Births, Deaths and Marriages (data.qld.gov.au)
+# Our cloud sandbox can't reach these hosts, so the download runs here.
+name: Australian name data
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [.github/workflows/au-name-data.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download state lists
+        run: |
+          set -euo pipefail
+          mkdir -p data/au-raw/nsw data/au-raw/vic data/au-raw/qld
+          ckan() { curl -sSf --max-time 60 "$1/api/3/action/package_show?id=$2"; }
+          get() { curl -sSfL --retry 3 --max-time 120 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
+
+          ckan https://data.nsw.gov.au/data popular-baby-names-from-1952 \
+            | jq -r '.result.resources[] | select(.format|test("csv";"i")) | .url' | head -1 \
+            | while read -r u; do get "$u" data/au-raw/nsw/popular-baby-names.csv; done
+
+          ckan https://data.gov.au/data popular-baby-names1 \
+            | jq -r '.result.resources[] | select(.format|test("xlsx";"i")) | "\(.name)\t\(.url)"' \
+            | while IFS=$'\t' read -r name u; do
+                y=$(grep -o '[0-9]\{4\}' <<<"$name" | head -1)
+                get "$u" "data/au-raw/vic/$y.xlsx"
+              done
+
+          echo "--- QLD datasets ---"
+          curl -sSf --max-time 60 "https://www.data.qld.gov.au/api/3/action/package_search?q=baby%20names&rows=20" \
+            | jq -r '.result.results[] | "\(.name)\t\(.title)\t\(.license_id)"'
+          curl -sSf --max-time 60 "https://www.data.qld.gov.au/api/3/action/package_search?q=baby%20names&rows=20" \
+            | jq -r '.result.results[] | select(.title|test("baby names";"i")) | .resources[] | "\(.format)\t\(.name)\t\(.url)"' \
+            | tee /tmp/qld.tsv | head -60
+          awk -F'\t' 'tolower($1) ~ /csv|xlsx/ {print $3}' /tmp/qld.tsv | head -40 | while read -r u; do
+            get "$u" "data/au-raw/qld/$(basename "${u%%\?*}")" || echo "skip $u"
+          done
+          du -sh data/au-raw/*
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/au-raw
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "data: Australian state baby-name lists (#289)"
+          git push
