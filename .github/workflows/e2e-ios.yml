@@ -1,23 +1,31 @@
 name: E2E (iOS)
 
-# End-to-end gate for app changes (#369). Runs the EAS workflow in
-# .eas/workflows/e2e-ios.yml (simulator build + Maestro flows against the dev
-# backend) and waits for it, so the result is a check on the PR. EAS build
-# minutes cost money, so PRs that don't touch the app pass straight through,
-# and the EAS workflow reuses a build when the native fingerprint is unchanged
-# (#402). The job always reports, so it can be a required check.
+# End-to-end gate for app changes (#369). Builds an e2e-test simulator app and
+# runs the Maestro flows in .maestro/ on a local iOS simulator, all on
+# GitHub's macOS runners, which are free for public repos (#427). Nothing here
+# uses EAS build credit or workflow minutes.
+#
+# Native builds are slow, so the built .app is cached by its iOS fingerprint.
+# When the fingerprint is unchanged (most PRs only change JS), the cached app
+# is repacked with this commit's JS bundle instead of rebuilt. PRs can only
+# restore caches made on master, so master pushes refresh the cache.
+#
+# PRs that don't touch the app pass straight through; the job always reports,
+# so it can be a required check.
 
 on:
   pull_request:
+  push:
+    branches: [master]
 
 concurrency:
-  group: e2e-ios-${{ github.event.pull_request.number }}
+  group: e2e-ios-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   e2e:
     name: E2E (iOS)
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 90
     steps:
       - name: Checkout repository
@@ -28,24 +36,14 @@ jobs:
       - name: Detect app changes
         id: changes
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|\.eas/|app\.config\.ts$|scripts/e2e-failure-report\.mjs$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the simulator run."
             echo "app=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Check for EXPO_TOKEN
-        if: steps.changes.outputs.app == 'true'
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::EXPO_TOKEN is not available to this run (fork and Dependabot PRs can't read it)."
-            exit 1
           fi
 
       - name: Setup Node
@@ -55,54 +53,92 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Setup EAS
-        if: steps.changes.outputs.app == 'true'
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-
       - name: Install dependencies
         if: steps.changes.outputs.app == 'true'
         run: npm ci
 
-      - name: Compute the e2e-test iOS fingerprint
+      - name: Load the e2e-test profile env
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          # Same env as the e2e-test profile in eas.json, so the app talks to
+          # Clerk dev, Convex dev and the RevenueCat Test Store.
+          node -e "const e=require('./eas.json').build['e2e-test'].env; for (const [k,v] of Object.entries(e)) console.log(k+'='+v)" >> "$GITHUB_ENV"
+          echo "SENTRY_DISABLE_AUTO_UPLOAD=true" >> "$GITHUB_ENV"
+
+      - name: Compute the iOS fingerprint
         if: steps.changes.outputs.app == 'true'
         id: fingerprint
         run: |
-          # Same env as the e2e-test build profile, so the hash matches the one
-          # EAS records on e2e-test builds.
-          eval "$(node -e "const e=require('./eas.json').build['e2e-test'].env; for (const [k,v] of Object.entries(e)) console.log('export '+k+'='+JSON.stringify(v))")"
           fp=$(npx expo-updates runtimeversion:resolve --platform ios | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).runtimeVersion))")
           echo "iOS fingerprint: $fp"
           echo "hash=$fp" >> "$GITHUB_OUTPUT"
 
-      - name: Start Maestro flows on EAS
+      - name: Restore the cached simulator app
         if: steps.changes.outputs.app == 'true'
-        env:
-          FINGERPRINT: ${{ steps.fingerprint.outputs.hash }}
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: e2e-build/Bambino.app
+          key: e2e-ios-app-${{ steps.fingerprint.outputs.hash }}
+
+      - name: Build the simulator app
+        if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
         run: |
           set -o pipefail
-          eas workflow:run .eas/workflows/e2e-ios.yml -F "fingerprint=$FINGERPRINT" --non-interactive --json | tee start.json
-          id=$(node -e "const r=require('./start.json'); console.log(r.id ?? r.workflowRunId ?? r.workflowRun?.id ?? '')")
-          [ -n "$id" ] || { echo "::error::Could not read the workflow run id"; exit 1; }
-          echo "EAS_RUN_ID=$id" >> "$GITHUB_ENV"
+          npx expo prebuild --platform ios --clean
+          workspace=$(ls -d ios/*.xcworkspace | head -1)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build | tail -n 200
+          mkdir -p e2e-build
+          rm -rf e2e-build/Bambino.app
+          cp -R "ios/build/Build/Products/Release-iphonesimulator/$scheme.app" e2e-build/Bambino.app
 
-      - name: Wait for Maestro flows
-        if: steps.changes.outputs.app == 'true'
+      - name: Save the simulator app to the cache
+        if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: e2e-build/Bambino.app
+          key: e2e-ios-app-${{ steps.fingerprint.outputs.hash }}
+
+      - name: Repack the cached app with this commit's JS
+        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit == 'true'
         run: |
-          code=0
-          eas workflow:status "$EAS_RUN_ID" --wait --non-interactive --json > status.json || code=$?
-          eas workflow:view "$EAS_RUN_ID" --non-interactive --json > run.json || cp status.json run.json
-          echo "EAS workflow exit code: $code (0 = success)"
-          exit $code
+          npx -y @expo/repack-app --platform ios --source-app e2e-build/Bambino.app --output e2e-build/Repacked.app
+          rm -rf e2e-build/Bambino.app
+          mv e2e-build/Repacked.app e2e-build/Bambino.app
 
-      - name: Show Maestro details
-        if: failure() && steps.changes.outputs.app == 'true'
-        run: node scripts/e2e-failure-report.mjs run.json
+      - name: Install Maestro
+        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      # A newer push cancels this job (concurrency above). Cancel the EAS run
-      # too, so a superseded commit doesn't keep building and testing.
-      - name: Cancel the EAS run
-        if: cancelled() && env.EAS_RUN_ID != ''
-        run: eas workflow:cancel "$EAS_RUN_ID" --non-interactive
+      - name: Boot a simulator and install the app
+        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        run: |
+          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
+          echo "Simulator: $udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" e2e-build/Bambino.app
+
+      - name: Run Maestro flows
+        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        run: |
+          for flow in .maestro/sign-up-and-swipe.yml .maestro/purchase.yml; do
+            echo "::group::$flow"
+            maestro test "$flow" --format junit --output "maestro-$(basename "$flow" .yml).xml"
+            echo "::endgroup::"
+          done
+
+      - name: Upload Maestro results
+        if: failure() && github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-results
+          path: |
+            maestro-*.xml
+            ~/.maestro/tests
+          if-no-files-found: ignore
