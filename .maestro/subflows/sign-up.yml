@@ -87,6 +87,7 @@ appId: xyz.bambinobaby.app
     text: 'Not Now'
     optional: true
 - repeat:
+    times: 10
     while:
       visible: 'Next|Not Now'
     commands:
