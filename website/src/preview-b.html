@@ -1,0 +1,95 @@
+<section class="hero b-hero">
+  <div class="wrap">
+    <h1>Find a name you <em>both love.</em></h1>
+    <p>Swipe through thousands of baby names, link up with your partner, and see the names you both love.</p>
+    {{APP_STORE_BADGE}}
+    <div class="hero-note">Free to download. In-app purchases available.</div>
+  </div>
+  <!-- B: the phone starts tilted back and stands up as you scroll -->
+  <div class="b-rise" aria-hidden="true">
+    <div class="phone">
+      <div class="pv-screen"><img src="/pv-swipe.webp" alt="" width="600" height="1300" fetchpriority="high"></div>
+      <div class="island"></div>
+    </div>
+  </div>
+</section>
+
+<section class="b-features section-alt" aria-labelledby="b-title">
+  <div class="wrap b-head">
+    <h2 id="b-title">How it works</h2>
+    <div class="b-arrows">
+      <button type="button" class="b-prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button type="button" class="b-next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+  </div>
+  <ul class="b-rail">
+    <li class="b-card">
+      <h3>Swipe through thousands of names</h3>
+      <p>Right to like, left to pass. Every name shows its origin, meaning and rank.</p>
+      <div class="b-shot"><div class="phone"><div class="pv-screen"><img src="/pv-you.webp" alt="" loading="lazy" width="600" height="1300"></div><div class="island"></div></div></div>
+    </li>
+    <li class="b-card">
+      <h3>Link up with your partner</h3>
+      <p>Share your code, then you each swipe on your own phone. Only the names you both like count.</p>
+      <div class="b-shot is-duo">
+        <div class="phone"><div class="pv-screen"><img src="/pv-you.webp" alt="" loading="lazy" width="600" height="1300"></div><div class="island"></div></div>
+        <div class="phone"><div class="pv-screen"><img src="/pv-partner.webp" alt="" loading="lazy" width="600" height="1300"></div><div class="island"></div></div>
+      </div>
+    </li>
+    <li class="b-card">
+      <h3>The names you both like become matches</h3>
+      <p>Build a shortlist together, then propose the one.</p>
+      <div class="b-shot"><div class="phone"><div class="pv-screen"><img src="/pv-match.webp" alt="" loading="lazy" width="600" height="1300"></div><div class="island"></div></div></div>
+    </li>
+    <li class="b-card">
+      <h3>Filter by style, origin or gender</h3>
+      <p>Trending, classic, celebrity, vintage and more. Only see the names that fit.</p>
+      <div class="b-shot"><div class="phone"><div class="pv-screen"><img src="/pv-filters.webp" alt="" loading="lazy" width="600" height="1300"></div><div class="island"></div></div></div>
+    </li>
+    <li class="b-card">
+      <h3>See how popular it really is</h3>
+      <p>Rank and trend for every name, from US Social Security records.</p>
+      <div class="b-shot"><div class="phone"><div class="pv-screen"><img src="/pv-popularity.webp" alt="" loading="lazy" width="600" height="1300"></div><div class="island"></div></div></div>
+    </li>
+  </ul>
+  <div class="b-dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span><span></span><span></span></div>
+</section>
+
+{{REST}}
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The phone stands up over the first stretch of scroll.
+  const rise = document.querySelector('.b-rise');
+  if (!reduce) {
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = rise.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.75)));
+      rise.style.setProperty('--p', p.toFixed(3));
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+  // The rail scrolls natively; arrows and dots just follow it.
+  const rail = document.querySelector('.b-rail');
+  const cards = [...rail.children];
+  const dots = [...document.querySelectorAll('.b-dots span')];
+  const prev = document.querySelector('.b-prev');
+  const next = document.querySelector('.b-next');
+  const step = () => cards[0].offsetWidth + parseFloat(getComputedStyle(rail).columnGap);
+  const behavior = reduce ? 'instant' : 'smooth';
+  prev.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior }));
+  next.addEventListener('click', () => rail.scrollBy({ left: step(), behavior }));
+  const sync = () => {
+    const i = Math.round(rail.scrollLeft / step());
+    dots.forEach((d, j) => d.classList.toggle('is-on', j === i));
+    prev.disabled = rail.scrollLeft < 4;
+    next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 4;
+  };
+  rail.addEventListener('scroll', sync, { passive: true });
+  sync();
+})();
+</script>

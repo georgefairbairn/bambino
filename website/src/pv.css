@@ -1,0 +1,733 @@
+/*
+ * Prototype styles for the app preview redesign (/preview/a|b|c/).
+ * Throwaway: the chosen direction gets folded into styles.css.
+ */
+
+/* Shared: a screen inside the existing .phone frame */
+.pv-screen {
+  position: relative;
+  height: var(--screen-h);
+  aspect-ratio: 886 / 1920;
+  border-radius: var(--screen-r);
+  box-shadow: 0 0 0 var(--bezel) #050506;
+  overflow: hidden;
+  background: var(--mint-wash);
+}
+
+.pv-screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pv-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--mint-deep);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Prototype switcher */
+.pv-switch {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(45, 27, 78, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(45, 27, 78, 0.25);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pv-switch a {
+  padding: 6px 13px;
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.pv-switch a[aria-current='page'] {
+  background: var(--mint);
+  color: #0b1612;
+}
+
+/* ------------------------------------------------------------------ */
+/* A: Sticky story. The phone stays put; the copy scrolls past it.     */
+/* ------------------------------------------------------------------ */
+
+.a-story {
+  padding: 24px 0 40px;
+}
+
+.a-grid {
+  display: grid;
+}
+
+.a-stage {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 16px;
+  isolation: isolate;
+}
+
+.a-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 40%;
+  left: 50%;
+  width: min(640px, 120%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--glow), transparent);
+}
+
+.a-device {
+  display: grid;
+  --duo-x: 0px;
+}
+
+.a-device .phone {
+  grid-area: 1 / 1;
+  justify-self: center;
+  --screen-h: min(560px, 54svh);
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.5s ease;
+}
+
+.a-device .phone-partner {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.a-story.is-duo .phone-you {
+  transform: translateX(calc(-36% - 4px)) scale(0.72);
+}
+
+.a-story.is-duo .phone-partner {
+  opacity: 1;
+  transform: translateX(calc(36% + 4px)) scale(0.72);
+}
+
+.a-device .pv-screen img {
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.5s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.a-device .pv-screen img.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.a-steps {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phone: the copy rides up over the bottom of the screen in a frosted card */
+.a-steps li {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 4px 9svh;
+}
+
+.a-card {
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px rgba(45, 27, 78, 0.1);
+  text-align: center;
+}
+
+.a-steps h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.a-steps p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.a-steps li:first-child {
+  min-height: 90svh;
+}
+
+/* iPad and desktop: copy on the left, phone on the right */
+@media (min-width: 768px) {
+  .a-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+
+  .a-stage {
+    grid-area: 1 / 2;
+    align-items: center;
+    padding-top: 0;
+  }
+
+  .a-steps {
+    grid-area: 1 / 1;
+  }
+
+  .a-steps li,
+  .a-steps li:first-child {
+    min-height: 78svh;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .a-steps li:first-child {
+    margin-top: 11svh;
+  }
+
+  .a-steps li:last-child {
+    margin-bottom: 11svh;
+  }
+
+  .a-card {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    text-align: left;
+    opacity: 0.28;
+    transform: translateY(8px);
+    transition:
+      opacity 0.5s ease,
+      transform 0.5s ease;
+  }
+
+  .a-steps li.is-on .a-card {
+    opacity: 1;
+    transform: none;
+  }
+
+  .a-steps h2 {
+    font-size: clamp(28px, 3.2vw, 40px);
+    max-width: 16ch;
+    margin-bottom: 12px;
+  }
+
+  .a-steps p {
+    font-size: 19px;
+    max-width: 30ch;
+  }
+
+  .a-device .phone {
+    --screen-h: min(600px, 70svh);
+  }
+
+  .a-story.is-duo .phone-you {
+    transform: translateX(calc(-50% - 8px)) scale(0.8);
+  }
+
+  .a-story.is-duo .phone-partner {
+    transform: translateX(calc(50% + 8px)) scale(0.8);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .a-device .phone {
+    --screen-h: min(520px, 58svh);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* B: The phone rises out of the hero, then the features are a rail    */
+/*    you swipe through, like the app itself.                         */
+/* ------------------------------------------------------------------ */
+
+.b-hero {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.b-rise {
+  --p: 0;
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+  perspective: 1400px;
+  height: calc(min(620px, 66svh) * 0.78);
+}
+
+.b-rise .phone {
+  --screen-h: min(620px, 66svh);
+  transform-origin: 50% 0;
+  transform: rotateX(calc((1 - var(--p)) * 28deg)) translateY(calc((1 - var(--p)) * 30px))
+    scale(calc(0.9 + var(--p) * 0.1));
+  will-change: transform;
+}
+
+.b-rise::after {
+  content: '';
+  position: absolute;
+}
+
+.b-features {
+  padding: 56px 0 72px;
+  overflow: hidden;
+}
+
+.b-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.b-head h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.1;
+}
+
+.b-arrows {
+  display: none;
+  gap: 10px;
+}
+
+.b-arrows button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--mint-soft);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.b-arrows button:hover {
+  background: var(--border-strong);
+}
+
+.b-arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.b-arrows svg {
+  width: 20px;
+  height: 20px;
+}
+
+.b-rail {
+  --pad: max(20px, calc((100vw - 1040px) / 2 + 20px));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(82vw, 340px);
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--pad);
+  padding: 4px var(--pad) 20px;
+  margin: 0;
+  list-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.b-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.b-card {
+  scroll-snap-align: start;
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  height: 540px;
+  padding: 26px 24px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.b-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1.15;
+}
+
+.b-card p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.b-shot {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  height: 300px;
+  overflow: hidden;
+}
+
+.b-shot .phone {
+  --screen-h: 470px;
+  align-self: flex-start;
+  box-shadow: 0 16px 40px rgba(45, 27, 78, 0.16);
+}
+
+.b-shot.is-duo .phone {
+  --screen-h: 380px;
+}
+
+.b-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.b-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+
+.b-dots span.is-on {
+  width: 22px;
+  background: var(--mint);
+}
+
+@media (min-width: 768px) {
+  .b-rail {
+    grid-auto-columns: 360px;
+    gap: 20px;
+  }
+
+  .b-arrows {
+    display: flex;
+  }
+
+  .b-dots {
+    display: none;
+  }
+
+  .b-card {
+    height: 580px;
+  }
+
+  .b-shot {
+    height: 340px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* C: Split hero and a bento grid. No pinning at all.                  */
+/* ------------------------------------------------------------------ */
+
+.c-hero {
+  padding: 24px 0 0;
+  overflow: hidden;
+}
+
+.c-hero .wrap {
+  display: grid;
+  gap: 28px;
+  text-align: center;
+}
+
+.c-hero h1 {
+  margin: 0 auto 16px;
+  max-width: 14ch;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.c-hero h1 em {
+  font-style: normal;
+  color: var(--mint);
+}
+
+.c-hero p {
+  margin: 0 auto 26px;
+  max-width: 34ch;
+  color: var(--ink-soft);
+  font-size: 20px;
+}
+
+.c-phones {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 400px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 75%, transparent);
+  mask-image: linear-gradient(#000 75%, transparent);
+}
+
+.c-phones .phone {
+  --screen-h: 520px;
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+.c-phones .phone-partner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-8%) rotate(8deg) scale(0.88);
+  transform-origin: 0 100%;
+  opacity: 0.95;
+  z-index: -1;
+}
+
+.c-phones .phone-you {
+  transform: translateX(-14%);
+}
+
+.c-hero .hero-note {
+  margin-top: 12px;
+}
+
+.c-bento {
+  padding: 48px 0 72px;
+}
+
+.c-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.c-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 26px 24px 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+}
+
+.c-tile.is-mint {
+  background: var(--mint-wash);
+}
+
+.c-tile h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.c-tile p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 36ch;
+}
+
+.c-shot {
+  margin-top: auto;
+  padding-top: 22px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  height: 290px;
+  overflow: hidden;
+}
+
+.c-shot .phone {
+  --screen-h: 460px;
+  align-self: flex-start;
+  box-shadow: 0 16px 40px rgba(45, 27, 78, 0.16);
+}
+
+.c-shot.is-duo .phone {
+  --screen-h: 340px;
+}
+
+/* Tiles fade up as they arrive */
+.c-reveal .c-tile {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.c-reveal .c-tile.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 768px) {
+  .c-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .c-tile.is-wide {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+    padding: 0 0 0 40px;
+    min-height: 460px;
+  }
+
+  .c-tile.is-wide .c-text {
+    flex: 1;
+  }
+
+  .c-tile.is-wide h3 {
+    font-size: 34px;
+  }
+
+  .c-tile.is-wide p {
+    font-size: 18px;
+  }
+
+  .c-tile.is-wide .c-shot {
+    flex: 1;
+    align-self: stretch;
+    height: auto;
+    margin: 0;
+    padding-top: 48px;
+  }
+
+  .c-tile.is-wide .c-shot .phone {
+    --screen-h: 560px;
+  }
+}
+
+/* Desktop: hero splits into copy and phones; the grid goes to three columns */
+@media (min-width: 1024px) {
+  .c-hero {
+    padding-top: 8px;
+  }
+
+  .c-hero .wrap {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+    text-align: left;
+    max-width: 1120px;
+  }
+
+  .c-hero h1,
+  .c-hero p {
+    margin-left: 0;
+  }
+
+  .c-phones {
+    height: 600px;
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow: visible;
+  }
+
+  .c-phones .phone {
+    --screen-h: min(560px, 66svh);
+    align-self: center;
+    margin: 0;
+  }
+
+  .c-phones .phone-partner {
+    top: 50%;
+    transform: translate(-6%, -50%) rotate(7deg) scale(0.86);
+    transform-origin: 50% 50%;
+  }
+
+  .c-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .c-tile.is-wide {
+    grid-column: span 2;
+  }
+
+  .c-tile.is-tall {
+    grid-row: span 1;
+  }
+}
+
+/* Reduced motion: no transitions, no scroll-linked transforms */
+@media (prefers-reduced-motion: reduce) {
+  .a-device .phone,
+  .a-device .pv-screen img,
+  .a-card,
+  .c-reveal .c-tile,
+  .b-dots span {
+    transition: none !important;
+  }
+
+  .b-rise .phone {
+    transform: none !important;
+  }
+
+  .c-reveal .c-tile {
+    opacity: 1;
+    transform: none;
+  }
+}
