@@ -84,7 +84,7 @@
 .s-phones .phone {
   grid-area: 1 / 1;
   justify-self: center;
-  --screen-h: min(560px, 56svh);
+  --screen-h: min(560px, 52svh);
   transform-origin: 50% 100%;
 }
 
@@ -189,7 +189,7 @@
 
 .s-tour.is-live .s-stage {
   justify-content: center;
-  padding: 0 20px 22svh;
+  padding: 0 20px 30svh;
 }
 
 .s-tour.is-live .s-bar {
@@ -206,7 +206,7 @@
   position: absolute;
   left: 20px;
   right: 20px;
-  bottom: 9svh;
+  bottom: 8svh;
   margin: 0;
   opacity: 0;
   will-change: transform, opacity;

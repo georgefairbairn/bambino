@@ -21,6 +21,19 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (t) => t * t * (3 - 2 * t);
 
+  // iPhone Safari won't load or draw a video's frames until it has played
+  // once, so play each one for an instant (muted inline play is allowed),
+  // and again on the first touch in case Low Power Mode blocked it.
+  const prime = (v) => {
+    if (v.dataset.primed) return;
+    const p = v.play();
+    if (p) p.then(() => { v.pause(); v.dataset.primed = '1'; }).catch(() => {});
+  };
+  [you, partner].forEach((v) => { v.muted = true; v.load(); prime(v); });
+  const primeAll = () => [you, partner].forEach(prime);
+  addEventListener('touchstart', primeAll, { passive: true, once: true });
+  addEventListener('scroll', primeAll, { passive: true, once: true });
+
   let cur = 0;
   let d = 0;
 
@@ -37,11 +50,11 @@
     const target = reduce ? end - 0.05 : start + (end - 0.05 - start) * smooth(clamp(local / 0.5));
     cur = reduce ? target : cur + (target - cur) * 0.16;
     if (Math.abs(target - cur) < 0.004) cur = target;
-    if (you.readyState >= 1 && !you.seeking && Math.abs(you.currentTime - cur) > 0.02) {
+    if (you.readyState >= 2 && !you.seeking && Math.abs(you.currentTime - cur) > 0.02) {
       you.currentTime = cur;
     }
     const pt = clamp(cur - offset, 0, (partner.duration || 6) - 0.05);
-    if (partner.readyState >= 1 && !partner.seeking && Math.abs(partner.currentTime - pt) > 0.02) {
+    if (partner.readyState >= 2 && !partner.seeking && Math.abs(partner.currentTime - pt) > 0.02) {
       partner.currentTime = pt;
     }
 
