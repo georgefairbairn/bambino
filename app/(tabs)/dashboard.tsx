@@ -404,6 +404,32 @@ export default function Dashboard() {
     setDetailModalVisible(true);
   };
 
+  // The list cards pass these straight to an Alert button, which drops the
+  // returned promise, so a failure has to be caught here (BAMBINO-7).
+  const handleCardRemove = async (selectionId: Id<'selections'>) => {
+    try {
+      await removeFromLiked({ selectionId });
+    } catch (error) {
+      alertSelectionMutationError(error, "Couldn't remove this name. Try again.");
+    }
+  };
+
+  const handleCardRestore = async (selectionId: Id<'selections'>) => {
+    try {
+      await restoreToQueue({ selectionId });
+    } catch (error) {
+      alertSelectionMutationError(error, "Couldn't restore this name. Try again.");
+    }
+  };
+
+  const handleCardHide = async (selectionId: Id<'selections'>) => {
+    try {
+      await hidePermanently({ selectionId });
+    } catch (error) {
+      alertSelectionMutationError(error, "Couldn't hide this name. Try again.");
+    }
+  };
+
   const handleModalRemove = async () => {
     if (!selectedItem?.selectionId) return;
     setDetailModalVisible(false);
@@ -785,7 +811,7 @@ export default function Dashboard() {
             <LikedNameCard
               name={item.name}
               likedAt={item.likedAt}
-              onRemove={() => removeFromLiked({ selectionId: item.selectionId })}
+              onRemove={() => handleCardRemove(item.selectionId)}
               onPress={() => handleCardPress(item.name, item.selectionId)}
               selectMode={selectMode}
               selected={selectedIds.has(item.selectionId)}
@@ -827,8 +853,8 @@ export default function Dashboard() {
           <RejectedNameCard
             name={item.name}
             rejectedAt={item.rejectedAt}
-            onRestore={() => restoreToQueue({ selectionId: item.selectionId })}
-            onHide={() => hidePermanently({ selectionId: item.selectionId })}
+            onRestore={() => handleCardRestore(item.selectionId)}
+            onHide={() => handleCardHide(item.selectionId)}
             onPress={() => handleCardPress(item.name, item.selectionId)}
             selectMode={selectMode}
             selected={selectedIds.has(item.selectionId)}

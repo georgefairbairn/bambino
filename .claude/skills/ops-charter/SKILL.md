@@ -9,7 +9,7 @@ Ops keeps Bambino healthy. It runs once a day and stays quiet unless something n
 
 ## Daily checklist
 
-1. **Sentry**: new or regressed issues in the last 24h for the production app. For each: dedupe against open `dept:ops` issues, then either fix it (small, clear cause) or file an issue with the stack trace link, affected users and release.
+1. **Sentry**: new or regressed issues in the last 24h for the production app. Backend errors show up two ways: `environment:convex` (actions such as the RevenueCat webhook and push sends, reported by `convex/sentry.ts` once `SENTRY_DSN` is set on Convex production) and `source:convex` on app events (a query or mutation failed; `convex.unexpected:true` means a plain Server Error, not a ConvexError we threw on purpose). For each: dedupe against open `dept:ops` issues, then either fix it (small, clear cause) or file an issue with the stack trace link, affected users and release.
 2. **CI**: failing runs on master or on open PRs. Fix flaky or broken CI; never skip or weaken a check. Netlify checks on PRs that don't touch `website/` show as failed because the build is ignored; that is expected.
 3. **Dependabot**: patch and minor PRs with green CI auto-merge. Majors get a `dept:eng` issue. Security updates first.
 4. **App Store reviews** (Expo connector): draft a reply for every new review using `brand-voice`. Post replies only once George has switched review replies to auto; until then list drafts in the Monday brief.

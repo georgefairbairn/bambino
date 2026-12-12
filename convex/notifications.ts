@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import { internalAction, internalQuery } from './_generated/server';
 import { internal } from './_generated/api';
 import { Id } from './_generated/dataModel';
+import { reportError } from './sentry';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
@@ -65,11 +66,17 @@ export const sendPushNotification = internalAction({
       });
 
       if (!response.ok) {
+        await reportError(
+          new Error(`Expo push send failed: HTTP ${response.status}`),
+          'notifications:sendPushNotification',
+          { status: response.status },
+        );
         return { sent: false, reason: `http_${response.status}` };
       }
 
       return { sent: true };
     } catch (error) {
+      await reportError(error, 'notifications:sendPushNotification');
       const message = error instanceof Error ? error.message : 'unknown_error';
       return { sent: false, reason: message };
     }

@@ -30,6 +30,7 @@ import { LoadingScreen } from '@/components/ui/loading-screen';
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { IS_E2E_BUILD } from '@/lib/e2e';
 import { initAnalytics } from '@/lib/analytics';
+import { convexErrorTags } from '@/lib/convex-errors';
 
 // Sentry release uniquely identifies a single build, not the marketing
 // version. EAS auto-increments ios.buildNumber on every production build,
@@ -48,6 +49,18 @@ Sentry.init({
   // own environment or their test-only errors land on the live release (#439).
   environment: __DEV__ ? 'development' : IS_E2E_BUILD ? 'e2e' : 'production',
   tracesSampleRate: 0.2,
+  // Tag errors thrown by Convex functions so backend failures are searchable
+  // with source:convex (#411).
+  beforeSend(event) {
+    for (const exception of event.exception?.values ?? []) {
+      const tags = convexErrorTags(exception.value);
+      if (tags) {
+        event.tags = { ...event.tags, ...tags };
+        break;
+      }
+    }
+    return event;
+  },
 });
 // OTA updates keep the build's release name, so tag which update is running.
 // The release watchdog (#372) uses these to tell a bad update from a bad build.
