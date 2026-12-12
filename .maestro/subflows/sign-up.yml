@@ -69,3 +69,30 @@ appId: xyz.bambinobaby.app
     timeout: 10000
 - takeScreenshot: onboarding-premium-offer
 - tapOn: 'Continue With Free'
+# The late "Save Password?" alert (invisible to Maestro, empty hierarchy) can
+# land on top of the swipe screen or swallow the tap above. Clear it blind
+# and re-tap Continue With Free until the swipe screen shows.
+- extendedWaitUntil:
+    visible: 'Liked names'
+    timeout: 10000
+    optional: true
+- repeat:
+    times: 4
+    while:
+      notVisible: 'Liked names'
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Liked names|Continue With Free'
+          commands:
+            - tapOn:
+                point: '32%,63%'
+      - runFlow:
+          when:
+            visible: 'Continue With Free'
+          commands:
+            - tapOn: 'Continue With Free'
+      - extendedWaitUntil:
+          visible: 'Liked names'
+          timeout: 8000
+          optional: true
