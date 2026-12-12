@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download lists
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           mkdir -p data/uk-raw/ons data/uk-raw/nrs
           get() { curl -sSfL --retry 3 --max-time 180 -o "$2" "$1" && echo "$(wc -c <"$2") bytes  $2" || echo "FAILED $1"; }
           links() { curl -sSfL --max-time 60 "$1" | grep -oE 'href="[^"]+\.(xlsx|xls|csv|zip)[^"]*"' | sed 's/^href="//; s/"$//' | sort -u; }
@@ -26,18 +26,20 @@ jobs:
             page="https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesenglandandwalesbabynamesstatistics$sex"
             echo "--- ONS $sex ---"
             links "$page" | tee /tmp/ons-$sex.txt | head -20
-            u=$(head -1 /tmp/ons-$sex.txt)
-            [ -n "$u" ] && { case "$u" in http*) ;; *) u="https://www.ons.gov.uk$u";; esac; get "$u" "data/uk-raw/ons/$sex.xlsx"; }
+            # Each year has its own file; the newest one carries every year since 1996.
+            u=$(awk -F/ '{for(i=1;i<=NF;i++) if($i ~ /^[0-9]{4}$/) print $i"\t"$0}' /tmp/ons-$sex.txt | sort -n | tail -1 | cut -f2)
+            echo "newest: $u"
+            [ -n "$u" ] && { case "$u" in http*) ;; *) u="https://www.ons.gov.uk$u";; esac; get "$u" "data/uk-raw/ons/$sex.${u##*.}"; }
           done
 
           for page in \
-            https://www.nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/babies-first-names/full-lists-of-babies-first-names-2020-to-2029 \
-            https://www.nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/full-lists-of-babies-first-names-archive; do
+            https://nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/babies-first-names/full-lists-of-babies-first-names-2020-to-2029 \
+            https://nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/full-lists-of-babies-first-names-archive; do
             echo "--- NRS $page ---"
-            links "$page" | tee -a /tmp/nrs.txt | head -60
+            links "$page" | tee -a /tmp/nrs.txt | head -60 || echo "page failed"
           done
           grep -iE '\.(csv|xlsx)' /tmp/nrs.txt | sort -u | while read -r u; do
-            case "$u" in http*) ;; *) u="https://www.nrscotland.gov.uk$u";; esac
+            case "$u" in http*) ;; *) u="https://nrscotland.gov.uk$u";; esac
             get "$u" "data/uk-raw/nrs/$(basename "${u%%\?*}")"
           done
           du -sh data/uk-raw/*; ls data/uk-raw/*
