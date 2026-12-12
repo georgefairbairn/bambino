@@ -243,6 +243,7 @@ const styles = StyleSheet.create({
     color: '#2D1B4E',
     minHeight: 100,
     marginBottom: 12,
+    letterSpacing: 0, // see styled-input.tsx: recycled iOS inputs keep stale spacing
   },
   successContainer: {
     paddingVertical: 24,
