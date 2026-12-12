@@ -66,7 +66,9 @@ async function sentry(path, params) {
 /** New Sentry issues matching `query`, first seen in the window, with their user counts. */
 async function newIssues(query) {
   const issues = await sentry(`/projects/${SENTRY_ORG}/${SENTRY_PROJECT}/issues/`, [
-    ['query', `${query} firstSeen:-${WINDOW_HOURS}h`],
+    // Only production: E2E simulator builds share the release name (#439).
+    ['query', `${query} environment:production firstSeen:-${WINDOW_HOURS}h`],
+    ['environment', 'production'],
     ['statsPeriod', '14d'],
     ['limit', '25'],
   ]);
@@ -241,6 +243,7 @@ async function checkStore() {
     ['field', 'crash_free_rate(session)'],
     ['field', 'count_unique(user)'],
     ['query', `release:${name}`],
+    ['environment', 'production'],
     ['statsPeriod', `${WINDOW_HOURS}h`],
     ['interval', '1d'],
   ]);

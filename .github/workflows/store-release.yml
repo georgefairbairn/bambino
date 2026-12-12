@@ -67,6 +67,8 @@ jobs:
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -83,6 +85,10 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - run: npm ci
+
+      - name: Note the commit being built
+        id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Build production
         run: eas build --platform ios --profile production --non-interactive --wait
@@ -135,3 +141,29 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
         run: node scripts/asc-release.mjs submit "${{ needs.preflight.outputs.version }}" "${{ needs.preflight.outputs.file }}"
+
+  # Tag, GitHub Release and closed milestone for what this version ships
+  # (scripts/version-record.mjs). Re-run this job alone if it fails.
+  record:
+    name: Record version
+    needs: [preflight, build, submit]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: version-record
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - name: Tag, release and milestone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/version-record.mjs "v${{ needs.preflight.outputs.version }}" --kind=store \
+            --sha="${{ needs.build.outputs.sha }}" --notes="${{ needs.preflight.outputs.file }}" \
+            --extra="7-day phased release once Apple approves it."

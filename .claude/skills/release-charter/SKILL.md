@@ -37,6 +37,10 @@ PR bumps `version` in `app.config.ts` (semver: patch for fixes, minor for featur
 
 The release documentation is `docs/app-review-notes.md`, and it must match the app. Before a store release, read it against what shipped since the last one: pricing, the paywall, the demo account's state, sign-in, deletion, UGC and privacy. Fix it in the same release PR. If Apple rejects the build, read the rejection in App Store Connect, fix the cause or the notes, and ship a new patch version.
 
+## Version record
+
+Both workflows end with a "Record version" job (`scripts/version-record.mjs`): a tag (`v1.3.2`, or `v1.3.2-ota.1` for OTA updates), a GitHub Release listing the app PRs that shipped, and a closed milestone holding those PRs and the issues they close. If the job fails, re-run that job alone (never the whole workflow, which would ship again). To plan a version, put issues in an open milestone named after it.
+
 ## Watchdog (72h after each release)
 
 The "Release watchdog" workflow (`scripts/release-watchdog.mjs`) runs every 3 hours:

@@ -3,6 +3,7 @@ import { paginationOptsValidator } from 'convex/server';
 import { mutation, query, QueryCtx, MutationCtx } from './_generated/server';
 import { Doc, Id } from './_generated/dataModel';
 import { convexError } from './errors';
+import { getEffectivePremiumStatusHelper } from './premium';
 
 // Cap on selectionIds accepted by the bulk mutations (#203). The dashboard's
 // "select all" only ever covers the loaded list, so 200 is generous while
@@ -270,13 +271,60 @@ async function checkForMatchAndCreate(
   };
 }
 
+/**
+ * New swipes a free user gets per local day (#394). Only Premium (own or the
+ * partner's) lifts the limit; linking a partner grants a one-off bonus instead.
+ */
+export const FREE_DAILY_SWIPE_ALLOWANCE = 100;
+
+/** One-off extra swipes each partner gets the first time they link. */
+export const LINK_BONUS_SWIPES = 100;
+
+const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Swipes already used today; a stored count for another day doesn't carry over. */
+function swipesUsedOn(user: Doc<'users'>, dayKey: string): number {
+  return user.swipeAllowanceDay === dayKey ? (user.swipeAllowanceUsed ?? 0) : 0;
+}
+
+async function isSwipeLimited(ctx: QueryCtx, user: Doc<'users'>): Promise<boolean> {
+  const premium = await getEffectivePremiumStatusHelper(ctx, user._id);
+  return !premium.isPremium;
+}
+
+export const getSwipeAllowance = query({
+  args: { dayKey: v.string() },
+  handler: async (ctx, args) => {
+    if (!DAY_KEY_PATTERN.test(args.dayKey)) return null;
+    const user = await getCurrentUserOrNull(ctx);
+    if (!user) return null;
+    const limited = await isSwipeLimited(ctx, user);
+    const used = swipesUsedOn(user, args.dayKey);
+    const bonus = user.swipeBonusRemaining ?? 0;
+    return {
+      limited,
+      allowance: FREE_DAILY_SWIPE_ALLOWANCE,
+      used,
+      bonus,
+      remaining: limited ? Math.max(0, FREE_DAILY_SWIPE_ALLOWANCE - used) + bonus : null,
+    };
+  },
+});
+
 export const recordSelection = mutation({
   args: {
     nameId: v.id('names'),
     selectionType: v.union(v.literal('like'), v.literal('reject'), v.literal('skip')),
+    // The client's local calendar day (YYYY-MM-DD). Sending it opts the
+    // client in to the daily swipe allowance (#394); builds that predate it
+    // don't send it and stay unlimited, since they can't show the limit sheet.
+    dayKey: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     let user = await getCurrentUserOrThrow(ctx);
+    if (args.dayKey !== undefined && !DAY_KEY_PATTERN.test(args.dayKey)) {
+      throw convexError('INVALID_DAY_KEY', 'dayKey must be YYYY-MM-DD');
+    }
     // Backfill running counters BEFORE any mutation runs — otherwise the
     // backfill's post-mutation collect would double-count this write (#183).
     user = await ensureCountersBackfilled(ctx, user);
@@ -368,6 +416,26 @@ export const recordSelection = mutation({
       return { selectionId: existingSelection._id, match: null };
     }
 
+    // Daily allowance (#394): only a genuinely new swipe consumes one, so
+    // re-swiping an existing selection above is never blocked. The daily
+    // allowance is spent first, then any link bonus.
+    const dayKey = args.dayKey;
+    const swipesUsedToday = dayKey ? swipesUsedOn(user, dayKey) : 0;
+    let spendBonus = false;
+    if (dayKey && swipesUsedToday >= FREE_DAILY_SWIPE_ALLOWANCE) {
+      if (await isSwipeLimited(ctx, user)) {
+        if ((user.swipeBonusRemaining ?? 0) > 0) {
+          spendBonus = true;
+        } else {
+          throw convexError(
+            'DAILY_SWIPE_LIMIT',
+            `You've used today's ${FREE_DAILY_SWIPE_ALLOWANCE} free swipes.`,
+            { allowance: FREE_DAILY_SWIPE_ALLOWANCE },
+          );
+        }
+      }
+    }
+
     const nameDoc = await ctx.db.get(args.nameId);
     const selectionId = await ctx.db.insert('selections', {
       userId: user._id,
@@ -403,7 +471,13 @@ export const recordSelection = mutation({
     }
 
     // A genuinely new swipe — advance the monotonic lifetime counter (#165).
-    await ctx.db.patch(user._id, { lifetimeSwipeCount: lifetimeSwipeCount + 1 });
+    await ctx.db.patch(user._id, {
+      lifetimeSwipeCount: lifetimeSwipeCount + 1,
+      ...(dayKey && !spendBonus
+        ? { swipeAllowanceDay: dayKey, swipeAllowanceUsed: swipesUsedToday + 1 }
+        : {}),
+      ...(spendBonus ? { swipeBonusRemaining: (user.swipeBonusRemaining ?? 0) - 1 } : {}),
+    });
 
     // Counter sync (#183): new selection of countable type → increment
     const newCounterType = counterTypeFor(args.selectionType);

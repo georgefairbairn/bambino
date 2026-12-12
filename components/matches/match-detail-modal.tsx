@@ -403,6 +403,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
     elevation: 2,
+    letterSpacing: 0, // see styled-input.tsx: recycled iOS inputs keep stale spacing
   },
   rankContainer: {
     flexDirection: 'row',
@@ -418,6 +419,7 @@ const styles = StyleSheet.create({
     color: '#2D1B4E',
     width: 60,
     textAlign: 'center',
+    letterSpacing: 0, // see styled-input.tsx: recycled iOS inputs keep stale spacing
   },
   rankHint: {
     flex: 1,

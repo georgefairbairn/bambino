@@ -14,6 +14,8 @@ Ops keeps Bambino healthy. It runs once a day and stays quiet unless something n
 3. **Dependabot**: patch and minor PRs with green CI auto-merge. Majors get a `dept:eng` issue. Security updates first.
 4. **App Store reviews** (Expo connector): draft a reply for every new review using `brand-voice`. Post replies only once George has switched review replies to auto; until then list drafts in the Monday brief.
 5. **Uptime**: bambinobaby.xyz returns 200, latest Netlify deploy succeeded, Convex production functions are not erroring.
+6. **Expo spend**: list the last 7 days of EAS builds and workflow runs (Expo connector `build_list`, `workflow_list`). The E2E gate runs on GitHub's free macOS runners, so EAS should only see store builds from the release train. Flag anything else to George (with what triggered it) and fix the cause.
+7. **Name data** (1 May to 30 June only): SSA publishes the previous year's baby names around Mother's Day. Use WebSearch to check whether that year is out. If it is and `LATEST_SSA_YEAR` in `convex/nameData.ts` is behind, ask George once in the Ops thread to download https://www.ssa.gov/oact/babynames/names.zip and attach it (ssa.gov blocks automated downloads, so don't try to fetch it). With the zip: unzip it into a fresh directory, run `npx tsx scripts/ssa-refresh.ts --raw=<dir> --summary=summary.md`, add any top-1000 names the summary lists as missing (write their entries in `data/ssa/names-added.json` in the plain meaning style of existing names, then run `npx tsx scripts/ssa-add-names.ts --raw=<dir>`), open a `dept:eng` PR with the result and the summary, check the dev import in Convex staging, and merge per the tiers in CLAUDE.md. Merging imports the year into production.
 
 ## Fix or file
 

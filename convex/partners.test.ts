@@ -37,7 +37,7 @@ describe('linkPartner', () => {
     const result = await asJoiner.mutation(api.partners.linkPartner, { code: 'abcd 2345' });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
-    expect(result).toEqual({ success: true });
+    expect(result).toEqual({ success: true, bonusSwipes: 100 });
     const joiner = await getUser(t, joinerId);
     const owner = await getUser(t, ownerId);
     expect(joiner?.partnerId).toBe(ownerId);

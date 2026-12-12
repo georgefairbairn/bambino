@@ -4,6 +4,7 @@ import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { sanitizeImageUrl } from './validation';
 import { convexError } from './errors';
+import { LINK_BONUS_SWIPES } from './selections';
 
 // 31-char alphabet with confusables (I/O/0/1) removed for readability when
 // users dictate codes verbally. 31^8 ≈ 8.5e11 keyspace.
@@ -276,15 +277,32 @@ export const linkPartner = mutation({
     // worked has been seen by the calling user, so rotate it for safety.
     const newTargetCode = await generateUniqueShareCode(ctx);
 
+    // One-off link bonus (#394): each account gets it the first time it
+    // links, so unlinking and relinking can't farm swipes.
+    const userGetsBonus = user.linkBonusGranted !== true;
+    const targetGetsBonus = targetUser.linkBonusGranted !== true;
+
     await ctx.db.patch(user._id, {
       partnerId: targetUser._id,
       updatedAt: now,
+      ...(userGetsBonus
+        ? {
+            linkBonusGranted: true,
+            swipeBonusRemaining: (user.swipeBonusRemaining ?? 0) + LINK_BONUS_SWIPES,
+          }
+        : {}),
     });
 
     await ctx.db.patch(targetUser._id, {
       partnerId: user._id,
       shareCode: newTargetCode,
       updatedAt: now,
+      ...(targetGetsBonus
+        ? {
+            linkBonusGranted: true,
+            swipeBonusRemaining: (targetUser.swipeBonusRemaining ?? 0) + LINK_BONUS_SWIPES,
+          }
+        : {}),
     });
 
     if (targetIsPremium && user.premiumRevokedAt) {
@@ -352,7 +370,7 @@ export const linkPartner = mutation({
     // Successful link — reset the attacker counter for this user.
     await resetRateLimit(ctx, user._id);
 
-    return { success: true };
+    return { success: true, bonusSwipes: userGetsBonus ? LINK_BONUS_SWIPES : 0 };
   },
 });
 

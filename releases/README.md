@@ -13,3 +13,21 @@ these PRs (see the `release-charter` skill).
   already say version x.y.z. Merging it runs the "Store release" workflow:
   docs preflight, demo account reset, production build, then submit for review
   with a 7-day phased release.
+
+## What shipped in which version
+
+Every release is recorded on GitHub by `scripts/version-record.mjs`, which
+runs at the end of the "Store release" and "OTA update" workflows:
+
+- **Tags and GitHub Releases**: `v1.3.2` for an App Store version,
+  `v1.3.2-ota.1`, `-ota.2`, ... for OTA updates to that version. Each release
+  lists the app PRs that shipped (and the issues they close), with the
+  backend, website and tooling PRs from the same period folded underneath,
+  since those ship as soon as they merge.
+- **Milestones**: one closed milestone per release, holding its app PRs and
+  their issues, so an issue shows which version it shipped in. To plan a
+  version, put issues in an open milestone with the same name (for example
+  `1.4.0`); the release closes it.
+
+Versions from before this existed are listed in `backfill.tsv` and recorded
+by the "Version backfill" workflow.
