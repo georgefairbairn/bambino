@@ -186,6 +186,13 @@ jobs:
               echo "::endgroup::"
               echo "::error::$flow failed. Screen at the point of failure:"
               maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true
+              # The app's own warnings and errors from the simulator (RevenueCat,
+              # Clerk, React Native), since a Release build has no JS console.
+              echo "::group::App log, last 10 minutes (warnings and errors)"
+              xcrun simctl spawn booted log show --last 10m --style compact \
+                --predicate 'process == "Bambino" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "revenuecat" OR eventMessage CONTAINS[c] "offering")' \
+                2>/dev/null | tail -150 || true
+              echo "::endgroup::"
               exit 1
             fi
             echo "::endgroup::"
