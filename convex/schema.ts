@@ -53,6 +53,11 @@ export default defineSchema({
     // Category filter (#293). Same semantics as originFilter: undefined/empty = all-on
     // (no filter), a subset = name must match >=1 selected category.
     categoryFilter: v.optional(v.array(v.string())),
+    // #422: an empty originFilter/categoryFilter means "all", so "none selected"
+    // needs its own flag. true = the user turned every origin (or category) off,
+    // and the swipe queue is empty until they pick one.
+    originNone: v.optional(v.boolean()),
+    categoryNone: v.optional(v.boolean()),
     pushToken: v.optional(v.string()),
     pushTokenPlatform: v.optional(v.union(v.literal('ios'), v.literal('android'))),
     // Absent = enabled; only an explicit false opts out of push (#229).

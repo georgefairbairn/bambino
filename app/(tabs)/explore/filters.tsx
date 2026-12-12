@@ -47,8 +47,11 @@ export default function Filters() {
     if (loaded.current || !user) return;
     loaded.current = true;
     setGenderFilter((user.genderFilter as GenderFilter) ?? 'both');
-    setOriginFilter(user.originFilter?.length ? user.originFilter : null);
-    setCategoryFilter(user.categoryFilter?.length ? user.categoryFilter : null);
+    // Empty arrays mean "all"; the *None flags mark "nothing selected" (#422).
+    setOriginFilter(user.originNone ? [] : user.originFilter?.length ? user.originFilter : null);
+    setCategoryFilter(
+      user.categoryNone ? [] : user.categoryFilter?.length ? user.categoryFilter : null,
+    );
   }, [user]);
 
   // Refs track latest state so saveFilters can read current values
@@ -67,6 +70,8 @@ export default function Filters() {
           genderFilter: gender,
           originFilter: origin ?? [],
           categoryFilter: category ?? [],
+          originNone: origin !== null && origin.length === 0,
+          categoryNone: category !== null && category.length === 0,
         });
         trackEvent(Events.FILTERS_CHANGED, {
           gender_filter: gender,

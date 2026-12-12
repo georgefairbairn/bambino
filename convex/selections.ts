@@ -516,6 +516,10 @@ export const getSwipeQueue = query({
 
     const limit = args.limit ?? 50;
 
+    // #422: every origin or every category switched off means no name can
+    // match, so show the empty deck instead of falling back to "all".
+    if (user.originNone || user.categoryNone) return [];
+
     // (#160) Per-candidate indexed lookup instead of collecting every prior
     // selection. Read set is bounded by queue size (~50) regardless of how
     // many names the user has swiped, so the subscription doesn't bloat

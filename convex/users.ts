@@ -171,6 +171,10 @@ export const updateFilters = mutation({
     genderFilter: v.optional(v.union(v.literal('boy'), v.literal('girl'), v.literal('both'))),
     originFilter: v.optional(v.array(v.string())),
     categoryFilter: v.optional(v.array(v.string())),
+    // #422: true when nothing is selected (the arrays above are then empty,
+    // which on their own mean "all"). Older app builds never send these.
+    originNone: v.optional(v.boolean()),
+    categoryNone: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const user = await getCurrentUserOrThrow(ctx);
@@ -179,14 +183,24 @@ export const updateFilters = mutation({
       genderFilter?: 'boy' | 'girl' | 'both';
       originFilter?: string[];
       categoryFilter?: string[];
+      originNone?: boolean;
+      categoryNone?: boolean;
       updatedAt: number;
     } = {
       updatedAt: Date.now(),
     };
 
     if (args.genderFilter !== undefined) updates.genderFilter = args.genderFilter;
-    if (args.originFilter !== undefined) updates.originFilter = args.originFilter;
-    if (args.categoryFilter !== undefined) updates.categoryFilter = args.categoryFilter;
+    // Writing a filter always rewrites its "none" flag, so an older build that
+    // saves [] for "all" clears a stale flag rather than leaving the deck empty.
+    if (args.originFilter !== undefined) {
+      updates.originFilter = args.originFilter;
+      updates.originNone = args.originFilter.length === 0 && args.originNone === true;
+    }
+    if (args.categoryFilter !== undefined) {
+      updates.categoryFilter = args.categoryFilter;
+      updates.categoryNone = args.categoryFilter.length === 0 && args.categoryNone === true;
+    }
 
     await ctx.db.patch(user._id, updates);
 

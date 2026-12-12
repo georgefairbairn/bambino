@@ -608,6 +608,8 @@ export const resetAppReviewDemo = internalMutation({
         genderFilter: undefined,
         originFilter: undefined,
         categoryFilter: undefined,
+        originNone: undefined,
+        categoryNone: undefined,
         hasOpenedFilters: undefined,
         filterNudgeShown: undefined,
         inviteNudgeShown: undefined,
