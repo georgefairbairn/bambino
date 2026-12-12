@@ -1,0 +1,285 @@
+#!/usr/bin/env node
+/**
+ * App Store release steps for .github/workflows/store-release.yml.
+ *
+ *   node scripts/asc-release.mjs preflight <version> <release-file>
+ *   node scripts/asc-release.mjs submit <version> <release-file>
+ *
+ * preflight: checks the release documentation before anything is built. The
+ *   release file (releases/store/<version>.md) needs a "What's new" list in
+ *   brand voice. App Review notes come from docs/app-review-notes.md, which
+ *   must keep its placeholders. The live version's review details must have
+ *   a demo account and a contact. The new version string has to match
+ *   app.config.ts and be greater than the live one.
+ * submit: once the build has finished processing, creates the App Store
+ *   version, attaches the build, and sets "What's New" for every locale. It
+ *   copies the review details with fresh notes, turns on the 7-day phased
+ *   release, and submits for review (released automatically after approval).
+ *
+ * Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_PRIVATE_KEY_B64 (App Manager role).
+ * Never print review details: they hold the demo account's password.
+ */
+import { Buffer } from 'node:buffer';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+
+const APP_ID = '6773164657';
+const BUILD_WAIT_MINUTES = 90;
+const env = process.env;
+
+function token() {
+  const key = Buffer.from(env.ASC_PRIVATE_KEY_B64, 'base64').toString('utf8');
+  const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const head = enc({ alg: 'ES256', kid: env.ASC_KEY_ID, typ: 'JWT' });
+  const body = enc({ iss: env.ASC_ISSUER_ID, iat: now, exp: now + 600, aud: 'appstoreconnect-v1' });
+  const sig = crypto
+    .sign('sha256', Buffer.from(`${head}.${body}`), { key, dsaEncoding: 'ieee-p1363' })
+    .toString('base64url');
+  return `${head}.${body}.${sig}`;
+}
+
+async function asc(path, { method = 'GET', data } = {}) {
+  const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
+    body: data ? JSON.stringify({ data }) : undefined,
+  });
+  if (!res.ok) {
+    // Error bodies describe the request, not the review details, so they're safe to print.
+    throw new Error(`${method} ${path.split('?')[0]} failed: ${res.status} ${await res.text()}`);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+const rel = (type, id) => ({ data: { type, id } });
+
+function compareVersions(a, b) {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) - (pb[i] ?? 0);
+  return 0;
+}
+
+/** "What's new" bullet list from the release file (the lines under its "## What's new" heading). */
+function whatsNew(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const match = text.match(/^## What's new\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m);
+  return match ? match[1].trim() : '';
+}
+
+async function liveVersion() {
+  const res = await asc(
+    `/v1/apps/${APP_ID}/appStoreVersions?filter[platform]=IOS&filter[appStoreState]=READY_FOR_SALE&limit=1`,
+  );
+  return res.data[0];
+}
+
+async function preflight(version, file) {
+  const problems = [];
+  const configVersion = fs.readFileSync('app.config.ts', 'utf8').match(/version: '([\d.]+)'/)?.[1];
+  if (configVersion !== version) {
+    problems.push(`app.config.ts version is ${configVersion}, release file is for ${version}.`);
+  }
+
+  const notes = whatsNew(file);
+  if (!notes) problems.push(`${file} has no "## What's new" section.`);
+  if (notes.length > 4000)
+    problems.push(`"What's new" is ${notes.length} characters (limit 4000).`);
+  if (/—/.test(notes)) problems.push(`"What's new" uses an em-dash (brand voice says no).`);
+
+  const reviewNotes = fs.readFileSync('docs/app-review-notes.md', 'utf8');
+  if (!reviewNotes.includes('{{WHATS_NEW}}')) {
+    problems.push('docs/app-review-notes.md lost its {{WHATS_NEW}} placeholder.');
+  }
+
+  const live = await liveVersion();
+  const liveString = live?.attributes.versionString ?? '0.0.0';
+  if (compareVersions(version, liveString) <= 0) {
+    problems.push(`Version ${version} is not greater than the live ${liveString}.`);
+  }
+  if (live) {
+    const detail = (await asc(`/v1/appStoreVersions/${live.id}/appStoreReviewDetail`)).data
+      .attributes;
+    if (!detail.demoAccountRequired || !detail.demoAccountName || !detail.demoAccountPassword) {
+      problems.push(`The live version's review details have no demo account.`);
+    }
+    if (!detail.contactEmail || !detail.contactPhone) {
+      problems.push(`The live version's review details have no contact email or phone.`);
+    }
+  }
+
+  const pending = await asc(
+    `/v1/apps/${APP_ID}/appStoreVersions?filter[platform]=IOS&filter[appStoreState]=PREPARE_FOR_SUBMISSION,WAITING_FOR_REVIEW,IN_REVIEW,PENDING_DEVELOPER_RELEASE&limit=5`,
+  );
+  for (const v of pending.data) {
+    if (v.attributes.versionString !== version) {
+      problems.push(
+        `Version ${v.attributes.versionString} is already ${v.attributes.appStoreState}.`,
+      );
+    }
+  }
+
+  if (problems.length) {
+    problems.forEach((p) => console.log(`::error::${p}`));
+    process.exit(1);
+  }
+  console.log(`Preflight passed for ${version} (live: ${liveString}).`);
+}
+
+async function waitForBuild(version) {
+  const deadline = Date.now() + BUILD_WAIT_MINUTES * 60_000;
+  for (;;) {
+    const res = await asc(
+      `/v1/builds?filter[app]=${APP_ID}&filter[preReleaseVersion.version]=${version}&sort=-uploadedDate&limit=1`,
+    );
+    const build = res.data[0];
+    const state = build?.attributes.processingState;
+    console.log(
+      `Build for ${version}: ${build ? `${build.attributes.version} ${state}` : 'not uploaded yet'}`,
+    );
+    if (state === 'VALID') return build;
+    if (state === 'FAILED' || state === 'INVALID') throw new Error(`Build processing ${state}.`);
+    if (Date.now() > deadline)
+      throw new Error(`Build not processed after ${BUILD_WAIT_MINUTES} minutes.`);
+    await new Promise((r) => setTimeout(r, 60_000));
+  }
+}
+
+async function submit(version, file) {
+  const build = await waitForBuild(version);
+  const live = await liveVersion();
+
+  // Reuse a version left in "Prepare for submission" by an earlier failed run.
+  const existing = await asc(
+    `/v1/apps/${APP_ID}/appStoreVersions?filter[platform]=IOS&filter[versionString]=${version}&limit=1`,
+  );
+  let versionId = existing.data[0]?.id;
+  if (!versionId) {
+    const created = await asc('/v1/appStoreVersions', {
+      method: 'POST',
+      data: {
+        type: 'appStoreVersions',
+        attributes: { platform: 'IOS', versionString: version, releaseType: 'AFTER_APPROVAL' },
+        relationships: { app: rel('apps', APP_ID) },
+      },
+    });
+    versionId = created.data.id;
+    console.log(`Created App Store version ${version}.`);
+  }
+  await asc(`/v1/appStoreVersions/${versionId}/relationships/build`, {
+    method: 'PATCH',
+    data: { type: 'builds', id: build.id },
+  });
+  console.log(`Attached build ${build.attributes.version}.`);
+
+  const notes = whatsNew(file);
+  const locs = await asc(`/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations`);
+  for (const loc of locs.data) {
+    await asc(`/v1/appStoreVersionLocalizations/${loc.id}`, {
+      method: 'PATCH',
+      data: { type: 'appStoreVersionLocalizations', id: loc.id, attributes: { whatsNew: notes } },
+    });
+  }
+  console.log(`Set "What's New" for ${locs.data.map((l) => l.attributes.locale).join(', ')}.`);
+
+  // Review details: contact and demo account from the live version, notes from the repo.
+  const prev = (await asc(`/v1/appStoreVersions/${live.id}/appStoreReviewDetail`)).data.attributes;
+  const reviewNotes = fs
+    .readFileSync('docs/app-review-notes.md', 'utf8')
+    .replace(/^<!--[\s\S]*?-->\s*/, '')
+    .replaceAll('{{VERSION}}', version)
+    .replaceAll('{{WHATS_NEW}}', notes.replace(/^- /gm, ''))
+    .replaceAll('{{DEMO_EMAIL}}', prev.demoAccountName)
+    .replaceAll('{{DEMO_PASSWORD}}', prev.demoAccountPassword)
+    .trim();
+  const attributes = {
+    contactFirstName: prev.contactFirstName,
+    contactLastName: prev.contactLastName,
+    contactPhone: prev.contactPhone,
+    contactEmail: prev.contactEmail,
+    demoAccountName: prev.demoAccountName,
+    demoAccountPassword: prev.demoAccountPassword,
+    demoAccountRequired: true,
+    notes: reviewNotes,
+  };
+  let detailId;
+  try {
+    detailId = (await asc(`/v1/appStoreVersions/${versionId}/appStoreReviewDetail`)).data?.id;
+  } catch {
+    detailId = undefined;
+  }
+  if (detailId) {
+    await asc(`/v1/appStoreReviewDetails/${detailId}`, {
+      method: 'PATCH',
+      data: { type: 'appStoreReviewDetails', id: detailId, attributes },
+    });
+  } else {
+    await asc('/v1/appStoreReviewDetails', {
+      method: 'POST',
+      data: {
+        type: 'appStoreReviewDetails',
+        attributes,
+        relationships: { appStoreVersion: rel('appStoreVersions', versionId) },
+      },
+    });
+  }
+  console.log('Set App Review details (demo account, contact, notes).');
+
+  // Phased release: 7 days, starting when Apple approves the version.
+  let phased;
+  try {
+    phased = (await asc(`/v1/appStoreVersions/${versionId}/appStoreVersionPhasedRelease`)).data;
+  } catch {
+    phased = null;
+  }
+  if (!phased) {
+    await asc('/v1/appStoreVersionPhasedReleases', {
+      method: 'POST',
+      data: {
+        type: 'appStoreVersionPhasedReleases',
+        attributes: { phasedReleaseState: 'INACTIVE' },
+        relationships: { appStoreVersion: rel('appStoreVersions', versionId) },
+      },
+    });
+  }
+  console.log('Phased release on.');
+
+  const submission = await asc('/v1/reviewSubmissions', {
+    method: 'POST',
+    data: {
+      type: 'reviewSubmissions',
+      attributes: { platform: 'IOS' },
+      relationships: { app: rel('apps', APP_ID) },
+    },
+  });
+  await asc('/v1/reviewSubmissionItems', {
+    method: 'POST',
+    data: {
+      type: 'reviewSubmissionItems',
+      relationships: {
+        reviewSubmission: rel('reviewSubmissions', submission.data.id),
+        appStoreVersion: rel('appStoreVersions', versionId),
+      },
+    },
+  });
+  await asc(`/v1/reviewSubmissions/${submission.data.id}`, {
+    method: 'PATCH',
+    data: { type: 'reviewSubmissions', id: submission.data.id, attributes: { submitted: true } },
+  });
+  console.log(`Submitted ${version} for review. It releases in phases after approval.`);
+}
+
+const [cmd, version, file] = process.argv.slice(2);
+if (!/^\d+\.\d+\.\d+$/.test(version ?? '') || !file) {
+  console.error('Usage: asc-release.mjs preflight|submit <x.y.z> <release-file>');
+  process.exit(2);
+}
+try {
+  if (cmd === 'preflight') await preflight(version, file);
+  else if (cmd === 'submit') await submit(version, file);
+  else throw new Error(`Unknown command ${cmd}`);
+} catch (err) {
+  console.error(`::error::${err.message}`);
+  process.exit(1);
+}

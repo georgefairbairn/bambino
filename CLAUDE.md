@@ -18,6 +18,8 @@ npm run extract-names    # Extract candidate names from SSA data files
 npm run enrich-names     # Enrich extracted names via Claude API (needs ANTHROPIC_API_KEY)
 ```
 
+E2E tests are Maestro flows in `.maestro/` (shared steps in `.maestro/subflows/`). The "E2E (iOS)" check runs them on PRs via `.eas/workflows/e2e-ios.yml`: an `e2e-test` simulator build against Clerk dev + Convex dev, with purchases going to RevenueCat's Test Store (product `bambino_premium_test`, attached to the `premium` entitlement and the default offering). A new user-facing flow gets a new flow file there.
+
 ## Architecture
 
 **Bambino** is an Expo React Native app for baby name discovery. Partners swipe on names (Tinder-style), and mutual likes become matches.
@@ -141,7 +143,7 @@ Bambino is run as a "software factory": Claude departments do the work, George s
 ### Backlog
 
 - All work lives in **GitHub Issues**. Every PR links an issue (`Closes #n`).
-- Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
+- Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`, `dept:finance`. Finance figures never go in GitHub (public repo); they live in the project files. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
 - Notion holds long-lived docs only (legal, brand). There is no PLAN.md.
 
 ### Departments
@@ -154,6 +156,7 @@ Each department has a charter skill in `.claude/skills/`. Load it before doing t
 | Engineering | On demand | `eng-charter` |
 | Release | Weekly train | `release-charter` |
 | Growth | Weekly | `growth-charter` |
+| Finance | Weekly (Monday, before the brief) | `finance-charter` |
 | Chief of staff | Monday brief | `weekly-brief` |
 
 Anything public-facing (review replies, store copy, website, ads, social) follows `brand-voice`.
@@ -167,7 +170,7 @@ Merging to master deploys Convex to production and redeploys the website (Netlif
 | Claude alone | Branches, PRs, issues, triage, drafts, analysis | None |
 | Claude merges | Any PR that Claude has reviewed and judges correct: `website/`, `ads/`, docs, `.claude/`, Dependabot, app code, `convex/` | CI green, no conflicts, plus Convex tests and Maestro e2e once those gates exist |
 | George in the loop | Design decisions and anything that changes what users see in the app UI | George OKs the design (screenshots in the PR) before merge |
-| Gated release | OTA updates, store builds | Gates above, phased rollout, Sentry watchdog (George's approval until those exist) |
+| Gated release | OTA updates, store builds | Gates above, then a merged release file (`releases/`), staged OTA rollout or 7-day phased release, and the release watchdog. No George step (his call, 2026-12-11); see `release-charter` |
 | George only | Raising ad spend, pricing/paywall, deleting user data, credentials and account settings | Always George |
 
 George gave standing approval on 2026-12-11 for Claude to merge PRs it judges correct. Judging means reading the diff against its issue, not just waiting for green checks, since tests are still thin.

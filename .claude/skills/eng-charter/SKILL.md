@@ -19,4 +19,5 @@ description: Engineering loop for Bambino. Use when picking up a dept:eng issue 
 - Follow the code conventions in CLAUDE.md (NativeWind `className`, Convex `useQuery`/`useMutation`, `@/` imports).
 - Remember that merging touches production: `convex/` changes deploy on merge, so backward compatibility with older app builds matters. Schema changes must be additive.
 - User-facing copy follows `brand-voice` and uses no em-dashes.
+- If the PR changes something `docs/app-review-notes.md` describes (pricing, the paywall, the demo account's state, sign-in, account deletion, UGC, privacy), update that file in the same PR. Apple reviews the app against it.
 - Several Engineering runs may work in parallel; never pick an issue someone has already claimed.
