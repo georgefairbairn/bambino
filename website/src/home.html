@@ -7,35 +7,13 @@
   <div class="wrap">
     <div>
       <h1>Find a name you <em>both love.</em></h1>
-      <p>You and your partner each swipe through baby names on your own phone. Bambino shows you the ones you both like.</p>
+      <p>You each swipe on your own phone. Bambino shows you the names you both like.</p>
       {{APP_STORE_BADGE}}
       <div class="hero-note">Free to download. In-app purchases available.</div>
     </div>
     <div class="hero-phone">
       <div class="phone deck-phone">
-        <div class="deck-screen" role="img" aria-label="The Bambino swipe screen, swiping through baby names">
-          <span class="deck-status">9:41</span>
-          <span class="deck-status-r" aria-hidden="true"><i style="width:calc(17*var(--pt));height:calc(10*var(--pt))"></i><i style="width:calc(25*var(--pt));height:calc(11*var(--pt));border-radius:calc(3*var(--pt))"></i></span>
-          <div class="deck-head" aria-hidden="true">
-            <span class="deck-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters</span>
-            <span class="deck-pill deck-count"><b>0</b><svg viewBox="0 0 24 24" fill="#34d399"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 4.6 2.6 1-1.5 2.5-2.6 4.6-2.6 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></span>
-          </div>
-          <div class="deck-deck"></div>
-          <div class="deck-tabs" aria-hidden="true">
-            <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3zm0 2.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>Explore</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Shortlist</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M10.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/></svg>Matches</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Settings</span>
-          </div>
-          <div class="deck-match" aria-hidden="true">
-            <div class="deck-confetti"></div>
-            <div class="deck-match-inner">
-              <span class="deck-match-badge">It's a Match!</span>
-              <div class="deck-match-name">Esme</div>
-              <div class="deck-match-sub">You and your partner both like this name.</div>
-            </div>
-          </div>
-        </div>
+        <div class="deck-screen" role="img" aria-label="The Bambino swipe screen, swiping through baby names"></div>
         <div class="island"></div>
       </div>
       <p class="hero-hint">
@@ -50,7 +28,8 @@
   steps; each step's clip loops on its own (tour.js). The partner's phone
   slides out for the steps marked data-duo. Phone: phones above, caption below.
   900px and wider: copy scrolls on the left, phones stay put on the right.
-  Without JavaScript the first clip loops and every step's text is listed.
+  The first step is two live decks (deck.js) swiping by themselves.
+  Without JavaScript every step's text is listed.
 -->
 <section class="tour" id="how-it-works" aria-label="How Bambino works">
   <div class="tour-grid">
@@ -58,16 +37,16 @@
       <div class="tour-phones">
         <div class="phone tour-you">
           <span class="phone-label">You</span>
-          <video class="is-on" src="/tour-link.mp4" poster="/tour-link.jpg" autoplay loop muted playsinline preload="auto"></video>
-          <video src="/tour-match.mp4" poster="/tour-match.jpg" muted playsinline preload="metadata"></video>
-          <video src="/tour-filter.mp4" poster="/tour-filter.jpg" muted playsinline preload="metadata"></video>
-          <video src="/tour-popularity.mp4" poster="/tour-popularity.jpg" muted playsinline preload="metadata"></video>
+          <div class="tour-clip deck-screen is-on"></div>
+          <video class="tour-clip" src="/tour-match.mp4" poster="/tour-match.jpg" muted playsinline preload="metadata"></video>
+          <video class="tour-clip" src="/tour-filter.mp4" poster="/tour-filter.jpg" muted playsinline preload="metadata"></video>
+          <video class="tour-clip" src="/tour-popularity.mp4" poster="/tour-popularity.jpg" muted playsinline preload="metadata"></video>
           <div class="island"></div>
         </div>
         <div class="phone tour-partner">
           <span class="phone-label">Your partner</span>
-          <video class="is-on" src="/tour-link-partner.mp4" poster="/tour-link-partner.jpg" muted playsinline preload="auto"></video>
-          <video src="/tour-match-partner.mp4" poster="/tour-match-partner.jpg" muted playsinline preload="metadata"></video>
+          <div class="tour-clip deck-screen is-blue is-on"></div>
+          <video class="tour-clip" src="/tour-match-partner.mp4" poster="/tour-match-partner.jpg" muted playsinline preload="metadata"></video>
           <div class="island"></div>
         </div>
       </div>
@@ -77,22 +56,22 @@
       <li data-duo>
         <span class="tour-eyebrow">Together</span>
         <h2>Link up with your partner</h2>
-        <p>Send your partner your code to link your accounts. Then you each swipe on your own phone, whenever suits you.</p>
+        <p>Share your code to link up. Then you each swipe on your own phone.</p>
       </li>
       <li data-duo>
         <span class="tour-eyebrow">Matches</span>
         <h2>See the names you both like</h2>
-        <p>When you both like a name, it becomes a match. Narrow your matches down together, then propose your favorite.</p>
+        <p>Names you both like become matches. Narrow them down, then propose one.</p>
       </li>
       <li>
         <span class="tour-eyebrow">Filters</span>
         <h2>Choose which names you see</h2>
-        <p>Filter by gender, origin or style, such as classic, vintage or trending.</p>
+        <p>Filter by gender, origin or style.</p>
       </li>
       <li>
         <span class="tour-eyebrow">Popularity</span>
         <h2>See how popular a name is</h2>
-        <p>Every name shows its rank and how that has changed over the years, from official birth records.</p>
+        <p>Rank and ten-year trend for every name, from official birth records.</p>
       </li>
     </ol>
   </div>
@@ -104,7 +83,7 @@
 -->
 <section class="section-alt reviews" id="reviews" aria-labelledby="reviews-title">
   <div class="wrap">
-    <h2 class="section-title" id="reviews-title">What parents say</h2>
+    <h2 class="section-title" id="reviews-title">What people say</h2>
     <div class="reviews-carousel">
       <ul class="reviews-list">
         {{REVIEWS}}
@@ -118,7 +97,7 @@
 <section class="cta">
   <div class="wrap">
     <h2 class="section-title">Start swiping together</h2>
-    <p>Bambino is free to download on the App Store for iPhone.</p>
+    <p>Free on the App Store for iPhone.</p>
     {{APP_STORE_BADGE}}
   </div>
 </section>
@@ -126,11 +105,12 @@
 <section class="section-alt contact" id="contact">
   <div class="wrap">
     <h2 class="section-title">Get in touch</h2>
-    <p>Questions, feedback or trouble with your account? Email us and we’ll reply within a couple of business days.</p>
+    <p>Questions, feedback or account trouble? Email us. We reply within a couple of business days.</p>
     <a class="email-link" href="mailto:{{EMAIL}}">{{EMAIL}}</a>
   </div>
 </section>
 
+<script src="/deck-names.js" defer></script>
 <script src="/deck.js" defer></script>
 <script src="/tour.js" defer></script>
 <script src="/reviews.js" defer></script>

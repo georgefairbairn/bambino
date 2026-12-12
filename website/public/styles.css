@@ -330,27 +330,36 @@ section {
 }
 
 /* Each phone holds one clip per step, stacked; the current one fades in. */
-.tour-phones .phone video + video {
+.tour-phones .phone {
+  --pt: calc(var(--screen-w) / 393);
+}
+
+.tour-phones .tour-clip + .tour-clip {
   position: absolute;
   top: calc(var(--band) + var(--bezel));
   left: calc(var(--band) + var(--bezel));
 }
 
-.tour-phones .phone video {
+.tour-phones .tour-clip {
   position: relative;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-.tour-phones .phone video.is-prev {
+.tour-phones .tour-clip.is-prev {
   opacity: 1;
   transition: none;
   z-index: 1;
 }
 
-.tour-phones .phone video.is-on {
+.tour-phones .tour-clip.is-on {
   opacity: 1;
   z-index: 2;
+}
+
+/* Without JavaScript the first step's decks would be empty; show its text only. */
+.tour:not(.is-live) .tour-stage {
+  display: none;
 }
 
 /* The loop's dissolve: a copy of the last frame over the restarted clip */
@@ -1014,6 +1023,53 @@ section {
   height: calc(24 * var(--pt));
 }
 
+.deck-signal {
+  width: calc(17 * var(--pt));
+  height: calc(10 * var(--pt));
+}
+
+.deck-battery {
+  width: calc(25 * var(--pt));
+  height: calc(11 * var(--pt));
+  border-radius: calc(3 * var(--pt)) !important;
+}
+
+.deck-count {
+  color: #34d399;
+}
+
+.deck-count b {
+  color: #2d1b4e;
+}
+
+.deck-meaning {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  overflow: hidden;
+}
+
+/* Your partner's phone uses the app's blue theme */
+.deck-screen.is-blue {
+  background: linear-gradient(#e0edff, #f2f7ff 40%, #f7faff);
+}
+
+.deck-screen.is-blue .deck-card {
+  border-color: #60a5fa;
+}
+
+.deck-screen.is-blue .deck-count,
+.deck-screen.is-blue .deck-tabs span:first-child {
+  color: #3b82f6;
+}
+
+.deck-screen.is-blue .deck-origin span,
+.deck-screen.is-blue .deck-speak,
+.deck-screen.is-blue .deck-meaning,
+.deck-screen.is-blue .deck-stats > div {
+  background: #eff6ff;
+}
+
 /* Match moment */
 .deck-match {
   position: absolute;
@@ -1119,7 +1175,7 @@ section {
 
 @media (prefers-reduced-motion: reduce) {
   .tour-phones,
-  .tour-phones .phone video,
+  .tour-phones .tour-clip,
   .tour.is-live .tour-steps li {
     transition: none;
   }

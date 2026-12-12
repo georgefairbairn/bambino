@@ -1,6 +1,7 @@
 // The tour: the phones pin while the section scrolls past. Scrolling picks the
-// step; each step's clip plays on a loop by itself (a short hold on its last
-// frame, then again). Changing step crossfades to the next clip, slides the
+// step. The first step is two live decks (deck.js) that swipe by themselves
+// through an endless stack; the other steps' clips play on a loop by
+// themselves (a short hold on the last frame, which dissolves into the start). Changing step crossfades to the next clip, slides the
 // partner's phone out or in (steps marked data-duo) and swaps the caption,
 // each on a short CSS transition so it stays snappy whatever the scroll does.
 (() => {
@@ -8,8 +9,8 @@
   if (!tour) return;
   const phones = tour.querySelector('.tour-phones');
   const bar = tour.querySelector('.tour-bar span');
-  const yours = [...tour.querySelectorAll('.tour-you video')];
-  const partners = [...tour.querySelectorAll('.tour-partner video')];
+  const yours = [...tour.querySelectorAll('.tour-you .tour-clip')];
+  const partners = [...tour.querySelectorAll('.tour-partner .tour-clip')];
   const steps = [...tour.querySelectorAll('.tour-steps li')];
   const duo = steps.map((li) => li.hasAttribute('data-duo'));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,10 +19,37 @@
 
   tour.style.setProperty('--steps', n);
   tour.classList.add('is-live');
-  yours[0].removeAttribute('autoplay');
-  [...yours, ...partners].forEach((v) => {
-    v.loop = false;
-    v.pause();
+  // Each clip is a video or a live deck; both get play() and pause().
+  const isVideo = (el) => el.tagName === 'VIDEO';
+  const decks = new Map();
+  const youNames = ['Hazel', 'Felix', 'Ivy', 'Silas', 'Nora', 'Ezra', 'Violet', 'Leo', 'Isla', 'Milo', 'Aurora', 'Jasper'];
+  const partnerNames = ['Clara', 'Finn', 'Iris', 'Hugo', 'Margot', 'Juniper', 'Elodie', 'Esme', 'Mia', 'Theodore', 'Olivia', 'Otto'];
+  if (window.BambinoDeck) {
+    [...yours, ...partners]
+      .filter((el) => !isVideo(el))
+      .forEach((el) => {
+        const partner = partners.includes(el);
+        decks.set(
+          el,
+          window.BambinoDeck(el, {
+            auto: true,
+            names: partner ? partnerNames : youNames,
+            offset: partner ? 3 : 0,
+            delay: partner ? 1100 : 400,
+          }),
+        );
+      });
+  }
+  const play = (el) => {
+    if (isVideo(el)) {
+      el.currentTime = 0;
+      el.play().catch(() => {});
+    } else decks.get(el)?.start();
+  };
+  const pause = (el) => (isVideo(el) ? el.pause() : decks.get(el)?.stop());
+  [...yours, ...partners].forEach((el) => {
+    if (isVideo(el)) el.loop = false;
+    pause(el);
   });
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -34,11 +62,7 @@
   const playActive = () => {
     clearTimeout(holdTimer);
     if (reduce || !onScreen || active < 0) return;
-    const pair = [yours[active], partners[active]].filter(Boolean);
-    pair.forEach((v) => {
-      v.currentTime = 0;
-      v.play().catch(() => {});
-    });
+    [yours[active], partners[active]].filter(Boolean).forEach(play);
   };
 
   // Looping back to the start would jump, so each phone has a canvas that
@@ -53,7 +77,7 @@
   const coverFor = (v) => covers[yours.includes(v) ? 0 : 1];
 
   const loopActive = () => {
-    const pair = [yours[active], partners[active]].filter(Boolean);
+    const pair = [yours[active], partners[active]].filter((v) => v && isVideo(v));
     pair.forEach((v) => {
       const c = coverFor(v);
       try {
@@ -82,7 +106,7 @@
 
   // Loop: when your clip ends, hold its last frame, then play both again.
   yours.forEach((v, i) =>
-    v.addEventListener('ended', () => {
+    isVideo(v) && v.addEventListener('ended', () => {
       if (i !== active) return;
       clearTimeout(holdTimer);
       holdTimer = setTimeout(loopActive, HOLD);
@@ -115,7 +139,7 @@
     swapTimer = setTimeout(() => {
       [...yours, ...partners].forEach((v) => {
         v.classList.remove('is-prev');
-        if (v !== yours[active] && v !== partners[active]) v.pause();
+        if (v !== yours[active] && v !== partners[active]) pause(v);
       });
     }, 350);
     playActive();
@@ -161,7 +185,7 @@
     }
     if (!running) {
       clearTimeout(holdTimer);
-      [...yours, ...partners].forEach((v) => v.pause());
+      [...yours, ...partners].forEach(pause);
     }
   }).observe(tour);
 

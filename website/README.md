@@ -21,8 +21,8 @@ The Netlify project **bambino-dev** serves bambinobaby.xyz from `master`. `netli
 
 The homepage has two moving parts:
 
-- **The hero deck** (`src/deck.js`): a phone whose swipe screen is built in HTML, with real rows from `ads/src/names.ts` (`SITE_CAST`) and the app's swipe physics (copied from `ads/src/card-visuals.ts`, which mirrors `components/swipe/swipe-card.tsx`). It demos itself until someone drags a card; liking Esme plays the match moment. With reduced motion it only moves when dragged.
-- **The tour** (`src/tour.js`): the phones pin while the section scrolls. Scrolling picks the step and crossfades to its clip; each clip loops by itself (a 1.2s hold on its last frame, then again). The partner's phone slides out for the steps marked `data-duo`. Phones: phones above, caption below. 900px and wider: copy scrolls on the left, phones pinned on the right. Reduced motion shows each clip's first frame; without JavaScript the first clip loops and every step is listed.
+- **Swipe decks** (`src/deck.js`, names in `src/deck-names.js`): the app's swipe screen built in HTML, with the app's swipe physics (copied from `ads/src/card-visuals.ts`, which mirrors `components/swipe/swipe-card.tsx`). `deck-names.js` holds real rows: name, gender, origin and meaning from `data/names.json`, and the 2025 rank and 2016-2025 trend from the SSA files in `data/`. The hero's deck is interactive: it nudges (half-swipes and springs back) until someone drags a card, and after three swipes with a like it plays the match moment and ends. The tour's first step is two decks that swipe by themselves through an endless stack, yours in mint and your partner's in blue.
+- **The tour** (`src/tour.js`): the phones pin while the section scrolls. Scrolling picks the step and crossfades to it; the clips for the other steps loop by themselves (a 0.9s hold on the last frame, which then dissolves into the restarted clip). The partner's phone slides out for the steps marked `data-duo`. Phones: phones above, caption below. 900px and wider: copy scrolls on the left, phones pinned on the right. Reduced motion: nothing moves by itself. Without JavaScript the tour's text is listed.
 
 The tour's clips are cut from the ads' App Store preview in its web cut (`web: true`): no caption, and the full screen as the app draws it. Each partner's phone is rendered on its own (`phone`):
 
@@ -37,8 +37,6 @@ cut() { # source, start, length, name
   ffmpeg -ss $2 -t $3 -i $1 $ENC ../../website/src/$4.mp4
   ffmpeg -ss $2 -i $1 -frames:v 1 -vf scale=600:-2 -q:v 5 ../../website/src/$4.jpg
 }
-cut web-mint.mp4 3.2 2.9 tour-link
-cut web-blue.mp4 3.2 2.9 tour-link-partner
 cut web-mint.mp4 6.1 2.8 tour-match
 cut web-blue.mp4 6.1 2.8 tour-match-partner
 cut web-mint.mp4 9.45 2.25 tour-filter
