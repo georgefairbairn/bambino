@@ -35,7 +35,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^(convex/|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
+          changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          # New SSA name data (ssa-name-data.yml) is imported into dev after the smoke test.
+          if echo "$changed" | grep -qE '^(data/ssa/|scripts/import-ssa-data\.ts$|scripts/lib/ssa\.ts$)'; then
+            echo "ssa=true" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$changed" | grep -qE '^(convex/|data/ssa/|scripts/import-ssa-data\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
             echo "convex=true" >> "$GITHUB_OUTPUT"
           else
             echo "No backend changes; nothing to stage."
@@ -76,3 +81,12 @@ jobs:
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: npx tsx scripts/convex-smoke.ts
+
+      # Runs here rather than in its own workflow so two jobs never deploy to
+      # the shared dev deployment at once.
+      - name: Import SSA name data into dev
+        if: steps.changes.outputs.ssa == 'true'
+        timeout-minutes: 60
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: npx tsx scripts/import-ssa-data.ts

@@ -86,7 +86,7 @@ jobs:
             cat summary.md
             echo
             echo "**To ship it:** open a PR from \`$branch\` into \`master\` (with \`Closes #<this issue>\`)."
-            echo "The PR loads the data into the dev deployment first (SSA name data import, dev job)."
+            echo "The PR loads the data into the dev deployment first (Convex staging check)."
             echo "Merging it deploys the backend and imports the year into production."
             echo "Then add any missing top-1000 names with \`npm run extract-names\` and \`npm run enrich-names\` if they're worth having."
             echo
