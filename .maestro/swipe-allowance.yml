@@ -1,0 +1,53 @@
+# A new user without a partner swipes through today's free allowance (#394),
+# sees the "Swipe limit reached" sheet with its reset countdown and its two
+# choices, and can open the Premium page from it.
+#
+# Reuses the sign-up flow (which leaves the user on the Shortlist after three
+# swipes), then swipes left until the sheet appears. Left swipes avoid the
+# like-based nudges (invite sheet, App Store review prompt).
+appId: xyz.bambinobaby.app
+---
+- runFlow: sign-up-and-swipe.yml
+# The tab's accessibility label, which is what Maestro matches on iOS.
+- tapOn: 'Explore names'
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+
+# sign-up-and-swipe used 3 of today's 100 free swipes, so 97 more use the
+# rest and the 98th is refused with the sheet. Swipe blind: a visibility check
+# per swipe costs seconds on CI runners (this loop once took 30+ minutes).
+- repeat:
+    times: 98
+    commands:
+      - swipe:
+          direction: LEFT
+          duration: 250
+# Top up if any swipe was dropped mid-animation.
+- repeat:
+    times: 15
+    while:
+      notVisible:
+        id: 'swipe-allowance-sheet'
+    commands:
+      - swipe:
+          direction: LEFT
+          duration: 250
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: 'swipe-allowance-sheet'
+    timeout: 15000
+- assertVisible: 'Free swipes reset in.*'
+- assertVisible: 'Swipe limit reached'
+- assertVisible: 'Invite your partner.*'
+- takeScreenshot: swipe-allowance-sheet
+
+- tapOn:
+    id: 'swipe-allowance-premium'
+- extendedWaitUntil:
+    visible: 'Bambino Premium'
+    timeout: 10000
+- assertVisible: 'Unlock for .*'
+- takeScreenshot: swipe-allowance-paywall
