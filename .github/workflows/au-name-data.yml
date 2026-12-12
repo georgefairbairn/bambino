@@ -1,5 +1,7 @@
-# Downloads Australian state baby-name lists into data/au-raw/ and commits them
-# to the branch it runs on (issue #289). Sources are open data under CC BY:
+# Downloads Australian state baby-name lists into data/au-raw/, rebuilds
+# data/au/popularity.json with scripts/process-au-data.py, and commits both to
+# the branch it runs on (issue #289). States publish the previous year in
+# January; run it on a fresh branch then and open a PR. Sources are open data under CC BY:
 #   NSW Registry of Births, Deaths and Marriages (data.nsw.gov.au, 1952-)
 #   Births, Deaths and Marriages Victoria (data.gov.au, top 100, 2008-)
 #   Queensland Registry of Births, Deaths and Marriages (data.qld.gov.au)
@@ -41,15 +43,19 @@ jobs:
           curl -sSf --max-time 60 "https://www.data.qld.gov.au/api/3/action/package_search?q=baby%20names&rows=20" \
             | jq -r '.result.results[] | select(.title|test("baby names";"i")) | .resources[] | "\(.format)\t\(.name)\t\(.url)"' \
             | tee /tmp/qld.tsv | head -60
-          awk -F'\t' 'tolower($1) ~ /csv|xlsx/ {print $3}' /tmp/qld.tsv | head -40 | while read -r u; do
+          awk -F'\t' 'tolower($1) ~ /csv|xlsx/ && tolower($2) ~ /top 100/ {print $3}' /tmp/qld.tsv | head -40 | while read -r u; do
             get "$u" "data/au-raw/qld/$(basename "${u%%\?*}")" || echo "skip $u"
           done
           du -sh data/au-raw/*
+      - name: Build popularity
+        run: |
+          pip install --quiet openpyxl
+          python3 scripts/process-au-data.py --summary="$GITHUB_STEP_SUMMARY"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data/au-raw
+          git add data/au-raw data/au
           git diff --cached --quiet && { echo "No changes"; exit 0; }
-          git commit -m "data: Australian state baby-name lists (#289)"
+          git commit -m "data: Australian state baby-name lists and popularity (#289)"
           git push
