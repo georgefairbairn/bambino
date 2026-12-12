@@ -15,12 +15,19 @@ appId: xyz.bambinobaby.app
 - swipe:
     direction: RIGHT
     duration: 400
+# Let the next card settle first: a swipe during the fly-out is dropped.
+- waitForAnimationToEnd:
+    timeout: 3000
 - swipe:
     direction: LEFT
     duration: 400
+- waitForAnimationToEnd:
+    timeout: 3000
 - swipe:
     direction: RIGHT
     duration: 400
+- waitForAnimationToEnd:
+    timeout: 3000
 
 # Two likes (the left swipe is a pass) land in the Shortlist.
 - tapOn: 'Shortlist'
