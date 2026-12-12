@@ -87,8 +87,9 @@ export function SwipeCardStack({
   );
 
   // Reactive like count → drives the once-ever in-app review prompt (Apple's
-  // native card) after 10 likes. The optimistic update above bumps this in
-  // lockstep with the swipe, so it fires right as the 10th like lands.
+  // native card) after 25 likes (LIKE_THRESHOLD in use-review-prompt). The
+  // optimistic update above bumps this in lockstep with the swipe, so it fires
+  // right as the 25th like lands.
   const selectionStats = useQuery(api.selections.getSelectionStats);
   useReviewPrompt(selectionStats?.liked);
 

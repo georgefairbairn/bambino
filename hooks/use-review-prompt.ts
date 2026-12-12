@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
 import * as Sentry from '@sentry/react-native';
+import { Events, trackEvent } from '@/lib/analytics';
 
 // Persisted once-ever flag: Apple's in-app review ask is spent a single time.
 const REVIEW_PROMPTED_KEY = 'bambino_review_prompted';
@@ -31,6 +32,7 @@ export function useReviewPrompt(likedCount: number | undefined) {
         // Set the flag before requesting so a crash mid-prompt can't re-ask.
         await AsyncStorage.setItem(REVIEW_PROMPTED_KEY, 'true');
         await StoreReview.requestReview();
+        trackEvent(Events.REVIEW_PROMPT_REQUESTED, { trigger: 'likes', like_count: likedCount });
       } catch (err) {
         Sentry.captureException(err, { tags: { phase: 'review_prompt' } });
       }
