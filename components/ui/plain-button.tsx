@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BUTTON_TEXT } from '@/constants/theme';
 
 interface PlainButtonProps {
@@ -12,19 +12,22 @@ interface PlainButtonProps {
 /** The quiet secondary action (Not Now, Later): a real button with a grey outline. */
 export function PlainButton({ title, onPress, compact, disabled, testID }: PlainButtonProps) {
   return (
+    // Style goes on an inner View: NativeWind's Pressable wrapper drops a
+    // style function, which left this button unstyled on device.
     <Pressable
-      style={({ pressed }) => [
-        styles.button,
-        compact && styles.compact,
-        (pressed || disabled) && styles.dim,
-      ]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={title}
       testID={testID}
     >
-      <Text style={styles.text}>{title}</Text>
+      {({ pressed }) => (
+        <View
+          style={[styles.button, compact && styles.compact, (pressed || disabled) && styles.dim]}
+        >
+          <Text style={styles.text}>{title}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
