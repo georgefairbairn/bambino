@@ -18,6 +18,8 @@ jobs:
     name: E2E (iOS)
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # For CONVEX_DEPLOY_KEY_DEV: the flows run against the shared dev backend.
+    environment: development
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -35,6 +37,11 @@ jobs:
           else
             echo "No app changes; skipping the simulator run."
             echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^convex/'; then
+            echo "convex=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "convex=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Check for EXPO_TOKEN
@@ -64,6 +71,17 @@ jobs:
       - name: Install dependencies
         if: steps.changes.outputs.app == 'true'
         run: npm ci
+
+      # The dev deployment is shared, so another PR's Convex staging deploy can
+      # replace this PR's functions between its own staging run and these flows.
+      # A build that calls a new or changed function then fails against the old
+      # one. Re-deploy this PR's backend right before the run to shrink that
+      # window. Full fix tracked in #403.
+      - name: Deploy this PR's backend to dev
+        if: steps.changes.outputs.app == 'true' && steps.changes.outputs.convex == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: npx convex deploy
 
       - name: Run Maestro flows on EAS
         if: steps.changes.outputs.app == 'true'
