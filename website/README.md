@@ -63,3 +63,13 @@ After changing the flyer or `kit/square.html`, re-render the PDFs and images (ne
 ```bash
 node website/build.mjs && node website/kit/render.mjs && node website/build.mjs
 ```
+
+## Baby name pages (/names/)
+
+`/names/<name>/` (one page per name), `/names/<list>/` (top 100s, vintage, rising, by origin) and the `/names/` hub are built by `names.mjs` from `data/names.json`. That file comes from the app's name and popularity data:
+
+```bash
+python3 scripts/website-names-data.py && node website/build.mjs
+```
+
+Rerun it after a yearly SSA, ONS or state registry refresh. Phase 1 (#492) publishes about 600 names: the US top 200, UK top 150 and Australian top 100 for each gender, plus the vintage, rising and gender-neutral lists. Raise the limits at the top of the script to publish more, but check Search Console first: Google is wary of new sites that publish thousands of templated pages at once. Ranks in the data are within Bambino's names. The pool holds every US and UK top-1000 name, so the pages show ranks up to 1000 (100 for Australia, whose state lists stop there) and say "below #1,000" otherwise.
