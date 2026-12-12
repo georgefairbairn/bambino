@@ -179,7 +179,7 @@ write(
   layout({
     title: 'Share Bambino | Bambino',
     description:
-      'A QR code, printable flyer, social image and ready-made posts for sharing Bambino with your class or group.',
+      'A QR code, printable flyer, social image and ready-made posts for sharing Bambino.',
     path: '/share/',
     body: share,
   }),
