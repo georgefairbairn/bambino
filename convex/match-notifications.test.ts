@@ -87,7 +87,8 @@ describe('match notifications', () => {
       for (const m of await ctx.db.query('matches').collect()) {
         await ctx.db.patch(m._id, { matchedAt: Date.now() - 11 * 60 * 1000 });
       }
-      const again = (await ctx.db.query('matches').collect()).at(-1)!;
+      const all = await ctx.db.query('matches').collect();
+      const again = all[all.length - 1]!;
       await ctx.db.delete(again._id);
     });
     await like(t, 'clerk_b', nameIds[1]!);
