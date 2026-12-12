@@ -5,7 +5,17 @@ import { getLayout } from '../layout';
 import { getHeadlineWordProgress } from '../motion';
 import { getScene } from '../scene';
 import { getBeat, getHeadlines } from '../timeline';
-import { COMEBACKS, GRID, LISTS, RISING_BOYS, RISING_GIRLS, type NameList } from './data';
+import {
+  COMEBACKS,
+  DECEMBER,
+  GRID,
+  LISTS,
+  RISING_BOYS,
+  RISING_GIRLS,
+  SPOTLIGHTS,
+  TIPS,
+  type NameList,
+} from './data';
 
 const ranks = (s: string) =>
   [...s.matchAll(/#([\d,]+)/g)].map((m) => Number(m[1]!.replace(/,/g, '')));
@@ -90,5 +100,27 @@ describe('name lists', () => {
         expect(text).not.toMatch(/today|20(2[4-9])/);
       }
     });
+  });
+});
+
+describe('social batch data', () => {
+  it('orders the December list by 2023 rank', () => {
+    const r = DECEMBER.rows.map((row) => Number(row.stat.replace(/[^\d]/g, '')));
+    expect(r).toEqual([...r].sort((a, b) => a - b));
+  });
+
+  it('lists spotlight ranks oldest first, ending on 2023', () => {
+    for (const s of Object.values(SPOTLIGHTS)) {
+      const years = s.ranks.map((r) => r.year);
+      expect(years).toEqual([...years].sort((a, b) => a - b));
+      expect(years.at(-1)).toBe(2023);
+    }
+  });
+
+  it('keeps tips short enough for one card', () => {
+    for (const t of Object.values(TIPS)) {
+      expect(t.items.length).toBeLessThanOrEqual(5);
+      for (const i of t.items) expect(i.body.length).toBeLessThanOrEqual(60);
+    }
   });
 });
