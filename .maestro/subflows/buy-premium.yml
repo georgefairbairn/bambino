@@ -1,5 +1,5 @@
-# A new user opens the paywall from Settings, cancels, sees a failed
-# purchase, then buys premium and the server confirms it (#370).
+# Shared steps (#370): a signed-in free user opens the paywall from Settings,
+# cancels, sees a failed purchase, then buys Premium and the server confirms it.
 #
 # e2e builds use RevenueCat's Test Store, so instead of Apple's payment sheet
 # the SDK shows a "Test Purchase" alert with buttons for each outcome.
@@ -7,11 +7,7 @@
 # RevenueCat), so seeing it proves the whole path, not just the SDK.
 appId: xyz.bambinobaby.app
 ---
-- runFlow: subflows/sign-up.yml
-
-- extendedWaitUntil:
-    visible: 'Liked names'
-    timeout: 30000
+- runFlow: dismiss-save-password.yml
 - tapOn: 'Settings'
 # The banner's accessibility label starts "Go Premium".
 - extendedWaitUntil:
@@ -26,6 +22,7 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: paywall
 
 # Cancel: back on the paywall, nothing bought.
+- runFlow: dismiss-save-password.yml
 - tapOn: 'Unlock for .*'
 - extendedWaitUntil:
     visible: 'Test valid purchase'
@@ -37,6 +34,7 @@ appId: xyz.bambinobaby.app
 - retry:
     maxRetries: 3
     commands:
+      - runFlow: dismiss-save-password.yml
       - runFlow:
           when:
             visible: 'Test Purchase'
@@ -47,6 +45,7 @@ appId: xyz.bambinobaby.app
           timeout: 10000
 
 # Failed purchase: still on the paywall, still not premium.
+- runFlow: dismiss-save-password.yml
 - tapOn: 'Unlock for .*'
 - extendedWaitUntil:
     visible: 'Test failed purchase'
@@ -58,6 +57,7 @@ appId: xyz.bambinobaby.app
 - retry:
     maxRetries: 3
     commands:
+      - runFlow: dismiss-save-password.yml
       - runFlow:
           when:
             visible: 'Test Purchase'
@@ -68,6 +68,7 @@ appId: xyz.bambinobaby.app
           timeout: 10000
 
 # Successful purchase: celebration, then Settings shows premium.
+- runFlow: dismiss-save-password.yml
 - tapOn: 'Unlock for .*'
 - extendedWaitUntil:
     visible: 'Test valid purchase'
@@ -77,6 +78,7 @@ appId: xyz.bambinobaby.app
     visible: 'Premium is on for .*'
     timeout: 30000
 - takeScreenshot: purchased
+- runFlow: dismiss-save-password.yml
 - tapOn: 'Start Exploring'
 - extendedWaitUntil:
     visible: 'Premium Active'
