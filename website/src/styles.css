@@ -317,8 +317,20 @@ section {
   transform-origin: 50% 100%;
 }
 
+/* Each phone holds one clip per step, stacked; the current one fades in. */
+.tour-phones .phone video + video {
+  position: absolute;
+  top: calc(var(--band) + var(--bezel));
+  left: calc(var(--band) + var(--bezel));
+}
+
 .tour-phones .phone video {
-  transition: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.tour-phones .phone video.is-on {
+  opacity: 1;
 }
 
 .tour-you {
@@ -989,6 +1001,10 @@ section {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tour-phones .phone video {
+    transition: none;
+  }
+
   .deck-count.is-pop,
   .deck-confetti i {
     animation: none;

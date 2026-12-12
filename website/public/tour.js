@@ -1,81 +1,95 @@
-// Scroll-scrubbed tour. Scroll position sets a target time on the
-// app video; the shown frame glides towards it, so the motion follows your
-// finger forwards and backwards and eases to a stop instead of freezing.
+// The tour: the phones pin while the section scrolls past. Scrolling picks the
+// step; each step's clip plays on a loop by itself (a short hold on its last
+// frame, then again), and changing step crossfades to the next clip. The
+// partner's phone slides out for the steps marked data-duo, and the captions
+// move with the scroll.
 (() => {
   const tour = document.querySelector('.tour');
   if (!tour) return;
-  const you = tour.querySelector('.tour-you video');
-  const partner = tour.querySelector('.tour-partner video');
-  const offset = Number(partner.dataset.offset);
   const phones = tour.querySelector('.tour-phones');
   const bar = tour.querySelector('.tour-bar span');
+  const yours = [...tour.querySelectorAll('.tour-you video')];
+  const partners = [...tour.querySelectorAll('.tour-partner video')];
   const steps = [...tour.querySelectorAll('.tour-steps li')];
-  const ranges = steps.map((li) => [Number(li.dataset.start), Number(li.dataset.end)]);
   const duo = steps.map((li) => li.hasAttribute('data-duo'));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = matchMedia('(min-width: 900px)');
   const n = steps.length;
+  const HOLD = 1200; // ms on a clip's last frame before it plays again
+
   tour.style.setProperty('--steps', n);
   tour.classList.add('is-live');
-  you.removeAttribute('autoplay');
-  you.loop = false;
-  you.pause();
+  yours[0].removeAttribute('autoplay');
+  [...yours, ...partners].forEach((v) => {
+    v.loop = false;
+    v.pause();
+  });
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (t) => t * t * (3 - 2 * t);
 
-  // iPhone Safari won't load or draw a video's frames until it has played
-  // once, so play each one for an instant (muted inline play is allowed),
-  // and again on the first touch in case Low Power Mode blocked it.
-  const prime = (v) => {
-    if (v.dataset.primed) return;
-    const p = v.play();
-    if (p) p.then(() => { v.pause(); v.dataset.primed = '1'; }).catch(() => {});
-  };
-  [you, partner].forEach((v) => { v.muted = true; v.load(); prime(v); });
-  const primeAll = () => [you, partner].forEach(prime);
-  addEventListener('touchstart', primeAll, { passive: true, once: true });
-  addEventListener('scroll', primeAll, { passive: true, once: true });
+  let active = -1;
+  let onScreen = false;
+  let holdTimer = 0;
 
-  let cur = 0;
+  const playActive = () => {
+    clearTimeout(holdTimer);
+    if (reduce || !onScreen || active < 0) return;
+    const pair = [yours[active], partners[active]].filter(Boolean);
+    pair.forEach((v) => {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    });
+  };
+
+  // Loop: when your clip ends, hold its last frame, then play both again.
+  yours.forEach((v, i) =>
+    v.addEventListener('ended', () => {
+      if (i !== active) return;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(playActive, HOLD);
+    }),
+  );
+
+  const setStep = (i) => {
+    if (i === active) return;
+    active = i;
+    yours.forEach((v, j) => v.classList.toggle('is-on', j === i));
+    // The partner's phone keeps its last clip on screen while it slides away.
+    if (partners[i]) partners.forEach((v, j) => v.classList.toggle('is-on', j === i));
+    // Let the outgoing clips finish fading before they stop.
+    setTimeout(() => {
+      [...yours, ...partners].forEach((v) => {
+        if (v !== yours[active] && v !== partners[active]) v.pause();
+      });
+    }, 500);
+    playActive();
+  };
+
   let d = 0;
+  let running = false;
 
   const frame = () => {
     const rect = tour.getBoundingClientRect();
     const vh = innerHeight;
-    const stepLen = vh * 0.9;
-    const pos = clamp(-rect.top / stepLen, 0, n - 0.0001);
-    const i = Math.floor(pos);
-    const local = pos - i;
-
-    // Each step's clip plays over the first half of its stretch, then holds.
-    const [start, end] = ranges[i];
-    const target = reduce ? end - 0.05 : start + (end - 0.05 - start) * smooth(clamp(local / 0.5));
-    cur = reduce ? target : cur + (target - cur) * 0.16;
-    if (Math.abs(target - cur) < 0.004) cur = target;
-    if (you.readyState >= 2 && !you.seeking && Math.abs(you.currentTime - cur) > 0.02) {
-      you.currentTime = cur;
-    }
-    const pt = clamp(cur - offset, 0, (partner.duration || 6) - 0.05);
-    if (partner.readyState >= 2 && !partner.seeking && Math.abs(partner.currentTime - pt) > 0.02) {
-      partner.currentTime = pt;
-    }
+    const pos = clamp(-rect.top / (vh * 0.9), 0, n - 0.0001);
+    setStep(Math.floor(pos));
 
     // Partner's phone slides out for the partner steps, then tucks back in.
-    const dt = duo[i] ? 1 : 0;
+    const dt = duo[active] ? 1 : 0;
     d = reduce ? dt : d + (dt - d) * 0.1;
     phones.style.setProperty('--d', d.toFixed(4));
 
-    // Phone stands up as the section arrives.
+    // The phones stand up as the section arrives.
     const enter = reduce ? 1 : smooth(clamp((vh - rect.top) / vh));
     phones.style.setProperty('--e', enter.toFixed(4));
 
     bar.style.transform = `scaleX(${clamp(pos / n)})`;
 
-    // Captions: on phones they slide through under the phone with the scroll;
-    // beside the phone they scroll naturally and the current one brightens.
+    // Captions: on phones they slide through under the phones with the scroll;
+    // beside the phones they scroll naturally and the current one brightens.
+    // The first and last stay put at the ends of the tour.
     steps.forEach((li, j) => {
-      // The first and last captions stay put at the ends of the tour.
       let dist = pos - (j + 0.5);
       if ((j === 0 && dist < 0) || (j === n - 1 && dist > 0)) dist = 0;
       if (wide.matches) {
@@ -90,11 +104,19 @@
     if (running) requestAnimationFrame(frame);
   };
 
-  // Only animate while the tour is on screen.
-  let running = false;
+  // Only animate and play while the tour is on screen.
   new IntersectionObserver(([entry]) => {
     const was = running;
-    running = entry.isIntersecting;
-    if (running && !was) requestAnimationFrame(frame);
+    running = onScreen = entry.isIntersecting;
+    if (running && !was) {
+      requestAnimationFrame(frame);
+      playActive();
+    }
+    if (!running) {
+      clearTimeout(holdTimer);
+      [...yours, ...partners].forEach((v) => v.pause());
+    }
   }).observe(tour);
+
+  frame();
 })();
