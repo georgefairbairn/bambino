@@ -35,7 +35,9 @@ export default function ExploreView() {
     if (!user) return '';
     const originKey = (user.originFilter ?? []).sort().join(',');
     const categoryKey = (user.categoryFilter ?? []).sort().join(',');
-    return `${user.genderFilter ?? 'both'}-${originKey}-${categoryKey}`;
+    // The *None flags (#422) change the result set without changing the arrays.
+    const noneKey = `${user.originNone ? 1 : 0}${user.categoryNone ? 1 : 0}`;
+    return `${user.genderFilter ?? 'both'}-${originKey}-${categoryKey}-${noneKey}`;
   }, [user]);
 
   const activeFilterCount = useMemo(() => {
@@ -44,6 +46,8 @@ export default function ExploreView() {
     if (user.genderFilter && user.genderFilter !== 'both') count += 1;
     if (user.originFilter) count += user.originFilter.length;
     if (user.categoryFilter) count += user.categoryFilter.length;
+    if (user.originNone) count += 1;
+    if (user.categoryNone) count += 1;
     return count;
   }, [user]);
 
