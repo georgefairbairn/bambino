@@ -74,7 +74,7 @@ appId: xyz.bambinobaby.app
     timeout: 15000
 - tapOn: 'Test valid purchase'
 - extendedWaitUntil:
-    visible: 'Welcome to Bambino Premium!'
+    visible: 'Premium is on for .*'
     timeout: 30000
 - takeScreenshot: purchased
 - tapOn: 'Start Exploring'

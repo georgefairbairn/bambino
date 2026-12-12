@@ -143,7 +143,7 @@ jobs:
           mkdir -p e2e-artifacts
           # Gate flows, then any screenshot flows in .maestro/screenshots/
           # (design review shots for UI PRs, in place of paid cloud simulators).
-          flows=".maestro/sign-up-and-swipe.yml .maestro/purchase.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
+          flows=".maestro/sign-up-and-swipe.yml .maestro/purchase.yml .maestro/swipe-allowance.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
           for flow in $flows; do
             name=$(basename "$flow" .yml)
             echo "::group::$flow"

@@ -15,7 +15,7 @@ import { trackEvent, Events } from '@/lib/analytics';
 interface PaywallProps {
   visible: boolean;
   onClose: () => void;
-  trigger?: 'match_limit';
+  trigger?: 'match_limit' | 'swipe_allowance';
 }
 
 function pluralName(n: number) {
@@ -52,6 +52,39 @@ function Avatar({ name, gradient }: { name?: string | null; gradient: [string, s
   );
 }
 
+/**
+ * One real App Store review, quoted word for word (5 stars, July 2026). Only
+ * swap in another genuine review: never paraphrase or invent one.
+ */
+const REVIEW_QUOTE =
+  'The matching feature made choosing names so much more fun and stopped us endlessly sending lists back and forth.';
+
+function Benefit({
+  icon,
+  title,
+  detail,
+  color,
+  background,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  detail: string;
+  color: string;
+  background: string;
+}) {
+  return (
+    <View style={styles.benefit}>
+      <View style={[styles.benefitIcon, { backgroundColor: background }]}>
+        <Ionicons name={icon} size={20} color={color} />
+      </View>
+      <View style={styles.benefitText}>
+        <Text style={styles.benefitTitle}>{title}</Text>
+        <Text style={styles.benefitDetail}>{detail}</Text>
+      </View>
+    </View>
+  );
+}
+
 export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallProps) {
   const { colors, gradients } = useTheme();
   const { packages, purchasePremium, restorePurchases, isLoading } = usePurchases();
@@ -64,30 +97,24 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
   const currentUser = useQuery(api.users.getCurrentUser);
 
   const hasPackages = packages.length > 0;
-  // No hardcoded fallback: priceString is region-localized (e.g. CA$6.99),
-  // so a hardcoded "$4.99" would show a wrong US-dollar figure to non-US
-  // users until offerings load. Show no price until the real one resolves.
+  // No hardcoded fallback: priceString is region-localized (e.g. CA$9.99), so
+  // show no price until the real one resolves. The price appears only on the
+  // button, never repeated on the page.
   const price = packages[0]?.product.priceString;
 
-  // The count is stated exactly ONCE, as a fact about the couple rather than as
-  // a paywall tally. It is deliberately absent from the CTA and the benefits so
-  // nothing on the sheet can contradict anything else.
   const locked = matchAccess?.locked ?? 0;
   const total = matchAccess?.total ?? 0;
-  const visibleCount = matchAccess?.visible ?? 0;
-  const hasCount = matchAccess !== undefined && locked > 0;
+  const hasLockedMatches = trigger === 'match_limit' && matchAccess !== undefined && locked > 0;
 
   const partnerName: string | undefined = partnerInfo?.partner?.name;
-  const couple = partnerName ? `You and ${partnerName}` : 'You and your partner';
+  const covers = partnerName ? `you and ${partnerName}` : 'you and your partner';
 
-  const title = hasCount
-    ? `${couple} both liked ${total} ${pluralName(total)}`
-    : 'Unlock every match';
-  const subtitle = hasCount
-    ? `You’ve only seen ${visibleCount === 1 ? 'one' : visibleCount}. Unlock every match and propose the name you agree on.`
-    : 'See every name you both liked, and propose the one you agree on.';
+  // The page is the same for every trigger. From the Matches tab, the one
+  // fact that matters (how many names you both liked) leads the subtitle.
+  const subtitle = hasLockedMatches
+    ? `${partnerName ? `You and ${partnerName}` : 'You and your partner'} both liked ${total} ${pluralName(total)}. One payment unlocks them all, for both of you.`
+    : `One payment covers ${covers}.`;
 
-  // Purchase is never blocked on the count loading, so the CTA carries no number.
   const ctaLabel = price ? `Unlock for ${price}` : 'Unlock';
 
   useEffect(() => {
@@ -122,35 +149,49 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
       if (success) {
         trackEvent(Events.PURCHASE_RESTORED);
         onClose();
-        Alert.alert('Restored', 'Your premium purchase has been restored!');
+        Alert.alert('Purchase restored', 'Premium is back on.');
       } else {
-        Alert.alert('No Purchase Found', 'No previous purchase was found to restore.');
+        Alert.alert('No purchase found', "We couldn't find an earlier purchase to restore.");
       }
     } finally {
       setIsRestoring(false);
     }
   };
 
+  const iconColor = colors.tabActive;
+  const iconBackground = colors.primaryLight;
+
   return (
     <>
       <AnimatedBottomSheet
         visible={visible && !showCelebration}
         onClose={onClose}
-        style={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40 }}
+        style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 36 }}
       >
-        {/* Close button */}
-        <Pressable
-          style={styles.closeButton}
-          onPress={onClose}
-          accessibilityLabel="Close"
-          accessibilityRole="button"
-        >
-          <Ionicons name="close" size={24} color="#6B5B7B" />
-        </Pressable>
+        <View style={styles.topRow}>
+          <Pressable
+            style={styles.closeButton}
+            onPress={onClose}
+            accessibilityLabel="Close"
+            accessibilityRole="button"
+          >
+            <Ionicons name="close" size={24} color="#6B5B7B" />
+          </Pressable>
+          <Pressable
+            style={styles.restoreButton}
+            onPress={handleRestore}
+            disabled={isPurchasing || isRestoring}
+            accessibilityLabel="Restore previous purchase"
+            accessibilityRole="button"
+          >
+            {isRestoring ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Text style={styles.restoreButtonText}>Restore</Text>
+            )}
+          </Pressable>
+        </View>
 
-        {/* Circular element -> title -> subtitle: the same rhythm as
-            PushPrimingSheet and ProposalConflictSheet, except the circle is the
-            two of you rather than a generic icon. */}
         <View style={styles.avatarPair}>
           <Avatar name={currentUser?.name} gradient={gradients.buttonPrimary as [string, string]} />
           <View style={styles.avatarOverlap}>
@@ -162,45 +203,50 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
         </View>
 
         <View style={styles.header}>
-          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.title}>Bambino Premium</Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
 
-        {/* Only the two rows that actually differ. Swiping, the shortlist and
-            partner linking are identical on both sides, so listing them would be
-            rows of parity — the line underneath covers them in one sentence. */}
-        <View style={styles.comparison}>
-          <View style={styles.comparisonRow}>
-            <Text style={styles.comparisonLabel} />
-            <Text style={styles.comparisonHeader}>Free</Text>
-            <Text style={[styles.comparisonHeader, { color: colors.primary }]}>Premium</Text>
-          </View>
-          <View style={styles.rowSeparator} />
-          <View style={styles.comparisonRow}>
-            <Text style={styles.comparisonLabel}>Matches</Text>
-            <Text style={styles.comparisonValue}>1</Text>
-            <Text style={[styles.comparisonValuePremium, { color: colors.primary }]}>All</Text>
-          </View>
-          <View style={styles.rowSeparator} />
-          <View style={styles.comparisonRow}>
-            <Text style={styles.comparisonLabel}>Propose a name</Text>
-            <Text style={styles.comparisonValue}>—</Text>
-            <Text style={[styles.comparisonValuePremium, { color: colors.primary }]}>Yes</Text>
-          </View>
+        <View style={styles.benefits}>
+          <Benefit
+            icon="heart-outline"
+            title="Unlimited swipes"
+            detail="No daily limit, for either of you"
+            color={iconColor}
+            background={iconBackground}
+          />
+          <Benefit
+            icon="people-outline"
+            title="Every match"
+            detail="See all the names you both like"
+            color={iconColor}
+            background={iconBackground}
+          />
+          <Benefit
+            icon="checkmark"
+            title="Propose a name"
+            detail="Suggest a final pick to your partner"
+            color={iconColor}
+            background={iconBackground}
+          />
         </View>
 
-        <Text style={styles.freeFeatures}>
-          Swiping, your shortlist and partner linking stay free.
-        </Text>
+        <View style={styles.review}>
+          <View style={styles.stars} accessibilityLabel="Rated 5 stars">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Ionicons key={i} name="star" size={14} color="#F59E0B" />
+            ))}
+          </View>
+          <Text style={styles.reviewQuote}>“{REVIEW_QUOTE}”</Text>
+          <Text style={styles.reviewSource}>App Store review</Text>
+        </View>
 
-        {/* Reassurance sits before the button, not between the two actions. */}
-        <Text style={styles.oneTime}>One purchase. No subscription. Covers you both.</Text>
-
-        {/* Purchase button — never blocked on count loading */}
         <View style={{ marginBottom: 8 }}>
           {!hasPackages && !isLoading ? (
             <View style={styles.errorState}>
-              <Text style={styles.errorText}>Unable to load pricing. Check your connection.</Text>
+              <Text style={styles.errorText}>
+                Couldn&apos;t load the price. Check your connection.
+              </Text>
               <Pressable onPress={onClose}>
                 <Text style={[styles.restoreButtonText, { color: colors.primary }]}>Dismiss</Text>
               </Pressable>
@@ -211,33 +257,18 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
               onPress={handlePurchase}
               loading={isPurchasing}
               disabled={isPurchasing || isLoading}
+              shimmer
             />
           )}
         </View>
-
-        {/* Restore */}
-        <Pressable
-          style={styles.restoreButton}
-          onPress={handleRestore}
-          disabled={isPurchasing || isRestoring}
-          accessibilityLabel="Restore previous purchase"
-          accessibilityRole="button"
-        >
-          {isRestoring ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : (
-            <Text style={[styles.restoreButtonText, { color: colors.primary }]}>
-              Restore Purchase
-            </Text>
-          )}
-        </Pressable>
+        <Text style={styles.oneTime}>One-time purchase. No subscription.</Text>
       </AnimatedBottomSheet>
 
       <CelebrationModal
         visible={showCelebration}
         onClose={handleCelebrationClose}
         title="Bambino Premium"
-        subtitle="Welcome to Bambino Premium!"
+        subtitle={`Premium is on for ${covers}.`}
         primaryButtonLabel="Start Exploring"
         onPrimaryPress={handleCelebrationClose}
         hideShare
@@ -248,7 +279,6 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
 
 const styles = StyleSheet.create({
   closeButton: {
-    alignSelf: 'flex-end',
     padding: 8,
   },
   avatarPair: {
@@ -279,87 +309,93 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 18,
   },
-  // Matches PushPrimingSheet's title/subtitle scale.
   title: {
-    fontSize: 22,
+    fontSize: 24,
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
     color: '#2D1B4E',
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: Fonts?.sans,
     color: '#6B5B7B',
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 23,
   },
-  comparison: {
-    marginBottom: 12,
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
   },
-  comparisonRow: {
+  benefits: {
+    gap: 14,
+    marginBottom: 18,
+  },
+  benefit: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    gap: 14,
   },
-  comparisonLabel: {
+  benefitIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  benefitText: {
     flex: 1,
+  },
+  benefitTitle: {
+    fontSize: 16,
+    fontFamily: Fonts?.sans,
+    fontWeight: '700',
+    color: '#2D1B4E',
+  },
+  benefitDetail: {
+    fontSize: 15,
+    fontFamily: Fonts?.sans,
+    color: '#6B5B7B',
+  },
+  review: {
+    backgroundColor: '#F9F7FB',
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 18,
+  },
+  stars: {
+    flexDirection: 'row',
+    gap: 2,
+    marginBottom: 6,
+  },
+  reviewQuote: {
     fontSize: 15,
     fontFamily: Fonts?.sans,
     color: '#2D1B4E',
+    lineHeight: 21,
   },
-  comparisonHeader: {
-    width: 80,
-    textAlign: 'center',
-    fontSize: 12,
+  reviewSource: {
+    fontSize: 13,
     fontFamily: Fonts?.sans,
-    fontWeight: '700',
-    color: '#A89BB5',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    color: '#6B5B7B',
+    marginTop: 4,
   },
-  comparisonValue: {
-    width: 80,
-    textAlign: 'center',
-    fontSize: 15,
-    fontFamily: Fonts?.sans,
-    color: '#A89BB5',
-  },
-  comparisonValuePremium: {
-    width: 80,
-    textAlign: 'center',
-    fontSize: 15,
-    fontFamily: Fonts?.sans,
-    fontWeight: '700',
-  },
-  rowSeparator: {
-    height: 1,
-    backgroundColor: '#F0EBF5',
-  },
-  freeFeatures: {
+  oneTime: {
     fontSize: 13,
     fontFamily: Fonts?.sans,
     color: '#6B5B7B',
     textAlign: 'center',
-    marginBottom: 16,
-  },
-  // Fine print: lighter than the scope line above it so the two reassurances
-  // don't read as one undifferentiated block of grey.
-  oneTime: {
-    fontSize: 12,
-    fontFamily: Fonts?.sans,
-    color: '#A89BB5',
-    textAlign: 'center',
-    marginBottom: 16,
   },
   restoreButton: {
-    alignItems: 'center',
-    paddingVertical: 8,
+    padding: 8,
   },
   restoreButtonText: {
     ...BUTTON_TEXT.link,
+    color: '#6B5B7B',
   },
   errorState: {
     alignItems: 'center',

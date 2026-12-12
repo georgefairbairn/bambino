@@ -93,6 +93,10 @@ export const Events = {
   // Match paywall
   MATCH_WALL_SHOWN: 'match_wall_shown',
 
+  // Daily swipe allowance (#394)
+  SWIPE_ALLOWANCE_REACHED: 'swipe_allowance_reached',
+  SWIPE_ALLOWANCE_ACTION: 'swipe_allowance_action',
+
   // Notifications
   PUSH_PERMISSION_REQUESTED: 'push_permission_requested',
   PUSH_PERMISSION_GRANTED: 'push_permission_granted',

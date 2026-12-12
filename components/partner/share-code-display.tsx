@@ -9,7 +9,7 @@ import { Events, trackEvent } from '@/lib/analytics';
 interface ShareCodeDisplayProps {
   code: string;
   /** Where this instance is rendered, for PARTNER_CODE_COPIED attribution. */
-  source: 'settings' | 'matches_empty' | 'invite_nudge';
+  source: 'settings' | 'matches_empty' | 'invite_nudge' | 'swipe_allowance';
   /** Hide the "Your Code" caption when the surrounding copy already says it. */
   showLabel?: boolean;
 }
