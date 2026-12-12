@@ -143,7 +143,7 @@ Bambino is run as a "software factory": Claude departments do the work, George s
 ### Backlog
 
 - All work lives in **GitHub Issues**. Every PR links an issue (`Closes #n`).
-- Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
+- Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`, `dept:finance`. Finance figures never go in GitHub (public repo); they live in the project files. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
 - Notion holds long-lived docs only (legal, brand). There is no PLAN.md.
 
 ### Departments
@@ -156,6 +156,7 @@ Each department has a charter skill in `.claude/skills/`. Load it before doing t
 | Engineering | On demand | `eng-charter` |
 | Release | Weekly train | `release-charter` |
 | Growth | Weekly | `growth-charter` |
+| Finance | Weekly (Monday, before the brief) | `finance-charter` |
 | Chief of staff | Monday brief | `weekly-brief` |
 
 Anything public-facing (review replies, store copy, website, ads, social) follows `brand-voice`.
