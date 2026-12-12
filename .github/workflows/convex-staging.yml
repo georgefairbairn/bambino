@@ -36,7 +36,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
-          # New SSA name data (ssa-name-data.yml) is imported into dev after the smoke test.
+          # New SSA name data (scripts/ssa-refresh.ts) is imported into dev after the smoke test.
           if echo "$changed" | grep -qE '^(data/ssa/|scripts/import-ssa-data\.ts$|scripts/lib/ssa\.ts$)'; then
             echo "ssa=true" >> "$GITHUB_OUTPUT"
           fi
