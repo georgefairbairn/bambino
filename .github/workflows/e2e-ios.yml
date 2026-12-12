@@ -123,6 +123,8 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+          xcodebuild -version
 
       - name: Boot a simulator and install the app
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
@@ -157,6 +159,13 @@ jobs:
                 ok=true; break
               fi
               grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log" || break
+              # Show why the driver didn't come up (#444): Maestro's own log
+              # holds the xcodebuild/XCTest runner output.
+              echo "::group::Maestro driver log (attempt $attempt)"
+              log=$(ls -t "$HOME"/.maestro/tests/*/maestro.log 2>/dev/null | head -1)
+              [ -n "$log" ] && grep -iE "xctest|xcodebuild|driver|error|fail|port|timeout" "$log" | tail -80
+              ls -t "$HOME"/Library/Logs/maestro/xctest_runner_logs/* 2>/dev/null | head -1 | xargs -I{} tail -60 {} || true
+              echo "::endgroup::"
               [ "$attempt" = 1 ] || break
               echo "::warning::Maestro driver didn't start; restarting the simulator and retrying $flow once."
               pkill -f xcodebuild || true
