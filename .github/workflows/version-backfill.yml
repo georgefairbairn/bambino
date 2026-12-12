@@ -1,0 +1,38 @@
+# Records versions that shipped before the release workflows did it
+# themselves: every row of releases/backfill.tsv without a tag yet gets a tag,
+# a GitHub Release and a closed milestone (scripts/version-record.mjs). Rows
+# that already have a tag are skipped, so re-running is safe.
+name: Version backfill
+
+on:
+  push:
+    branches: [master]
+    paths: ['releases/backfill.tsv', 'scripts/version-record.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: version-record
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    name: Backfill versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Record each version, oldest first
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          HAS_RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN != '' }}
+        run: |
+          echo "Using RELEASE_TOKEN: $HAS_RELEASE_TOKEN"
+          grep -v '^#' releases/backfill.tsv | while IFS=$'\t' read -r tag sha build date; do
+            [ -n "$tag" ] || continue
+            node scripts/version-record.mjs "$tag" --kind=store --sha="$sha" --build="$build" --date="$date"
+          done

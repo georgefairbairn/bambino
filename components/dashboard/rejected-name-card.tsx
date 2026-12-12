@@ -37,8 +37,8 @@ function RejectedNameCardImpl({
 
   const handleRestore = () => {
     Alert.alert(
-      'Restore to Queue',
-      `Restore "${name.name}" to your swipe queue? You'll be able to reconsider this name.`,
+      `Swipe on ${name.name} again?`,
+      `${name.name} will go back into your swipes so you can decide again.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Restore', onPress: onRestore },
@@ -47,14 +47,10 @@ function RejectedNameCardImpl({
   };
 
   const handleHide = () => {
-    Alert.alert(
-      'Hide Permanently',
-      `Hide "${name.name}" permanently? It will never appear in your swipe queue again.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Hide', style: 'destructive', onPress: onHide },
-      ],
-    );
+    Alert.alert(`Hide ${name.name} for good?`, `You won't see ${name.name} again.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Hide', style: 'destructive', onPress: onHide },
+    ]);
   };
 
   return (

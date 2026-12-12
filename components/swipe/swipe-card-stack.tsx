@@ -20,7 +20,11 @@ import { LoadingScreen } from '@/components/ui/loading-screen';
 import { CARD_WIDTH, CARD_HEIGHT_FULL } from '@/constants/swipe';
 import { useA11yPreferences } from '@/hooks/use-a11y-preferences';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
-import { useReviewPrompt } from '@/hooks/use-review-prompt';
+import {
+  queueMatchReview,
+  useDeferredMatchReview,
+  useReviewPrompt,
+} from '@/hooks/use-review-prompt';
 import { localDayKey } from '@/lib/local-day';
 import { SwipeAllowanceSheet } from './swipe-allowance-sheet';
 
@@ -88,11 +92,14 @@ export function SwipeCardStack({
     },
   );
 
-  // Reactive like count → drives the once-ever in-app review prompt (Apple's
-  // native card) after 10 likes. The optimistic update above bumps this in
-  // lockstep with the swipe, so it fires right as the 10th like lands.
+  // Reactive like count → drives the one-off App Store review ask at 25 likes
+  // (LIKE_THRESHOLD in use-review-prompt; matches ask in a later session, see
+  // useDeferredMatchReview). The optimistic update above bumps this in
+  // lockstep with the swipe, so it fires right as the 25th like lands.
   const selectionStats = useQuery(api.selections.getSelectionStats);
   useReviewPrompt(selectionStats?.liked);
+  // A match from an earlier session → App Store rating ask now (paced).
+  useDeferredMatchReview();
 
   // Local state for optimistic updates
   const [localQueue, setLocalQueue] = useState<Doc<'names'>[]>([]);
@@ -112,9 +119,7 @@ export function SwipeCardStack({
   const [matchToastName, setMatchToastName] = useState<string | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showErrorToast, setShowErrorToast] = useState(false);
-  const [errorToastMessage, setErrorToastMessage] = useState(
-    'Something went wrong. Please try again.',
-  );
+  const [errorToastMessage, setErrorToastMessage] = useState("That swipe didn't save. Try again.");
   const [hintEligible, setHintEligible] = useState(true);
   const [showListenHint, setShowListenHint] = useState(false);
   const [showAllowanceSheet, setShowAllowanceSheet] = useState(false);
@@ -222,6 +227,7 @@ export function SwipeCardStack({
         setMatchToastName(currentName.name);
         setShowMatchToast(true);
         trackEvent(Events.MATCH_FOUND);
+        void queueMatchReview();
       }
 
       // Optimistic update - remove from queue
@@ -247,6 +253,7 @@ export function SwipeCardStack({
             setMatchToastName(matchName.name);
             setShowMatchToast(true);
             trackEvent(Events.MATCH_FOUND);
+            void queueMatchReview();
           }
         } else if (optimisticMatch) {
           // Predicted a match but the server disagreed — retract the banner.
@@ -256,10 +263,7 @@ export function SwipeCardStack({
         // Roll back the optimistic removal so the card returns to the queue.
         setLocalQueue((prev) => [currentName, ...prev]);
         if (optimisticMatch) setShowMatchToast(false);
-        const { code, message } = decodeConvexError(
-          error,
-          'Something went wrong. Please try again.',
-        );
+        const { code, message } = decodeConvexError(error, "That swipe didn't save. Try again.");
         // Out of today's free swipes (#394): expected, not an error. Offer the
         // ways to keep going instead of a toast.
         if (code === 'DAILY_SWIPE_LIMIT') {

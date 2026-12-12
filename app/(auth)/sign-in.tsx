@@ -55,7 +55,10 @@ export default function SignIn() {
         router.replace('/');
       }
     } catch (err: unknown) {
-      const message = getClerkErrorMessage(err, 'Sign in failed');
+      const message = getClerkErrorMessage(
+        err,
+        "Couldn't sign you in. Check your details and try again.",
+      );
       setError(message);
       reportClerkError(err, { flow: 'sign_in', method: 'email' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'email', reason: message });
@@ -68,7 +71,7 @@ export default function SignIn() {
   const handleForgotPassword = useCallback(async () => {
     if (!isLoaded) return;
     if (!email) {
-      setError('Please enter your email first');
+      setError('Enter your email first.');
       return;
     }
 
@@ -82,7 +85,7 @@ export default function SignIn() {
       });
       setResetFlow('code');
     } catch (err: unknown) {
-      setError(getClerkErrorMessage(err, 'Failed to send reset code'));
+      setError(getClerkErrorMessage(err, "Couldn't send the code. Try again."));
       reportClerkError(err, { flow: 'forgot_password' });
     } finally {
       setIsLoading(false);
@@ -105,7 +108,7 @@ export default function SignIn() {
         setResetFlow('new-password');
       }
     } catch (err: unknown) {
-      setError(getClerkErrorMessage(err, 'Invalid code'));
+      setError(getClerkErrorMessage(err, "That code didn't work. Check it and try again."));
       reportClerkError(err, { flow: 'reset_password_verify' });
     } finally {
       setIsLoading(false);
@@ -126,7 +129,7 @@ export default function SignIn() {
         router.replace('/');
       }
     } catch (err: unknown) {
-      setError(getClerkErrorMessage(err, 'Failed to reset password'));
+      setError(getClerkErrorMessage(err, "Couldn't reset your password. Try again."));
       reportClerkError(err, { flow: 'reset_password' });
     } finally {
       setIsLoading(false);
@@ -153,7 +156,7 @@ export default function SignIn() {
         router.replace('/');
       }
     } catch (err: unknown) {
-      const message = getClerkErrorMessage(err, 'Google sign in failed');
+      const message = getClerkErrorMessage(err, "Couldn't sign in with Google. Try again.");
       setError(message);
       reportClerkError(err, { flow: 'sign_in', method: 'google' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'google', reason: message });
@@ -179,7 +182,7 @@ export default function SignIn() {
     } catch (err: unknown) {
       const appleError = err as { code?: string };
       if (appleError.code === 'ERR_REQUEST_CANCELED') return;
-      const message = getClerkErrorMessage(err, 'Apple sign in failed');
+      const message = getClerkErrorMessage(err, "Couldn't sign in with Apple. Try again.");
       setError(message);
       reportClerkError(err, { flow: 'sign_in', method: 'apple' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'apple', reason: message });

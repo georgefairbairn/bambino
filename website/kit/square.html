@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Render-only template for share-square.png (see kit/render.mjs). -->
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .square {
+      position: relative;
+      width: 1080px;
+      height: 1080px;
+      overflow: hidden;
+      padding: 88px 0 0 88px;
+      background: #f7fdf9;
+      color: #2d1b4e;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .square::before {
+      content: '';
+      position: absolute;
+      right: -260px;
+      top: 180px;
+      width: 900px;
+      height: 900px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.32), rgba(52, 211, 153, 0) 70%);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 16px;
+      font-family: 'Alfa Slab One', Georgia, serif; font-size: 44px; color: #059669; line-height: 1;
+    }
+    .brand img { width: 68px; height: 68px; border-radius: 16px; }
+    h1 {
+      position: relative;
+      margin: 72px 0 28px;
+      max-width: 8ch;
+      font-family: 'Gabarito', system-ui, sans-serif; font-weight: 800;
+      font-size: 104px; line-height: 1.0; letter-spacing: -0.01em;
+    }
+    h1 em { font-style: normal; color: #34d399; }
+    p { position: relative; margin: 0; max-width: 15ch; font-size: 38px; line-height: 1.35; color: #6b5b7b; }
+    .badge { position: absolute; left: 88px; bottom: 88px; width: 270px; }
+    .phone {
+      position: absolute; right: 70px; top: 230px; width: 400px; padding: 10px;
+      border-radius: 56px;
+      background: linear-gradient(150deg, #6b6b70 0%, #2c2c30 30%, #55555a 55%, #26262a 80%, #5d5d62 100%);
+      box-shadow: 0 40px 80px rgba(45, 27, 78, 0.25);
+    }
+    .phone img { display: block; width: 100%; border-radius: 47px; border: 8px solid #000; }
+  </style>
+</head>
+<body>
+  <div class="square">
+    <div class="brand"><img src="/icon.png" alt="">bambino</div>
+    <h1>Choose a baby name <em>together.</em></h1>
+    <p>You each swipe. Bambino shows you the names you both like.</p>
+    <img class="badge" src="/app-store-badge.svg" alt="">
+    <div class="phone"><img src="/app-tour-poster.jpg" alt=""></div>
+  </div>
+</body>
+</html>

@@ -91,3 +91,43 @@ describe('getSwipeQueue', () => {
     expect(queue.map((n) => n._id)).toEqual(nameIds.slice(1200));
   });
 });
+
+// #422: an empty origin/category list means "all", so turning every option off
+// is stored as a separate flag and must empty the deck, not reset it to "all".
+describe('filters with nothing selected', () => {
+  const as = (t: ReturnType<typeof convexTest>) => t.withIdentity({ subject: 'clerk_none' });
+
+  test('every origin off empties the queue; picking one brings names back', async () => {
+    const t = convexTest(schema, modules);
+    await seedUser(t, 'clerk_none');
+    await seedTierZeroNames(t, 5);
+
+    await as(t).mutation(api.users.updateFilters, { originFilter: [], originNone: true });
+    expect(await as(t).query(api.selections.getSwipeQueue, { randomSeed: 0 })).toEqual([]);
+
+    await as(t).mutation(api.users.updateFilters, { originFilter: ['Latin'], originNone: false });
+    expect(await as(t).query(api.selections.getSwipeQueue, { randomSeed: 0 })).toHaveLength(5);
+  });
+
+  test('every category off empties the queue', async () => {
+    const t = convexTest(schema, modules);
+    await seedUser(t, 'clerk_none');
+    await seedTierZeroNames(t, 5);
+
+    await as(t).mutation(api.users.updateFilters, { categoryFilter: [], categoryNone: true });
+    expect(await as(t).query(api.selections.getSwipeQueue, { randomSeed: 0 })).toEqual([]);
+  });
+
+  test('an older app saving [] for "all" clears a stale none flag', async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t, 'clerk_none');
+    await seedTierZeroNames(t, 5);
+
+    await as(t).mutation(api.users.updateFilters, { originFilter: [], originNone: true });
+    await as(t).mutation(api.users.updateFilters, { originFilter: [] });
+
+    const user = await t.run((ctx) => ctx.db.get(userId));
+    expect(user?.originNone).toBe(false);
+    expect(await as(t).query(api.selections.getSwipeQueue, { randomSeed: 0 })).toHaveLength(5);
+  });
+});

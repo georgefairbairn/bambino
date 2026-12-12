@@ -101,4 +101,9 @@ export const Events = {
   PUSH_PERMISSION_REQUESTED: 'push_permission_requested',
   PUSH_PERMISSION_GRANTED: 'push_permission_granted',
   PUSH_PERMISSION_DENIED: 'push_permission_denied',
+
+  // App Store reviews. "requested" means we called Apple's prompt; Apple
+  // decides whether it actually shows, and never tells us.
+  REVIEW_PROMPT_REQUESTED: 'review_prompt_requested',
+  RATE_APP_TAPPED: 'rate_app_tapped',
 } as const;
