@@ -14,6 +14,9 @@ import { AppPreview } from './AppPreview';
 import { MatchStory } from './MatchStory';
 import { BrandPost } from './posts/BrandPost';
 import { ListPost } from './posts/ListPost';
+import { SpotlightPost } from './posts/SpotlightPost';
+import { TipPost } from './posts/TipPost';
+import { VersusPost } from './posts/VersusPost';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -48,6 +51,27 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1350}
       defaultProps={{ list: 'rising-girls' as const }}
+    />
+    <Still
+      id="Post-Spotlight"
+      component={SpotlightPost}
+      width={1080}
+      height={1350}
+      defaultProps={{ id: 'juniper' as const }}
+    />
+    <Still
+      id="Post-Tips"
+      component={TipPost}
+      width={1080}
+      height={1350}
+      defaultProps={{ id: 'name-tests' as const }}
+    />
+    <Still
+      id="Post-Versus"
+      component={VersusPost}
+      width={1080}
+      height={1350}
+      defaultProps={{ id: 'hazel-ivy' as const }}
     />
   </>
 );
