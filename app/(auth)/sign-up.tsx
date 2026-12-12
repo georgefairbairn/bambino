@@ -11,6 +11,7 @@ import { StyledInput } from '@/components/ui/styled-input';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { trackEvent, Events } from '@/lib/analytics';
+import { rememberAuthMethod, takeSignUpHandoff } from '@/lib/auth-handoff';
 import { getClerkErrorMessage, reportClerkError } from '@/lib/clerk-errors';
 import { IS_E2E_BUILD } from '@/lib/e2e';
 import { SSO_REDIRECT_URL } from '@/lib/sso';
@@ -27,8 +28,11 @@ export default function SignUp() {
   const router = useRouter();
 
   const { colors } = useTheme();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // Pre-filled when someone without an account came from sign-in's
+  // "Create Account" card.
+  const [handoff] = useState(takeSignUpHandoff);
+  const [email, setEmail] = useState(handoff?.email ?? '');
+  const [password, setPassword] = useState(handoff?.password ?? '');
   const [code, setCode] = useState('');
   const [pendingVerification, setPendingVerification] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -80,6 +84,7 @@ export default function SignUp() {
 
       if (result.status === 'complete') {
         await setActive({ session: result.createdSessionId });
+        void rememberAuthMethod('email');
         router.replace('/');
       }
     } catch (err: unknown) {
@@ -111,6 +116,7 @@ export default function SignUp() {
 
       if (createdSessionId && ssoSetActive) {
         await ssoSetActive({ session: createdSessionId });
+        void rememberAuthMethod('google');
         router.replace('/');
       }
     } catch (err: unknown) {
@@ -134,12 +140,16 @@ export default function SignUp() {
 
       if (createdSessionId && appleSetActive) {
         await appleSetActive({ session: createdSessionId });
+        void rememberAuthMethod('apple');
         router.replace('/');
       }
     } catch (err: unknown) {
       const appleError = err as { code?: string };
       if (appleError.code === 'ERR_REQUEST_CANCELED') return;
-      const message = getClerkErrorMessage(err, "Couldn't sign up with Apple. Try again.");
+      // Apple's native error is vague ("unknown reason"); usually iCloud isn't
+      // signed in, so say that and offer the other routes.
+      const message =
+        "Apple sign-in didn't work. Check you're signed in to iCloud in Settings, or use Google or email instead.";
       setError(message);
       reportClerkError(err, { flow: 'sign_up', method: 'apple' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'apple', reason: message });

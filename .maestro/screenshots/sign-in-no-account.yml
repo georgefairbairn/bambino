@@ -1,0 +1,45 @@
+# Review-only: someone without an account tries to sign in. The sign-in
+# screen offers "Create Account", which opens sign-up pre-filled.
+appId: xyz.bambinobaby.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+# A fresh +clerk_test address that has never signed up.
+- runScript: ../scripts/new-account.js
+
+# A fresh install opens on the welcome screen; take the Log In route.
+- extendedWaitUntil:
+    visible:
+      id: 'welcome-start'
+    timeout: 30000
+- tapOn: 'Log In'
+- extendedWaitUntil:
+    visible: "Don't have an account?.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: 'Email'
+- waitForAnimationToEnd:
+    timeout: 3000
+- inputText: ${output.email}
+- tapOn: 'Password'
+- inputText: ${output.password}
+# Drop the keyboard by tapping the subtitle (hideKeyboard swipes on iOS).
+- tapOn: 'Sign in to your account'
+- tapOn:
+    text: 'Sign In'
+    index: 0
+- extendedWaitUntil:
+    visible: 'No account for .* yet'
+    timeout: 15000
+- takeScreenshot: sign-in-no-account
+- tapOn: 'Create Account'
+# iOS may offer to save the password as the screen changes; dismiss it.
+- tapOn:
+    text: 'Not Now'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Create your account'
+    timeout: 10000
+- takeScreenshot: sign-up-prefilled

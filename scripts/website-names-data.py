@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""
+Builds website/data/names.json: the names, popularity history and lists that
+website/build.mjs turns into the /names/ pages on bambinobaby.xyz.
+
+Phase 1 (issue #492) publishes about 500 names: the most popular and fastest
+rising in the US, UK and Australia, plus the "vintage names that are back"
+lists. Raise the limits below to publish more.
+
+Inputs (all in data/):
+  names.json                  name, gender, origin, meaning, phonetic
+  popularity.json, popularity-new.json, ssa/popularity-<year>.json   US (SSA)
+  uk/popularity.json          England and Wales (ONS) + Scotland (NRS)
+  au/popularity.json          NSW + VIC + QLD top-100 lists summed
+
+Ranks in these files are within Bambino's names. The pool holds every name in
+the US and UK top 1000, so ranks up to 1000 match the official ones (US 2024
+checked against SSA's published top 5). AU ranks only cover the state top-100
+lists, so the site shows them up to 100.
+
+Usage: python3 scripts/website-names-data.py
+"""
+import glob
+import json
+import math
+import os
+import re
+from collections import defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'data')
+OUT = os.path.join(ROOT, 'website', 'data', 'names.json')
+
+US_TOP, UK_TOP, AU_TOP, RISING = 200, 150, 100, 25
+RANK_LIMIT = {'us': 1000, 'uk': 1000, 'au': 100}
+
+
+def read(path):
+    with open(os.path.join(DATA, path)) as f:
+        return json.load(f)
+
+
+def series(rows):
+    out = defaultdict(dict)
+    for r in rows:
+        out[(r['name'], r['gender'])][r['year']] = (r['rank'], r['count'])
+    return out
+
+
+us_rows = read('popularity.json') + read('popularity-new.json')
+for path in sorted(glob.glob(os.path.join(DATA, 'ssa', 'popularity-*.json'))):
+    with open(path) as f:
+        us_rows += json.load(f)
+POP = {'us': series(us_rows), 'uk': series(read('uk/popularity.json')), 'au': series(read('au/popularity.json'))}
+LATEST = {k: max(y for s in v.values() for y in s) for k, v in POP.items()}
+
+NAMES = {n['name']: n for n in read('names.json')}
+
+
+def slugify(name):
+    return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
+
+
+def rank(country, name, gender, year=None):
+    s = POP[country].get((name, gender), {})
+    return s.get(year or LATEST[country], (None, 0))[0]
+
+
+def best_gender(name):
+    """F or M for a name's popularity series; neutral names use the bigger one."""
+    g = NAMES[name]['gender']
+    if g in ('female', 'male'):
+        return g[0].upper()
+    total = {
+        G: sum(c for k in POP for y, (_, c) in POP[k].get((name, G), {}).items() if y >= 2000)
+        for G in 'FM'
+    }
+    return max(total, key=total.get)
+
+
+def top(country, gender, n):
+    year = LATEST[country]
+    rows = [(s[year][0], nm) for (nm, g), s in POP[country].items() if g == gender and year in s]
+    return [nm for _, nm in sorted(rows) if nm in NAMES][:n]
+
+
+def rising(country, gender, n, span=5):
+    year = LATEST[country]
+    out = []
+    for (nm, g), s in POP[country].items():
+        if g != gender or nm not in NAMES or year not in s or s[year][0] > 500:
+            continue
+        before = s.get(year - span, (5000, 0))[0]
+        out.append((math.log(before / s[year][0]), nm))
+    return [nm for _, nm in sorted(out, reverse=True)[:n]]
+
+
+def comeback(gender):
+    """In the US top 200 before 1930, out of the top 250 from 1960 to 1999, top 500 now."""
+    out = []
+    for (nm, g), s in POP['us'].items():
+        if g != gender or nm not in NAMES:
+            continue
+        early = [s[y][0] for y in range(1880, 1930) if y in s]
+        if not early or min(early) > 200:
+            continue
+        if min(s.get(y, (99999, 0))[0] for y in range(1960, 2000)) < 250:
+            continue
+        now = s.get(LATEST['us'], (99999, 0))[0]
+        if now <= 500:
+            out.append((now, nm))
+    return [nm for _, nm in sorted(out)]
+
+
+GENDER_WORD = {'F': 'girl', 'M': 'boy'}
+lists = []
+
+
+def add_list(slug, title, intro, names_, gender, country='us', group='Popular'):
+    lists.append(
+        {'slug': slug, 'title': title, 'intro': intro, 'names': names_, 'gender': gender,
+         'country': country, 'group': group}
+    )
+
+
+chosen = set()
+for G in 'FM':
+    w = GENDER_WORD[G]
+    us_top, uk_top, au_top = top('us', G, US_TOP), top('uk', G, UK_TOP), top('au', G, AU_TOP)
+    back, us_up, uk_up = comeback(G), rising('us', G, RISING), rising('uk', G, RISING)
+    chosen.update(us_top, uk_top, au_top, back, us_up, uk_up)
+    add_list(f'top-{w}-names-us', f'Top 100 {w} names in the US',
+             f"The 100 most popular {w} names given in the US in {LATEST['us']}, from Social Security Administration records.",
+             us_top[:100], G, 'us')
+    add_list(f'top-{w}-names-uk', f'Top 100 {w} names in the UK',
+             f"The 100 most popular {w} names in England, Wales and Scotland in {LATEST['uk']}, from ONS and National Records of Scotland figures combined.",
+             uk_top[:100], G, 'uk')
+    add_list(f'top-{w}-names-australia', f'Top 100 {w} names in Australia',
+             f"The 100 most popular {w} names in New South Wales, Victoria and Queensland in {LATEST['au']}, combined from the state registries.",
+             au_top[:100], G, 'au')
+    add_list(f'vintage-{w}-names', f'Vintage {w} names that are back',
+             f"{len(back)} {w} names that were in the US top 200 before 1930, fell out of fashion for decades, and are back in the top 500 today. Ranked by {LATEST['us']} popularity.",
+             back, G, 'us', 'Trends')
+    add_list(f'rising-{w}-names-us', f'Fastest-rising {w} names in the US',
+             f"The {RISING} {w} names that climbed furthest up the US rankings between {LATEST['us'] - 5} and {LATEST['us']}, among names now in the top 500.",
+             us_up, G, 'us', 'Trends')
+    add_list(f'rising-{w}-names-uk', f'Fastest-rising {w} names in the UK',
+             f"The {RISING} {w} names that climbed furthest up the UK rankings between {LATEST['uk'] - 5} and {LATEST['uk']}, among names now in the top 500.",
+             uk_up, G, 'uk', 'Trends')
+
+# Gender-neutral names that are popular in the US.
+neutral = sorted(
+    (min(rank('us', n, 'F') or 99999, rank('us', n, 'M') or 99999), n)
+    for n, v in NAMES.items() if v['gender'] == 'neutral'
+)
+neutral = [n for r, n in neutral if r <= 500][:50]
+chosen.update(neutral)
+add_list('gender-neutral-names', 'Popular gender-neutral names',
+         f"Names given to both boys and girls, ranked by their highest US position in {LATEST['us']}.",
+         neutral, None, 'us', 'Trends')
+
+
+def popularity_score(name):
+    G = best_gender(name)
+    return min(r for r in (rank('us', name, G), rank('uk', name, G), rank('au', name, G), 99999) if r)
+
+
+# Names by origin: the most popular names of each common origin that have a page.
+# "American" is skipped: it marks modern coinages rather than an origin people browse by.
+origins = defaultdict(lambda: {'F': [], 'M': []})
+for n, v in NAMES.items():
+    if v['gender'] != 'neutral' and n in chosen and v['origin'] != 'American':
+        origins[v['origin']][v['gender'][0].upper()].append(n)
+for origin, by_gender in sorted(origins.items(), key=lambda kv: -sum(len(x) for x in kv[1].values())):
+    for G, pool in by_gender.items():
+        ranked = sorted((popularity_score(n), n) for n in pool)
+        ranked = [n for s, n in ranked if s <= 1000][:40]
+        if len(ranked) < 12:
+            continue
+        w = GENDER_WORD[G]
+        add_list(f'{slugify(origin)}-{w}-names', f'{origin} {w} names',
+                 f"Popular {w} names of {origin} origin, ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
+                 ranked, G, 'best', 'By origin')
+
+chosen = sorted(n for n in chosen if n in NAMES)
+chosen_set = set(chosen)
+
+
+def pack(s, limit):
+    years = sorted(y for y in s if s[y][0] <= limit * 3)
+    if not years:
+        return None
+    y0, y1 = years[0], years[-1]
+    return {
+        'start': y0,
+        'rank': [s[y][0] if y in s else None for y in range(y0, y1 + 1)],
+        'count': [s[y][1] if y in s else None for y in range(y0, y1 + 1)],
+    }
+
+
+def curve(name, G):
+    s = POP['us'].get((name, G), {})
+    return [math.log(s.get(y, (5000, 0))[0]) for y in range(1940, LATEST['us'] + 1)]
+
+
+def corr(a, b):
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    den = math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
+    return num / den if den else 0
+
+
+genders = {n: best_gender(n) for n in chosen}
+curves = {n: curve(n, genders[n]) for n in chosen}
+out_names = {}
+for n in chosen:
+    v, G = NAMES[n], genders[n]
+    if v['gender'] == 'neutral':
+        peers = [m for m in chosen if m != n and genders[m] == G]
+    else:
+        peers = [m for m in chosen if m != n and NAMES[m]['gender'] == v['gender']]
+    similar = sorted(peers, key=lambda m: -corr(curves[n], curves[m]))[:8]
+    out_names[slugify(n)] = {
+        'name': n,
+        'gender': {'female': 'F', 'male': 'M', 'neutral': 'N'}[v['gender']],
+        'series': G,
+        'origin': v['origin'],
+        'meaning': v['meaning'],
+        'phonetic': v['phonetic'],
+        **{k: pack(POP[k].get((n, G), {}), RANK_LIMIT[k]) for k in POP},
+        'similar': [slugify(m) for m in similar],
+        'lists': [l['slug'] for l in lists if n in l['names']],
+    }
+
+for l in lists:
+    rows = []
+    for n in l['names']:
+        G = l['gender'] or best_gender(n)
+        rows.append({'name': n, 'slug': slugify(n) if n in chosen_set else None, 'gender': G})
+    l['rows'] = rows
+    del l['names']
+
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+with open(OUT, 'w') as f:
+    json.dump({'latest': LATEST, 'rankLimit': RANK_LIMIT, 'names': out_names, 'lists': lists}, f,
+              separators=(',', ':'))
+print(f'{len(out_names)} names, {len(lists)} lists -> {os.path.relpath(OUT, ROOT)} '
+      f'({os.path.getsize(OUT) // 1024} KB)')
