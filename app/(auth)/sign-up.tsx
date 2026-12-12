@@ -245,6 +245,7 @@ export default function SignUp() {
           <StyledInput
             className="mb-4"
             placeholder="Email"
+            testID="sign-up-email"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
