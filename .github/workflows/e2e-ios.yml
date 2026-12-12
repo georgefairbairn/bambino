@@ -197,8 +197,15 @@ jobs:
               # Clerk, React Native), since a Release build has no JS console.
               echo "::group::App log, last 10 minutes (warnings and errors)"
               xcrun simctl spawn booted log show --last 10m --style compact \
-                --predicate 'process == "Bambino" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "revenuecat" OR eventMessage CONTAINS[c] "offering")' \
+                --predicate 'process == "Bambino" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "revenuecat" OR eventMessage CONTAINS[c] "offering") AND NOT (subsystem BEGINSWITH "com.apple.TextInput" OR subsystem BEGINSWITH "com.apple.UIKit" OR eventMessage CONTAINS "CHHapticPattern" OR subsystem BEGINSWITH "com.apple.RemoteTextInput")' \
                 2>/dev/null | tail -150 || true
+              echo "::endgroup::"
+              # Can the runner itself reach the app's backends right now? Tells a
+              # runner network problem apart from one inside the simulator.
+              echo "::group::Runner network check"
+              for u in https://assured-lobster-9.clerk.accounts.dev/v1/environment https://api.revenuecat.com/v1/health https://sincere-greyhound-838.convex.cloud; do
+                curl -sS -o /dev/null -m 15 -w "$u %{http_code} %{time_total}s\n" "$u" || echo "$u failed"
+              done
               echo "::endgroup::"
               # If the app crashed, the crash report names the thread and frames.
               for f in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/Bambino*.ips 2>/dev/null | head -2); do
