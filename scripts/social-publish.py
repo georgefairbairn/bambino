@@ -81,8 +81,8 @@ def check(ig, fb):
     for cap in (ig, fb):
         if "—" in cap:
             raise SystemExit("caption has an em-dash (brand-voice)")
-        if cap.count("!") > 1:
-            raise SystemExit("caption has more than one exclamation mark (brand-voice)")
+        if "!" in cap.replace("://", ""):
+            raise SystemExit("caption has an exclamation mark (brand-voice)")
     if len(ig) > 2200:
         raise SystemExit("Instagram caption over 2,200 characters")
 
