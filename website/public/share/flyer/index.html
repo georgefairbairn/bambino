@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bambino flyer</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
+  <!--
+    The printable flyer. Sized to fit both US Letter and A4: print it from the
+    browser, or use the PDFs on /share/ (rendered from this page, see README).
+  -->
+  <style>
+    @page { margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #e8efe9; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #2d1b4e;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet {
+      position: relative;
+      width: 8.27in;           /* A4 width, a touch narrower than Letter */
+      height: 10.9in;          /* a touch shorter than Letter's 11in */
+      margin: 24px auto;
+      padding: 0.6in 0.65in 0.5in;
+      background: #f7fdf9;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 40px rgba(45, 27, 78, 0.15);
+    }
+    @media print {
+      html, body { background: #f7fdf9; }
+      .sheet { margin: 0 auto; box-shadow: none; }
+      .print-bar { display: none; }
+    }
+    .sheet::before {
+      content: '';
+      position: absolute;
+      right: -2.2in;
+      top: 2.1in;
+      width: 6in;
+      height: 6in;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.28), rgba(52, 211, 153, 0) 70%);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Alfa Slab One', Georgia, serif;
+      font-size: 30px;
+      color: #059669;
+      line-height: 1;
+    }
+    .brand img { width: 46px; height: 46px; border-radius: 11px; }
+    h1 {
+      margin: 0.35in 0 0.14in;
+      max-width: 12ch;
+      font-family: 'Gabarito', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 60px;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+    }
+    h1 em { font-style: normal; color: #34d399; }
+    .lede {
+      margin: 0;
+      max-width: 34ch;
+      font-size: 19px;
+      line-height: 1.45;
+      color: #6b5b7b;
+    }
+    .middle {
+      position: relative;
+      flex: 1;
+      display: flex;
+      gap: 0.35in;
+      align-items: center;
+      margin: 0.2in 0;
+    }
+    .steps {
+      flex: 1;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+    }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 56px;
+      margin-bottom: 0.22in;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #d1fae5;
+      color: #059669;
+      font-family: 'Gabarito', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+    }
+    .steps h2 {
+      margin: 0 0 4px;
+      font-family: 'Gabarito', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 23px;
+      line-height: 1.2;
+    }
+    .steps p { margin: 0; font-size: 16px; line-height: 1.45; color: #6b5b7b; }
+    .phone {
+      flex-shrink: 0;
+      width: 2.15in;
+      padding: 7px;
+      border-radius: 34px;
+      background: linear-gradient(150deg, #6b6b70 0%, #2c2c30 30%, #55555a 55%, #26262a 80%, #5d5d62 100%);
+      box-shadow: 0 24px 48px rgba(45, 27, 78, 0.22);
+    }
+    .phone img {
+      display: block;
+      width: 100%;
+      border-radius: 28px;
+      border: 5px solid #000;
+    }
+    .scan {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.3in;
+      padding: 0.2in 0.3in;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 2px solid #b8e6cd;
+    }
+    .scan .qr { width: 1.5in; height: 1.5in; flex-shrink: 0; }
+    .scan h2 {
+      margin: 0 0 6px;
+      font-family: 'Gabarito', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+    .scan p { margin: 0 0 12px; font-size: 16px; line-height: 1.45; color: #6b5b7b; }
+    .scan .url {
+      font-family: 'Gabarito', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      color: #059669;
+    }
+    .badge { display: block; width: 1.45in; margin-top: 12px; }
+    .foot {
+      position: relative;
+      margin-top: 0.2in;
+      font-size: 12px;
+      color: #6b5b7b;
+      text-align: center;
+    }
+    .print-bar {
+      text-align: center;
+      padding: 24px 0 0;
+      font: 600 16px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .print-bar button {
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 999px;
+      background: #34d399;
+      color: #06281c;
+      font: inherit;
+      cursor: pointer;
+    }
+    .print-bar a { color: #059669; margin-left: 16px; }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button type="button" onclick="window.print()">Print this flyer</button>
+    <a href="/share/">Back to the share kit</a>
+  </div>
+  <div class="sheet">
+    <div class="brand"><img src="/icon.png" alt="">bambino</div>
+    <h1>Choose a baby name <em>together.</em></h1>
+    <p class="lede">Bambino is a free iPhone app for couples. You each swipe through names, and it shows you the ones you both like.</p>
+
+    <div class="middle">
+      <ol class="steps">
+        <li>
+          <h2>Download Bambino</h2>
+          <p>Get the app on both of your phones.</p>
+        </li>
+        <li>
+          <h2>Link up with your partner</h2>
+          <p>Enter your partner's code to link your accounts.</p>
+        </li>
+        <li>
+          <h2>Swipe right on the names you like</h2>
+          <p>Every name shows its origin, meaning and how popular it is.</p>
+        </li>
+        <li>
+          <h2>See your matches</h2>
+          <p>The names you both like show up as matches.</p>
+        </li>
+      </ol>
+      <div class="phone"><img src="/app-tour-poster.jpg" alt="The Bambino app showing the name Olivia"></div>
+    </div>
+
+    <div class="scan">
+      <img class="qr" src="/share-qr.svg" alt="QR code linking to Bambino on the App Store">
+      <div>
+        <h2>Scan to download</h2>
+        <p>Point your iPhone camera at the code, or go to</p>
+        <div class="url">bambinobaby.xyz/app</div>
+        <img class="badge" src="/app-store-badge.svg" alt="Download on the App Store">
+      </div>
+    </div>
+    <div class="foot">Free to download for iPhone, with in-app purchases.</div>
+  </div>
+</body>
+</html>

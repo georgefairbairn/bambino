@@ -34,3 +34,20 @@ ffmpeg -ss 3.2 -i web-blue.mp4 -frames:v 1 -vf scale=600:-2 -q:v 4 ../../website
 ```
 
 Each tour step in `src/home.html` plays its own stretch of that video (`data-start`/`data-end`, in seconds). If the preview's timing changes, update those.
+
+## Share kit (/share/)
+
+`/share/` is for prenatal instructors, doulas and group organisers: the QR code, a printable flyer, a square social image and ready-made posts. It's built from `src/share.html`; the flyer is its own page at `/share/flyer/` (`src/flyer.html`, no site header so it prints cleanly).
+
+The QR code and printed link point at `bambinobaby.xyz/app`, which `src/_redirects` sends to the App Store, so the destination can change without reprinting flyers. Regenerate the QR code only if that URL changes:
+
+```bash
+npx -y qrcode@1 -t svg -e M -q 2 -d 2d1b4eff -l ffffffff -o website/src/share-qr.svg https://bambinobaby.xyz/app
+npx -y qrcode@1 -t png -e M -q 2 -w 1200 -d 2d1b4eff -l ffffffff -o website/src/share-qr.png https://bambinobaby.xyz/app
+```
+
+After changing the flyer or `kit/square.html`, re-render the PDFs and images (needs Playwright, so run it locally or in Claude's sandbox, not on Netlify):
+
+```bash
+node website/build.mjs && node website/kit/render.mjs && node website/build.mjs
+```
