@@ -1,4 +1,6 @@
 import { execSync } from 'child_process';
+import * as path from 'path';
+import { readLatestYear } from './lib/ssa';
 
 const MAX_RETRIES = 5;
 const BASE_DELAY_MS = 2000;
@@ -20,7 +22,7 @@ function runWithRetry(command: string): string {
 async function updateRanks() {
   const yearArg = process.argv.find((a) => a.startsWith('--year='));
   const yearValue = yearArg?.split('=')[1];
-  const year = yearValue ? parseInt(yearValue, 10) : 2023;
+  const year = yearValue ? parseInt(yearValue, 10) : readLatestYear(path.join(__dirname, '..'));
   const prod = process.argv.includes('--prod');
   const deploymentFlag = prod ? ' --prod' : '';
   const target = prod ? 'PRODUCTION' : 'dev';
