@@ -22,6 +22,12 @@ appId: xyz.bambinobaby.app
     direction: RIGHT
     duration: 400
 
+# iOS can raise its "Save Password?" alert late, after onboarding, where it
+# covers the tab bar. Dismiss it if it's there.
+- tapOn:
+    text: 'Not Now'
+    optional: true
+
 # Two likes (the left swipe is a pass) land in the Shortlist.
 - tapOn: 'Shortlist'
 - extendedWaitUntil:
