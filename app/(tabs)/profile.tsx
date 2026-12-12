@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Sentry from '@sentry/react-native';
 import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Events, resetAnalytics, trackEvent, trackScreen } from '@/lib/analytics';
 import { decodeConvexError } from '@/lib/convex-errors';
@@ -133,7 +133,7 @@ export default function Profile() {
   const { isUploading, pickAndUploadImage, removePhoto: handleRemovePhoto } = useProfilePhoto(user);
   const { resetOnboarding } = useOnboarding();
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   // Live scroll offset, so FeedbackSection can scroll its (deeply nested) form
   // above the keyboard on focus via measureInWindow + this offset.
   const scrollYRef = useRef(0);
