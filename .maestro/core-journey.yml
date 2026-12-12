@@ -1,9 +1,10 @@
 # The E2E gate's main journey, run as one flow so the app signs up once and
 # Maestro starts its driver once (#494): sign up, onboarding, swipe, Shortlist,
-# then the paywall and a Test Store purchase. Buying comes last so Premium
-# can't affect the swipe checks. Extend this journey for new gate checks
-# rather than adding flows that sign up again.
+# the daily swipe limit, then the paywall and a Test Store purchase. Buying
+# comes last so Premium can't affect the free-tier checks. Extend this
+# journey for new gate checks rather than adding flows that sign up again.
 appId: xyz.bambinobaby.app
 ---
 - runFlow: sign-up-and-swipe.yml
+- runFlow: subflows/hit-swipe-limit.yml
 - runFlow: subflows/buy-premium.yml

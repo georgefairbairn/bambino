@@ -166,7 +166,7 @@ jobs:
             # attempt.
             ok=false
             for attempt in 1 2 3; do
-              if maestro test "$flow" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
+              if maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
                 ok=true; break
               fi
               grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log" || break
