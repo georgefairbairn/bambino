@@ -27,9 +27,12 @@ Run the "OTA update" GitHub workflow (`.github/workflows/ota-update.yml`, `gh ap
 
 ## Watchdog (72h after each release)
 
-Check Sentry release health for the new release every few hours:
-- Crash-free sessions below 99.5%, or a new error affecting 1% or more of users on the release: pause the phased release, or for OTA run `action=revert` (or `action=rollback` if the rollout already finished). Then open a `dept:ops` issue and post in the Release thread.
-- Otherwise, let the phased release run to 100%.
+The "Release watchdog" GitHub workflow (`scripts/release-watchdog.mjs`) runs every 3 hours and acts on its own:
+- **OTA:** if more than 5% of launches fail (with at least 20 launches), or a new Sentry error tagged with the update's `expo-update-id` reaches 1% of its users (at least 2 users), it reverts the rollout. If the rollout already finished, it rolls everyone back to the embedded JS.
+- **Store:** while a phased release is active, if crash-free sessions fall below 99.5% (with at least 100 sessions), or a new error on the release reaches 1% of users (at least 2), it pauses the phased release.
+- Either way it opens a `dept:ops` issue. Your job: find the cause, fix it on master, release again, and mention it in the Release thread.
+- A watchdog run that fails (red) means it couldn't check something. Treat that as an Ops issue the same day.
+- To see what it would do without acting, run it by hand with `dry_run` on.
 
 ## Until the safety net exists
 
