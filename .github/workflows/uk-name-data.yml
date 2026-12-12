@@ -1,5 +1,7 @@
-# Downloads UK baby-name lists into data/uk-raw/ and commits them to the
-# branch it runs on (issue #289). Sources, both under the Open Government Licence:
+# Downloads UK baby-name lists into data/uk-raw/ (not committed: the ONS
+# workbook is 12 MB), rebuilds data/uk/popularity.json with
+# scripts/process-uk-data.py, and commits that to the branch it runs on
+# (issue #289). ONS publishes the previous year in July and NRS in March; run it on a fresh branch then and open a PR. Sources, both under the Open Government Licence:
 #   ONS, England and Wales: full lists of names given to 3+ babies, 1996-
 #   National Records of Scotland: full lists of babies' first names
 name: UK name data
@@ -34,13 +36,16 @@ jobs:
             case "$z" in http*) ;; *) z="https://www.nrscotland.gov.uk$z";; esac
             echo "NRS: $z"; get "$z" /tmp/nrs.zip; unzip -o -q /tmp/nrs.zip -d data/uk-raw/nrs; break
           done
-          rm -f data/uk-raw/ons/boys.xlsx data/uk-raw/ons/girls.xlsx
           ls -la data/uk-raw/*
+      - name: Build popularity
+        run: |
+          pip install --quiet openpyxl
+          python3 scripts/process-uk-data.py --summary="$GITHUB_STEP_SUMMARY"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add -A data/uk-raw
+          git add data/uk
           git diff --cached --quiet && { echo "No changes"; exit 0; }
-          git commit -m "data: UK baby-name lists (#289)"
+          git commit -m "data: UK name popularity (#289)"
           git push
