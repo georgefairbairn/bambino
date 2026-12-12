@@ -23,6 +23,20 @@ const config: ExpoConfig = {
   scheme: 'bambino',
   userInterfaceStyle: 'automatic',
   newArchEnabled: true,
+  // Over-the-air JS updates (#371). The fingerprint runtime version changes
+  // whenever native code does, so an update only reaches builds that can run
+  // it; native changes still need a store build. Release charter has the
+  // publish and rollback steps.
+  runtimeVersion: { policy: 'fingerprint' },
+  updates: {
+    url: 'https://u.expo.dev/83a067c0-5e5c-422f-a89b-9d308f82389a',
+    // e2e builds test the code they were built from, never a published update.
+    enabled: !isE2E,
+    checkAutomatically: 'ON_LOAD',
+    // Launch straight away with what's on the device; a new update downloads
+    // in the background and applies on the next launch.
+    fallbackToCacheTimeout: 0,
+  },
   ios: {
     supportsTablet: false,
     bundleIdentifier: 'xyz.bambinobaby.app',
