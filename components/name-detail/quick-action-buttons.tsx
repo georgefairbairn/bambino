@@ -27,20 +27,16 @@ export function QuickActionButtons({
   const { colors } = useTheme();
 
   const handleRemove = () => {
-    Alert.alert(
-      'Remove from Liked',
-      `Remove "${nameName}" from your liked names? It will reappear in your swipe queue.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: onRemove },
-      ],
-    );
+    Alert.alert(`Remove ${nameName}?`, `${nameName} will come back later while you're swiping.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: onRemove },
+    ]);
   };
 
   const handleRestore = () => {
     Alert.alert(
-      'Restore to Queue',
-      `Restore "${nameName}" to your swipe queue? You'll be able to reconsider this name.`,
+      `Swipe on ${nameName} again?`,
+      `${nameName} will go back into your swipes so you can decide again.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Restore', onPress: onRestore },
@@ -49,14 +45,10 @@ export function QuickActionButtons({
   };
 
   const handleHide = () => {
-    Alert.alert(
-      'Hide Permanently',
-      `Hide "${nameName}" permanently? It will never appear in your swipe queue again.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Hide', style: 'destructive', onPress: onHide },
-      ],
-    );
+    Alert.alert(`Hide ${nameName} for good?`, `You won't see ${nameName} again.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Hide', style: 'destructive', onPress: onHide },
+    ]);
   };
 
   // 'detail' opens read-only from a search result; 'match' has no actions.

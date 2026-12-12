@@ -40,6 +40,11 @@ jobs:
     name: OTA ${{ inputs.action || 'publish' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.update.outputs.sha }}
+      group: ${{ steps.update.outputs.group }}
+      runtime: ${{ steps.update.outputs.runtime }}
+      file: ${{ steps.update.outputs.file }}
     env:
       ACTION: ${{ inputs.action || 'publish' }}
       MESSAGE: ${{ inputs.message }}
@@ -64,6 +69,7 @@ jobs:
           FILE=$(git diff --name-only --diff-filter=AM HEAD^ HEAD -- 'releases/ota/*.md' | head -1)
           if [ -z "$FILE" ]; then echo "::error::No release file in this push."; exit 1; fi
           echo "Release file: $FILE"
+          echo "RELEASE_FILE=$FILE" >> "$GITHUB_ENV"
           echo "FILE_MESSAGE=$(head -1 "$FILE" | sed 's/^# *//')" >> "$GITHUB_ENV"
 
       - name: Setup Node
@@ -86,6 +92,16 @@ jobs:
         run: |
           eas update --channel production --environment production --platform ios \
             --message "${FILE_MESSAGE:-$MESSAGE}" --rollout-percentage "$PERCENT" --non-interactive
+
+      - name: Note what was published
+        id: update
+        if: env.ACTION == 'publish'
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "file=$RELEASE_FILE" >> "$GITHUB_OUTPUT"
+          eas update:list --branch production --limit 1 --json --non-interactive \
+            | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const u=(d.currentPage||[])[0]||{}; console.log(`group=${u.group||""}`); console.log(`runtime=${u.runtimeVersion||""}`)' \
+            >> "$GITHUB_OUTPUT" || echo "::warning::Couldn't read the update group."
 
       - name: Upload source maps to Sentry
         if: env.ACTION == 'publish'
@@ -121,3 +137,38 @@ jobs:
       - name: Show production updates
         if: always()
         run: eas update:list --branch production --limit 5 --non-interactive || true
+
+  # Tag, GitHub Release and closed milestone for what this update shipped
+  # (scripts/version-record.mjs). A separate job, so a red record never looks
+  # like a failed publish: re-run this job, not the workflow.
+  record:
+    name: Record version
+    needs: ota
+    if: (inputs.action || 'publish') == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: version-record
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.ota.outputs.sha }}
+
+      - name: Tag, release and milestone
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          SHA: ${{ needs.ota.outputs.sha }}
+          GROUP: ${{ needs.ota.outputs.group }}
+          RUNTIME: ${{ needs.ota.outputs.runtime }}
+          FILE: ${{ needs.ota.outputs.file }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          VERSION=$(node -p "require('fs').readFileSync('app.config.ts','utf8').match(/version: '([^']+)'/)[1]")
+          EXTRA="EAS update group \`${GROUP:-unknown}\`, runtime \`${RUNTIME:-unknown}\`, channel production."
+          if [ -z "$FILE" ] && [ -n "$MESSAGE" ]; then EXTRA="$EXTRA Published by hand: $MESSAGE"; fi
+          node scripts/version-record.mjs --next-ota="$VERSION" --kind=ota --sha="$SHA" \
+            ${FILE:+--notes="$FILE"} --extra="$EXTRA"

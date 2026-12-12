@@ -86,10 +86,7 @@ export function ReportMessageSheet({ visible, matchId, onClose }: ReportMessageS
       setShowSuccess(true);
       successTimer.current = setTimeout(resetAndClose, 1800);
     } catch (err) {
-      const { code, message } = decodeConvexError(
-        err,
-        'Could not send your report. Please try again.',
-      );
+      const { code, message } = decodeConvexError(err, "Couldn't send your report. Try again.");
       setErrorMessage(message);
       // Expected structured failures (e.g. rate limit) skip Sentry; only
       // unstructured/infra errors are reported. Mirrors match-error-alert.ts.
@@ -117,7 +114,10 @@ export function ReportMessageSheet({ visible, matchId, onClose }: ReportMessageS
               resetAndClose();
             } catch (error) {
               Sentry.captureException(error);
-              const { message } = decodeConvexError(error, 'Could not unlink your partner.');
+              const { message } = decodeConvexError(
+                error,
+                "Couldn't unlink your partner. Try again.",
+              );
               Alert.alert("Couldn't unlink", message);
             }
           },
@@ -132,7 +132,7 @@ export function ReportMessageSheet({ visible, matchId, onClose }: ReportMessageS
         {showSuccess ? (
           <View style={styles.successContainer}>
             <Ionicons name="checkmark-circle" size={32} color={colors.primary} />
-            <Text style={styles.successText}>Thanks &mdash; we&rsquo;ll review this.</Text>
+            <Text style={styles.successText}>Thanks. We&rsquo;ll look into it.</Text>
           </View>
         ) : (
           <>
@@ -176,7 +176,7 @@ export function ReportMessageSheet({ visible, matchId, onClose }: ReportMessageS
                 styles.notesInput,
                 { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
               ]}
-              placeholder="Add context (optional)..."
+              placeholder="Add context (optional)"
               placeholderTextColor="#A89BB5"
               multiline
               numberOfLines={3}

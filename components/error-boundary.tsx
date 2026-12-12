@@ -71,9 +71,9 @@ function BareErrorFallback({ onRetry }: { onRetry: () => void }) {
       <View style={[styles.iconContainer, { backgroundColor: FALLBACK_ACCENT_LIGHT }]}>
         <Ionicons name="heart-half-outline" size={56} color={FALLBACK_PRIMARY} />
       </View>
-      <Text style={[styles.title, { color: FALLBACK_TEXT_DARK }]}>Oops!</Text>
+      <Text style={[styles.title, { color: FALLBACK_TEXT_DARK }]}>Something went wrong</Text>
       <Text style={[styles.message, { color: FALLBACK_TEXT_MUTED }]}>
-        Something didn&apos;t go as planned.{'\n'}A quick refresh should fix things up.
+        Bambino hit an error. Reload to try again.
       </Text>
       <Pressable
         style={({ pressed }) => [styles.retryButton, { opacity: pressed ? 0.85 : 1 }]}
@@ -81,7 +81,7 @@ function BareErrorFallback({ onRetry }: { onRetry: () => void }) {
       >
         <View style={[styles.retryButtonGradient, { backgroundColor: FALLBACK_PRIMARY_DARK }]}>
           <Ionicons name="refresh-outline" size={20} color="#fff" />
-          <Text style={styles.retryText}>Refresh</Text>
+          <Text style={styles.retryText}>Reload</Text>
         </View>
       </Pressable>
     </View>
@@ -96,9 +96,9 @@ function ThemedErrorFallback({ onRetry }: { onRetry: () => void }) {
       <View style={[styles.iconContainer, { backgroundColor: colors.primaryLight }]}>
         <Ionicons name="heart-half-outline" size={56} color={colors.primary} />
       </View>
-      <Text style={[styles.title, { color: '#2D1B4E' }]}>Oops!</Text>
+      <Text style={[styles.title, { color: '#2D1B4E' }]}>Something went wrong</Text>
       <Text style={[styles.message, { color: '#6B5B7B' }]}>
-        Something didn&apos;t go as planned.{'\n'}A quick refresh should fix things up.
+        Bambino hit an error. Reload to try again.
       </Text>
       <Pressable
         style={({ pressed }) => [styles.retryButton, { opacity: pressed ? 0.85 : 1 }]}
@@ -111,7 +111,7 @@ function ThemedErrorFallback({ onRetry }: { onRetry: () => void }) {
           style={styles.retryButtonGradient}
         >
           <Ionicons name="refresh-outline" size={20} color="#fff" />
-          <Text style={styles.retryText}>Refresh</Text>
+          <Text style={styles.retryText}>Reload</Text>
         </LinearGradient>
       </Pressable>
     </LinearGradient>

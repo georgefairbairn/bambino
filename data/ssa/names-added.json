@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Klarity",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A modern spelling of the English word clarity, from the Latin clarus, meaning clear or bright. It first appeared in US birth records in 2011.",
+    "phonetic": "KLAIR-ih-tee"
+  },
+  {
+    "name": "Ailanny",
+    "gender": "female",
+    "origin": "American",
+    "meaning": "A modern American name, usually read as a spelling of the Hawaiian Ailani, meaning high chief. It first appeared in US birth records in 2011.",
+    "phonetic": "eye-LAH-nee"
+  },
+  {
+    "name": "Eziah",
+    "gender": "male",
+    "origin": "Hebrew",
+    "meaning": "A modern variant of Isaiah, from the Hebrew Yeshayahu, meaning God is salvation. Some parents also read it as a blend of Ezra and Josiah.",
+    "phonetic": "eh-ZY-uh"
+  },
+  {
+    "name": "Kasai",
+    "gender": "male",
+    "origin": "East Asian",
+    "meaning": "From Japanese, where kasai is a word for fire and also a family name. The Kasai is also a major river in central Africa.",
+    "phonetic": "kah-SY"
+  },
+  {
+    "name": "Neithan",
+    "gender": "male",
+    "origin": "Hebrew",
+    "meaning": "A Spanish spelling of Nathan, from the Hebrew Natan, meaning given. The spelling follows the English pronunciation of Nathan.",
+    "phonetic": "NAY-thun"
+  },
+  {
+    "name": "Truce",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "From the English word truce, an agreement to stop fighting, which comes from the Old English treow, meaning faith or pledge.",
+    "phonetic": "TROOS"
+  }
+]

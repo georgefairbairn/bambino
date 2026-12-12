@@ -18,7 +18,7 @@ npm run extract-names    # Extract candidate names from SSA data files
 npm run enrich-names     # Enrich extracted names via Claude API (needs ANTHROPIC_API_KEY)
 ```
 
-Name popularity comes from the SSA national baby-name data (ssa.gov/oact/babynames). 1880-2023 is in `data/popularity.json` + `data/popularity-new.json`; each later year is `data/ssa/popularity-<year>.json`, and `LATEST_SSA_YEAR` in `convex/nameData.ts` is the newest loaded year. ssa.gov refuses automated downloads (403 from GitHub runners and the Claude sandbox), so a person downloads `names.zip` and Claude runs `npx tsx scripts/ssa-refresh.ts --raw=<unzipped dir>` and opens a PR with the new year file. The PR's Convex staging check imports it into dev; merging runs `ssa-name-import.yml` (`scripts/import-ssa-data.ts`) against production. Ops watches for the yearly release (see `ops-charter`).
+Name popularity comes from the SSA national baby-name data (ssa.gov/oact/babynames). 1880-2023 is in `data/popularity.json` + `data/popularity-new.json`; each later year is `data/ssa/popularity-<year>.json`, and `LATEST_SSA_YEAR` in `convex/nameData.ts` is the newest loaded year. ssa.gov refuses automated downloads (403 from GitHub runners and the Claude sandbox), so a person downloads `names.zip` and Claude runs `npx tsx scripts/ssa-refresh.ts --raw=<unzipped dir>` and opens a PR with the new year file. Names new to the SSA top 1000 go in `data/ssa/names-added.json`, and `scripts/ssa-add-names.ts` adds them with their history. The PR's Convex staging check imports it into dev; merging runs `ssa-name-import.yml` (`scripts/import-ssa-data.ts`) against production. Ops watches for the yearly release (see `ops-charter`).
 
 Australian and UK popularity (issue #289) live in `data/au/popularity.json` and `data/uk/popularity.json`, in the same record shape, ranked within Bambino's names. `au-name-data.yml` and `uk-name-data.yml` download the state registry lists (NSW, VIC, QLD) and the ONS and NRS full lists in Actions (the sandbox can't reach those hosts), run `scripts/process-au-data.py` / `process-uk-data.py`, and commit the output to the branch they run on. They rerun on `claude/**` branches when `data/names.json` changes. A bot commit doesn't trigger PR checks, so push a commit of your own after it. New names for the pool go in `data/name-additions/*.json` (and `data/names.json`): Convex staging imports them into dev on the PR, and `name-additions-import.yml` imports them into production on merge.
 
@@ -147,6 +147,7 @@ Bambino is run as a "software factory": Claude departments do the work, George s
 ### Backlog
 
 - All work lives in **GitHub Issues**. Every PR links an issue (`Closes #n`).
+- What shipped in which version: GitHub Releases and closed milestones (one per App Store version and per OTA update, recorded by the release workflows; see `releases/README.md`).
 - Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`, `dept:finance`. Finance figures never go in GitHub (public repo); they live in the project files. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
 - Notion's private **Bambino HQ** page is the hub for non-coding work: finance (costs and P&L), department overview, key docs, and legal pages until they move to the website. Backlog stays in GitHub. There is no PLAN.md.
 
