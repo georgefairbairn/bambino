@@ -88,17 +88,23 @@ export default function Join() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         <Pressable
-          style={({ pressed }) => [
-            styles.paste,
-            { backgroundColor: colors.primaryLight },
-            pressed && styles.pressed,
-          ]}
           onPress={handlePaste}
           accessibilityRole="button"
           accessibilityLabel="Paste Code"
+          style={styles.pasteWrap}
         >
-          <Ionicons name="clipboard" size={18} color={colors.tabActive} />
-          <Text style={[styles.pasteText, { color: colors.tabActive }]}>Paste Code</Text>
+          {({ pressed }) => (
+            <View
+              style={[
+                styles.paste,
+                { backgroundColor: colors.primaryLight },
+                pressed && styles.pressed,
+              ]}
+            >
+              <Ionicons name="clipboard" size={18} color={colors.tabActive} />
+              <Text style={[styles.pasteText, { color: colors.tabActive }]}>Paste Code</Text>
+            </View>
+          )}
         </Pressable>
 
         <View style={styles.actions}>
@@ -162,6 +168,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#DC2626',
     marginTop: 8,
+  },
+  pasteWrap: {
+    alignSelf: 'center',
   },
   paste: {
     flexDirection: 'row',

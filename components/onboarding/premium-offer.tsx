@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
+import { ReviewCarousel } from '@/components/ui/review-carousel';
 import { Fonts, BUTTON_TEXT } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { usePurchases } from '@/hooks/use-purchases';
@@ -85,6 +86,10 @@ export function PremiumOffer({ onDone }: { onDone: () => void }) {
           ))}
         </View>
 
+        <View style={styles.reviews}>
+          <ReviewCarousel dotColor={colors.primary} />
+        </View>
+
         <View style={styles.actions}>
           <Text style={styles.fine}>One-time purchase. No subscription.</Text>
           <GradientButton
@@ -152,6 +157,10 @@ const styles = StyleSheet.create({
     fontFamily: Fonts?.sans,
     fontSize: 17,
     color: '#2D1B4E',
+  },
+  reviews: {
+    alignSelf: 'stretch',
+    marginTop: 28,
   },
   actions: {
     marginTop: 'auto',
