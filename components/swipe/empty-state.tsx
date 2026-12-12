@@ -14,11 +14,12 @@ export function EmptyState({ onOpenFilters }: EmptyStateProps) {
       <BubblePillsBackground />
 
       <Animated.Text entering={FadeInUp.delay(200).duration(400).springify()} style={styles.title}>
-        You&apos;ve reviewed every name!
+        You&apos;ve seen every name
       </Animated.Text>
 
       <Animated.Text entering={FadeInUp.delay(300).duration(400)} style={styles.description}>
-        Amazing work! Check your liked names or adjust filters to discover more.
+        That&apos;s every name that fits your filters. Change them to see more, or look back over
+        the names you liked.
       </Animated.Text>
 
       {onOpenFilters && (

@@ -56,23 +56,23 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
   const getErrorMessage = (errorCode: string) => {
     switch (errorCode) {
       case 'invalid_format':
-        return 'Please enter a valid share code';
+        return "That code doesn't look right. Codes are 8 letters and numbers.";
       case 'not_found':
-        return 'User not found. Please check the code.';
+        return 'No one has that code. Check it and try again.';
       case 'own_code':
-        return 'This is your own share code';
+        return "That's your own code. Enter your partner's code instead.";
       case 'already_has_partner':
         return 'You already have a partner linked';
       case 'target_has_partner':
-        return 'This user already has a partner linked';
+        return 'That person is already linked with someone else.';
       default:
-        return 'An error occurred. Please try again.';
+        return 'Something went wrong. Try again.';
     }
   };
 
   const handlePreview = async () => {
     if (code.length !== CODE_LENGTH) {
-      setError('Please enter a valid share code');
+      setError("That code doesn't look right. Codes are 8 letters and numbers.");
       return;
     }
     setIsLookingUp(true);
@@ -88,7 +88,7 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
       // Thrown failures here are rate-limit (RATE_LIMITED) or auth errors,
       // now ConvexError. Decode so the user sees "Try again in N minutes"
       // rather than the raw "[CONVEX M(...)] ..." framing.
-      const { message } = decodeConvexError(err, 'An error occurred. Please try again.');
+      const { message } = decodeConvexError(err, 'Something went wrong. Try again.');
       setError(message);
       Sentry.captureException(err, { tags: { flow: 'partner_preview' } });
     } finally {
@@ -117,7 +117,7 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
         if (result.error === 'NAME_NOT_CONFIRMED') {
           setShowNameConfirmation(true);
         } else {
-          setError('Failed to link partner');
+          setError("Couldn't link your accounts. Try again.");
         }
         setIsLinking(false);
         return;
@@ -129,7 +129,7 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
       // linkPartner throws specific ConvexErrors (CANNOT_LINK_SELF,
       // TARGET_ALREADY_HAS_PARTNER, RATE_LIMITED, …) — decode to show the
       // actionable message instead of a generic "Failed to link partner".
-      const { message } = decodeConvexError(err, 'Failed to link partner');
+      const { message } = decodeConvexError(err, "Couldn't link your accounts. Try again.");
       setError(message);
       Sentry.captureException(err, { tags: { flow: 'partner_link' } });
       setIsLinking(false);

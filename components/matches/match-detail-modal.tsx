@@ -68,7 +68,7 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onClose();
     } catch (error) {
-      alertMatchMutationError(error, 'Could not save your changes.');
+      alertMatchMutationError(error, "Couldn't save your changes. Try again.");
     } finally {
       setIsSaving(false);
     }
@@ -83,14 +83,14 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
       trackEvent(Events.MATCH_FAVORITED, { favorited: !isFavorite });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (error) {
-      alertMatchMutationError(error, 'Could not update this favorite.');
+      alertMatchMutationError(error, "Couldn't update this favorite. Try again.");
     }
   };
 
   const handleChoose = async () => {
     Alert.alert(
-      'Choose This Name?',
-      `Are you sure you want to choose "${name.name}" as your final selection?`,
+      `Choose ${name.name}?`,
+      `This marks ${name.name} as the name you've chosen. You can change it later.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -105,7 +105,7 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
               onClose();
             } catch (error) {
-              alertMatchMutationError(error, 'Could not choose this name.');
+              alertMatchMutationError(error, "Couldn't choose this name. Try again.");
             }
           },
         },
@@ -114,35 +114,34 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
   };
 
   const handleRemoveMatch = () => {
-    Alert.alert(
-      'Remove Match?',
-      `Are you sure you want to remove "${name.name}" from your matches? This cannot be undone.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await deleteMatch({ matchId: match._id });
-              trackEvent(Events.MATCH_REMOVED);
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    Alert.alert(`Remove ${name.name} from your matches?`, "You can't undo this.", [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteMatch({ matchId: match._id });
+            trackEvent(Events.MATCH_REMOVED);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+            onClose();
+          } catch (error) {
+            const { code, message } = decodeConvexError(
+              error,
+              "Couldn't remove this match. Try again.",
+            );
+            // Already gone (removed elsewhere, or the partnership ended) —
+            // the user's goal is met, so just close quietly.
+            if (code === 'MATCH_NOT_FOUND' || code === 'MATCH_FROM_PREVIOUS_PARTNERSHIP') {
               onClose();
-            } catch (error) {
-              const { code, message } = decodeConvexError(error, 'Could not remove this match.');
-              // Already gone (removed elsewhere, or the partnership ended) —
-              // the user's goal is met, so just close quietly.
-              if (code === 'MATCH_NOT_FOUND' || code === 'MATCH_FROM_PREVIOUS_PARTNERSHIP') {
-                onClose();
-                return;
-              }
-              Sentry.captureException(error);
-              Alert.alert("Couldn't remove match", message);
+              return;
             }
-          },
+            Sentry.captureException(error);
+            Alert.alert("Couldn't remove match", message);
+          }
         },
-      ],
-    );
+      },
+    ]);
   };
 
   return (
@@ -216,7 +215,7 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
               color={isChosen ? '#fff' : '#6B5B7B'}
             />
             <Text style={[styles.quickActionText, isChosen && styles.quickActionTextChosen]}>
-              {isChosen ? 'Chosen!' : 'Choose'}
+              {isChosen ? 'Chosen' : 'Choose'}
             </Text>
           </Pressable>
         </View>
@@ -229,7 +228,7 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
               styles.notesInput,
               { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
             ]}
-            placeholder="Add your thoughts about this name..."
+            placeholder="Add a note about this name"
             placeholderTextColor="#A89BB5"
             multiline
             numberOfLines={3}
@@ -255,7 +254,9 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
               onChangeText={(text) => setRank(text.replace(/[^0-9]/g, ''))}
               maxLength={2}
             />
-            <Text style={styles.rankHint}>Set a priority ranking (1 = top choice)</Text>
+            <Text style={styles.rankHint}>
+              Rank it against your other matches. 1 is your favorite.
+            </Text>
           </View>
         </View>
 
@@ -271,7 +272,7 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
             disabled={isSaving}
           >
             <Ionicons name="checkmark" size={20} color="#fff" />
-            <Text style={styles.saveButtonText}>{isSaving ? 'Saving...' : 'Save Changes'}</Text>
+            <Text style={styles.saveButtonText}>{isSaving ? 'Saving…' : 'Save Changes'}</Text>
           </Pressable>
 
           <Pressable style={styles.removeButton} onPress={handleRemoveMatch}>

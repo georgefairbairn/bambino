@@ -49,8 +49,8 @@ export function CelebrationModal({
     if (!nameName) return;
     try {
       await Share.share({
-        message: `We've chosen a name! ${nameName}\n\nDiscovered together on Bambino`,
-        title: "We've chosen a name!",
+        message: `We've chosen a name: ${nameName}.\n\nWe found it together on Bambino.`,
+        title: "We've chosen a name",
       });
     } catch (err: unknown) {
       // RN Share resolves (not throws) on user cancel — any throw here is a
