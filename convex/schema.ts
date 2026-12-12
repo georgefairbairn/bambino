@@ -37,10 +37,15 @@ export default defineSchema({
     // decremented by undo. Originally gated the free-tier swipe limit (#165);
     // that cap is gone (swiping is free) and this is now analytics only.
     lifetimeSwipeCount: v.optional(v.number()),
-    // Daily swipe allowance (#394). Declared ahead of the feature so rows that
-    // PR #396 wrote on the shared dev deployment still pass schema validation.
+    // Daily free swipe allowance (#394). swipeAllowanceDay is the client's
+    // local calendar day (YYYY-MM-DD) that swipeAllowanceUsed counts new
+    // swipes for; a different day key starts the count again from zero.
     swipeAllowanceDay: v.optional(v.string()),
     swipeAllowanceUsed: v.optional(v.number()),
+    // One-off +100 swipes for linking a partner (#394). Granted once per
+    // account ever (linkBonusGranted), then spent after the daily allowance.
+    swipeBonusRemaining: v.optional(v.number()),
+    linkBonusGranted: v.optional(v.boolean()),
     shareCode: v.optional(v.string()),
     partnerId: v.optional(v.id('users')),
     genderFilter: v.optional(v.union(v.literal('boy'), v.literal('girl'), v.literal('both'))),
