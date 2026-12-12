@@ -141,8 +141,14 @@ jobs:
         run: |
           # Booting earlier, alongside the build, starved the 3-CPU runner and
           # doubled the Xcode build (#488), so boot here.
-          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
+          # Prefer the iOS 26.2 runtime: it's what the gate ran on under macos-15,
+          # and on macos-26 the newest runtime (26.5) kept failing TLS to Clerk
+          # and timing out while the runner itself reached Clerk fine (#463).
+          # Falls back to the newest runtime with an iPhone.
+          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();ios.sort((a,b)=>(b.endsWith('iOS-26-2')?1:0)-(a.endsWith('iOS-26-2')?1:0));for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
           echo "Simulator: $udid"
+          xcrun simctl list devices | grep "$udid" || true
+          xcrun simctl list runtimes | grep -i ios || true
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" e2e-build/Bambino.app
