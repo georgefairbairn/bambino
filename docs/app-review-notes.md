@@ -1,0 +1,48 @@
+<!--
+App Review notes, uploaded with every store release by scripts/asc-release.mjs
+(this comment is stripped). Keep them true to the app: any PR that changes a
+flow described here (pricing, the paywall, the demo account's state, sign-in,
+account deletion, user-generated content, privacy) updates this file too.
+Placeholders: {{VERSION}}, {{WHATS_NEW}} (from releases/store/<version>.md),
+{{DEMO_EMAIL}} and {{DEMO_PASSWORD}} (copied from the live version's review
+details, never stored here: this repo is public).
+-->
+WHAT'S NEW IN {{VERSION}}
+{{WHATS_NEW}}
+
+Pricing is unchanged since 1.1.0: swiping, the shortlist and partner linking are free. A one-time purchase, shared by linked partners, unlocks every match after the first and proposing a final name. There's no subscription.
+
+DEMO ACCOUNT (Guideline 2.1: the in-app purchase is testable here)
+
+Email: {{DEMO_EMAIL}}
+Password: {{DEMO_PASSWORD}}
+
+Linked to partner "Alex", with 8 matches and a pending proposal. Free tier, so the paywall and purchase flow are available.
+
+HOW IT WORKS
+
+Partners swipe separately. Names both like become matches, and either can propose one as the final pick for the other to accept or decline.
+
+SUGGESTED REVIEW FLOW
+
+1. Sign in with the account above.
+2. Explore: swipe right to like, left to pass, with no limit. Tap a name for its meaning and popularity. Filters narrow by gender, origin or category.
+3. Matches: the first match shows in full. The other 7 are blurred placeholders, locked on the free tier.
+4. Tap a blurred row to open the paywall and buy with your Sandbox Apple ID. All 8 unlock and Propose appears.
+5. Alex's proposal at the top of Matches can be accepted or declined without buying.
+6. Settings: linked partner, share code, feedback form and Delete Account.
+
+SIGN-IN
+Email and password (use this for review), Sign in with Apple, or Google.
+
+ACCOUNT DELETION
+Settings, then Delete Account, permanently removes the account and its data (Guideline 5.1.1(v)).
+
+USER-GENERATED CONTENT
+A note on matched names and an optional message on proposals, visible only to two partners linked by an 8-character share code. No public profiles, following, comments or messaging.
+
+PRIVACY
+Analytics, crash reporting, purchases through RevenueCat, and Meta's ad-measurement SDK, all in the privacy labels. No tracking, IDFA or in-app ads. Privacy policy and terms: linked from sign-up and Settings.
+
+CONTACT
+George Fairbairn, hello@bambinobaby.xyz

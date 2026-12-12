@@ -1,0 +1,123 @@
+# Over-the-air JS update to the App Store build (#371). Runs when a release
+# file lands in releases/ota/ on master (how the Release department ships, see
+# releases/README.md), or by hand for the other actions.
+#
+# - publish: ships master as an EAS Update on the production channel to
+#   rollout_percentage of users. It only reaches builds whose native code
+#   matches (fingerprint runtime version).
+# - progress: raises the active rollout to rollout_percentage (100 finishes it).
+# - revert: undoes the active rollout; users go back to the previous update.
+# - rollback: everyone goes back to the JS embedded in their store build.
+name: OTA update
+
+on:
+  push:
+    branches: [master]
+    paths: ['releases/ota/**.md']
+  workflow_dispatch:
+    inputs:
+      action:
+        description: publish, progress, revert or rollback
+        required: true
+        type: choice
+        options: [publish, progress, revert, rollback]
+      message:
+        description: What changed (publish) or why (revert, rollback)
+        required: true
+        type: string
+      rollout_percentage:
+        description: Share of users, 1-100 (publish, progress)
+        required: false
+        default: '10'
+        type: string
+
+concurrency:
+  group: ota-update
+  cancel-in-progress: false
+
+jobs:
+  ota:
+    name: OTA ${{ inputs.action || 'publish' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ACTION: ${{ inputs.action || 'publish' }}
+      MESSAGE: ${{ inputs.message }}
+      PERCENT: ${{ inputs.rollout_percentage || '10' }}
+    steps:
+      - name: Check for EXPO_TOKEN
+        run: |
+          if [ -z "${{ secrets.EXPO_TOKEN }}" ]; then
+            echo "::error::EXPO_TOKEN is not set."
+            exit 1
+          fi
+
+      - name: Checkout master
+        uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 2
+
+      - name: Read the release file
+        if: github.event_name == 'push'
+        run: |
+          FILE=$(git diff --name-only --diff-filter=AM HEAD^ HEAD -- 'releases/ota/*.md' | head -1)
+          if [ -z "$FILE" ]; then echo "::error::No release file in this push."; exit 1; fi
+          echo "Release file: $FILE"
+          echo "FILE_MESSAGE=$(head -1 "$FILE" | sed 's/^# *//')" >> "$GITHUB_ENV"
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish update
+        if: env.ACTION == 'publish'
+        run: |
+          eas update --channel production --environment production --platform ios \
+            --message "${FILE_MESSAGE:-$MESSAGE}" --rollout-percentage "$PERCENT" --non-interactive
+
+      - name: Upload source maps to Sentry
+        if: env.ACTION == 'publish'
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: george-k5
+          SENTRY_PROJECT: bambino
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::warning::SENTRY_AUTH_TOKEN is not set, so this update's stack traces stay minified in Sentry."
+            exit 0
+          fi
+          npx sentry-expo-upload-sourcemaps dist
+
+      - name: Progress rollout
+        if: env.ACTION == 'progress'
+        run: |
+          GROUP=$(eas update:list --branch production --json --non-interactive \
+            | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const g=(d.currentPage||[]).find(u=>u.rolloutPercentage!==undefined); process.stdout.write(g?g.group:"")')
+          if [ -z "$GROUP" ]; then echo "::error::No rollout in progress on the production branch."; exit 1; fi
+          eas update:edit "$GROUP" --rollout-percentage "$PERCENT" --non-interactive
+
+      - name: Revert rollout
+        if: env.ACTION == 'revert'
+        run: eas update:revert-update-rollout --channel production --message "$MESSAGE" --non-interactive
+
+      - name: Roll back to embedded
+        if: env.ACTION == 'rollback'
+        run: |
+          eas update:roll-back-to-embedded --channel production --platform ios \
+            --message "$MESSAGE" --force-end-active-rollout --non-interactive
+
+      - name: Show production updates
+        if: always()
+        run: eas update:list --branch production --limit 5 --non-interactive || true
