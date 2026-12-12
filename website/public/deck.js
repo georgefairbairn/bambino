@@ -1,15 +1,15 @@
-// Prototype: a live swipe deck in the hero. Same names, numbers and swipe
+// A live swipe deck in the hero. Same names, numbers and swipe
 // physics as the app (constants/swipe.ts, hooks/use-card-animation.ts, via
 // ads/src/card-visuals.ts). It demos itself until you grab a card.
 (() => {
-  const screen = document.querySelector('.d-screen');
+  const screen = document.querySelector('.deck-screen');
   if (!screen) return;
-  const deck = screen.querySelector('.d-deck');
-  const count = screen.querySelector('.d-count');
+  const deck = screen.querySelector('.deck-deck');
+  const count = screen.querySelector('.deck-count');
   const countN = count.querySelector('b');
-  const match = screen.querySelector('.d-match');
-  const confetti = screen.querySelector('.d-confetti');
-  const hint = document.querySelector('.e-hint');
+  const match = screen.querySelector('.deck-match');
+  const confetti = screen.querySelector('.deck-confetti');
+  const hint = document.querySelector('.hero-hint');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Real rows (ads/src/names.ts SITE_CAST). `auto` is the demo's choice.
@@ -48,28 +48,28 @@
   const cardEl = (n) => {
     const el = document.createElement('div');
     const color = n.g === 'f' ? '#ff8fb1' : '#60a5fa';
-    el.className = 'd-card';
+    el.className = 'deck-card';
     el.innerHTML = `
-      <div class="d-wash like"></div><div class="d-wash nope"></div>
-      <div class="d-stamp like">${heart}LIKE</div>
-      <div class="d-stamp nope">${broken}NOPE</div>
-      <div class="d-body">
-        <span class="d-gender ${n.g}">${n.g === 'f' ? '👧 Girl' : '👦 Boy'}</span>
-        <div class="d-name">${n.name}</div>
-        <div class="d-line" style="background:${color};--w:${Math.min(300, n.name.length * 27 + 10)}"></div>
-        <div class="d-origin"><span>${n.origin}</span><i class="d-speak">${speaker}</i></div>
-        <div class="d-meaning">${n.meaning}</div>
-        <div class="d-stats">
+      <div class="deck-wash like"></div><div class="deck-wash nope"></div>
+      <div class="deck-stamp like">${heart}LIKE</div>
+      <div class="deck-stamp nope">${broken}NOPE</div>
+      <div class="deck-body">
+        <span class="deck-gender ${n.g}">${n.g === 'f' ? '👧 Girl' : '👦 Boy'}</span>
+        <div class="deck-name">${n.name}</div>
+        <div class="deck-line" style="background:${color};--w:${Math.min(300, n.name.length * 27 + 10)}"></div>
+        <div class="deck-origin"><span>${n.origin}</span><i class="deck-speak">${speaker}</i></div>
+        <div class="deck-meaning">${n.meaning}</div>
+        <div class="deck-stats">
           <div><b>RANK</b><strong>#${n.rank}</strong></div>
           <div><b>10 YEAR TREND</b>${spark(n.ranks, color)}</div>
         </div>
       </div>`;
     el.parts = {
-      body: el.querySelector('.d-body'),
-      washL: el.querySelector('.d-wash.like'),
-      washN: el.querySelector('.d-wash.nope'),
-      stampL: el.querySelector('.d-stamp.like'),
-      stampN: el.querySelector('.d-stamp.nope'),
+      body: el.querySelector('.deck-body'),
+      washL: el.querySelector('.deck-wash.like'),
+      washN: el.querySelector('.deck-wash.nope'),
+      stampL: el.querySelector('.deck-stamp.like'),
+      stampN: el.querySelector('.deck-stamp.nope'),
     };
     el.data = n;
     return el;
@@ -151,7 +151,7 @@
   };
 
   const celebrate = async (name) => {
-    match.querySelector('.d-match-name').textContent = name;
+    match.querySelector('.deck-match-name').textContent = name;
     match.classList.add('is-on');
     if (!reduce) {
       confetti.innerHTML = '';
@@ -177,7 +177,7 @@
     while (true) {
       await new Promise((r) => setTimeout(r, 1500));
       if (busy || Date.now() < paused || document.hidden) continue;
-      const rect = screen.getBoundingClientRect();
+      const rect = screen.getBoundingClientRect(); // only while on screen
       if (rect.bottom < 0 || rect.top > innerHeight) continue;
       const el = cards[index];
       const dir = el.data.auto;
@@ -218,5 +218,7 @@
 
   build();
   addEventListener('resize', () => cards[index] && paint(cards[index], 0));
-  demo();
+  // With reduced motion the deck doesn't swipe by itself; dragging still works.
+  hint.style.opacity = 1;
+  if (!reduce) demo();
 })();

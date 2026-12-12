@@ -167,38 +167,6 @@ write(
   }),
 );
 
-// Prototypes for the app preview redesign, one per direction. Unlinked and
-// noindex; the chosen one replaces the tour in home.html and these go away.
-const homeRest = home
-  .slice(home.indexOf('<!--\n  Reviews:'))
-  .replace('<script src="/tour.js" defer></script>', '');
-const switcher = (v) =>
-  `<nav class="pv-switch" aria-label="Prototypes">${[
-    ['Current', '/'],
-    ['D', '/preview/d/'],
-    ['E', '/preview/e/'],
-  ]
-    .map(([label, href]) => `<a href="${href}"${label.toLowerCase() === v ? ' aria-current="page"' : ''}>${label}</a>`)
-    .join('')}</nav>`;
-const tourPartial = readFileSync(join(SRC, 'preview-tour.html'), 'utf8');
-for (const v of ['d', 'e']) {
-  const body = readFileSync(join(SRC, `preview-${v}.html`), 'utf8')
-    .replaceAll('{{TOUR}}', tourPartial)
-    .replaceAll('{{REST}}', homeRest)
-    .replaceAll('{{APP_STORE_BADGE}}', APP_STORE_BADGE);
-  write(
-    `preview/${v}`,
-    layout({
-      title: `Preview ${v.toUpperCase()} | Bambino`,
-      description: 'Prototype of the homepage app preview.',
-      path: `/preview/${v}/`,
-      body: body + switcher(v),
-    })
-      .replace('<head>', '<head>\n  <meta name="robots" content="noindex">')
-      .replace('<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/styles.css">\n  <link rel="stylesheet" href="/pv2.css">'),
-  );
-}
-
 // Share kit for instructors, doulas and group organisers. The QR code and the
 // flyer's printed link use SHARE_URL, which _redirects sends to the App Store.
 const SHARE_URL = `${SITE_URL}/app`;

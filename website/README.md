@@ -17,15 +17,23 @@ The Netlify project **bambino-dev** serves bambinobaby.xyz from `master`. `netli
 
 ## Media from the ads
 
-`app-store-badge.svg` is Apple's badge, copied from `ads/public`. The phone tour plays the ads' App Store preview in its web cut (`web: true`): no caption, since the page sets its own text under the phone, and the full screen as the app draws it, with the full-height card and tab bar. Each partner's phone is rendered on its own (`phone`), so the partner's can sit beside yours for the steps marked `data-duo`:
+`app-store-badge.svg` is Apple's badge, copied from `ads/public`.
+
+The homepage has two moving parts:
+
+- **The hero deck** (`src/deck.js`): a phone whose swipe screen is built in HTML, with real rows from `ads/src/names.ts` (`SITE_CAST`) and the app's swipe physics (copied from `ads/src/card-visuals.ts`, which mirrors `components/swipe/swipe-card.tsx`). It demos itself until someone drags a card; liking Esme plays the match moment. With reduced motion it only moves when dragged.
+- **The tour** (`src/tour.js`): the phones pin while the section scrolls, and the scroll position scrubs the ads' App Store preview, forwards and back, gliding to a stop. Each step in `src/home.html` plays its own stretch of the video (`data-start`/`data-end`, in seconds) over the first half of its scroll, then holds. The partner's phone slides out for the steps marked `data-duo`. Phones: phones above, caption below. 900px and wider: copy scrolls on the left, phones pinned on the right. Reduced motion shows each step's last frame; without JavaScript the video loops and every step is listed.
+
+The tour plays the ads' preview in its web cut (`web: true`): no caption, and the full screen as the app draws it. Each partner's phone is rendered on its own (`phone`):
 
 ```bash
 cd ads
 npx remotion render src/index.ts AppPreview out/web-mint.mp4 --props='{"web":true,"phone":"mint"}'
 npx remotion render src/index.ts AppPreview out/web-blue.mp4 --props='{"web":true,"phone":"blue"}'
 cd out
-# 600px wide, silent, streamable, a keyframe every 10 frames so scroll seeks land instantly
-ENC="-an -vf scale=600:-2 -c:v libx264 -crf 27 -preset veryslow -g 10 -keyint_min 10 -pix_fmt yuv420p -movflags +faststart"
+# 600px wide, 20 fps, silent, streamable, a keyframe every 5 frames and no B-frames,
+# so scrubbing seeks land quickly in both directions
+ENC="-an -vf fps=20,scale=600:-2 -c:v libx264 -crf 28 -preset veryslow -g 5 -keyint_min 5 -bf 0 -pix_fmt yuv420p -movflags +faststart"
 ffmpeg -i web-mint.mp4 $ENC ../../website/src/app-tour.mp4
 # the partner's phone only appears from 3s to 9s, so only that much is kept (data-offset="3")
 ffmpeg -ss 3 -t 6 -i web-blue.mp4 $ENC ../../website/src/app-tour-partner.mp4
@@ -33,7 +41,9 @@ ffmpeg -ss 0 -i web-mint.mp4 -frames:v 1 -vf scale=600:-2 -q:v 4 ../../website/s
 ffmpeg -ss 3.2 -i web-blue.mp4 -frames:v 1 -vf scale=600:-2 -q:v 4 ../../website/src/app-tour-partner-poster.jpg
 ```
 
-Each tour step in `src/home.html` plays its own stretch of that video (`data-start`/`data-end`, in seconds). If the preview's timing changes, update those.
+If the preview's timing changes, update the steps' `data-start`/`data-end`.
+
+Testing locally: serve `public/` with a server that supports Range requests (`npx http-server public`), or the video can't seek. Playwright's bundled Chromium can't play H.264, so swap in a VP9 copy to check the scrubbing there.
 
 ## Share kit (/share/)
 

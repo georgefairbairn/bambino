@@ -1,148 +1,100 @@
-// Scroll-driven tour: the phone pins while the section scrolls past, and the
-// step whose slice of the scroll we're in sets the caption and the stretch of
-// video that plays once on the phone. Scrolling itself is left to the browser.
-// The active progress bar fills as its clip plays.
+// Scroll-scrubbed tour. Scroll position sets a target time on the
+// app video; the shown frame glides towards it, so the motion follows your
+// finger forwards and backwards and eases to a stop instead of freezing.
 (() => {
   const tour = document.querySelector('.tour');
   if (!tour) return;
-
-  const video = tour.querySelector('.phone-you video');
-  const partner = tour.querySelector('.phone-partner video');
-  const partnerOffset = Number(partner.dataset.offset);
+  const you = tour.querySelector('.tour-you video');
+  const partner = tour.querySelector('.tour-partner video');
+  const offset = Number(partner.dataset.offset);
+  const phones = tour.querySelector('.tour-phones');
+  const bar = tour.querySelector('.tour-bar span');
   const steps = [...tour.querySelectorAll('.tour-steps li')];
-  const progressEl = tour.querySelector('.tour-progress');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ranges = steps.map((li) => [Number(li.dataset.start), Number(li.dataset.end)]);
   const duo = steps.map((li) => li.hasAttribute('data-duo'));
-
-  tour.style.setProperty('--steps', steps.length);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = matchMedia('(min-width: 900px)');
+  const n = steps.length;
+  tour.style.setProperty('--steps', n);
   tour.classList.add('is-live');
-  video.loop = false;
-  video.removeAttribute('autoplay');
-  video.pause();
+  you.removeAttribute('autoplay');
+  you.loop = false;
+  you.pause();
 
-  const bars = steps.map((li, i) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', `Step ${i + 1}: ${li.querySelector('h2').textContent}`);
-    button.addEventListener('click', () => scrollToStep(i));
-    progressEl.append(button);
-    return button;
-  });
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (t) => t * t * (3 - 2 * t);
 
-  let active = -1;
-
-  // The partner's clip starts partnerOffset seconds into the tour's timeline.
-  const syncPartner = () => {
-    partner.currentTime = Math.max(0, video.currentTime - partnerOffset);
+  // iPhone Safari won't load or draw a video's frames until it has played
+  // once, so play each one for an instant (muted inline play is allowed),
+  // and again on the first touch in case Low Power Mode blocked it.
+  const prime = (v) => {
+    if (v.dataset.primed) return;
+    const p = v.play();
+    if (p) p.then(() => { v.pause(); v.dataset.primed = '1'; }).catch(() => {});
   };
+  [you, partner].forEach((v) => { v.muted = true; v.load(); prime(v); });
+  const primeAll = () => [you, partner].forEach(prime);
+  addEventListener('touchstart', primeAll, { passive: true, once: true });
+  addEventListener('scroll', primeAll, { passive: true, once: true });
 
-  // Play the active step's range once, then hold on its last frame; scrolling
-  // back into a step plays it again. requestAnimationFrame rather than
-  // timeupdate, which fires too rarely to stop at the boundary. The partner's
-  // phone is kept in step with yours.
-  const HOLD = 1 / 30; // stop a frame short, so the next step's first frame never shows
-  const fillBars = () => {
-    const [start, end] = ranges[active];
-    const played = reduceMotion ? 1 : (video.currentTime - start) / (end - HOLD - start);
-    bars.forEach((bar, j) =>
-      bar.style.setProperty(
-        '--fill',
-        j < active ? 1 : j > active ? 0 : Math.min(1, Math.max(0, played)),
-      ),
-    );
-  };
+  let cur = 0;
+  let d = 0;
 
-  const playStepOnce = () => {
-    if (active >= 0) fillBars();
-    if (active >= 0 && !video.paused) {
-      const end = ranges[active][1];
-      if (video.currentTime >= end - HOLD) {
-        video.pause();
-        video.currentTime = end - HOLD;
-        if (duo[active]) {
-          partner.pause();
-          syncPartner();
-        }
-      } else if (
-        duo[active] &&
-        Math.abs(partner.currentTime + partnerOffset - video.currentTime) > 0.2
-      ) {
-        syncPartner();
-      }
-    }
-    requestAnimationFrame(playStepOnce);
-  };
-
-  const setStep = (i) => {
-    if (i === active) return;
-    active = i;
-    steps.forEach((li, j) => {
-      li.classList.toggle('is-active', j === i);
-      li.classList.toggle('is-past', j < i);
-    });
-    bars.forEach((bar, j) => bar.setAttribute('aria-current', j === i ? 'step' : 'false'));
-    tour.classList.toggle('is-duo', duo[i]);
-    if (!duo[i]) partner.pause();
-
-    video.classList.add('is-switching');
-    // Seeking before metadata loads is ignored, so wait for it.
-    if (video.readyState >= 1) video.currentTime = ranges[i][0];
-    else
-      video.addEventListener('loadedmetadata', () => (video.currentTime = ranges[active][0]), {
-        once: true,
-      });
-    video.addEventListener(
-      'seeked',
-      () => {
-        video.classList.remove('is-switching');
-        if (duo[active]) syncPartner();
-        if (reduceMotion) return;
-        video.play().catch(() => {});
-        if (duo[active]) partner.play().catch(() => {});
-      },
-      { once: true },
-    );
-  };
-
-  // Progress through the section's scrollable length, 0 → 1.
-  const progress = () => {
+  const frame = () => {
     const rect = tour.getBoundingClientRect();
-    const scrollable = rect.height - window.innerHeight;
-    return scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
-  };
+    const vh = innerHeight;
+    const stepLen = vh * 0.9;
+    const pos = clamp(-rect.top / stepLen, 0, n - 0.0001);
+    const i = Math.floor(pos);
+    const local = pos - i;
 
-  // Scroll positions are measured in steps: 0 where the phone pins, steps.length
-  // where it lets go, and step i is centred on i + 0.5.
-  const stepLength = () => (tour.offsetHeight - window.innerHeight) / steps.length;
-  const tourTop = () => tour.getBoundingClientRect().top + window.scrollY;
-  const positionAt = (y) => (y - tourTop()) / stepLength();
-
-  const scrollToStep = (i) => {
-    window.scrollTo({
-      top: tourTop() + (i + 0.5) * stepLength(),
-      behavior: reduceMotion ? 'instant' : 'smooth',
-    });
-  };
-
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const position = positionAt(window.scrollY);
-    setStep(Math.min(steps.length - 1, Math.max(0, Math.floor(position))));
-  };
-
-  // The page is never scrolled in response to a scroll: correcting where a gesture
-  // ended fights momentum and can pull people back from the end of the page.
-  const onScroll = () => {
-    if (!queued) {
-      queued = true;
-      requestAnimationFrame(update);
+    // Each step's clip plays over the first half of its stretch, then holds.
+    const [start, end] = ranges[i];
+    const target = reduce ? end - 0.05 : start + (end - 0.05 - start) * smooth(clamp(local / 0.5));
+    cur = reduce ? target : cur + (target - cur) * 0.16;
+    if (Math.abs(target - cur) < 0.004) cur = target;
+    if (you.readyState >= 2 && !you.seeking && Math.abs(you.currentTime - cur) > 0.02) {
+      you.currentTime = cur;
     }
+    const pt = clamp(cur - offset, 0, (partner.duration || 6) - 0.05);
+    if (partner.readyState >= 2 && !partner.seeking && Math.abs(partner.currentTime - pt) > 0.02) {
+      partner.currentTime = pt;
+    }
+
+    // Partner's phone slides out for the partner steps, then tucks back in.
+    const dt = duo[i] ? 1 : 0;
+    d = reduce ? dt : d + (dt - d) * 0.1;
+    phones.style.setProperty('--d', d.toFixed(4));
+
+    // Phone stands up as the section arrives.
+    const enter = reduce ? 1 : smooth(clamp((vh - rect.top) / vh));
+    phones.style.setProperty('--e', enter.toFixed(4));
+
+    bar.style.transform = `scaleX(${clamp(pos / n)})`;
+
+    // Captions: on phones they slide through under the phone with the scroll;
+    // beside the phone they scroll naturally and the current one brightens.
+    steps.forEach((li, j) => {
+      // The first and last captions stay put at the ends of the tour.
+      let dist = pos - (j + 0.5);
+      if ((j === 0 && dist < 0) || (j === n - 1 && dist > 0)) dist = 0;
+      if (wide.matches) {
+        li.style.opacity = (0.25 + 0.75 * clamp(1 - Math.abs(dist) * 1.6)).toFixed(3);
+        li.style.transform = '';
+      } else {
+        li.style.opacity = clamp(1 - Math.abs(dist) * 2.4).toFixed(3);
+        li.style.transform = reduce ? '' : `translateY(${(-dist * 36).toFixed(1)}px)`;
+      }
+    });
+
+    if (running) requestAnimationFrame(frame);
   };
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  update();
-  requestAnimationFrame(playStepOnce);
+  // Only animate while the tour is on screen.
+  let running = false;
+  new IntersectionObserver(([entry]) => {
+    const was = running;
+    running = entry.isIntersecting;
+    if (running && !was) requestAnimationFrame(frame);
+  }).observe(tour);
 })();
