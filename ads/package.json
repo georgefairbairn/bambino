@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.526",
+    "@remotion/cli": "4.0.549",
     "@remotion/google-fonts": "4.0.526",
     "ionicons": "^7.4.0",
     "react": "19.1.0",

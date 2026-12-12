@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
-import { internalMutation, query, QueryCtx } from './_generated/server';
+import { internalMutation, query, QueryCtx, MutationCtx } from './_generated/server';
+import { LATEST_SSA_YEAR } from './nameData';
 
 // #201: catalog data is public-domain SSA data (no PII), but these queries
 // were reachable by anyone with the deployment URL. Require auth to drop the
@@ -68,6 +69,20 @@ export const seedPopularity = internalMutation({
   },
 });
 
+// A name's most recent popularity record for one SSA gender. Reads one row
+// (the index is ordered by year), so it stays cheap across a 500-name page.
+async function mostRecentRecord(ctx: MutationCtx, name: string, gender: 'M' | 'F') {
+  return ctx.db
+    .query('namePopularity')
+    .withIndex('by_name_gender_year', (q) => q.eq('name', name).eq('gender', gender))
+    .order('desc')
+    .first();
+}
+
+// Sets currentRank (and tier) from the given year. A name with no record in
+// that year falls back to its most recent record, so after a data refresh a
+// name that dropped out of the newest list doesn't keep an older year's rank
+// by accident (it gets its true latest one).
 export const updateNamesWithCurrentRank = internalMutation({
   args: {
     year: v.number(),
@@ -97,22 +112,39 @@ export const updateNamesWithCurrentRank = internalMutation({
           )
           .first();
 
+        if (!maleRecord && !femaleRecord) {
+          // Same rule as backfillCurrentRankFromMostRecent: prefer the gender
+          // with the more recent record, then the better rank.
+          const mr = await mostRecentRecord(ctx, name.name, 'M');
+          const fr = await mostRecentRecord(ctx, name.name, 'F');
+          const useMale =
+            mr && (!fr || mr.year > fr.year || (mr.year === fr.year && mr.rank <= fr.rank));
+          const chosen = useMale ? mr : fr;
+          if (chosen) {
+            await ctx.db.patch(name._id, {
+              currentRank: chosen.rank,
+              primaryGender: useMale ? 'male' : 'female',
+              popularityTier: rankToTier(chosen.rank),
+            });
+            updated++;
+          }
+          continue;
+        }
+
         const maleRank = maleRecord?.rank ?? Infinity;
         const femaleRank = femaleRecord?.rank ?? Infinity;
 
-        if (maleRecord || femaleRecord) {
-          // No non-null assertions (#207): maleRank/femaleRank already fold
-          // the null case into Infinity, and at least one record exists here,
-          // so the smaller rank is finite and correct.
-          const isMaleBetter = maleRank <= femaleRank;
-          const chosenRank = isMaleBetter ? maleRank : femaleRank;
-          await ctx.db.patch(name._id, {
-            currentRank: chosenRank,
-            primaryGender: isMaleBetter ? 'male' : 'female',
-            popularityTier: rankToTier(chosenRank),
-          });
-          updated++;
-        }
+        // No non-null assertions (#207): maleRank/femaleRank already fold
+        // the null case into Infinity, and at least one record exists here,
+        // so the smaller rank is finite and correct.
+        const isMaleBetter = maleRank <= femaleRank;
+        const chosenRank = isMaleBetter ? maleRank : femaleRank;
+        await ctx.db.patch(name._id, {
+          currentRank: chosenRank,
+          primaryGender: isMaleBetter ? 'male' : 'female',
+          popularityTier: rankToTier(chosenRank),
+        });
+        updated++;
         continue;
       }
 
@@ -125,10 +157,11 @@ export const updateNamesWithCurrentRank = internalMutation({
         )
         .first();
 
-      if (popularityRecord) {
+      const chosen = popularityRecord ?? (await mostRecentRecord(ctx, name.name, ssaGender));
+      if (chosen) {
         await ctx.db.patch(name._id, {
-          currentRank: popularityRecord.rank,
-          popularityTier: rankToTier(popularityRecord.rank),
+          currentRank: chosen.rank,
+          popularityTier: rankToTier(chosen.rank),
         });
         updated++;
       }
@@ -315,14 +348,24 @@ export const getNamePopularity = query({
       .withIndex('by_name_gender', (q) => q.eq('name', args.name).eq('gender', ssaGender))
       .collect();
 
+    // Clients compile in LATEST_SSA_YEAR. One built before a data refresh asks
+    // for a window ending at an older year; slide it forward so it still shows
+    // the newest data (the live 1.3.1 binary sends endYear 2023).
+    const shift =
+      args.endYear !== undefined && args.endYear < LATEST_SSA_YEAR
+        ? LATEST_SSA_YEAR - args.endYear
+        : 0;
+    const startYear = args.startYear !== undefined ? args.startYear + shift : undefined;
+    const endYear = args.endYear !== undefined ? args.endYear + shift : undefined;
+
     let filtered = records;
 
-    if (args.startYear !== undefined) {
-      filtered = filtered.filter((r) => r.year >= args.startYear!);
+    if (startYear !== undefined) {
+      filtered = filtered.filter((r) => r.year >= startYear);
     }
 
-    if (args.endYear !== undefined) {
-      filtered = filtered.filter((r) => r.year <= args.endYear!);
+    if (endYear !== undefined) {
+      filtered = filtered.filter((r) => r.year <= endYear);
     }
 
     // Sort by year ascending

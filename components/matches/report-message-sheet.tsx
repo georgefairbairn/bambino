@@ -270,6 +270,7 @@ const styles = StyleSheet.create({
     color: '#2D1B4E',
     minHeight: 90,
     marginBottom: 16,
+    letterSpacing: 0, // see styled-input.tsx: recycled iOS inputs keep stale spacing
   },
   reportButton: {
     alignItems: 'center',
