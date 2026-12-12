@@ -203,15 +203,27 @@ for (const n of items) {
 }
 write(`milestones/${milestone.number}`, { method: 'PATCH', body: { state: 'closed' } });
 
-const release = write('releases', {
-  method: 'POST',
-  body: {
-    tag_name: tag,
-    target_commitish: sha,
-    name: title,
-    body,
-    make_latest: tags.length === 0 || cmpTags(tag, tags[tags.length - 1]) > 0 ? 'true' : 'false',
-  },
-});
+let release;
+try {
+  release = write('releases', {
+    method: 'POST',
+    body: {
+      tag_name: tag,
+      target_commitish: sha,
+      name: title,
+      body,
+      make_latest: tags.length === 0 || cmpTags(tag, tags[tags.length - 1]) > 0 ? 'true' : 'false',
+    },
+  });
+} catch (e) {
+  // GitHub needs the `workflows` permission to tag a commit that no branch or
+  // tag points at any more, which the Actions GITHUB_TOKEN can never have.
+  if (/403/.test(e.message)) {
+    console.error(
+      `Can't create ${tag} at ${sha.slice(0, 7)}: tagging a commit that master has moved past needs a token with Workflows write. Add a RELEASE_TOKEN secret (see releases/README.md).`,
+    );
+  }
+  throw e;
+}
 if (dryRun) console.log(`\n${body}`);
 else console.log(`Released ${release.html_url}`);

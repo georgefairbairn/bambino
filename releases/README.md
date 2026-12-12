@@ -31,3 +31,10 @@ runs at the end of the "Store release" and "OTA update" workflows:
 
 Versions from before this existed are listed in `backfill.tsv` and recorded
 by the "Version backfill" workflow.
+
+The record job uses the `RELEASE_TOKEN` secret when it's set: a fine-grained
+token for this repository with Contents, Issues, Pull requests and Workflows
+set to read and write. GitHub only lets a token with Workflows access tag a
+commit that no branch or tag points at, and the Actions token can't get that
+access. Without the secret, recording works only when the shipped commit is
+still the head of master.

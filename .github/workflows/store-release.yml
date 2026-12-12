@@ -162,7 +162,7 @@ jobs:
 
       - name: Tag, release and milestone
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           node scripts/version-record.mjs "v${{ needs.preflight.outputs.version }}" --kind=store \
             --sha="${{ needs.build.outputs.sha }}" --notes="${{ needs.preflight.outputs.file }}" \
