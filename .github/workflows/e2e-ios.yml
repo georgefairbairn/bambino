@@ -25,7 +25,9 @@ concurrency:
 jobs:
   e2e:
     name: E2E (iOS)
-    runs-on: macos-15
+    # macos-26 defaults to Xcode 26.x; Expo SDK 55 needs Xcode 26 and SDK 56+
+    # needs 26.4 (#463). macos-15 still defaults to Xcode 16.4.
+    runs-on: macos-26
     timeout-minutes: 90
     permissions:
       contents: write # publishes screenshots to the e2e-screenshots branch
