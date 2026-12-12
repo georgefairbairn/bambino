@@ -302,7 +302,7 @@ export default function Dashboard() {
           return next;
         });
         Sentry.captureException(error);
-        Alert.alert("Couldn't add that", 'Please try again.');
+        Alert.alert("Couldn't add that", 'Check your connection and try again.');
       }
     },
     [activeTab, recordSelection],
@@ -361,36 +361,36 @@ export default function Dashboard() {
   // 🗑 on a liked search row → remove (mirrors LikedNameCard).
   const handleRemoveSearchResult = (name: Doc<'names'>) =>
     runSearchRowAction(name, {
-      title: 'Remove from Liked',
-      message: `Remove "${name.name}" from your liked names? It will reappear in your swipe queue.`,
+      title: `Remove ${name.name}?`,
+      message: `${name.name} will come back later while you're swiping.`,
       confirmText: 'Remove',
       destructive: true,
       optimisticType: null,
       run: (selectionId) => removeFromLiked({ selectionId }),
-      errorMessage: 'Could not remove this name.',
+      errorMessage: `Couldn't remove ${name.name}. Try again.`,
     });
 
   // Restore on a rejected search row → back to the swipe queue (mirrors RejectedNameCard).
   const handleRestoreSearchResult = (name: Doc<'names'>) =>
     runSearchRowAction(name, {
-      title: 'Restore to Queue',
-      message: `Restore "${name.name}" to your swipe queue? You'll be able to reconsider this name.`,
+      title: `Swipe on ${name.name} again?`,
+      message: `${name.name} will go back into your swipes so you can decide again.`,
       confirmText: 'Restore',
       optimisticType: null,
       run: (selectionId) => restoreToQueue({ selectionId }),
-      errorMessage: 'Could not restore this name.',
+      errorMessage: `Couldn't restore ${name.name}. Try again.`,
     });
 
   // Hide on a rejected search row → permanently hidden (mirrors RejectedNameCard).
   const handleHideSearchResult = (name: Doc<'names'>) =>
     runSearchRowAction(name, {
-      title: 'Hide Permanently',
-      message: `Hide "${name.name}" permanently? It will never appear in your swipe queue again.`,
+      title: `Hide ${name.name} for good?`,
+      message: `You won't see ${name.name} again.`,
       confirmText: 'Hide',
       destructive: true,
       optimisticType: 'hidden',
       run: (selectionId) => hidePermanently({ selectionId }),
-      errorMessage: 'Could not hide this name.',
+      errorMessage: `Couldn't hide ${name.name}. Try again.`,
     });
 
   // Tapping the body of a search row opens the read-only detail sheet.
@@ -410,7 +410,7 @@ export default function Dashboard() {
     try {
       await removeFromLiked({ selectionId: selectedItem.selectionId });
     } catch (error) {
-      alertSelectionMutationError(error, 'Could not remove this name.');
+      alertSelectionMutationError(error, "Couldn't remove that name. Try again.");
     }
     setSelectedItem(null);
   };
@@ -421,7 +421,7 @@ export default function Dashboard() {
     try {
       await restoreToQueue({ selectionId: selectedItem.selectionId });
     } catch (error) {
-      alertSelectionMutationError(error, 'Could not restore this name.');
+      alertSelectionMutationError(error, "Couldn't restore that name. Try again.");
     }
     setSelectedItem(null);
   };
@@ -432,7 +432,7 @@ export default function Dashboard() {
     try {
       await hidePermanently({ selectionId: selectedItem.selectionId });
     } catch (error) {
-      alertSelectionMutationError(error, 'Could not hide this name.');
+      alertSelectionMutationError(error, "Couldn't hide that name. Try again.");
     }
     setSelectedItem(null);
   };
@@ -571,10 +571,13 @@ export default function Dashboard() {
     const count = selectedIds.size;
     if (count === 0 || bulkLoadingRef.current) return;
 
-    const action = activeTab === 'liked' ? 'remove' : 'restore to queue';
+    const noun = count === 1 ? 'name' : 'names';
+    const pronoun = count === 1 ? 'It' : 'They';
     Alert.alert(
-      `${activeTab === 'liked' ? 'Remove' : 'Restore'} ${count} Names`,
-      `Are you sure you want to ${action} ${count} name${count > 1 ? 's' : ''}?`,
+      `${activeTab === 'liked' ? 'Remove' : 'Restore'} ${count} ${noun}?`,
+      activeTab === 'liked'
+        ? `${pronoun}'ll come back later while you're swiping.`
+        : `${pronoun}'ll go back into your swipes so you can decide again.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -585,7 +588,7 @@ export default function Dashboard() {
               'delete',
               bulkDelete,
               [...selectedIds] as Id<'selections'>[],
-              'Failed to remove some names. Please try again.',
+              "Some names couldn't be changed. Try again.",
             ),
         },
       ],
@@ -597,8 +600,8 @@ export default function Dashboard() {
     if (count === 0 || bulkLoadingRef.current) return;
 
     Alert.alert(
-      `Hide ${count} Names`,
-      `Are you sure you want to permanently hide ${count} name${count > 1 ? 's' : ''}? They will never appear in your swipe queue again.`,
+      `Hide ${count} ${count === 1 ? 'name' : 'names'} for good?`,
+      `You won't see ${count === 1 ? 'it' : 'them'} again.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -609,7 +612,7 @@ export default function Dashboard() {
               'hide',
               bulkHide,
               [...selectedIds] as Id<'selections'>[],
-              'Failed to hide some names. Please try again.',
+              "Some names couldn't be hidden. Try again.",
             ),
         },
       ],
@@ -700,9 +703,9 @@ export default function Dashboard() {
     if (visibleResults.length === 0) {
       return (
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyTitle}>No Names Found</Text>
+          <Text style={styles.emptyTitle}>No names found</Text>
           <Text style={styles.emptyDescription}>
-            No names match “{trimmedQuery}”. Try a different spelling.
+            Nothing matches “{trimmedQuery}”. Try a different spelling.
           </Text>
         </View>
       );
@@ -742,12 +745,12 @@ export default function Dashboard() {
     <View style={styles.emptyContainer}>
       <BubblePillsBackground />
       <Text style={styles.emptyTitle}>
-        {activeTab === 'liked' ? 'No Liked Names Yet' : 'No Rejected Names'}
+        {activeTab === 'liked' ? 'No liked names yet' : 'No rejected names'}
       </Text>
       <Text style={styles.emptyDescription}>
         {activeTab === 'liked'
-          ? "Swipe right on names you love and they'll land right here!"
-          : 'Names you swipe left on will appear here.'}
+          ? 'Names you swipe right on are saved here.'
+          : 'Names you swipe left on are kept here, in case you change your mind.'}
       </Text>
       <Pressable
         style={[styles.createButton, { backgroundColor: colors.primary }]}
@@ -906,7 +909,7 @@ export default function Dashboard() {
                   <Ionicons name="trash-outline" size={20} color="#fff" />
                 )}
                 <Text style={styles.bulkActionText}>
-                  {bulkAction === 'delete' ? 'Removing...' : `Remove ${selectedIds.size}`}
+                  {bulkAction === 'delete' ? 'Removing…' : `Remove ${selectedIds.size}`}
                 </Text>
               </Pressable>
             ) : (
@@ -922,7 +925,7 @@ export default function Dashboard() {
                     <Ionicons name="refresh-outline" size={20} color="#fff" />
                   )}
                   <Text style={styles.bulkActionText}>
-                    {bulkAction === 'delete' ? 'Restoring...' : `Restore ${selectedIds.size}`}
+                    {bulkAction === 'delete' ? 'Restoring…' : `Restore ${selectedIds.size}`}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -936,7 +939,7 @@ export default function Dashboard() {
                     <Ionicons name="eye-off-outline" size={20} color="#fff" />
                   )}
                   <Text style={styles.bulkActionText}>
-                    {bulkAction === 'hide' ? 'Hiding...' : `Hide ${selectedIds.size}`}
+                    {bulkAction === 'hide' ? 'Hiding…' : `Hide ${selectedIds.size}`}
                   </Text>
                 </Pressable>
               </View>

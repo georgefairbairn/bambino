@@ -14,7 +14,7 @@ export function SearchInput({
   onChangeText,
   onSubmit,
   onClear,
-  placeholder = 'Search names...',
+  placeholder = 'Search names',
 }: SearchInputProps) {
   return (
     <StyledInput

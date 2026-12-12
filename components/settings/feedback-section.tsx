@@ -19,7 +19,7 @@ const CATEGORIES = [
 const PLACEHOLDERS: Record<string, string> = {
   bug: 'What went wrong?',
   feature: 'What would you like to see?',
-  general: 'Tell us what you think...',
+  general: 'Tell us what you think',
 };
 
 type Category = 'bug' | 'feature' | 'general';
@@ -110,7 +110,7 @@ export function FeedbackSection({ scrollRef, scrollYRef }: FeedbackSectionProps)
           {showSuccess ? (
             <View style={styles.successContainer}>
               <Ionicons name="checkmark-circle" size={32} color={colors.primary} />
-              <Text style={styles.successText}>Thanks for your feedback!</Text>
+              <Text style={styles.successText}>Thanks for the feedback.</Text>
             </View>
           ) : (
             <>
@@ -162,7 +162,7 @@ export function FeedbackSection({ scrollRef, scrollYRef }: FeedbackSectionProps)
                 numberOfLines={4}
                 textAlignVertical="top"
                 editable={category !== null && !isSubmitting}
-                placeholder={category ? PLACEHOLDERS[category] : 'Select a category first...'}
+                placeholder={category ? PLACEHOLDERS[category] : 'Pick a category first'}
                 placeholderTextColor="#A89BB5"
                 value={message}
                 onChangeText={setMessage}

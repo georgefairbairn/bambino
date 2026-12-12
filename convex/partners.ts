@@ -239,7 +239,10 @@ export const linkPartner = mutation({
 
     const normalizedCode = normalizeAndValidateCode(args.code);
     if (!normalizedCode) {
-      throw convexError('INVALID_SHARE_CODE', 'Please enter a valid share code');
+      throw convexError(
+        'INVALID_SHARE_CODE',
+        "That code doesn't look right. Codes are 8 letters and numbers.",
+      );
     }
 
     const targetUser = await ctx.db
@@ -248,11 +251,14 @@ export const linkPartner = mutation({
       .unique();
 
     if (!targetUser) {
-      throw convexError('CODE_NOT_FOUND', 'User not found. Please check the code.');
+      throw convexError('CODE_NOT_FOUND', 'No one has that code. Check it and try again.');
     }
 
     if (targetUser._id === user._id) {
-      throw convexError('CANNOT_LINK_SELF', "You can't link with yourself");
+      throw convexError(
+        'CANNOT_LINK_SELF',
+        "That's your own code. Enter your partner's code instead.",
+      );
     }
 
     if (user.partnerId) {
@@ -260,7 +266,10 @@ export const linkPartner = mutation({
     }
 
     if (targetUser.partnerId) {
-      throw convexError('TARGET_ALREADY_HAS_PARTNER', 'This user already has a partner linked');
+      throw convexError(
+        'TARGET_ALREADY_HAS_PARTNER',
+        'That person is already linked with someone else.',
+      );
     }
 
     if (user.nameConfirmed !== true) {
@@ -344,7 +353,7 @@ export const linkPartner = mutation({
       title: `${joinerName} joined you on Bambino`,
       body:
         overlap.length > 0
-          ? `You already have ${overlap.length} ${overlap.length === 1 ? 'match' : 'matches'}!`
+          ? `You already have ${overlap.length} ${overlap.length === 1 ? 'match' : 'matches'}.`
           : 'Names you both like will show up as matches.',
       data: { type: 'partner_linked' },
     });

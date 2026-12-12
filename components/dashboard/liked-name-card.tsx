@@ -34,14 +34,10 @@ function LikedNameCardImpl({
   const relativeTime = getRelativeTime(likedAt);
 
   const handleRemove = () => {
-    Alert.alert(
-      'Remove from Liked',
-      `Remove "${name.name}" from your liked names? It will reappear in your swipe queue.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: onRemove },
-      ],
-    );
+    Alert.alert(`Remove ${name.name}?`, `${name.name} will come back later while you're swiping.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: onRemove },
+    ]);
   };
 
   return (

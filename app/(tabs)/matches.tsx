@@ -210,7 +210,7 @@ export default function Matches() {
         setProposeTarget(null);
         setProposalConflict(null);
       } catch (error) {
-        alertMatchMutationError(error, 'Could not propose this name.');
+        alertMatchMutationError(error, "Couldn't send your proposal. Try again.");
       }
     },
     [proposeNameMutation],
@@ -236,7 +236,7 @@ export default function Matches() {
       setShowCelebration(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error) {
-      alertMatchMutationError(error, 'Could not accept this proposal.');
+      alertMatchMutationError(error, "Couldn't accept this proposal. Try again.");
     }
   }, [pendingProposal, respondToProposalMutation]);
 
@@ -253,7 +253,7 @@ export default function Matches() {
         setShowDeclineSheet(false);
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       } catch (error) {
-        alertMatchMutationError(error, 'Could not decline this proposal.');
+        alertMatchMutationError(error, "Couldn't decline this proposal. Try again.");
       }
     },
     [pendingProposal, respondToProposalMutation],
@@ -263,8 +263,8 @@ export default function Matches() {
     if (!chosenName || !chosenName.name) return;
     const nameName = chosenName.name.name;
     Alert.alert(
-      'Clear Chosen Name?',
-      `"${nameName}" will no longer be marked as your chosen name. You can choose a name again anytime.`,
+      'Clear your chosen name?',
+      `${nameName} will no longer be your chosen name. You can choose again at any time.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -275,7 +275,7 @@ export default function Matches() {
               await clearChosenNameMutation();
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             } catch (error) {
-              alertMatchMutationError(error, 'Could not clear the chosen name.');
+              alertMatchMutationError(error, "Couldn't clear the chosen name. Try again.");
             }
           },
         },
@@ -290,15 +290,15 @@ export default function Matches() {
     try {
       await dismissDeclinedNoteMutation({ matchId: declinedNote.matchId });
     } catch (error) {
-      alertMatchMutationError(error, 'Could not dismiss the note.');
+      alertMatchMutationError(error, "Couldn't dismiss the note. Try again.");
     }
   }, [declinedNote, dismissDeclinedNoteMutation]);
 
   const handleWithdrawProposal = useCallback(
     async (matchId: Id<'matches'>, nameName: string) => {
       Alert.alert(
-        'Withdraw Proposal?',
-        `Are you sure you want to withdraw your proposal for "${nameName}"?`,
+        'Withdraw your proposal?',
+        `Your partner won't be asked about ${nameName} any more.`,
         [
           { text: 'Cancel', style: 'cancel' },
           {
@@ -309,7 +309,7 @@ export default function Matches() {
                 trackEvent(Events.PROPOSAL_WITHDRAWN);
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               } catch (error) {
-                alertMatchMutationError(error, 'Could not withdraw this proposal.');
+                alertMatchMutationError(error, "Couldn't withdraw this proposal. Try again.");
               }
             },
           },
@@ -331,8 +331,8 @@ export default function Matches() {
     });
 
     const message = chosenName
-      ? `We've chosen the name: ${chosenName.name?.name}!\n\nOur other matches:\n${names.join('\n')}`
-      : `Our baby name matches:\n${names.join('\n')}`;
+      ? `We've chosen a name: ${chosenName.name?.name}.\n\nOther names we both liked:\n${names.join('\n')}`
+      : `Baby names we both like:\n${names.join('\n')}`;
 
     try {
       await Share.share({
@@ -389,7 +389,7 @@ export default function Matches() {
       <GradientBackground>
         <SafeAreaView style={styles.flexContainer} edges={['top']}>
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>Invite Your Partner</Text>
+            <Text style={styles.emptyTitle}>Invite your partner</Text>
             <Text style={styles.emptyDescription}>
               Your partner needs to{' '}
               <Text style={styles.emptyDescriptionBold}>download Bambino</Text> too, then{' '}
@@ -474,9 +474,7 @@ export default function Matches() {
             onClear={handleSearchClear}
           />
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>
-              {isSearching ? 'No Results Found' : 'No Matches Yet'}
-            </Text>
+            <Text style={styles.emptyTitle}>{isSearching ? 'No results' : 'No matches yet'}</Text>
             <Text style={styles.emptyDescription}>
               {isSearching ? (
                 `No names match "${submittedSearch}"`
