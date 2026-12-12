@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Publish queued Bambino social posts to the Facebook Page and Instagram.
+
+Queue layout (in the project files, not the repo):
+    <queue>/<YYYY-MM-DD>-<slug>/post.png         single image, or 1.png, 2.png ... for a carousel
+    <queue>/<YYYY-MM-DD>-<slug>/caption.md       Instagram caption, a line '---', then the Facebook caption
+
+Posts dated today or earlier (America/Vancouver) are published, then moved to
+<posted>/ with the post ids in ids.txt. See .claude/skills/social-content.
+
+Usage: social-publish.py [--dry-run] [--queue DIR] [--posted DIR]
+Needs META_ADS_TOKEN (system user token with pages_manage_posts and
+instagram_content_publish).
+"""
+
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import sys
+import time
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+GRAPH = "https://graph.facebook.com/v21.0"
+PAGE_ID = "1341116142420639"
+IG_ID = "17841425149285947"
+ROOT = Path("/mnt/project-files/social")
+
+
+def call(method, path, token, fields=None, files=None):
+    url = f"{GRAPH}/{path}"
+    fields = dict(fields or {}, access_token=token)
+    if method == "GET":
+        req = urllib.request.Request(url + "?" + urllib.parse.urlencode(fields))
+    elif files:
+        boundary = uuid.uuid4().hex
+        body = b""
+        for k, v in fields.items():
+            body += f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+        for k, p in files.items():
+            body += (
+                f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"; filename="{p.name}"\r\n'
+                "Content-Type: image/png\r\n\r\n"
+            ).encode() + p.read_bytes() + b"\r\n"
+        body += f"--{boundary}--\r\n".encode()
+        req = urllib.request.Request(url, data=body, method="POST")
+        req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+    else:
+        req = urllib.request.Request(url, data=urllib.parse.urlencode(fields).encode(), method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"{method} {path} failed: {e.code} {e.read().decode()[:500]}")
+
+
+def images_of(folder):
+    single = folder / "post.png"
+    if single.exists():
+        return [single]
+    slides = sorted(folder.glob("[0-9]*.png"), key=lambda p: int(p.stem))
+    if not slides:
+        raise SystemExit(f"{folder}: no post.png or numbered slides")
+    return slides
+
+
+def captions_of(folder):
+    text = (folder / "caption.md").read_text()
+    ig, sep, fb = text.partition("\n---\n")
+    if not sep:
+        raise SystemExit(f"{folder}: caption.md needs a '---' line between the IG and FB captions")
+    return ig.strip(), fb.strip()
+
+
+def check(ig, fb):
+    for cap in (ig, fb):
+        if "—" in cap:
+            raise SystemExit("caption has an em-dash (brand-voice)")
+        if cap.count("!") > 1:
+            raise SystemExit("caption has more than one exclamation mark (brand-voice)")
+    if len(ig) > 2200:
+        raise SystemExit("Instagram caption over 2,200 characters")
+
+
+def publish(folder, token, page_token):
+    imgs = images_of(folder)
+    ig_cap, fb_cap = captions_of(folder)
+    check(ig_cap, fb_cap)
+    ids = {}
+
+    # Upload every image to the Page unpublished: Facebook uses them directly,
+    # and Instagram needs their public CDN URLs.
+    photos = [call("POST", f"{PAGE_ID}/photos", page_token, {"published": "false"}, {"source": p})["id"] for p in imgs]
+    urls = [call("GET", pid, page_token, {"fields": "images"})["images"][0]["source"] for pid in photos]
+
+    # Instagram
+    if len(urls) == 1:
+        container = call("POST", f"{IG_ID}/media", token, {"image_url": urls[0], "caption": ig_cap})["id"]
+    else:
+        children = [
+            call("POST", f"{IG_ID}/media", token, {"image_url": u, "is_carousel_item": "true"})["id"] for u in urls
+        ]
+        container = call(
+            "POST", f"{IG_ID}/media", token,
+            {"media_type": "CAROUSEL", "children": ",".join(children), "caption": ig_cap},
+        )["id"]
+    for _ in range(30):
+        status = call("GET", container, token, {"fields": "status_code"}).get("status_code")
+        if status == "FINISHED":
+            break
+        if status == "ERROR":
+            raise SystemExit(f"Instagram container {container} failed")
+        time.sleep(5)
+    ids["instagram"] = call("POST", f"{IG_ID}/media_publish", token, {"creation_id": container})["id"]
+
+    # Facebook
+    media = {f"attached_media[{i}]": json.dumps({"media_fbid": pid}) for i, pid in enumerate(photos)}
+    ids["facebook"] = call("POST", f"{PAGE_ID}/feed", page_token, {"message": fb_cap, **media})["id"]
+    return ids
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--queue", type=Path, default=ROOT / "queue")
+    ap.add_argument("--posted", type=Path, default=ROOT / "posted")
+    a = ap.parse_args()
+
+    today = dt.datetime.now(ZoneInfo("America/Vancouver")).date().isoformat()
+    due = sorted(f for f in a.queue.iterdir() if f.is_dir() and f.name[:10] <= today) if a.queue.exists() else []
+    if not due:
+        print(f"Nothing due on or before {today}.")
+        return
+    token = os.environ["META_ADS_TOKEN"]
+    page_token = call("GET", PAGE_ID, token, {"fields": "access_token"})["access_token"]
+    for folder in due:
+        images_of(folder)
+        check(*captions_of(folder))
+        if a.dry_run:
+            print(f"would publish {folder.name}")
+            continue
+        ids = publish(folder, token, page_token)
+        a.posted.mkdir(parents=True, exist_ok=True)
+        dest = a.posted / folder.name
+        shutil.move(str(folder), dest)
+        (dest / "ids.txt").write_text(json.dumps(ids) + "\n")
+        print(f"published {folder.name}: {ids}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
