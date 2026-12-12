@@ -145,3 +145,14 @@ export function usePurchases() {
     restorePurchases,
   };
 }
+
+/** The App Store storefront's country (ISO 3166-1 alpha-3, e.g. "AUS"), or null. */
+export async function getStorefrontCountry(): Promise<string | null> {
+  if (!configurePurchases()) return null;
+  try {
+    const storefront = await Purchases.getStorefront();
+    return storefront?.countryCode ?? null;
+  } catch {
+    return null;
+  }
+}

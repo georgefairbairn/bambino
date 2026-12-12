@@ -76,6 +76,8 @@ export const Events = {
   VOICE_CHANGED: 'voice_changed',
   NOTIFICATIONS_TOGGLED: 'notifications_toggled',
   FILTERS_CHANGED: 'filters_changed',
+  POPULARITY_COUNTRY_SET: 'popularity_country_set',
+  POPULARITY_COUNTRY_REQUESTED: 'popularity_country_requested',
 
   // Filter discovery nudge
   FILTER_NUDGE_SHOWN: 'filter_nudge_shown',

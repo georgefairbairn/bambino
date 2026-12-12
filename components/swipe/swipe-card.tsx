@@ -21,6 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
 import { Doc } from '@/convex/_generated/dataModel';
 import { api } from '@/convex/_generated/api';
+import { CountryChip } from '@/components/country/country-chip';
 import { MiniSparkline } from './mini-sparkline';
 import { useCardAnimation } from '@/hooks/use-card-animation';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
@@ -541,7 +542,10 @@ export function SwipeCard({
               {name.meaning ? (
                 // Two-tile layout: rank + sparkline
                 <View style={[styles.sparklineTile, { backgroundColor: colors.surfaceSubtle }]}>
-                  <Text style={styles.statLabel}>10 YEAR TREND</Text>
+                  <View style={styles.trendHeader}>
+                    <Text style={[styles.statLabel, styles.trendLabel]}>10 YEAR TREND</Text>
+                    <CountryChip />
+                  </View>
                   <View style={styles.sparklineRow}>
                     {popularitySummary && popularitySummary.sparklinePoints.length > 1 ? (
                       <>
@@ -746,6 +750,15 @@ const styles = StyleSheet.create({
     padding: 10,
     paddingHorizontal: 8,
     alignItems: 'center',
+  },
+  trendHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  trendLabel: {
+    flexShrink: 1,
   },
   sparklineTile: {
     flex: 2,
