@@ -114,7 +114,11 @@ export function MultiplayerIntro({ isActive }: { isActive: boolean }) {
   return (
     <View style={styles.container}>
       {/* Title */}
-      <Animated.Text entering={FadeIn.delay(200).duration(400)} style={styles.title}>
+      <Animated.Text
+        entering={FadeIn.delay(200).duration(400)}
+        style={styles.title}
+        lineBreakStrategyIOS="push-out"
+      >
         Bambino works best with two
       </Animated.Text>
 
