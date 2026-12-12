@@ -145,6 +145,7 @@ Bambino is run as a "software factory": Claude departments do the work, George s
 ### Backlog
 
 - All work lives in **GitHub Issues**. Every PR links an issue (`Closes #n`).
+- What shipped in which version: GitHub Releases and closed milestones (one per App Store version and per OTA update, recorded by the release workflows; see `releases/README.md`).
 - Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`, `dept:finance`. Finance figures never go in GitHub (public repo); they live in the project files. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
 - Notion's private **Bambino HQ** page is the hub for non-coding work: finance (costs and P&L), department overview, key docs, and legal pages until they move to the website. Backlog stays in GitHub. There is no PLAN.md.
 
