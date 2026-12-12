@@ -3,7 +3,7 @@
 // Bumped by scripts/ssa-refresh.ts in the same PR that adds data/ssa/popularity-<year>.json. Backend code reads
 // it as soon as that PR merges; the app picks it up with the next OTA, and the
 // server slides older clients' chart windows forward (see getNamePopularity).
-export const LATEST_SSA_YEAR = 2023;
+export const LATEST_SSA_YEAR = 2025;
 
 /** Window for the "Trending" category: rank gain over this many years. */
 export const TRENDING_WINDOW_YEARS = 10;
