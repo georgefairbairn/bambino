@@ -28,6 +28,7 @@ import { OnboardingProvider } from '@/contexts/onboarding-context';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { LoadingScreen } from '@/components/ui/loading-screen';
 import { OfflineBanner } from '@/components/ui/offline-banner';
+import { IS_E2E_BUILD } from '@/lib/e2e';
 import { initAnalytics } from '@/lib/analytics';
 
 // Sentry release uniquely identifies a single build, not the marketing
@@ -43,7 +44,9 @@ Sentry.init({
   dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
   enabled: !__DEV__,
   release: sentryRelease,
-  environment: __DEV__ ? 'development' : 'production',
+  // E2E simulator builds share the store build's version, so give them their
+  // own environment or their test-only errors land on the live release (#439).
+  environment: __DEV__ ? 'development' : IS_E2E_BUILD ? 'e2e' : 'production',
   tracesSampleRate: 0.2,
 });
 // OTA updates keep the build's release name, so tag which update is running.
