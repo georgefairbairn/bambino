@@ -129,7 +129,7 @@ export function Confetti({ visible }: ConfettiProps) {
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 100,
     pointerEvents: 'none',
   },
