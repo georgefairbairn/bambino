@@ -1,0 +1,51 @@
+# Downloads UK baby-name lists into data/uk-raw/ and commits them to the
+# branch it runs on (issue #289). Sources, both under the Open Government Licence:
+#   ONS, England and Wales: full lists of names given to 3+ babies, 1996-
+#   National Records of Scotland: full lists of babies' first names
+name: UK name data
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [.github/workflows/uk-name-data.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download lists
+        run: |
+          set -uo pipefail
+          mkdir -p data/uk-raw/ons data/uk-raw/nrs
+          get() { curl -sSfL --retry 3 --max-time 180 -o "$2" "$1" && echo "$(wc -c <"$2") bytes  $2" || echo "FAILED $1"; }
+          links() { curl -sSfL --max-time 60 "$1" | grep -oE 'href="[^"]+\.(xlsx|xls|csv|zip)[^"]*"' | sed 's/^href="//; s/"$//' | sort -u; }
+
+          for sex in boys girls; do
+            page="https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesenglandandwalesbabynamesstatistics$sex"
+            echo "--- ONS $sex ---"
+            links "$page" | tee /tmp/ons-$sex.txt | head -20
+            u=$(head -1 /tmp/ons-$sex.txt)
+            [ -n "$u" ] && { case "$u" in http*) ;; *) u="https://www.ons.gov.uk$u";; esac; get "$u" "data/uk-raw/ons/$sex.xlsx"; }
+          done
+
+          for page in \
+            https://www.nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/babies-first-names/full-lists-of-babies-first-names-2020-to-2029 \
+            https://www.nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/full-lists-of-babies-first-names-archive; do
+            echo "--- NRS $page ---"
+            links "$page" | tee -a /tmp/nrs.txt | head -60
+          done
+          grep -iE '\.(csv|xlsx)' /tmp/nrs.txt | sort -u | while read -r u; do
+            case "$u" in http*) ;; *) u="https://www.nrscotland.gov.uk$u";; esac
+            get "$u" "data/uk-raw/nrs/$(basename "${u%%\?*}")"
+          done
+          du -sh data/uk-raw/*; ls data/uk-raw/*
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/uk-raw
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "data: UK baby-name lists (#289)"
+          git push
