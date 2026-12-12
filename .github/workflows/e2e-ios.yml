@@ -81,7 +81,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: e2e-build/Bambino.app
-          key: e2e-ios-app-${{ steps.fingerprint.outputs.hash }}
+          key: e2e-ios-app-v2-${{ steps.fingerprint.outputs.hash }}
 
       - name: Build the simulator app
         if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
@@ -92,17 +92,24 @@ jobs:
           scheme=$(basename "$workspace" .xcworkspace)
           xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build | tail -n 200
+            -derivedDataPath ios/build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            build | tail -n 200
+          # Ad-hoc signing (not CODE_SIGNING_ALLOWED=NO) keeps the simulated
+          # entitlements, including keychain access. Without them SecureStore
+          # can't keep Clerk's client token and sign-up fails ("Invalid action").
           mkdir -p e2e-build
           rm -rf e2e-build/Bambino.app
           cp -R "ios/build/Build/Products/Release-iphonesimulator/$scheme.app" e2e-build/Bambino.app
+          echo "Simulated entitlements:"
+          codesign -d --entitlements - e2e-build/Bambino.app 2>&1 | head -40 || true
 
       - name: Save the simulator app to the cache
         if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: e2e-build/Bambino.app
-          key: e2e-ios-app-${{ steps.fingerprint.outputs.hash }}
+          key: e2e-ios-app-v2-${{ steps.fingerprint.outputs.hash }}
 
       - name: Repack the cached app with this commit's JS
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit == 'true'
@@ -150,7 +157,7 @@ jobs:
         run: |
           mkdir -p e2e-artifacts/screenshots
           # takeScreenshot writes next to where maestro ran; gather every PNG.
-          find . -maxdepth 3 -name '*.png' -newer package.json -not -path './node_modules/*' -not -path './ios/*' -not -path './assets/*' -not -path './e2e-artifacts/*' -exec cp {} e2e-artifacts/screenshots/ \; || true
+          find . .maestro -maxdepth 1 -name '*.png' -newer package.json -exec cp {} e2e-artifacts/screenshots/ \; || true
           find e2e-artifacts -name '*.png' -not -path 'e2e-artifacts/screenshots/*' -exec cp {} e2e-artifacts/screenshots/ \; || true
           ls e2e-artifacts/screenshots | head -50
 
