@@ -1,0 +1,41 @@
+name: Name additions import
+
+# Loads data/name-additions/*.json (new names for the pool) into Convex
+# production and refreshes categories and Filters counts. On the PR, the
+# "Convex staging" job loads them into dev first. Names already in Convex are
+# skipped (scripts/import-name-additions.ts), so re-running is safe.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "data/name-additions/**"
+  workflow_dispatch: {}
+
+jobs:
+  prod:
+    name: Import into production
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    # Same group as convex-deploy.yml, so this never deploys alongside it.
+    concurrency:
+      group: convex-deploy-prod
+      cancel-in-progress: false
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      # master's head, not the triggering commit: if a later merge already
+      # deployed, redeploying an older commit would roll the backend back.
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy master's backend (so names:insertNames exists)
+        run: npx convex deploy
+      - name: Import
+        run: npx tsx scripts/import-name-additions.ts

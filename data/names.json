@@ -1,5 +1,12 @@
 [
   {
+    "name": "Aadam",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Adam common in Muslim families. In Arabic and Hebrew tradition Adam is the first man, and the name is linked to the earth from which he was made.",
+    "phonetic": "AH-dahm"
+  },
+  {
     "name": "Aaden",
     "gender": "male",
     "origin": "English",
@@ -42,6 +49,13 @@
     "phonetic": "AY-din"
   },
   {
+    "name": "Aafiyah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'afiyah', meaning good health, wellbeing or protection from harm. It is a popular choice in British Muslim families.",
+    "phonetic": "AH-fee-yah"
+  },
+  {
     "name": "Aahil",
     "gender": "male",
     "origin": "Arabic",
@@ -54,6 +68,13 @@
     "origin": "English",
     "meaning": "A variant spelling of Aidan, combining Hebrew roots (Adin, meaning 'slender') with the Irish Gaelic tradition of Aodán, meaning 'little fire.' This elongated spelling adds a unique visual flair to an already beloved name. It became fashionable in the 2000s as part of a broader trend of creatively spelling classic names.",
     "phonetic": "AY-den"
+  },
+  {
+    "name": "Aaira",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "Usually read as a form of Aira, linked to Arabic words for honour and respect. It is also used in South Asian families, where it has a soft, modern sound.",
+    "phonetic": "AY-rah"
   },
   {
     "name": "Aakash",
@@ -70,11 +91,25 @@
     "phonetic": "ah-LEE-yah"
   },
   {
+    "name": "Aaliya",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Aaliyah, from the Arabic 'aliya', meaning exalted, high or sublime. It is the feminine form of Ali.",
+    "phonetic": "ah-LEE-yah"
+  },
+  {
     "name": "Aaliyah",
     "gender": "female",
     "origin": "Arabic",
     "meaning": "Derived from the Arabic root 'alā,' meaning 'to ascend,' Aaliyah translates to 'high,' 'exalted,' or 'sublime.' It is the feminine form of 'Ali' and carries deep resonance in both Arabic and Hebrew traditions, where it refers to spiritual ascent. The name gained widespread recognition through the iconic singer Aaliyah, adding a modern cultural dimension to its timeless elegance.",
     "phonetic": "ah-LEE-yah"
+  },
+  {
+    "name": "Aaminah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Aminah, from the Arabic 'amin', meaning trustworthy or faithful. Aminah was the name of the mother of the Prophet Muhammad.",
+    "phonetic": "AH-mee-nah"
   },
   {
     "name": "Aamir",
@@ -196,6 +231,13 @@
     "phonetic": "AH-sim"
   },
   {
+    "name": "Aasiyah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Asiya, the name of the wife of the Pharaoh who raised Moses and is honoured in Islam for her faith. The word is often read as one who tends to the weak.",
+    "phonetic": "AH-see-yah"
+  },
+  {
     "name": "Aavya",
     "gender": "female",
     "origin": "South Asian",
@@ -203,11 +245,25 @@
     "phonetic": "AHV-yah"
   },
   {
+    "name": "Aayah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'ayah', meaning sign or miracle, and the word for a verse of the Quran. It is short, gentle and popular in the UK.",
+    "phonetic": "AH-yah"
+  },
+  {
     "name": "Aayan",
     "gender": "male",
     "origin": "Arabic",
     "meaning": "From the Arabic, Aayan means 'gift of God,' 'one who is blessed by God,' or 'nature's gift,' and it is also linked to the Somali meaning of 'lucky' or 'one who sees.' It carries a beautifully universal spiritual meaning shared across multiple cultures. This name is beloved in Muslim communities from the Middle East to South Asia and East Africa.",
     "phonetic": "AY-ahn"
+  },
+  {
+    "name": "Aayat",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The plural of 'ayah', meaning signs or verses of the Quran. It is used for girls in Muslim families across South Asia and Britain.",
+    "phonetic": "AH-yat"
   },
   {
     "name": "Aayden",
@@ -357,11 +413,25 @@
     "phonetic": "ab-dul-RAH-mahn"
   },
   {
+    "name": "Abdurrahman",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "Means servant of the Most Merciful, joining 'abd' (servant) with Ar-Rahman, one of the names of God in Islam. It was the name of several companions of the Prophet.",
+    "phonetic": "ab-door-rah-MAHN"
+  },
+  {
     "name": "Abe",
     "gender": "male",
     "origin": "Hebrew",
     "meaning": "A friendly and enduring short form of Abraham, from the Hebrew 'Avraham,' meaning 'father of many nations' or 'father of a multitude.' Abraham is one of the most towering figures in the Abrahamic faiths — Judaism, Christianity, and Islam — as the patriarch chosen by God to found a great people. Abe gained cultural prominence through President Abraham Lincoln, giving it a distinctly American heroic quality as well.",
     "phonetic": "AYB"
+  },
+  {
+    "name": "Abeeha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A girls' name used mainly in Pakistani families, often linked to Abiha, a title given to Fatimah, daughter of the Prophet. It is commonly taken to mean like her father.",
+    "phonetic": "ah-BEE-hah"
   },
   {
     "name": "Abel",
@@ -434,6 +504,13 @@
     "phonetic": "AB-ih-gayl"
   },
   {
+    "name": "Abiha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "Linked to 'Umm Abiha', a title of Fatimah, daughter of the Prophet Muhammad. It is a popular name in Shia and South Asian families.",
+    "phonetic": "ah-BEE-hah"
+  },
+  {
     "name": "Abner",
     "gender": "male",
     "origin": "Hebrew",
@@ -504,6 +581,20 @@
     "phonetic": "ah-BREEL"
   },
   {
+    "name": "Abu",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "Means father in Arabic, and traditionally opens a kunya such as Abu Bakr. In Britain and Bangladesh it is also used on its own as a first name.",
+    "phonetic": "AH-boo"
+  },
+  {
+    "name": "Abubakr",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "After Abu Bakr, the closest companion of the Prophet Muhammad and the first caliph. It is a respected choice in Muslim families.",
+    "phonetic": "ah-boo-BAK-er"
+  },
+  {
     "name": "Abygail",
     "gender": "female",
     "origin": "Hebrew",
@@ -525,6 +616,13 @@
     "phonetic": "AYS"
   },
   {
+    "name": "Acer",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A modern name taken from the maple tree, whose Latin genus is Acer. It may also be read as a play on the word ace.",
+    "phonetic": "AY-ser"
+  },
+  {
     "name": "Achille",
     "gender": "male",
     "origin": "French",
@@ -537,6 +635,13 @@
     "origin": "Greek",
     "meaning": "Achilles is one of the most legendary names of ancient Greece, borne by the greatest warrior of the Trojan War in Homer's 'Iliad.' The etymology is debated, but it may mean 'pain' or 'grief to the people,' from 'akhos' (pain) and 'laos' (people). Despite its mythological complexity, the name Achilles evokes extraordinary bravery, heroism, and an enduring legacy.",
     "phonetic": "ah-KIL-eez"
+  },
+  {
+    "name": "Achim",
+    "gender": "male",
+    "origin": "Germanic",
+    "meaning": "A German short form of Joachim, a Hebrew name meaning raised up by God. It is familiar in Germany and used by German families in Britain.",
+    "phonetic": "AH-khim"
   },
   {
     "name": "Acie",
@@ -987,6 +1092,13 @@
     "phonetic": "AY-dee-el"
   },
   {
+    "name": "Adil",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'adil', meaning just or fair. It is widely used across the Muslim world and in Turkey and South Asia.",
+    "phonetic": "AH-deel"
+  },
+  {
     "name": "Adilene",
     "gender": "female",
     "origin": "Spanish",
@@ -1281,6 +1393,13 @@
     "phonetic": "AD-vik"
   },
   {
+    "name": "Adyan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "Usually read as the Arabic plural of 'din', meaning faiths or religions. In South Asian families it is chosen for its modern sound.",
+    "phonetic": "ad-YAHN"
+  },
+  {
     "name": "Adyn",
     "gender": "male",
     "origin": "Irish",
@@ -1491,6 +1610,13 @@
     "phonetic": "ah-MEER"
   },
   {
+    "name": "Ahnaf",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "An Arabic name often linked to 'hanif', meaning upright in faith. It is especially popular in Bangladeshi families.",
+    "phonetic": "AH-naf"
+  },
+  {
     "name": "Ahren",
     "gender": "male",
     "origin": "Germanic",
@@ -1666,6 +1792,13 @@
     "phonetic": "AY-rah"
   },
   {
+    "name": "Airah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Aira or Ayra, linked in South Asian usage to respect and honour. It is light and modern-sounding.",
+    "phonetic": "AY-rah"
+  },
+  {
     "name": "Aisha",
     "gender": "female",
     "origin": "Arabic",
@@ -1729,11 +1862,32 @@
     "phonetic": "AY-den"
   },
   {
+    "name": "Aiyla",
+    "gender": "female",
+    "origin": "Turkish",
+    "meaning": "A spelling of Ayla, from the Turkish word for the halo of light around the moon. It is popular in Turkey and in Britain.",
+    "phonetic": "AY-lah"
+  },
+  {
     "name": "Aiza",
     "gender": "female",
     "origin": "Arabic",
     "meaning": "Aiza is an Arabic name meaning 'noble,' 'respected,' or 'one who is honored,' and it is also associated with the meaning 'gift' in some interpretations. It is particularly popular in South Asian Muslim communities, especially in Pakistan. Aiza is a short, elegant name that carries a sense of dignity and grace.",
     "phonetic": "AY-zah"
+  },
+  {
+    "name": "Aizah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Aiza, used in South Asian families and usually taken to mean respected or noble. It is short and gentle.",
+    "phonetic": "AY-zah"
+  },
+  {
+    "name": "Aizal",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A modern girls' name used in Pakistani families, often given as meaning pure or graceful. It is uncommon outside Britain and South Asia.",
+    "phonetic": "AY-zal"
   },
   {
     "name": "Aizen",
@@ -1783,6 +1937,20 @@
     "origin": "American",
     "meaning": "Ajee is a modern American name that may function as a phonetic or creative variation of names beginning with 'AJ' sounds, or as an independent given name. It has a breezy, upbeat quality that feels fresh and contemporary. While its origins are informal, it carries a joyful and approachable energy.",
     "phonetic": "ah-JEE"
+  },
+  {
+    "name": "Ajooni",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Sikh name from the Punjabi 'ajooni', meaning beyond birth and death, a quality of God described in the Mool Mantar. It is popular with British Sikh families.",
+    "phonetic": "ah-JOO-nee"
+  },
+  {
+    "name": "Akaal",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Sikh name meaning timeless or immortal, from 'akal', a word for God in the Sikh scriptures. It is short and strong.",
+    "phonetic": "ah-KAAL"
   },
   {
     "name": "Akai",
@@ -1958,6 +2126,13 @@
     "origin": "English",
     "meaning": "Alaina is a feminine elaboration of Alan or Alain, derived from the Old Breton tradition meaning 'little rock,' 'handsome,' or 'harmony.' It blends the classic Celtic heritage of Alan with a graceful, feminine ending. This name feels both timeless and modern, making it a popular choice in English-speaking countries.",
     "phonetic": "ah-LAY-nah"
+  },
+  {
+    "name": "Alaira",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A modern invented name with a light, airy sound. It may draw on names such as Alara and Clara.",
+    "phonetic": "ah-LAIR-ah"
   },
   {
     "name": "Alaiya",
@@ -2212,6 +2387,20 @@
     "phonetic": "al-BER-tuhs"
   },
   {
+    "name": "Albi",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A spelling of Albie, the familiar short form of Albert and Alban. Albert comes from Germanic words for noble and bright.",
+    "phonetic": "AL-bee"
+  },
+  {
+    "name": "Albie",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A short form of Albert, from Germanic words meaning noble and bright. It is one of the most popular boys' names in England.",
+    "phonetic": "AL-bee"
+  },
+  {
     "name": "Albin",
     "gender": "male",
     "origin": "Latin",
@@ -2238,6 +2427,13 @@
     "origin": "Latin",
     "meaning": "The ancient and poetic name for Britain, thought to derive from the Latin 'albus' for the white cliffs of Dover. It carries a romantic, literary grandeur.",
     "phonetic": "AL-bee-uhn"
+  },
+  {
+    "name": "Alby",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A spelling of Albie, the short form of Albert. Albert joins Germanic words for noble and bright.",
+    "phonetic": "AL-bee"
   },
   {
     "name": "Alcide",
@@ -2702,6 +2898,13 @@
     "phonetic": "ah-lek-SAN-dros"
   },
   {
+    "name": "Alexandru",
+    "gender": "male",
+    "origin": "Latin",
+    "meaning": "The Romanian form of Alexander, from Greek words meaning defender of the people. It is common in Romanian families in Britain.",
+    "phonetic": "ah-leh-KSAHN-droo"
+  },
+  {
     "name": "Alexavier",
     "gender": "male",
     "origin": "American",
@@ -3015,6 +3218,13 @@
     "origin": "French",
     "meaning": "A Latinate form of Alice, derived from the Old French Aalis and ultimately from Germanic Adelheid, meaning 'noble natured' or 'of noble character.' It became popular across Spanish-speaking countries and English-speaking cultures alike, carried by figures such as ballerina Alicia Alonso, and radiates elegance and timeless sophistication.",
     "phonetic": "ah-LEE-see-ah"
+  },
+  {
+    "name": "Alicja",
+    "gender": "female",
+    "origin": "Slavic",
+    "meaning": "The Polish form of Alice, which goes back to the Germanic Adalheidis, meaning noble type. It is popular in Polish families in the UK.",
+    "phonetic": "ah-LEE-tsyah"
   },
   {
     "name": "Alida",
@@ -3400,6 +3610,13 @@
     "origin": "Spanish",
     "meaning": "Almeta is a variant of Almeda, likely rooted in the Spanish alameda meaning 'grove of trees' or in Latin words suggesting ambition and nobility. It has a distinctive old-world charm and was more commonly used in the American South in the nineteenth and early twentieth centuries. This uncommon name carries a quiet grace and vintage elegance.",
     "phonetic": "al-MEE-tah"
+  },
+  {
+    "name": "Almir",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "Used in Bosnia and Turkey, and often linked to the Arabic 'amir', meaning prince or commander. It is short and strong.",
+    "phonetic": "AL-meer"
   },
   {
     "name": "Almira",
@@ -3899,6 +4116,13 @@
     "phonetic": "ah-LY-zah"
   },
   {
+    "name": "Amaan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'aman', meaning safety, peace and protection. It is a popular boys' name in Pakistani and Indian families.",
+    "phonetic": "ah-MAHN"
+  },
+  {
     "name": "Amada",
     "gender": "female",
     "origin": "Spanish",
@@ -3976,11 +4200,32 @@
     "phonetic": "ah-MAH-lee-ah"
   },
   {
+    "name": "Amalie",
+    "gender": "female",
+    "origin": "Germanic",
+    "meaning": "A German and Scandinavian form of Amelia, from the Germanic 'amal', meaning work or effort. It has a soft, classic feel.",
+    "phonetic": "AH-mah-lee"
+  },
+  {
     "name": "Aman",
     "gender": "male",
     "origin": "Arabic",
     "meaning": "Aman is a widely used name across Arabic, Punjabi, and Hebrew cultures, most commonly meaning 'peace,' 'safety,' or 'trust.' In Arabic, it derives from the root 'amn' conveying security and protection, while in Punjabi it is a popular name meaning peace. It is a wonderfully universal name whose message of harmony transcends cultural boundaries.",
     "phonetic": "ah-MAHN"
+  },
+  {
+    "name": "Amanah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'amanah', meaning trust or something held in safekeeping. It is a valued idea in Islam and a gentle girls' name.",
+    "phonetic": "ah-MAH-nah"
+  },
+  {
+    "name": "Amanat",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic and Urdu 'amanat', meaning trust or a thing given into someone's care. It is used for girls in Pakistani and Sikh families.",
+    "phonetic": "ah-MAH-nat"
   },
   {
     "name": "Amanda",
@@ -4114,6 +4359,13 @@
     "origin": "Basque",
     "meaning": "Amayah is a variant spelling of Amaya, sharing its dual Basque meaning of 'high place' or 'the end' and Japanese meaning of 'night rain.' The added 'h' gives the name a slightly softer, more breath-like ending, a subtle touch that many parents find appealing. It carries all the poetic beauty of Amaya with a distinctive spelling that personalizes this already lovely name.",
     "phonetic": "ah-MY-ah"
+  },
+  {
+    "name": "Amayra",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A modern Indian girls' name, often explained as meaning beloved or princess. It is popular in Hindu and Muslim families alike.",
+    "phonetic": "ah-MAY-rah"
   },
   {
     "name": "Ambar",
@@ -4452,6 +4704,13 @@
     "phonetic": "AM-mar"
   },
   {
+    "name": "Ammarah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A feminine form of Ammar, from Arabic roots meaning to build or to live long. It is used in Pakistani and Arab families.",
+    "phonetic": "ah-MAH-rah"
+  },
+  {
     "name": "Ammie",
     "gender": "female",
     "origin": "English",
@@ -4464,6 +4723,13 @@
     "origin": "Hebrew",
     "meaning": "Ammon is a name with both Biblical and Ancient Egyptian significance: in the Old Testament, Ammon was a son of Lot and the ancestor of the Ammonites, a neighboring people of ancient Israel, while in Egyptian religion Amun (also spelled Ammon) was the great king of the gods, associated with creation and the hidden power of the universe. The Hebrew meaning relates to 'people' or 'nation,' while the Egyptian form suggests hiddenness and divine mystery. It is a name of great antiquity and layered spiritual resonance.",
     "phonetic": "AM-on"
+  },
+  {
+    "name": "Amna",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'amn', meaning safety and peace. It is a short, classic Muslim girls' name.",
+    "phonetic": "AM-nah"
   },
   {
     "name": "Amon",
@@ -4578,6 +4844,20 @@
     "phonetic": "AH-nah-bel"
   },
   {
+    "name": "Anabia",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A popular name in Pakistani families, often taken to mean one who turns to God. It has a soft, flowing sound.",
+    "phonetic": "ah-NAH-bee-ah"
+  },
+  {
+    "name": "Anabiya",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Anabia, used in South Asian families and usually given the meaning one who turns to God. It is gentle and lyrical.",
+    "phonetic": "ah-nah-BEE-yah"
+  },
+  {
     "name": "Anahi",
     "gender": "female",
     "origin": "Native American",
@@ -4632,6 +4912,13 @@
     "origin": "Hebrew",
     "meaning": "Anaiyah is a stylized spelling variant of Anaiah, carrying the same Hebrew meaning of 'God has answered.' The added 'h' gives the name a softer visual and phonetic quality, keeping it connected to its biblical roots while offering a distinctive spelling. It is a heartfelt name for a child seen as a gift and a divine answer to prayers.",
     "phonetic": "ah-NY-ah"
+  },
+  {
+    "name": "Anaiza",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A modern girls' name from Pakistan, often explained as meaning beautiful or joyful. It has a light, musical sound.",
+    "phonetic": "ah-NAY-zah"
   },
   {
     "name": "Anakaren",
@@ -6013,6 +6300,13 @@
     "phonetic": "ah-NOOSH-kah"
   },
   {
+    "name": "Anvika",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A modern Hindu name, often linked to Sanskrit words for power or a name of the goddess Durga. It is short and bright.",
+    "phonetic": "an-VEE-kah"
+  },
+  {
     "name": "Anwar",
     "gender": "male",
     "origin": "Arabic",
@@ -6111,6 +6405,13 @@
     "phonetic": "AY-pril"
   },
   {
+    "name": "Aqsa",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From Al-Aqsa, the mosque in Jerusalem that is one of the holiest sites in Islam. The word means the farthest.",
+    "phonetic": "AK-sah"
+  },
+  {
     "name": "Aquil",
     "gender": "male",
     "origin": "Arabic",
@@ -6167,6 +6468,13 @@
     "phonetic": "AIR-ah-miss"
   },
   {
+    "name": "Aran",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "After the Aran Islands in Ireland and the Isle of Arran in Scotland. It is a short, outdoorsy Celtic name.",
+    "phonetic": "AR-an"
+  },
+  {
     "name": "Arantza",
     "gender": "female",
     "origin": "Basque",
@@ -6179,6 +6487,13 @@
     "origin": "Spanish",
     "meaning": "Aranza is a Spanish phonetic adaptation of the Basque name Arantza, meaning 'thornbush' or 'hawthorn,' and connected to the revered Marian shrine of Our Lady of Arantzazu in the Basque Country. The name carries both natural beauty — evoking the resilient, flowering hawthorn — and strong spiritual significance in Catholic tradition. It is popular in Mexico and across Latin America as a beautiful tribute to both nature and faith.",
     "phonetic": "ah-RAN-sah"
+  },
+  {
+    "name": "Aras",
+    "gender": "male",
+    "origin": "Turkish",
+    "meaning": "A Lithuanian name meaning eagle. It is also a Turkish and Kurdish river name.",
+    "phonetic": "AH-ras"
   },
   {
     "name": "Arash",
@@ -6440,6 +6755,13 @@
     "phonetic": "AR-jee"
   },
   {
+    "name": "Arhaan",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A modern name used in Indian and Pakistani families, often taken to mean respected or ruler. It is popular with both Hindu and Muslim parents.",
+    "phonetic": "ar-HAHN"
+  },
+  {
     "name": "Arham",
     "gender": "male",
     "origin": "Arabic",
@@ -6657,6 +6979,13 @@
     "phonetic": "ah-ris-BET"
   },
   {
+    "name": "Arisha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A popular girls' name in South Asian families, often linked to Arabic and Persian words for throne or a kind of canopy. It is soft and modern.",
+    "phonetic": "ah-REE-shah"
+  },
+  {
     "name": "Arissa",
     "gender": "female",
     "origin": "Greek",
@@ -6685,6 +7014,13 @@
     "phonetic": "ah-REE-yah"
   },
   {
+    "name": "Ariyan",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A spelling of Aryan, from the Sanskrit and Persian 'arya', meaning noble. It is used in Indian, Iranian and Afghan families.",
+    "phonetic": "AH-ree-yahn"
+  },
+  {
     "name": "Ariyana",
     "gender": "female",
     "origin": "South Asian",
@@ -6711,6 +7047,13 @@
     "origin": "Native American",
     "meaning": "Arizona is derived from the O'odham (Tohono O'odham) language, with the most widely accepted etymology being 'alĭ ṣonak' meaning 'small spring' or 'place of the small spring,' referring to a spring in what is now northern Mexico. The name became famous as the 48th U.S. state, known for its stunning desert landscapes, the Grand Canyon, and vibrant Native American and Hispanic cultural heritage. Arizona is a bold, free-spirited name evoking the beauty of the American Southwest.",
     "phonetic": "ah-rih-ZOH-nah"
+  },
+  {
+    "name": "Arjan",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Punjabi form of Arjun, the hero of the Mahabharata, whose name means bright or shining. It is especially popular in Sikh families.",
+    "phonetic": "AR-jun"
   },
   {
     "name": "Arjun",
@@ -7427,6 +7770,13 @@
     "phonetic": "AR-voh"
   },
   {
+    "name": "Arwa",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "An old Arabic name for a female mountain goat, a symbol of grace. It was borne by Arwa al-Sulayhi, an 11th-century queen of Yemen.",
+    "phonetic": "AR-wah"
+  },
+  {
     "name": "Arwen",
     "gender": "female",
     "origin": "Welsh",
@@ -7544,6 +7894,13 @@
     "origin": "English",
     "meaning": "An Old English place-name meaning 'fortified place among the ash trees', from 'aesc' (ash) and 'burh' (fort). Linked to bishop Francis Asbury, it carries a strong, devout heritage.",
     "phonetic": "AZ-ber-ee"
+  },
+  {
+    "name": "Asees",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Sikh name from the Punjabi 'asees', meaning blessing. It is especially popular with British Sikh families.",
+    "phonetic": "ah-SEES"
   },
   {
     "name": "Asenath",
@@ -7922,6 +8279,13 @@
     "origin": "Greek",
     "meaning": "Atlas is a powerful name from Greek mythology, belonging to the Titan who was condemned by Zeus to carry the heavens on his shoulders for eternity — a symbol of immense strength and endurance. The name likely derives from the Greek root 'tla' meaning 'to carry' or 'to endure,' and is also associated with the Atlas Mountains in North Africa. As a given name, Atlas conveys boldness, resilience, and a sense of grand adventure.",
     "phonetic": "AT-lass"
+  },
+  {
+    "name": "Atley",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A modern English name, likely shaped like Atlee or Hatley and taken from a surname meaning at the meadow. It is rare but growing.",
+    "phonetic": "AT-lee"
   },
   {
     "name": "Atreus",
@@ -8477,6 +8841,13 @@
     "phonetic": "ah-VAY-ah"
   },
   {
+    "name": "Aveer",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A modern Indian name, often explained as meaning brave or courageous. It is used in Hindu and Sikh families.",
+    "phonetic": "ah-VEER"
+  },
+  {
     "name": "Avelina",
     "gender": "female",
     "origin": "Germanic",
@@ -8594,6 +8965,13 @@
     "origin": "Latin",
     "meaning": "Derived from the French word for 'airplane' or 'bird in flight,' rooted in the Latin 'avis' meaning 'bird.' This modern name carries a sense of freedom, adventure, and soaring ambition. It has a sleek, contemporary feel that appeals to parents who love names with movement and aspiration.",
     "phonetic": "AY-vee-on"
+  },
+  {
+    "name": "Aviraj",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "Joins Sanskrit roots often given as sun and king. It is a modern name used in Hindu and Sikh families.",
+    "phonetic": "AH-vee-raj"
   },
   {
     "name": "Avis",
@@ -8778,6 +9156,13 @@
     "phonetic": "ah-YAHT"
   },
   {
+    "name": "Ayaz",
+    "gender": "male",
+    "origin": "Turkish",
+    "meaning": "A Turkish and Persian name meaning cool night breeze. It is linked to Ayaz, the trusted companion of Sultan Mahmud of Ghazni in Persian poetry.",
+    "phonetic": "ah-YAHZ"
+  },
+  {
     "name": "Ayce",
     "gender": "male",
     "origin": "Turkish",
@@ -8825,6 +9210,13 @@
     "origin": "Arabic",
     "meaning": "An Arabic name meaning 'she who lives' or 'living and prosperous,' derived from the root 'aysha' meaning life. Aisha (or Ayesha) was the beloved wife of the Prophet Muhammad and one of the most influential women in Islamic history, known for her intelligence and knowledge. This name carries immense reverence and grace in Muslim communities worldwide.",
     "phonetic": "ah-YEE-shah"
+  },
+  {
+    "name": "Ayeza",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Aiza, used in Pakistani families and usually taken to mean respectable or honoured. It is soft and short.",
+    "phonetic": "ah-YAY-zah"
   },
   {
     "name": "Ayla",
@@ -8890,10 +9282,24 @@
     "phonetic": "AY-mar"
   },
   {
+    "name": "Ayoub",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Job, the prophet known for his patience. It is common in North African families.",
+    "phonetic": "ah-YOOB"
+  },
+  {
     "name": "Ayra",
     "gender": "female",
     "origin": "Arabic",
     "meaning": "In Arabic, Ayra means 'respectable,' 'noble,' or 'one worthy of honor.' In Sanskrit, it connects to the root 'Arya' meaning 'noble' or 'honorable one.' This soft, two-syllable name is growing in popularity across South Asian and Muslim communities for its graceful sound and its meaningful message of dignity and respect.",
+    "phonetic": "AY-rah"
+  },
+  {
+    "name": "Ayrah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Aira or Ayra, used in South Asian families and linked to honour and respect. It has a gentle sound.",
     "phonetic": "AY-rah"
   },
   {
@@ -8953,11 +9359,25 @@
     "phonetic": "AY-ven"
   },
   {
+    "name": "Ayyub",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Job, the prophet known for his patience through hardship. It is respected across the Muslim world.",
+    "phonetic": "ay-YOOB"
+  },
+  {
     "name": "Ayzal",
     "gender": "female",
     "origin": "South Asian",
     "meaning": "Ayzal is a name used in South Asian Muslim communities, derived from Urdu roots where it evokes beauty and grace. It is often associated with a flowing, ethereal quality, making it a poetic choice for a daughter. The name carries a sense of elegance that resonates deeply in Pakistani and Indian naming traditions.",
     "phonetic": "AY-zal"
+  },
+  {
+    "name": "Ayzel",
+    "gender": "female",
+    "origin": "Turkish",
+    "meaning": "A Turkish name, often read as moon-like or beautiful as the moon. It is popular in Turkey and Azerbaijan.",
+    "phonetic": "AY-zel"
   },
   {
     "name": "Azaan",
@@ -9065,6 +9485,13 @@
     "phonetic": "ah-ZEEZ"
   },
   {
+    "name": "Azlaan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A modern boys' name used in Pakistani families, usually explained as meaning leader or brave. It has a strong, modern sound.",
+    "phonetic": "az-LAHN"
+  },
+  {
     "name": "Azlan",
     "gender": "male",
     "origin": "East Asian",
@@ -9126,6 +9553,13 @@
     "origin": "Hebrew",
     "meaning": "An affectionate pet form of names beginning with Az-, such as Azalia or the Hebrew Azariah meaning 'helped by God'. Brisk and friendly, it was a homey nickname-name of its day.",
     "phonetic": "AZ-ee"
+  },
+  {
+    "name": "Baani",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "From 'bani' or 'gurbani', the Sikh word for the sacred writings of the Gurus. It is a gentle name popular with Sikh families.",
+    "phonetic": "BAH-nee"
   },
   {
     "name": "Babe",
@@ -9343,6 +9777,20 @@
     "origin": "Hebrew",
     "meaning": "Bari is a feminine name with Hebrew roots, derived from 'bar,' meaning 'son of' or more broadly 'of good quality' or 'pure.' It can also be connected to the name Barry or Barbara, lending it a multicultural appeal. The name has a crisp, modern sound while carrying meaningful etymological depth.",
     "phonetic": "BAIR-ee"
+  },
+  {
+    "name": "Barkat",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'barakah', meaning blessing or abundance. In Punjabi and Urdu usage it is given to girls and boys alike.",
+    "phonetic": "BAR-kat"
+  },
+  {
+    "name": "Barnaby",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "An English form of Barnabas, a companion of Saint Paul, whose name is explained in the Bible as son of consolation. It has a warm, bookish charm.",
+    "phonetic": "BAR-nuh-bee"
   },
   {
     "name": "Barnard",
@@ -11072,6 +11520,13 @@
     "origin": "English",
     "meaning": "A creative phonetic spelling of Blessing, an English word name expressing divine favor, gratitude, and spiritual joy, commonly used in West African Christian communities. The alternate spelling gives the name a distinctive, modern quality while preserving its profound meaning. Like its traditional counterpart, it proclaims a child as a cherished gift and reflects a family's deep faith and thankfulness.",
     "phonetic": "BLES-in"
+  },
+  {
+    "name": "Bleu",
+    "gender": "male",
+    "origin": "French",
+    "meaning": "The French word for blue. It is a modern, stylish choice.",
+    "phonetic": "BLUR"
   },
   {
     "name": "Bliss",
@@ -13538,6 +13993,13 @@
     "phonetic": "KAYN"
   },
   {
+    "name": "Caio",
+    "gender": "male",
+    "origin": "Latin",
+    "meaning": "The Portuguese and Italian form of the Roman name Gaius, probably from the Latin 'gaudere', to rejoice. It is very popular in Brazil.",
+    "phonetic": "KY-oh"
+  },
+  {
     "name": "Cairo",
     "gender": "male",
     "origin": "Arabic",
@@ -15001,6 +15463,13 @@
     "phonetic": "kah-SON-drah"
   },
   {
+    "name": "Caspar",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "Traditionally the name of one of the three Magi, probably from a Persian word meaning treasurer. It has a classic, slightly whimsical feel in Britain.",
+    "phonetic": "KAS-per"
+  },
+  {
     "name": "Casper",
     "gender": "male",
     "origin": "Persian",
@@ -15433,6 +15902,13 @@
     "origin": "Latin",
     "meaning": "A variant spelling of Caesar, a Roman family name of disputed origin—possibly meaning 'head of hair,' from 'caesaries,' or linked to the word 'caedere,' meaning 'to cut,' referencing a Caesarean birth in the family's history. The name became synonymous with imperial power through Julius Caesar and was adopted as a title by Roman emperors, later evolving into words like 'Kaiser' and 'Czar.' Ceasar is a name of commanding historical weight, ideal for a son destined to lead.",
     "phonetic": "SEE-zer"
+  },
+  {
+    "name": "Cece",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A pet form of names beginning with C, such as Cecilia or Celeste. It is light and playful.",
+    "phonetic": "SEE-see"
   },
   {
     "name": "Cecelia",
@@ -16793,6 +17269,13 @@
     "phonetic": "chee-EH-koh"
   },
   {
+    "name": "Chimamanda",
+    "gender": "female",
+    "origin": "African",
+    "meaning": "An Igbo name meaning my God will not fail, made familiar by the novelist Chimamanda Ngozi Adichie. It is used in Nigerian families.",
+    "phonetic": "chee-mah-MAHN-dah"
+  },
+  {
     "name": "Chimene",
     "gender": "female",
     "origin": "French",
@@ -16868,6 +17351,13 @@
     "origin": "East Asian",
     "meaning": "A Japanese name commonly meaning 'child of a thousand generations,' expressing a wish for long life and lasting family. The -ko suffix traditionally marks girls' names.",
     "phonetic": "chee-YOH-koh"
+  },
+  {
+    "name": "Chizaram",
+    "gender": "female",
+    "origin": "African",
+    "meaning": "An Igbo name meaning God has answered me. It is used for girls in Nigerian families.",
+    "phonetic": "chee-ZAH-ram"
   },
   {
     "name": "Chloe",
@@ -20783,6 +21273,13 @@
     "phonetic": "dah-NEE-yah"
   },
   {
+    "name": "Daniyal",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic and Urdu form of Daniel, from the Hebrew for God is my judge. It is popular in Pakistani families.",
+    "phonetic": "dah-nee-YAHL"
+  },
+  {
     "name": "Dann",
     "gender": "neutral",
     "origin": "Hebrew",
@@ -21810,6 +22307,13 @@
     "origin": "English",
     "meaning": "Dawnmarie is a compound name combining Dawn, the Old English name for the first light of day, with Marie, the French and Latin form of Mary, meaning 'beloved,' 'wished-for child,' or possibly 'sea of bitterness' in its Hebrew root Miriam. This blended name creates a beautiful, evocative combination suggesting the grace and beauty of a morning sky. It reflects the tradition of compound names that honor multiple family members or combine meaningful elements.",
     "phonetic": "DAWN-mah-ree"
+  },
+  {
+    "name": "Dawood",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of David, the prophet and king, from the Hebrew for beloved. It is common across the Muslim world.",
+    "phonetic": "dah-WOOD"
   },
   {
     "name": "Dawson",
@@ -23401,6 +23905,13 @@
     "phonetic": "deh-NEE-tah"
   },
   {
+    "name": "Deniz",
+    "gender": "male",
+    "origin": "Turkish",
+    "meaning": "The Turkish word for sea. It is used for both boys and girls in Turkey.",
+    "phonetic": "deh-NEEZ"
+  },
+  {
     "name": "Denna",
     "gender": "female",
     "origin": "English",
@@ -24738,6 +25249,13 @@
     "phonetic": "DEE-yah"
   },
   {
+    "name": "Diyan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A modern name used in South Asian families, sometimes linked to 'din', meaning faith. It has a short, contemporary sound.",
+    "phonetic": "dee-YAHN"
+  },
+  {
     "name": "Djimon",
     "gender": "male",
     "origin": "African",
@@ -24855,6 +25373,13 @@
     "origin": "Irish",
     "meaning": "From the Irish surname Ó Dubhshlán, meaning 'descendant of Dubhshlán,' where 'dubh' means 'dark' or 'black' and 'slán' means 'defiance' or 'challenge' — together suggesting 'dark challenger.' It is a strong Irish surname that has gained use as a given name, carrying a sense of spirited resilience. A proud Gaelic name with a bold, defiant energy.",
     "phonetic": "DOH-lan"
+  },
+  {
+    "name": "Dolcie",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A spelling of Dulcie, from the Latin 'dulcis', meaning sweet. It is a vintage-style name back in fashion in England.",
+    "phonetic": "DOL-see"
   },
   {
     "name": "Dollie",
@@ -25781,6 +26306,13 @@
     "phonetic": "DUG"
   },
   {
+    "name": "Dougie",
+    "gender": "male",
+    "origin": "Scottish",
+    "meaning": "A Scottish pet form of Douglas, from the Gaelic for dark water. It is friendly and warm.",
+    "phonetic": "DUG-ee"
+  },
+  {
     "name": "Douglas",
     "gender": "neutral",
     "origin": "Scottish",
@@ -26017,6 +26549,13 @@
     "origin": "Arabic",
     "meaning": "Dua comes from the Arabic word meaning 'prayer' or 'supplication,' referring to the act of calling upon God in Islamic tradition. It is a deeply spiritual name widely used among Muslim communities, representing a constant connection to the divine. This simple yet profound name carries a beautiful sense of faith and devotion.",
     "phonetic": "DOO-ah"
+  },
+  {
+    "name": "Duaa",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'du'a', meaning prayer or supplication. It is a popular girls' name in Muslim families.",
+    "phonetic": "doo-AH"
   },
   {
     "name": "Duaine",
@@ -26439,6 +26978,13 @@
     "phonetic": "DY-son"
   },
   {
+    "name": "Eadie",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A spelling of Edie, the short form of Edith, from Old English words meaning prosperity and war. It has a vintage, cosy feel.",
+    "phonetic": "EE-dee"
+  },
+  {
     "name": "Eamon",
     "gender": "male",
     "origin": "Irish",
@@ -26719,6 +27265,13 @@
     "phonetic": "EH-dee"
   },
   {
+    "name": "Eddison",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A spelling of Edison, an English surname meaning son of Edward. It brings to mind the inventor Thomas Edison.",
+    "phonetic": "ED-ih-sun"
+  },
+  {
     "name": "Eddy",
     "gender": "male",
     "origin": "English",
@@ -26943,10 +27496,24 @@
     "phonetic": "EE-sah"
   },
   {
+    "name": "Efa",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "A Welsh form of Eve, from the Hebrew for life. It is short and popular in Wales.",
+    "phonetic": "EH-vah"
+  },
+  {
     "name": "Effie",
     "gender": "female",
     "origin": "Greek",
     "meaning": "A diminutive of Euphemia, from the Greek 'euphēmia,' meaning 'well-spoken,' 'of good repute,' or 'auspicious speech,' combining 'eu' (good) and 'phēmi' (to speak). It has a sweet Victorian charm and is also a character name in The Hunger Games, bringing it modern recognition.",
+    "phonetic": "EF-ee"
+  },
+  {
+    "name": "Effy",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A short form of Euphemia, from Greek words meaning well spoken, or of other names such as Effie. It is cheerful and vintage.",
     "phonetic": "EF-ee"
   },
   {
@@ -27083,6 +27650,13 @@
     "phonetic": "AY-noh"
   },
   {
+    "name": "Eira",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "The Welsh word for snow. It is a simple, pretty name popular in Wales.",
+    "phonetic": "AY-rah"
+  },
+  {
     "name": "Eisley",
     "gender": "female",
     "origin": "English",
@@ -27186,6 +27760,13 @@
     "origin": "Greek",
     "meaning": "Elara is a name from Greek mythology — Elara was a mortal woman loved by Zeus and the mother of the giant Tityos. In astronomy, Elara is also one of Jupiter's moons, discovered in 1905, giving the name a cosmic, celestial dimension. This name feels both ancient and otherworldly, perfect for parents drawn to mythology and the stars.",
     "phonetic": "eh-LAHR-ah"
+  },
+  {
+    "name": "Elaya",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A modern name with a flowing sound, sometimes linked to Eliana or Ella. It has no single fixed origin.",
+    "phonetic": "eh-LAY-ah"
   },
   {
     "name": "Elayna",
@@ -27396,6 +27977,13 @@
     "origin": "Germanic",
     "meaning": "The German and French form of Eleanor, derived from a variant of Helen meaning 'bright one' or 'shining light.' Elegant and stately, it carries a refined Continental charm.",
     "phonetic": "el-ay-oh-NOR-uh"
+  },
+  {
+    "name": "Eleri",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "A Welsh name taken from the River Eleri in Ceredigion. It is popular in Wales.",
+    "phonetic": "eh-LAIR-ee"
   },
   {
     "name": "Eleuterio",
@@ -27697,6 +28285,13 @@
     "origin": "French",
     "meaning": "Eliott is a variant spelling of Eliot, itself derived from the Old French form of Elijah, meaning 'my God is Yahweh.' The double 't' gives a slightly different visual character to this literary and historically rich name. It retains the same intellectual charm and spiritual heritage as its counterparts.",
     "phonetic": "EH-lee-ut"
+  },
+  {
+    "name": "Elis",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "A Welsh form of Elias or Ellis, going back to the Hebrew Elijah, my God is the Lord. It is common in Wales.",
+    "phonetic": "EL-iss"
   },
   {
     "name": "Elisa",
@@ -28434,6 +29029,13 @@
     "phonetic": "EH-mah"
   },
   {
+    "name": "Emaan",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Iman, from the Arabic for faith. It is a popular girls' name in Pakistani families.",
+    "phonetic": "ee-MAHN"
+  },
+  {
     "name": "Emalee",
     "gender": "female",
     "origin": "Latin",
@@ -28453,6 +29055,13 @@
     "origin": "English",
     "meaning": "Emalyn is a modern blend of Emily or Emma with the popular '-lyn' suffix, rooted in the Germanic element 'amal,' associated with the Amal dynasty of the Goths and connoting industriousness and fertility. The name carries the warm, classic charm of Emma while feeling fresh and contemporary. It's a lovely choice for parents who love traditional roots with a modern twist.",
     "phonetic": "EM-ah-lin"
+  },
+  {
+    "name": "Eman",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Iman, the Arabic word for faith and belief. It is common in Muslim families.",
+    "phonetic": "ee-MAHN"
   },
   {
     "name": "Emani",
@@ -28896,6 +29505,13 @@
     "phonetic": "EM-press"
   },
   {
+    "name": "Emre",
+    "gender": "male",
+    "origin": "Turkish",
+    "meaning": "A Turkish name meaning friend or brother, linked to the 13th-century poet Yunus Emre. It is very popular in Turkey.",
+    "phonetic": "EM-reh"
+  },
+  {
     "name": "Emrie",
     "gender": "female",
     "origin": "English",
@@ -29034,6 +29650,13 @@
     "origin": "English",
     "meaning": "Ensley is a surname-turned-given-name of Old English origin, likely derived from a place name meaning Ean's meadow or clearing, combining a personal name with 'leah' (meadow, woodland clearing). It has a warm, Southern American feel and has gained popularity as a feminine first name in recent years. It's a charming choice that blends nature imagery with a contemporary surname style.",
     "phonetic": "ENZ-lee"
+  },
+  {
+    "name": "Enya",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An English form of the Irish Eithne, meaning kernel or grain. It is made familiar by the Irish singer Enya.",
+    "phonetic": "EN-yah"
   },
   {
     "name": "Enzo",
@@ -29491,6 +30114,13 @@
     "phonetic": "EH-rin"
   },
   {
+    "name": "Esa",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Isa, the Arabic form of Jesus, who is honoured as a prophet in Islam. It is short and widely used.",
+    "phonetic": "EE-sah"
+  },
+  {
     "name": "Esai",
     "gender": "male",
     "origin": "Hebrew",
@@ -29524,6 +30154,13 @@
     "origin": "South Asian",
     "meaning": "Esha is a Sanskrit name used in Hindu cultures, meaning 'desire,' 'wish,' or 'one who is desired.' It is also sometimes interpreted as 'purity' or 'the one who wanders.' The name has a lyrical, delicate sound and is popular across India and South Asian communities.",
     "phonetic": "EE-shah"
+  },
+  {
+    "name": "Eshaal",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A modern girls' name popular in Pakistan, often explained as a flower of paradise. It has a soft, poetic feel.",
+    "phonetic": "ee-SHAHL"
   },
   {
     "name": "Eshan",
@@ -29561,6 +30198,13 @@
     "phonetic": "EZ-may"
   },
   {
+    "name": "Esmee",
+    "gender": "female",
+    "origin": "French",
+    "meaning": "From the Old French 'esmé', meaning esteemed or loved. It is a long-standing favourite in Britain.",
+    "phonetic": "EZ-may"
+  },
+  {
     "name": "Esmeralda",
     "gender": "female",
     "origin": "Spanish",
@@ -29573,6 +30217,13 @@
     "origin": "Spanish",
     "meaning": "Esperanza is a Spanish name meaning 'hope,' derived from the Latin 'sperare,' meaning 'to hope.' It is a deeply meaningful name in Hispanic culture and is associated with the Christian virtue of hope, one of the three theological virtues. The name also gained literary fame through Sandra Cisneros's novel 'The House on Mango Street.'",
     "phonetic": "es-peh-RAHN-sah"
+  },
+  {
+    "name": "Essa",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Isa, the Arabic name of Jesus, honoured as a prophet in Islam. It is common in British Muslim families.",
+    "phonetic": "EE-sah"
   },
   {
     "name": "Essence",
@@ -30142,6 +30793,13 @@
     "phonetic": "EV-an"
   },
   {
+    "name": "Evana",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A modern elaboration of Eva or Evan. It has a gentle, flowing sound.",
+    "phonetic": "eh-VAH-nah"
+  },
+  {
     "name": "Evander",
     "gender": "male",
     "origin": "Greek",
@@ -30562,11 +31220,25 @@
     "phonetic": "eh-seh-KYEL"
   },
   {
+    "name": "Eziah",
+    "gender": "male",
+    "origin": "Hebrew",
+    "meaning": "A modern name, likely shaped from biblical names such as Uzziah or Ezra. It is often read as meaning strength.",
+    "phonetic": "eh-ZY-ah"
+  },
+  {
     "name": "Ezio",
     "gender": "male",
     "origin": "Italian",
     "meaning": "Ezio is an Italian name derived from the Greek 'Aetios', meaning 'eagle'. It was borne by Flavius Aetius, a celebrated Roman general of the 5th century known as 'the last of the Romans'. The name evokes nobility, sharpness of vision, and soaring ambition.",
     "phonetic": "ET-see-oh"
+  },
+  {
+    "name": "Ezlin",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A modern invented girls' name with a bright, unusual sound. It has no settled meaning.",
+    "phonetic": "EZ-lin"
   },
   {
     "name": "Ezra",
@@ -30686,6 +31358,34 @@
     "origin": "English",
     "meaning": "Faith is a virtue name from the Latin 'fides', meaning trust and belief, adopted into English during the Protestant Reformation when virtue names became fashionable. It represents one of the three theological virtues alongside Hope and Charity. A beautifully simple name, it carries deep spiritual meaning and timeless elegance.",
     "phonetic": "FAYTH"
+  },
+  {
+    "name": "Faiza",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'faiz', meaning victorious or successful. It is a common name across the Muslim world.",
+    "phonetic": "FY-zah"
+  },
+  {
+    "name": "Faizan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'fayd', meaning abundance or grace. It is a popular boys' name in Pakistani families.",
+    "phonetic": "fy-ZAHN"
+  },
+  {
+    "name": "Fajar",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Fajr, the Arabic word for dawn and the name of the dawn prayer. It is used for girls in South Asian families.",
+    "phonetic": "FAH-jar"
+  },
+  {
+    "name": "Fajr",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Arabic word for dawn, and the name of the first of the five daily prayers. It is a short, meaningful girls' name.",
+    "phonetic": "FAH-jer"
   },
   {
     "name": "Fallon",
@@ -30828,6 +31528,13 @@
     "phonetic": "FAYT"
   },
   {
+    "name": "Fateh",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Punjabi and Persian word meaning victory. It is popular in Sikh families and echoes the Sikh greeting 'Waheguru ji ka Khalsa, Waheguru ji ki Fateh'.",
+    "phonetic": "FAH-teh"
+  },
+  {
     "name": "Fatima",
     "gender": "female",
     "origin": "Arabic",
@@ -30931,6 +31638,13 @@
     "origin": "English",
     "meaning": "An alternative spelling of Faith, derived from the Middle English 'feith' and Latin 'fides,' meaning trust, belief, and loyalty. This spelling gives the classic virtue name a modern, distinctive twist while retaining its deep spiritual resonance found in Christian tradition. Faith has been used as a given name since the Puritan era, representing one of the most cherished spiritual virtues.",
     "phonetic": "FAYTH"
+  },
+  {
+    "name": "Fearne",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A spelling of Fern, after the plant. It was made familiar in Britain by the presenter Fearne Cotton.",
+    "phonetic": "FERN"
   },
   {
     "name": "Feather",
@@ -31087,6 +31801,13 @@
     "phonetic": "FER-dih-nand"
   },
   {
+    "name": "Fergus",
+    "gender": "male",
+    "origin": "Scottish",
+    "meaning": "From the Gaelic Fearghus, meaning man of strength. It is a classic Scottish and Irish name.",
+    "phonetic": "FER-gus"
+  },
+  {
     "name": "Ferlin",
     "gender": "male",
     "origin": "Germanic",
@@ -31178,6 +31899,27 @@
     "phonetic": "FAIR-iss"
   },
   {
+    "name": "Ffion",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "The Welsh word for foxglove. It is a well-loved girls' name in Wales.",
+    "phonetic": "FEE-on"
+  },
+  {
+    "name": "Fia",
+    "gender": "female",
+    "origin": "Nordic",
+    "meaning": "A Scandinavian short form of Sofia, from the Greek for wisdom. It is short and bright.",
+    "phonetic": "FEE-ah"
+  },
+  {
+    "name": "Fiadh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning wild, or deer. It has become one of the most popular girls' names in Ireland.",
+    "phonetic": "FEE-ah"
+  },
+  {
     "name": "Fidel",
     "gender": "male",
     "origin": "Spanish",
@@ -31239,6 +31981,13 @@
     "origin": "Latin",
     "meaning": "Directly from the Latin 'finis,' meaning end, boundary, or limit, this name was used in classical antiquity and has occasionally appeared as a given name in English-speaking cultures. While its literal meaning refers to an ending, it can be interpreted poetically as one who marks a new beginning or completes something meaningful. It is an exceedingly rare given name with a philosophical, scholarly quality.",
     "phonetic": "FY-nis"
+  },
+  {
+    "name": "Finlay",
+    "gender": "male",
+    "origin": "Scottish",
+    "meaning": "From the Gaelic Fionnlagh, meaning fair warrior. It is a long-standing favourite in Scotland.",
+    "phonetic": "FIN-lee"
   },
   {
     "name": "Finleigh",
@@ -31309,6 +32058,13 @@
     "origin": "Scottish",
     "meaning": "Fiona derives from the Gaelic word 'fionn,' meaning 'white,' 'fair,' or 'pure.' It was popularized as a literary name by Scottish poet James Macpherson in the 18th century and later by William Sharp, who used 'Fiona Macleod' as a pen name. Today it carries a graceful, Celtic charm and is beloved across the English-speaking world.",
     "phonetic": "fee-OH-nah"
+  },
+  {
+    "name": "Fionn",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning fair or white, borne by the legendary hero Fionn mac Cumhaill. It is popular in Ireland and Scotland.",
+    "phonetic": "FYUN"
   },
   {
     "name": "Fiore",
@@ -31400,6 +32156,13 @@
     "origin": "French",
     "meaning": "Fletcher is an occupational surname derived from the Old French 'fleche,' meaning 'arrow,' referring to someone who made or sold arrows. It was a valued trade in medieval Europe, and arrow-makers were essential craftsmen in times of warfare and hunting. As a given name, Fletcher has a strong, artisanal character that has grown in popularity as a stylish vintage choice for boys.",
     "phonetic": "FLETCH-er"
+  },
+  {
+    "name": "Fleur",
+    "gender": "female",
+    "origin": "French",
+    "meaning": "The French word for flower. It has a light, elegant feel.",
+    "phonetic": "FLUR"
   },
   {
     "name": "Fleurette",
@@ -31899,6 +32662,13 @@
     "phonetic": "FRAHNTS"
   },
   {
+    "name": "Fraser",
+    "gender": "male",
+    "origin": "Scottish",
+    "meaning": "From the Scottish clan name Fraser, of uncertain origin. It is a popular boys' name in Scotland.",
+    "phonetic": "FRAY-zer"
+  },
+  {
     "name": "Frazier",
     "gender": "male",
     "origin": "Scottish",
@@ -32093,6 +32863,13 @@
     "origin": "Germanic",
     "meaning": "Freida is a variant spelling of Frieda, derived from the Old High German element 'frid,' meaning 'peace,' or connected to the Norse goddess Freya. It blends Germanic and Scandinavian heritage beautifully, and was notably associated with Freida Kahlo (through the related form Frida), adding an association with artistic brilliance and resilience.",
     "phonetic": "FREE-dah"
+  },
+  {
+    "name": "Freja",
+    "gender": "female",
+    "origin": "Nordic",
+    "meaning": "The Scandinavian spelling of Freya, the Norse goddess of love, whose name means lady. It is very popular in Denmark and Sweden.",
+    "phonetic": "FRAY-ah"
   },
   {
     "name": "Fremont",
@@ -34762,6 +35539,13 @@
     "phonetic": "GROH-ver"
   },
   {
+    "name": "Gruffydd",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "A traditional Welsh name, perhaps meaning strong grip or lord, borne by several medieval Welsh princes. It is the source of the surname Griffith.",
+    "phonetic": "GRIF-ith"
+  },
+  {
     "name": "Gryffin",
     "gender": "male",
     "origin": "Welsh",
@@ -34846,11 +35630,39 @@
     "phonetic": "gur-BAAZ"
   },
   {
+    "name": "Gurfateh",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Sikh name joining 'Guru' and 'Fateh', meaning the Guru's victory. It is popular with British Sikh families.",
+    "phonetic": "gur-FAH-teh"
+  },
+  {
+    "name": "Gurnaaz",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Sikh name joining 'Guru' with 'naaz', meaning pride, often read as the pride of the Guru. It is used for girls.",
+    "phonetic": "gur-NAHZ"
+  },
+  {
+    "name": "Gurnawab",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Sikh name joining 'Guru' with 'nawab', meaning a noble, often read as a prince of the Guru. It is a modern Sikh name.",
+    "phonetic": "gur-nah-WAHB"
+  },
+  {
     "name": "Gurney",
     "gender": "male",
     "origin": "English",
     "meaning": "A surname-turned-given-name of Norman French origin, derived from the place name Gournay-en-Bray in Normandy, France, itself likely meaning 'estate on the Gournay river.' It was brought to England with the Norman Conquest and became an aristocratic English family name before transitioning into use as a first name.",
     "phonetic": "GUR-nee"
+  },
+  {
+    "name": "Gurniwaz",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Sikh name joining 'Guru' with 'niwaz', meaning one who is kind or bestows, read as blessed by the Guru. It is a modern Sikh name.",
+    "phonetic": "gur-nee-WAHZ"
   },
   {
     "name": "Gus",
@@ -35049,6 +35861,13 @@
     "phonetic": "HAH-dee"
   },
   {
+    "name": "Hadiya",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'hadiyah', meaning guide to righteousness, or 'hadiyya', meaning gift. It is a gentle name popular in Muslim families.",
+    "phonetic": "hah-DEE-yah"
+  },
+  {
     "name": "Hadlee",
     "gender": "female",
     "origin": "English",
@@ -35074,6 +35893,13 @@
     "gender": "female",
     "origin": "Arabic",
     "meaning": "From the Arabic name meaning 'young lioness' or 'gathering,' with roots connected to the concept of a protective female lion. Hafsa bint Umar was the daughter of the second caliph Umar ibn al-Khattab and one of the wives of the Prophet Muhammad, making this a highly revered name in Islamic tradition with a legacy of faith and strength.",
+    "phonetic": "HAF-sah"
+  },
+  {
+    "name": "Hafsah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The name of Hafsa bint Umar, a wife of the Prophet Muhammad, who kept the first written copy of the Quran. It is said to mean young lioness.",
     "phonetic": "HAF-sah"
   },
   {
@@ -35103,6 +35929,13 @@
     "origin": "English",
     "meaning": "A variant spelling of Hayden, derived from an Old English place name meaning 'hay valley' or 'heather hill,' from 'hæg' (hay, hedge) and 'denu' (valley). Haiden is a modern spelling that gives the classic surname-derived name a fresh, contemporary look while retaining its warm, nature-rooted English heritage.",
     "phonetic": "HAY-den"
+  },
+  {
+    "name": "Haider",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'haydar', meaning lion, a title given to Ali ibn Abi Talib. It is especially popular in Pakistani and Shia families.",
+    "phonetic": "HY-der"
   },
   {
     "name": "Haidyn",
@@ -35189,6 +36022,13 @@
     "phonetic": "HAL"
   },
   {
+    "name": "Hala",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "An Arabic name for the halo around the moon. It is short and widely used.",
+    "phonetic": "HAH-lah"
+  },
+  {
     "name": "Halbert",
     "gender": "male",
     "origin": "English",
@@ -35208,6 +36048,13 @@
     "origin": "English",
     "meaning": "A simplified variant spelling of Hailey or Hayley, rooted in the Old English place name 'Hægleah,' meaning 'hay clearing' or 'hay meadow.' Halee offers a clean, phonetic rendering of this popular name, maintaining its bright, cheerful character while providing a slightly softer visual appearance that some parents find particularly appealing.",
     "phonetic": "HAY-lee"
+  },
+  {
+    "name": "Haleema",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'halim', meaning gentle and patient. Halima was the name of the woman who nursed the Prophet Muhammad as a baby.",
+    "phonetic": "hah-LEE-mah"
   },
   {
     "name": "Haleigh",
@@ -35301,11 +36148,25 @@
     "phonetic": "HAWL-stun"
   },
   {
+    "name": "Hamdan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'hamd', meaning praise, so one who praises or is praised. It is common in the Gulf.",
+    "phonetic": "ham-DAHN"
+  },
+  {
     "name": "Hamilton",
     "gender": "male",
     "origin": "English",
     "meaning": "Derived from a Scottish place name rooted in Old English 'hamel' (crooked) and 'dun' (hill), meaning 'crooked hill.' It is famously associated with American Founding Father Alexander Hamilton, whose legacy of intellect and ambition gives the name tremendous historical weight. The hit Broadway musical has further cemented Hamilton as a name full of brilliance, passion, and determination.",
     "phonetic": "HAM-il-tun"
+  },
+  {
+    "name": "Hamish",
+    "gender": "male",
+    "origin": "Scottish",
+    "meaning": "The anglicised form of Seumas, the Gaelic version of James, which goes back to the Hebrew Jacob. It is a classic Scottish name.",
+    "phonetic": "HAY-mish"
   },
   {
     "name": "Hammond",
@@ -35355,6 +36216,27 @@
     "origin": "Hebrew",
     "meaning": "A variant spelling of Hannah, from the Hebrew 'Channah,' meaning 'grace,' 'favor,' or 'God has favored me.' In the Hebrew Bible, Hannah is the devoted mother of the prophet Samuel, whose prayer for a child and subsequent faithfulness make her a symbol of devotion and answered prayers. This spelling offers a slightly simplified look while retaining all the timeless warmth of the original.",
     "phonetic": "HAH-nah"
+  },
+  {
+    "name": "Haneen",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'hanin', meaning yearning or tender longing. It is a soft, poetic girls' name.",
+    "phonetic": "hah-NEEN"
+  },
+  {
+    "name": "Hania",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "An Arabic name meaning happy or content. It is also a Polish short form of Hanna.",
+    "phonetic": "HAH-nee-ah"
+  },
+  {
+    "name": "Haniya",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'haniyah', meaning happy, pleased or content. It is popular in Pakistani families.",
+    "phonetic": "hah-NEE-yah"
   },
   {
     "name": "Hank",
@@ -35453,6 +36335,13 @@
     "origin": "French",
     "meaning": "From the Old French 'hardi,' meaning 'bold,' 'brave,' and 'strong,' itself derived from Old German roots meaning 'hard' or 'daring.' Hardy is best associated with the great English novelist Thomas Hardy, author of beloved works like 'Tess of the d'Urbervilles,' lending it a literary and intellectual distinction. A confident, vigorous name that perfectly suits a boy of courage and character.",
     "phonetic": "HAR-dee"
+  },
+  {
+    "name": "Hari",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Sanskrit name of the god Vishnu, also used for Krishna, often explained as one who removes sorrow. It is popular in Hindu families.",
+    "phonetic": "HAH-ree"
   },
   {
     "name": "Haris",
@@ -35672,6 +36561,13 @@
     "phonetic": "HAIR-ul"
   },
   {
+    "name": "Harri",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "The Welsh form of Harry, from the Germanic Heinrich, meaning ruler of the home. It is popular in Wales.",
+    "phonetic": "HAH-ree"
+  },
+  {
     "name": "Harrie",
     "gender": "male",
     "origin": "English",
@@ -35763,6 +36659,13 @@
     "phonetic": "hah-ROO-koh"
   },
   {
+    "name": "Harun",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Aaron, brother of Moses, honoured as a prophet in Islam. It recalls the caliph Harun al-Rashid of the Arabian Nights.",
+    "phonetic": "hah-ROON"
+  },
+  {
     "name": "Haruo",
     "gender": "male",
     "origin": "East Asian",
@@ -35831,6 +36734,13 @@
     "origin": "Yiddish",
     "meaning": "Haskell is a Yiddish and anglicized variant of Ezekiel, from the Hebrew 'Yechezkel,' meaning 'God will strengthen.' It was commonly used in Ashkenazi Jewish communities and later adopted more broadly as a surname and given name. It has a distinguished, intellectual feel, associated notably with the Haskell programming language and various notable figures.",
     "phonetic": "HAS-kul"
+  },
+  {
+    "name": "Hasnain",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "Means the two beautiful ones, a title for Hasan and Husayn, grandsons of the Prophet. It is especially popular in Pakistan.",
+    "phonetic": "has-NAYN"
   },
   {
     "name": "Hassan",
@@ -35910,11 +36820,25 @@
     "phonetic": "HAW-kinz"
   },
   {
+    "name": "Hawwa",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Eve, the first woman, from a root meaning to live. It is used in Muslim families.",
+    "phonetic": "HAH-wah"
+  },
+  {
     "name": "Haya",
     "gender": "female",
     "origin": "Hebrew",
     "meaning": "Haya is a name used in both Arabic and Hebrew traditions. In Arabic, it means 'life' or 'modesty and shyness,' while in Hebrew it means 'life' or 'living,' related to the name Chaya. It is a simple, elegant name with profound meaning, connecting a child to themes of vitality, grace, and the precious gift of life.",
     "phonetic": "HAH-yah"
+  },
+  {
+    "name": "Hayat",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Arabic word for life. It is used for girls in Arab, Turkish and South Asian families.",
+    "phonetic": "hah-YAHT"
   },
   {
     "name": "Haydee",
@@ -36638,6 +37562,20 @@
     "phonetic": "hy-ah-WAH-thah"
   },
   {
+    "name": "Hiba",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'hibah', meaning gift. It is a short, popular girls' name.",
+    "phonetic": "HEE-bah"
+  },
+  {
+    "name": "Hidayah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Arabic word for guidance, especially divine guidance. It is a meaningful girls' name.",
+    "phonetic": "hee-DAH-yah"
+  },
+  {
     "name": "Hideko",
     "gender": "female",
     "origin": "East Asian",
@@ -36799,6 +37737,13 @@
     "phonetic": "HIL-tun"
   },
   {
+    "name": "Himmat",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Punjabi and Urdu word meaning courage. Bhai Himmat Singh was one of the Panj Pyare, the first five initiated Sikhs.",
+    "phonetic": "HIM-mat"
+  },
+  {
     "name": "Hindy",
     "gender": "female",
     "origin": "Yiddish",
@@ -36818,6 +37763,13 @@
     "origin": "Spanish",
     "meaning": "The Spanish form of Hippolytus, derived from the Greek elements 'hippos,' meaning 'horse,' and 'lyein,' meaning 'to loosen' or 'to free,' together meaning 'freer of horses.' In Greek mythology, Hippolytus was the son of Theseus and a virtuous young man associated with Artemis. The name carries historical depth and a heroic quality that resonates in many Latin American cultures.",
     "phonetic": "ee-POH-lee-toh"
+  },
+  {
+    "name": "Hira",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "After the cave of Hira near Mecca, where the Prophet received the first revelation of the Quran. In Urdu and Hindi 'hira' also means diamond.",
+    "phonetic": "HEE-rah"
   },
   {
     "name": "Hiram",
@@ -37023,6 +37975,13 @@
     "phonetic": "ah-NOR-ah"
   },
   {
+    "name": "Hoorain",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "Usually read as related to 'hoor', the maidens of paradise in Islamic tradition. It is a popular girls' name in Pakistan.",
+    "phonetic": "hoo-RAYN"
+  },
+  {
     "name": "Hoover",
     "gender": "male",
     "origin": "Germanic",
@@ -37184,6 +38143,13 @@
     "phonetic": "huk"
   },
   {
+    "name": "Huda",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Arabic word for guidance. It is a short, classic girls' name.",
+    "phonetic": "HOO-dah"
+  },
+  {
     "name": "Hudson",
     "gender": "male",
     "origin": "English",
@@ -37268,6 +38234,13 @@
     "phonetic": "HYOO-lon"
   },
   {
+    "name": "Humaira",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "Means little red one, a loving nickname the Prophet gave to his wife Aisha. It is popular in South Asian families.",
+    "phonetic": "hoo-MAY-rah"
+  },
+  {
     "name": "Humbert",
     "gender": "male",
     "origin": "Germanic",
@@ -37345,6 +38318,13 @@
     "phonetic": "HER-shuhl"
   },
   {
+    "name": "Husna",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'husna', meaning beauty and excellence, as in Al-Asma al-Husna, the beautiful names of God. It is a gentle girls' name.",
+    "phonetic": "HOOS-nah"
+  },
+  {
     "name": "Hussain",
     "gender": "male",
     "origin": "Arabic",
@@ -37385,6 +38365,20 @@
     "origin": "East Asian",
     "meaning": "Huy is a Vietnamese name meaning 'bright,' 'glorious,' or 'radiant,' often associated with light, intelligence, and excellence. It is a common and well-loved name in Vietnam, frequently given to boys with the hope that they will shine in all they do. The name's simplicity and brightness make it both culturally rich and universally appealing.",
     "phonetic": "HWEE"
+  },
+  {
+    "name": "Huzaifa",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "After Hudhayfah ibn al-Yaman, a companion of the Prophet trusted with secrets. It is a popular boys' name in South Asia.",
+    "phonetic": "hoo-ZAY-fah"
+  },
+  {
+    "name": "Huzaifah",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Huzaifa, after Hudhayfah ibn al-Yaman, a trusted companion of the Prophet. It is common in British Muslim families.",
+    "phonetic": "hoo-ZAY-fah"
   },
   {
     "name": "Hyacinth",
@@ -37441,6 +38435,13 @@
     "origin": "Scottish",
     "meaning": "Ian is the Scottish form of John, derived from the Hebrew Yochanan, meaning 'God is gracious.' It has been widely used across the English-speaking world and is associated with many accomplished figures, from author Ian Fleming to physicist Ian Barbour. The name is crisp, strong, and timelessly appealing for boys.",
     "phonetic": "EE-an"
+  },
+  {
+    "name": "Ibadat",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'ibadah', meaning worship or devotion. It is used for girls in Pakistani and Sikh families.",
+    "phonetic": "ee-BAH-dat"
   },
   {
     "name": "Ibn",
@@ -37546,6 +38547,13 @@
     "origin": "Germanic",
     "meaning": "An elaborated form of Ida, from Old German 'id' (work, labor), with a delicate French-style ending. A graceful, lyrical vintage name.",
     "phonetic": "eye-DEL"
+  },
+  {
+    "name": "Idrees",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic name of the prophet Idris, often identified with Enoch, and linked to the word for study. It is common in Muslim families.",
+    "phonetic": "id-REES"
   },
   {
     "name": "Idris",
@@ -37667,6 +38675,13 @@
     "phonetic": "ih-LAH-nah"
   },
   {
+    "name": "Ilaria",
+    "gender": "female",
+    "origin": "Italian",
+    "meaning": "The Italian form of Hilaria, from the Latin 'hilaris', meaning cheerful. It is popular in Italy.",
+    "phonetic": "ee-LAH-ree-ah"
+  },
+  {
     "name": "Ilda",
     "gender": "female",
     "origin": "Germanic",
@@ -37784,6 +38799,13 @@
     "origin": "Hebrew",
     "meaning": "Ima is a Hebrew word meaning 'mother,' making it a deeply tender and meaningful name in Jewish culture. It is also used as a name in its own right in various cultures, including as a variant of the Germanic name Imma, which derives from the element 'ermen' meaning 'whole' or 'universal.' Whether chosen for its Hebrew warmth or its Germanic roots, Ima carries a nurturing and encompassing spirit.",
     "phonetic": "EE-mah"
+  },
+  {
+    "name": "Imaan",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Iman, the Arabic word for faith. It is a popular girls' name in Britain.",
+    "phonetic": "ee-MAHN"
   },
   {
     "name": "Imagene",
@@ -37912,6 +38934,13 @@
     "phonetic": "ih-NAH-yah"
   },
   {
+    "name": "Inayat",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'inayah', meaning care, kindness or grace. It is used for girls in Pakistani and Sikh families.",
+    "phonetic": "ih-NAH-yat"
+  },
+  {
     "name": "India",
     "gender": "female",
     "origin": "Greek",
@@ -38038,6 +39067,13 @@
     "phonetic": "IN-muhn"
   },
   {
+    "name": "Ioan",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "The Welsh form of John, from the Hebrew for God is gracious. It is a classic Welsh name.",
+    "phonetic": "YO-an"
+  },
+  {
     "name": "Ioannis",
     "gender": "male",
     "origin": "Greek",
@@ -38064,6 +39100,13 @@
     "origin": "Greek",
     "meaning": "Ione is a Greek name meaning 'violet flower' or one who comes from the violet sea, derived from 'ion' meaning 'violet.' In Greek mythology, Ione was a sea nymph and also a name associated with the Ionian Sea. It is a lyrical, classical name that has appeared in English literature and opera, most notably in Edward Bulwer-Lytton's novel 'The Last Days of Pompeii,' giving it a romantic, literary quality.",
     "phonetic": "eye-OH-nee"
+  },
+  {
+    "name": "Iosif",
+    "gender": "male",
+    "origin": "Latin",
+    "meaning": "The Romanian and Russian form of Joseph, from the Hebrew for he will add. It is common in Romanian families.",
+    "phonetic": "YO-sif"
   },
   {
     "name": "Iqra",
@@ -38148,6 +39191,13 @@
     "origin": "Latin",
     "meaning": "A variant of Iretta or Aretta, likely linked to the Latin 'irritus' or simply a euphonious early-1900s American coinage. It is a dainty, melodic name that flourished briefly in the vintage era.",
     "phonetic": "eye-REE-tah"
+  },
+  {
+    "name": "Irha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A modern girls' name used in Pakistani families, often given meanings such as gift of God or blessing. It is short and soft.",
+    "phonetic": "EER-hah"
   },
   {
     "name": "Iridian",
@@ -38423,6 +39473,13 @@
     "phonetic": "ih-SHAAN"
   },
   {
+    "name": "Ishaaq",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Ishaq, the Arabic form of Isaac, from the Hebrew for he will laugh. It is common in Muslim families.",
+    "phonetic": "ish-HAHK"
+  },
+  {
     "name": "Isham",
     "gender": "male",
     "origin": "English",
@@ -38435,6 +39492,13 @@
     "origin": "South Asian",
     "meaning": "Ishan is derived from the Sanskrit root 'ishan,' meaning 'lord,' 'the sun,' or 'the northeast,' a direction held as highly auspicious in Hindu tradition. The name is associated with Lord Shiva, who is sometimes called Ishana, the lord of the northeast quarter. It is widely used across South Asia and carries a sense of divine favor, warmth, and spiritual significance.",
     "phonetic": "ih-SHAAN"
+  },
+  {
+    "name": "Ishaq",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Isaac, son of Abraham, honoured as a prophet in Islam. The Hebrew original means he will laugh.",
+    "phonetic": "ish-HAHK"
   },
   {
     "name": "Ishmael",
@@ -38484,6 +39548,13 @@
     "origin": "Scottish",
     "meaning": "From the name of a Scottish island (Islay) and river. Isla evokes natural beauty and has a soft, feminine sound.",
     "phonetic": "EYE-lah"
+  },
+  {
+    "name": "Ismaeel",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Ismail, the Arabic form of Ishmael, son of Abraham. The name means God will hear.",
+    "phonetic": "is-mah-EEL"
   },
   {
     "name": "Ismael",
@@ -38822,6 +39893,13 @@
     "phonetic": "EYE-zahk"
   },
   {
+    "name": "Izaan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A modern boys' name used in South Asian families, often linked to 'izz', meaning honour. It is short and contemporary.",
+    "phonetic": "ee-ZAHN"
+  },
+  {
     "name": "Izabel",
     "gender": "female",
     "origin": "Spanish",
@@ -38960,6 +40038,13 @@
     "origin": "Hebrew",
     "meaning": "Izzabella is a playful and distinctive spelling of Isabella, traced through Hebrew Elizabeth meaning 'my God is an oath' or 'pledged to God.' The doubled 'z' gives this Italian-originated name a whimsical, exuberant visual energy while preserving its deeply regal history. Isabella has been borne by queens of Spain, France, and England, lending this variant timeless grandeur.",
     "phonetic": "iz-ah-BEL-ah"
+  },
+  {
+    "name": "Izzah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'izzah', meaning honour, dignity and strength. It is popular in Pakistani families.",
+    "phonetic": "IZ-zah"
   },
   {
     "name": "Izzy",
@@ -39562,6 +40647,13 @@
     "origin": "English",
     "meaning": "Jagger is an English surname turned given name, derived from the Middle English word 'jag,' referring to a carter or peddler who transported goods on pack horses. It has a rugged, energetic quality and gained cultural visibility largely through rock icon Mick Jagger of the Rolling Stones. The name carries a bold, rebellious spirit and an undeniable cool factor.",
     "phonetic": "JAG-er"
+  },
+  {
+    "name": "Jago",
+    "gender": "male",
+    "origin": "Celtic",
+    "meaning": "The Cornish form of James. It has a strong West Country feel.",
+    "phonetic": "JAY-go"
   },
   {
     "name": "Jahari",
@@ -42448,6 +43540,13 @@
     "phonetic": "jeh-MEL"
   },
   {
+    "name": "Jemima",
+    "gender": "female",
+    "origin": "Hebrew",
+    "meaning": "The name of one of Job's daughters in the Bible, from the Hebrew for dove. It is a classic English choice.",
+    "phonetic": "jeh-MY-mah"
+  },
+  {
     "name": "Jemma",
     "gender": "female",
     "origin": "English",
@@ -43687,6 +44786,13 @@
     "phonetic": "jih-BREEL"
   },
   {
+    "name": "Jidenna",
+    "gender": "male",
+    "origin": "African",
+    "meaning": "An Igbo name, sometimes read as hold on to the father. It is used in Nigerian families.",
+    "phonetic": "jee-DEN-ah"
+  },
+  {
     "name": "Jihad",
     "gender": "male",
     "origin": "Arabic",
@@ -43783,6 +44889,13 @@
     "origin": "East Asian",
     "meaning": "A Korean feminine name composed of various hanja characters, commonly meaning 'wisdom,' 'truth,' or 'precious,' depending on the characters chosen by the family. In African naming traditions, Jina also means 'name' in Swahili, adding cross-cultural richness. It is a soft, melodious name with meaningful depth across multiple cultures.",
     "phonetic": "JEE-nah"
+  },
+  {
+    "name": "Jind",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Punjabi word meaning life or soul, as in Maharani Jind Kaur, the last queen of the Sikh Empire. It is a short, strong name.",
+    "phonetic": "JIND"
   },
   {
     "name": "Jinnie",
@@ -44716,6 +45829,13 @@
     "phonetic": "JON-thun"
   },
   {
+    "name": "Jorawar",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Punjabi name meaning brave or powerful, after Sahibzada Zorawar Singh, a son of Guru Gobind Singh. It is popular in Sikh families.",
+    "phonetic": "JOR-ah-war"
+  },
+  {
     "name": "Jordan",
     "gender": "neutral",
     "origin": "Hebrew",
@@ -45519,6 +46639,13 @@
     "origin": "American",
     "meaning": "Juelz is a modern American creative spelling variant of Jules or Jewels, evoking the idea of precious gems and by extension something or someone of great value and brilliance. It gained cultural prominence through the rapper Juelz Santana, giving it a strong association with contemporary hip-hop culture and urban creativity. This distinctive spelling gives the name a bold, modern edge while retaining the sparkling connotations of its root.",
     "phonetic": "JOOLZ"
+  },
+  {
+    "name": "Jujhar",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Punjabi name meaning warrior, after Sahibzada Jujhar Singh, a son of Guru Gobind Singh. It is popular in Sikh families.",
+    "phonetic": "JOO-jar"
   },
   {
     "name": "Jule",
@@ -47005,6 +48132,13 @@
     "phonetic": "KAM-rin"
   },
   {
+    "name": "Kamsiyochukwu",
+    "gender": "male",
+    "origin": "African",
+    "meaning": "An Igbo name meaning as God wishes or as God has said. It is often shortened to Kamsi.",
+    "phonetic": "kam-see-yoh-CHOO-kwoo"
+  },
+  {
     "name": "Kamya",
     "gender": "female",
     "origin": "South Asian",
@@ -48235,6 +49369,13 @@
     "origin": "Turkish",
     "meaning": "A name with roots in multiple cultures: in Turkish, Kaya means 'rock' or 'cliff,' symbolizing strength and permanence; in Japanese, it means 'yew tree' or 'grassy place'; and in Native American Hopi tradition, it means 'elder sister.' This multicultural name has gained wide popularity for its short, strong sound and earthy, grounded associations. Its cross-cultural resonance makes it an especially meaningful choice for families of diverse backgrounds.",
     "phonetic": "KAY-ah"
+  },
+  {
+    "name": "Kayan",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A Persian name linked to the Kayanian kings of ancient Iranian legend. It is short and modern-sounding.",
+    "phonetic": "KY-an"
   },
   {
     "name": "Kayce",
@@ -50932,6 +52073,13 @@
     "phonetic": "KEE-yah"
   },
   {
+    "name": "Kiyaan",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A modern name used in Indian and Persian families, often explained as king or grace of God. It is popular in Britain.",
+    "phonetic": "kee-YAHN"
+  },
+  {
     "name": "Kiyah",
     "gender": "female",
     "origin": "American",
@@ -52962,6 +54110,13 @@
     "phonetic": "LAN-dis"
   },
   {
+    "name": "Lando",
+    "gender": "male",
+    "origin": "Spanish",
+    "meaning": "A short form of Orlando or Rolando, from the Germanic for famous land. It is familiar from the Formula 1 driver Lando Norris.",
+    "phonetic": "LAN-doh"
+  },
+  {
     "name": "Landon",
     "gender": "male",
     "origin": "English",
@@ -54292,6 +55447,13 @@
     "phonetic": "LAY-ah"
   },
   {
+    "name": "Layaan",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'layan', meaning softness and gentleness. It is a modern girls' name.",
+    "phonetic": "lah-YAHN"
+  },
+  {
     "name": "Layan",
     "gender": "female",
     "origin": "Arabic",
@@ -54374,6 +55536,13 @@
     "origin": "American",
     "meaning": "Laysha is a creative American feminine name that appears to be a phonetic variant of Leisha or Lakeisha, combining modern name construction with a distinctive spelling. It carries the vibrant, inventive spirit of American naming traditions, particularly popular from the late 20th century onward. The name has a lively, distinctive sound that makes it memorable and unique.",
     "phonetic": "LAY-shah"
+  },
+  {
+    "name": "Layth",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic word for lion. It is a strong, short boys' name.",
+    "phonetic": "LAYTH"
   },
   {
     "name": "Layton",
@@ -56609,6 +57778,13 @@
     "phonetic": "lee-YAH-nah"
   },
   {
+    "name": "Liyanah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Liyana, from the Arabic for softness and tenderness. It is popular in Malaysian and British families.",
+    "phonetic": "lee-YAH-nah"
+  },
+  {
     "name": "Liz",
     "gender": "female",
     "origin": "Hebrew",
@@ -56740,6 +57916,13 @@
     "origin": "English",
     "meaning": "Derived from an Old English surname referring to someone who lived near a 'loca,' meaning an enclosure, stronghold, or lock, or possibly relating to a locksmith. The name is also strongly associated with the influential 17th-century English philosopher John Locke, whose theories on liberty, government, and the social contract shaped modern Western democracy. Locke is a sharp, confident name with both historical depth and a cool, modern edge.",
     "phonetic": "LOK"
+  },
+  {
+    "name": "Lockie",
+    "gender": "male",
+    "origin": "Scottish",
+    "meaning": "A Scottish pet form of Lachlan, from the Gaelic for land of lakes. It is friendly and informal.",
+    "phonetic": "LOK-ee"
   },
   {
     "name": "Lodema",
@@ -57027,6 +58210,13 @@
     "origin": "French",
     "meaning": "An ornate variant of Lorraine, referring to the French region named after King Lothar. The decorative spelling reflects the inventive feminine names fashionable in the 1920s and 30s.",
     "phonetic": "loh-RAYN"
+  },
+  {
+    "name": "Lorcan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning little fierce one, borne by Saint Lorcán Ua Tuathail, patron of Dublin. It is popular in Ireland.",
+    "phonetic": "LOR-kan"
   },
   {
     "name": "Lore",
@@ -57568,11 +58758,25 @@
     "phonetic": "LOH-el"
   },
   {
+    "name": "Lowen",
+    "gender": "male",
+    "origin": "Celtic",
+    "meaning": "The Cornish word for happy or joyful. It is a modern Cornish name.",
+    "phonetic": "LOH-en"
+  },
+  {
     "name": "Lowery",
     "gender": "male",
     "origin": "Irish",
     "meaning": "An anglicized form of the Irish surname O'Labhradha, meaning 'descendant of the spokesman' or 'eloquent one.' It crossed into American use as a confident given name.",
     "phonetic": "LOW-uh-ree"
+  },
+  {
+    "name": "Lowri",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "The Welsh form of Laura, from the Latin for laurel. It is popular in Wales.",
+    "phonetic": "LOW-ree"
   },
   {
     "name": "Lowry",
@@ -58520,6 +59724,13 @@
     "phonetic": "MAY-bel"
   },
   {
+    "name": "Mabli",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "A Welsh form of Mabel, from the Latin 'amabilis', meaning lovable. It is popular in Wales.",
+    "phonetic": "MAB-lee"
+  },
+  {
     "name": "Mac",
     "gender": "male",
     "origin": "Scottish",
@@ -58665,6 +59876,13 @@
     "origin": "French",
     "meaning": "Macon is a place name of ancient Gaulish origin, referring to the French city of Mâcon in Burgundy, whose name derives from the Gaulish tribal name Matisco. As a given name, it carries a sophisticated, Southern American charm, popularized by its use as a place name in Georgia, USA. It evokes both old-world French elegance and American heritage.",
     "phonetic": "MAY-kon"
+  },
+  {
+    "name": "Macsen",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "The Welsh form of Maximus, after Macsen Wledig, a legendary Roman emperor of Welsh tales. It is popular in Wales.",
+    "phonetic": "MAK-sen"
   },
   {
     "name": "Macy",
@@ -58849,6 +60067,13 @@
     "phonetic": "MAY-dee"
   },
   {
+    "name": "Madiha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'madih', meaning praiseworthy. It is common in South Asian families.",
+    "phonetic": "mah-DEE-hah"
+  },
+  {
     "name": "Madilyn",
     "gender": "female",
     "origin": "Hebrew",
@@ -58861,6 +60086,13 @@
     "origin": "Hebrew",
     "meaning": "Madilynn is an elaborated modern spelling of Madeline, connected to the Hebrew Magdalene and meaning 'high tower' or 'of Magdala.' The '-lynn' ending and double 'n' give it a softer, more ornate feel compared to the traditional spelling. It is a lovely choice for parents who love the sound of Madeline but want a more distinctive written form.",
     "phonetic": "MAD-ih-lin"
+  },
+  {
+    "name": "Madina",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "After Medina, the city of the Prophet Muhammad, whose name means city. It is used for girls across the Muslim world.",
+    "phonetic": "mah-DEE-nah"
   },
   {
     "name": "Madisen",
@@ -59122,6 +60354,13 @@
     "phonetic": "mah-GWIRE"
   },
   {
+    "name": "Maha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "An Arabic word for the oryx, a symbol of beautiful eyes in Arabic poetry. It is short and elegant.",
+    "phonetic": "MAH-hah"
+  },
+  {
     "name": "Mahala",
     "gender": "female",
     "origin": "Hebrew",
@@ -59136,11 +60375,25 @@
     "phonetic": "MAH-dee"
   },
   {
+    "name": "Mahi",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Punjabi word for a beloved, used in poetry and song. In Persian 'mahi' also means fish.",
+    "phonetic": "MAH-hee"
+  },
+  {
     "name": "Mahir",
     "gender": "male",
     "origin": "Arabic",
     "meaning": "Mahir is an Arabic name meaning 'skilled,' 'expert,' or 'proficient,' rooted in the Arabic root 'm-h-r' which conveys mastery and talent. It is a name that celebrates intelligence and capability, often given with the hope that a child will excel in their chosen pursuits. The name is used across Arab, Turkish, and South Asian Muslim communities and has a confident, distinguished sound.",
     "phonetic": "mah-HEER"
+  },
+  {
+    "name": "Mahira",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'mahir', meaning skilled or clever. It is popular in Pakistani families.",
+    "phonetic": "mah-HEE-rah"
   },
   {
     "name": "Mahki",
@@ -59162,6 +60415,13 @@
     "origin": "Arabic",
     "meaning": "Mahmoud is a classic Arabic name meaning 'praiseworthy' or 'commendable,' derived from the root 'h-m-d,' the same root that gives us the name Muhammad and the word 'hamd,' meaning praise. It is one of the most widely used names in the Arab world and across Muslim communities globally, reflecting the Islamic value of living a life worthy of praise. The name has been borne by many poets, leaders, and scholars throughout history.",
     "phonetic": "mah-MOOD"
+  },
+  {
+    "name": "Mahnoor",
+    "gender": "female",
+    "origin": "Persian",
+    "meaning": "Joins the Persian 'mah', moon, and the Arabic 'nur', light, so moonlight. It is a very popular name in Pakistan.",
+    "phonetic": "mah-NOOR"
   },
   {
     "name": "Mahogany",
@@ -59267,6 +60527,13 @@
     "origin": "Scottish",
     "meaning": "Maizie is a playful spelling variant of Maisie, a Scottish diminutive of Margaret, rooted in the Greek 'margaritēs' meaning 'pearl.' The 'zie' ending gives it an extra whimsical quality, making it feel particularly endearing and full of personality. It carries all the warmth and charm of the original name with a slightly quirky, individualistic twist.",
     "phonetic": "MAY-zee"
+  },
+  {
+    "name": "Maja",
+    "gender": "female",
+    "origin": "Slavic",
+    "meaning": "The Polish, German and Scandinavian spelling of Maya. It is one of the most popular girls' names in Poland.",
+    "phonetic": "MY-ah"
   },
   {
     "name": "Majel",
@@ -59640,6 +60907,13 @@
     "phonetic": "MAL-er-ee"
   },
   {
+    "name": "Mali",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "A Welsh pet form of Mary, from the Hebrew Miriam. It is popular in Wales.",
+    "phonetic": "MAH-lee"
+  },
+  {
     "name": "Malia",
     "gender": "female",
     "origin": "Hawaiian",
@@ -59659,6 +60933,13 @@
     "origin": "Arabic",
     "meaning": "A creative spelling of Malik, from the Arabic meaning 'king' or 'sovereign.' This variant spelling is used primarily in the United States, reflecting the African-American tradition of personalizing names while honoring their cultural roots. Maliek carries the same regal strength and dignity as the original, with a distinctive written form.",
     "phonetic": "mah-LEEK"
+  },
+  {
+    "name": "Maliha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'malih', meaning beautiful or graceful. It is common in South Asian families.",
+    "phonetic": "mah-LEE-hah"
   },
   {
     "name": "Malik",
@@ -59948,6 +61229,13 @@
     "phonetic": "MAN-lee"
   },
   {
+    "name": "Mannat",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Punjabi word for a prayer or vow made in hope of a wish being granted. It is popular in Sikh and Punjabi families.",
+    "phonetic": "MUN-nat"
+  },
+  {
     "name": "Mannie",
     "gender": "male",
     "origin": "Hebrew",
@@ -59974,6 +61262,13 @@
     "origin": "Spanish",
     "meaning": "Manolo is a Spanish diminutive of Manuel, itself derived from the Hebrew Immanuel, meaning 'God is with us.' It is an endearing, culturally rich name widely used in Spain and Latin America. Manolo is famously associated with renowned shoe designer Manolo Blahnik, adding a stylish, artistic flair to its heritage.",
     "phonetic": "mah-NOH-loh"
+  },
+  {
+    "name": "Mansa",
+    "gender": "female",
+    "origin": "African",
+    "meaning": "A Mandinka title meaning king, borne by Mansa Musa, the famously wealthy 14th-century ruler of Mali. In Ghana it is also an Akan name for a third-born child.",
+    "phonetic": "MAHN-sah"
   },
   {
     "name": "Mansel",
@@ -61852,6 +63147,13 @@
     "phonetic": "MAR-wah"
   },
   {
+    "name": "Marwan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "An old Arabic name, sometimes linked to a hard white stone. It was borne by early Umayyad caliphs.",
+    "phonetic": "mar-WAHN"
+  },
+  {
     "name": "Mary",
     "gender": "neutral",
     "origin": "Hebrew",
@@ -62186,6 +63488,13 @@
     "origin": "Hebrew",
     "meaning": "A short pet form of Matthew, from the Hebrew Mattityahu meaning 'gift of God.' Brisk and friendly, it was used as a standalone name in early-1900s American records.",
     "phonetic": "MAT"
+  },
+  {
+    "name": "Matei",
+    "gender": "male",
+    "origin": "Latin",
+    "meaning": "The Romanian form of Matthew, from the Hebrew for gift of God. It is common in Romanian families.",
+    "phonetic": "mah-TAY"
   },
   {
     "name": "Mateo",
@@ -62748,6 +64057,13 @@
     "phonetic": "my-REEN"
   },
   {
+    "name": "Maysa",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'mays', meaning to walk with a proud, graceful sway. It is soft and elegant.",
+    "phonetic": "MAY-sah"
+  },
+  {
     "name": "Maysel",
     "gender": "female",
     "origin": "Latin",
@@ -62986,6 +64302,13 @@
     "phonetic": "MED-gar"
   },
   {
+    "name": "Medina",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "After Medina, the city of the Prophet Muhammad, whose name means city. It is used for girls in Muslim and Balkan families.",
+    "phonetic": "meh-DEE-nah"
+  },
+  {
     "name": "Medora",
     "gender": "female",
     "origin": "Greek",
@@ -63000,11 +64323,25 @@
     "phonetic": "MEE-gan"
   },
   {
+    "name": "Meer",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A spelling of Mir, a Persian title meaning leader or prince, shortened from the Arabic 'amir'. It is used as a first name in South Asia.",
+    "phonetic": "MEER"
+  },
+  {
     "name": "Meera",
     "gender": "female",
     "origin": "South Asian",
     "meaning": "A beautiful name of Sanskrit origin meaning 'sea,' 'ocean,' or 'prosperous,' and also interpreted as 'light' or 'saintly woman' in various Indian traditions. The name is most famously associated with Mirabai, the beloved 16th-century Hindu poet-saint and devotee of Lord Krishna, whose devotional songs remain celebrated across India. Meera carries a deeply spiritual and artistic legacy.",
     "phonetic": "MEER-ah"
+  },
+  {
+    "name": "Meerab",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A popular name in Pakistan, usually read as from the Arabic 'mihrab', the prayer niche, or as queen. It became widely known through Urdu drama.",
+    "phonetic": "MEER-ab"
   },
   {
     "name": "Meg",
@@ -63042,11 +64379,25 @@
     "phonetic": "MEG-an"
   },
   {
+    "name": "Mehar",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Punjabi word meaning grace, blessing or kindness, often used of God. It is popular in Sikh families.",
+    "phonetic": "MEH-har"
+  },
+  {
     "name": "Mehki",
     "gender": "male",
     "origin": "Hebrew",
     "meaning": "A variant spelling of Mekhi, which is thought to be a phonetic adaptation of the Hebrew name Micah or Malachi, meaning 'who is like God' or 'messenger of God.' This name carries strong spiritual resonance and has gained popularity particularly in African-American communities. It is a bold, modern-sounding name with deep biblical roots.",
     "phonetic": "MEK-eye"
+  },
+  {
+    "name": "Mehtab",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A Persian word meaning moonlight. It is used in Punjabi and Urdu-speaking families.",
+    "phonetic": "meh-TAHB"
   },
   {
     "name": "Meilani",
@@ -64232,6 +65583,13 @@
     "phonetic": "MEE-kah"
   },
   {
+    "name": "Mikaeel",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Mikail, the Arabic form of Michael, the archangel. Michael comes from the Hebrew for who is like God.",
+    "phonetic": "mee-kah-EEL"
+  },
+  {
     "name": "Mikael",
     "gender": "male",
     "origin": "Nordic",
@@ -64251,6 +65609,13 @@
     "origin": "Hebrew",
     "meaning": "Mikah is an alternate spelling of Micah, a Hebrew name meaning 'Who is like God?' or 'Who is like Yahweh?' It is the name of a prophet in the Hebrew Bible whose book is one of the twelve minor prophets, known for his powerful calls for justice and mercy. This spelling gives the ancient name a slightly softer, more contemporary feel.",
     "phonetic": "MY-kah"
+  },
+  {
+    "name": "Mikail",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic and Turkish form of Michael, the archangel. Michael comes from the Hebrew for who is like God.",
+    "phonetic": "mee-kah-EEL"
   },
   {
     "name": "Mikaila",
@@ -64624,6 +65989,13 @@
     "phonetic": "MIN"
   },
   {
+    "name": "Minha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'minhah', meaning gift or blessing. It is popular in Pakistani families.",
+    "phonetic": "MIN-hah"
+  },
+  {
     "name": "Minna",
     "gender": "female",
     "origin": "Germanic",
@@ -64666,11 +66038,25 @@
     "phonetic": "mee-KEL"
   },
   {
+    "name": "Mir",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A Persian title meaning leader or prince, shortened from the Arabic 'amir'. It is used as a first name in South Asia.",
+    "phonetic": "MEER"
+  },
+  {
     "name": "Mira",
     "gender": "female",
     "origin": "Latin",
     "meaning": "Mira is a beautiful name with roots in multiple cultures: in Sanskrit it means 'ocean' or 'sea,' in Latin it relates to 'mirus' meaning 'wonderful' or 'admirable,' and in Slavic languages it means 'peace.' The 16th-century Indian poet-saint Mirabai, a devoted follower of Krishna, bears a form of this name, adding a layer of spiritual and literary richness. It is a name of global appeal that feels both exotic and accessible.",
     "phonetic": "MEER-ah"
+  },
+  {
+    "name": "Miraal",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A modern girls' name used in Pakistani families, sometimes explained as a gazelle. It is soft and contemporary.",
+    "phonetic": "mee-RAHL"
   },
   {
     "name": "Mirabel",
@@ -64685,6 +66071,13 @@
     "origin": "English",
     "meaning": "Miracle is derived from the Latin 'miraculum,' meaning 'object of wonder' or 'marvel,' and came into use as a given name in English-speaking communities as a virtue or word name. It is often chosen by parents to express profound gratitude for the gift of a child, particularly in African American communities where it carries deep spiritual resonance. The name is a powerful, joyful declaration of faith and wonder.",
     "phonetic": "MEER-ah-kul"
+  },
+  {
+    "name": "Miral",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "An Arabic name often said to mean a female gazelle. It is used in Arab and Turkish families.",
+    "phonetic": "mee-RAHL"
   },
   {
     "name": "Miran",
@@ -64790,6 +66183,13 @@
     "origin": "French",
     "meaning": "Mishelle is a variant spelling of Michelle, the French feminine form of Michael, rooted in the Hebrew 'Mikha'el' meaning 'Who is like God?' This spelling gives the classic name a slightly more distinctive and personalized feel while preserving its elegant French heritage. Michelle has been one of the most popular female names of the 20th century, and this variant carries that same timeless appeal.",
     "phonetic": "mih-SHEL"
+  },
+  {
+    "name": "Misk",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Arabic word for musk, a prized fragrance in Arab culture. It is short and distinctive.",
+    "phonetic": "MISK"
   },
   {
     "name": "Missie",
@@ -65401,6 +66801,13 @@
     "phonetic": "moh-ZEL"
   },
   {
+    "name": "Muaz",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Muadh, after Muadh ibn Jabal, a companion of the Prophet known for his learning. It means protected.",
+    "phonetic": "moo-AHZ"
+  },
+  {
     "name": "Muhammad",
     "gender": "male",
     "origin": "Arabic",
@@ -65420,6 +66827,20 @@
     "origin": "Arabic",
     "meaning": "Muhammed is an alternate spelling of Muhammad, sharing the identical Arabic root 'hamida,' meaning 'to praise,' and carrying the same sacred meaning of 'the praised one' or 'one worthy of praise.' This spelling reflects regional and transliteration variations found across Turkish, South Asian, and African Muslim communities. Like all forms of this name, it is given with love, faith, and the highest of hopes for the child who bears it.",
     "phonetic": "moo-HAM-med"
+  },
+  {
+    "name": "Munachimso",
+    "gender": "neutral",
+    "origin": "African",
+    "meaning": "An Igbo name meaning God is with me. It is often shortened to Muna.",
+    "phonetic": "moo-nah-CHEEM-soh"
+  },
+  {
+    "name": "Muntaha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic for the utmost limit, as in Sidrat al-Muntaha, the lote tree at the edge of the seventh heaven. It is popular in Bangladeshi families.",
+    "phonetic": "moon-TAH-hah"
   },
   {
     "name": "Murel",
@@ -65511,6 +66932,13 @@
     "origin": "Arabic",
     "meaning": "Musa is the Arabic form of Moses, the revered Hebrew prophet whose name is thought to derive from the Egyptian 'mesu,' meaning 'son' or 'born of,' though it is also associated with the Hebrew word meaning 'drawn out of the water.' Musa holds immense significance in Islam, Judaism, and Christianity as one of the greatest prophets and lawgivers in history. It is a widely beloved name across the Arab world, Africa, and Muslim communities globally.",
     "phonetic": "MOO-sah"
+  },
+  {
+    "name": "Musab",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "After Musab ibn Umair, a companion of the Prophet and the first envoy to Medina. It is popular in Muslim families.",
+    "phonetic": "MOOS-ab"
   },
   {
     "name": "Mustafa",
@@ -66220,6 +67648,13 @@
     "phonetic": "NAN-ee"
   },
   {
+    "name": "Nansi",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "A Welsh spelling of Nancy, originally a pet form of Anne, from the Hebrew for grace. It is popular in Wales.",
+    "phonetic": "NAN-see"
+  },
+  {
     "name": "Naoma",
     "gender": "female",
     "origin": "Hebrew",
@@ -66400,6 +67835,13 @@
     "origin": "Slavic",
     "meaning": "Natalya is the Russian form of Natalia, rooted in the Latin 'natalis,' meaning 'birthday' or 'born at Christmas.' It is a deeply beloved name in Russian culture and literature, famously borne by characters in works by Tolstoy and Turgenev. The name exudes a rich, classic elegance deeply embedded in Slavic heritage and Orthodox Christian tradition.",
     "phonetic": "nah-TAL-yah"
+  },
+  {
+    "name": "Natan",
+    "gender": "male",
+    "origin": "Hebrew",
+    "meaning": "The Hebrew form of Nathan, meaning he gave. It is common in Israel, Poland and Spanish-speaking countries.",
+    "phonetic": "nah-TAHN"
   },
   {
     "name": "Natanael",
@@ -66598,6 +68040,13 @@
     "phonetic": "NAH-vyah"
   },
   {
+    "name": "Nawab",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A title for a Muslim ruler or noble in South Asia, from the Arabic 'na'ib', deputy. It is used as a first name.",
+    "phonetic": "nah-WAHB"
+  },
+  {
     "name": "Naya",
     "gender": "female",
     "origin": "Arabic",
@@ -66610,6 +68059,13 @@
     "origin": "American",
     "meaning": "Naydelin is a modern invented name popular in Latin American and Hispanic communities in the United States, likely created by combining familiar sounds with a lyrical '-lin' ending. It may be influenced by names like Madeline or Adeline blended with Spanish phonetics. The name has a melodic, feminine sound and reflects the creative naming traditions of contemporary Latino culture.",
     "phonetic": "nay-DEH-lin"
+  },
+  {
+    "name": "Nayel",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Nael, from the Arabic for gaining or achieving. It is a modern boys' name.",
+    "phonetic": "NAY-el"
   },
   {
     "name": "Nayeli",
@@ -66687,6 +68143,13 @@
     "origin": "Irish",
     "meaning": "A variant of Neil, from the Gaelic 'Niall,' likely meaning 'champion' or 'cloud.' It echoes Niall of the Nine Hostages, a legendary High King of Ireland.",
     "phonetic": "NEEL"
+  },
+  {
+    "name": "Neave",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An English spelling of Niamh, the Irish name meaning bright or radiant. It is popular in the UK.",
+    "phonetic": "NEEV"
   },
   {
     "name": "Nechama",
@@ -66813,6 +68276,20 @@
     "origin": "American",
     "meaning": "Nekia is a modern American name that appears to be a creative variation of Nikia or Nike, drawing from the Greek word for 'victory.' It may also be influenced by African American naming traditions that favor distinctive and phonetically pleasing names. With its rhythmic sound and modern sensibility, Nekia feels both contemporary and spirited.",
     "phonetic": "NEH-kee-ah"
+  },
+  {
+    "name": "Nel",
+    "gender": "female",
+    "origin": "Dutch",
+    "meaning": "A Dutch and Polish short form of Petronella or Cornelia. It is short and simple.",
+    "phonetic": "NEL"
+  },
+  {
+    "name": "Nela",
+    "gender": "female",
+    "origin": "Slavic",
+    "meaning": "A Polish and Czech short form of names such as Kornelia or Daniela. It is popular in Poland.",
+    "phonetic": "NEH-lah"
   },
   {
     "name": "Nelda",
@@ -67060,6 +68537,13 @@
     "phonetic": "NEV-an"
   },
   {
+    "name": "Neve",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An English spelling of Niamh, meaning bright or radiant. It is popular across the UK.",
+    "phonetic": "NEEV"
+  },
+  {
     "name": "Neveah",
     "gender": "female",
     "origin": "American",
@@ -67169,6 +68653,13 @@
     "gender": "male",
     "origin": "Irish",
     "meaning": "A variant spelling of the Irish name Niamh, meaning 'bright,' 'radiant,' or 'lustrous.' In Irish mythology, Niamh of the Golden Hair was a beautiful goddess of the Otherworld who swept the hero Oisín away to a land of eternal youth. This spelling offers a more phonetically intuitive rendering of the classic Irish name, making it accessible while preserving its mythological depth.",
+    "phonetic": "NEEV"
+  },
+  {
+    "name": "Niamh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning bright or radiant, borne by the goddess Niamh of the Golden Hair in Irish legend. It is a modern classic in Ireland and Britain.",
     "phonetic": "NEEV"
   },
   {
@@ -67487,6 +68978,13 @@
     "phonetic": "NY-jel"
   },
   {
+    "name": "Nihal",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A Persian and Urdu word for a young plant or sapling. In Sanskrit usage it is often read as content or fulfilled.",
+    "phonetic": "nee-HAHL"
+  },
+  {
     "name": "Nikhil",
     "gender": "male",
     "origin": "South Asian",
@@ -67569,6 +69067,13 @@
     "origin": "Greek",
     "meaning": "Niko is a short, vibrant form of Nicholas or Nikolaos, from the Greek meaning 'victory of the people,' combining 'nike' (victory) and 'laos' (people). It is widely used across Greece, Finland, and many Slavic and Germanic countries, making it a truly international name. Niko is crisp, friendly, and carries a joyful, winning energy.",
     "phonetic": "NEE-koh"
+  },
+  {
+    "name": "Nikodem",
+    "gender": "male",
+    "origin": "Slavic",
+    "meaning": "The Polish form of Nicodemus, from Greek words meaning victory of the people. It is popular in Poland.",
+    "phonetic": "nee-KOH-dem"
   },
   {
     "name": "Nikola",
@@ -67690,6 +69195,13 @@
     "phonetic": "NEE-rah"
   },
   {
+    "name": "Nirvair",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Sikh name meaning without hatred, one of the qualities of God in the Mool Mantar. It is used for boys.",
+    "phonetic": "NEER-vair"
+  },
+  {
     "name": "Nirvana",
     "gender": "female",
     "origin": "South Asian",
@@ -67723,6 +69235,13 @@
     "origin": "American",
     "meaning": "Nita functions as a Spanish diminutive suffix turned standalone name, often short for names like Juanita or Anita, carrying the meaning of 'grace' or 'God is gracious' through its Hebrew roots. It is also a Choctaw Native American name meaning 'bear,' a symbol of strength and courage. Nita is compact, warm, and carries a dual cultural heritage that makes it uniquely special.",
     "phonetic": "NEE-tah"
+  },
+  {
+    "name": "Nivaan",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A modern Indian name, often explained as holy or a gift. It is used in Hindu and Sikh families.",
+    "phonetic": "nee-VAHN"
   },
   {
     "name": "Nivea",
@@ -67935,6 +69454,13 @@
     "phonetic": "NOOR"
   },
   {
+    "name": "Noora",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'nur', meaning light. It is popular in Arab and Finnish families alike.",
+    "phonetic": "NOO-rah"
+  },
+  {
     "name": "Nora",
     "gender": "female",
     "origin": "Irish",
@@ -68138,6 +69664,13 @@
     "phonetic": "NOOR"
   },
   {
+    "name": "Noura",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'nur', meaning light. It is common in North African and Gulf families.",
+    "phonetic": "NOO-rah"
+  },
+  {
     "name": "Nova",
     "gender": "female",
     "origin": "Latin",
@@ -68187,11 +69720,25 @@
     "phonetic": "noh-VEL-ah"
   },
   {
+    "name": "Novie",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A modern pet form of names such as Nova or November. It is light and playful.",
+    "phonetic": "NOH-vee"
+  },
+  {
     "name": "Nubia",
     "gender": "female",
     "origin": "Egyptian",
     "meaning": "Nubia refers to the ancient African civilization and region along the Nile River, south of Egypt, one of the earliest centers of culture in the world, with roots possibly derived from the Egyptian 'nub,' meaning 'gold,' reflecting the region's legendary wealth in the precious metal. The Nubian people have a rich, independent history, having ruled Egypt as pharaohs during the 25th Dynasty and developing their own pyramids and writing systems. Using Nubia as a name is a powerful celebration of African heritage, history, and the glorious civilization that flourished in what is now Sudan and southern Egypt.",
     "phonetic": "NOO-bee-ah"
+  },
+  {
+    "name": "Nuh",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Noah, the prophet of the flood. It is short and widely used.",
+    "phonetic": "NOOH"
   },
   {
     "name": "Nunzio",
@@ -68201,11 +69748,25 @@
     "phonetic": "NOON-tsee-oh"
   },
   {
+    "name": "Nura",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'nur', meaning light. It is short and gentle.",
+    "phonetic": "NOO-rah"
+  },
+  {
     "name": "Nuri",
     "gender": "female",
     "origin": "Hebrew",
     "meaning": "Nuri is a name used in both Arabic and Hebrew traditions, meaning 'my light' or 'my fire,' derived from the Semitic root related to light and flame. In Arabic, it connects to 'Nur' (light), while in Hebrew it carries the meaning 'my fire' from the root 'ner' (flame or lamp). It is a warm, radiant name with deep spiritual connotations, evoking divine illumination and inner brightness across multiple cultures.",
     "phonetic": "NOO-ree"
+  },
+  {
+    "name": "Nusaybah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "After Nusaybah bint Ka'b, a companion of the Prophet who fought at the Battle of Uhud. It is popular with British Muslim families.",
+    "phonetic": "noo-SAY-bah"
   },
   {
     "name": "Nya",
@@ -68607,6 +70168,13 @@
     "phonetic": "OG-den"
   },
   {
+    "name": "Oisin",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning little deer, borne by Oisín, the poet-son of Fionn mac Cumhaill. It is popular in Ireland.",
+    "phonetic": "uh-SHEEN"
+  },
+  {
     "name": "Okema",
     "gender": "female",
     "origin": "Native American",
@@ -68796,6 +70364,20 @@
     "phonetic": "oh-LIV-ee-ay"
   },
   {
+    "name": "Oliwia",
+    "gender": "female",
+    "origin": "Slavic",
+    "meaning": "The Polish spelling of Olivia. It is one of the most popular girls' names in Poland.",
+    "phonetic": "oh-LEEV-yah"
+  },
+  {
+    "name": "Oliwier",
+    "gender": "male",
+    "origin": "Slavic",
+    "meaning": "The Polish spelling of Oliver. It is popular in Poland.",
+    "phonetic": "oh-LEEV-yer"
+  },
+  {
     "name": "Olla",
     "gender": "female",
     "origin": "Nordic",
@@ -68815,6 +70397,13 @@
     "origin": "Nordic",
     "meaning": "A variant linked to Ollie and Oliver, with Old Norse roots in 'Olaf,' meaning ancestor's descendant. It has a friendly, unpretentious early-American character.",
     "phonetic": "AH-lis"
+  },
+  {
+    "name": "Olly",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A short form of Oliver. It is friendly and familiar in Britain.",
+    "phonetic": "OL-ee"
   },
   {
     "name": "Olympia",
@@ -69174,6 +70763,20 @@
     "phonetic": "OR-is"
   },
   {
+    "name": "Orla",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "From the Irish Órfhlaith, meaning golden princess. It is popular in Ireland and Britain.",
+    "phonetic": "OR-lah"
+  },
+  {
+    "name": "Orlaith",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish spelling of Órfhlaith, meaning golden princess. It is a traditional Irish name.",
+    "phonetic": "OR-lah"
+  },
+  {
     "name": "Orlan",
     "gender": "male",
     "origin": "Germanic",
@@ -69447,6 +71050,13 @@
     "phonetic": "oh-SHAY"
   },
   {
+    "name": "Osian",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "The Welsh form of Oisín, the poet-hero of Irish legend, meaning little deer. It is popular in Wales.",
+    "phonetic": "OSH-an"
+  },
+  {
     "name": "Osie",
     "gender": "neutral",
     "origin": "Hebrew",
@@ -69592,6 +71202,13 @@
     "origin": "Germanic",
     "meaning": "An affectionate short form of names like Otto or Ottilie, from the Germanic 'aud,' meaning 'wealth' or 'fortune.' Cheerful and unisex, it was a beloved pet name in vintage America.",
     "phonetic": "OT-ee"
+  },
+  {
+    "name": "Ottilie",
+    "gender": "female",
+    "origin": "Germanic",
+    "meaning": "From the Germanic Odila, meaning prosperity or wealth. It is a fashionable vintage name in England.",
+    "phonetic": "OT-ih-lee"
   },
   {
     "name": "Ottis",
@@ -70749,6 +72366,13 @@
     "phonetic": "FIL-ip"
   },
   {
+    "name": "Philippa",
+    "gender": "female",
+    "origin": "Greek",
+    "meaning": "The feminine form of Philip, from the Greek for lover of horses. It is a classic English name.",
+    "phonetic": "FIL-ih-pah"
+  },
+  {
     "name": "Philippe",
     "gender": "male",
     "origin": "Greek",
@@ -71099,6 +72723,13 @@
     "phonetic": "POH-zee"
   },
   {
+    "name": "Posie",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "From the English word for a small bunch of flowers. It is sweet and whimsical.",
+    "phonetic": "POH-zee"
+  },
+  {
     "name": "Powell",
     "gender": "male",
     "origin": "Welsh",
@@ -71211,6 +72842,13 @@
     "phonetic": "PREE-moh"
   },
   {
+    "name": "Primrose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "After the pale yellow spring flower, from the Latin for first rose. It is a vintage English name.",
+    "phonetic": "PRIM-rohz"
+  },
+  {
     "name": "Prince",
     "gender": "male",
     "origin": "Latin",
@@ -71321,6 +72959,13 @@
     "origin": "English",
     "meaning": "Pyper is a modern respelling of Piper, derived from the Old English 'pipere,' meaning 'one who plays the pipe' or flute player. The 'y' spelling gives this musical name a fresh, distinctive look while preserving its lively, melodic spirit. It is a name that suggests creativity, rhythm, and a vibrant personality, popular among parents who love the sound of Piper but want a more unique presentation.",
     "phonetic": "PIE-per"
+  },
+  {
+    "name": "Qasim",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'qasim', meaning one who divides or shares out. It was the name of a son of the Prophet Muhammad.",
+    "phonetic": "KAH-sim"
   },
   {
     "name": "Qiana",
@@ -71652,6 +73297,13 @@
     "phonetic": "RAY-chul"
   },
   {
+    "name": "Raees",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'ra'is', meaning chief or leader. It is used in South Asian families.",
+    "phonetic": "rah-EES"
+  },
+  {
     "name": "Raeford",
     "gender": "male",
     "origin": "English",
@@ -71715,6 +73367,13 @@
     "phonetic": "ray-KWAHN"
   },
   {
+    "name": "Raeya",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Raya, from the Arabic for banner or flag. It is soft and modern.",
+    "phonetic": "RAY-ah"
+  },
+  {
     "name": "Rafael",
     "gender": "male",
     "origin": "Hebrew",
@@ -71757,6 +73416,20 @@
     "phonetic": "raf-fah-EH-leh"
   },
   {
+    "name": "Rafferty",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From the Irish surname Ó Raithbheartaigh, meaning prosperity wielder. It has a lively, rakish charm.",
+    "phonetic": "RAF-er-tee"
+  },
+  {
+    "name": "Rafi",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'rafi', meaning exalted or noble. It is also a Hebrew short form of Raphael.",
+    "phonetic": "rah-FEE"
+  },
+  {
     "name": "Ragan",
     "gender": "female",
     "origin": "Irish",
@@ -71776,6 +73449,13 @@
     "origin": "Nordic",
     "meaning": "Ragnar is a powerful Old Norse name composed of 'regin' meaning 'counsel' or 'decision' and 'arr' meaning 'warrior' or 'army,' together meaning 'warrior of sound counsel' or 'mighty army.' It was borne by legendary Viking heroes, most famously the semi-legendary Norse king Ragnar Lothbrok, whose saga has captivated audiences for centuries. Ragnar carries an unmistakably bold, adventurous spirit rooted in Scandinavian heritage.",
     "phonetic": "RAG-nar"
+  },
+  {
+    "name": "Raha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "An Arabic word meaning rest or calm. In Swahili 'raha' means joy.",
+    "phonetic": "RAH-hah"
   },
   {
     "name": "Raheem",
@@ -71804,6 +73484,13 @@
     "origin": "Arabic",
     "meaning": "Rahim is an Arabic name meaning 'merciful' or 'compassionate,' derived from the root 'r-h-m,' which is the same root as 'rahm' meaning 'womb,' suggesting a deep, nurturing form of love. It is one of the 99 beautiful names of Allah in Islamic faith, making it a profoundly sacred choice for Muslim families. Rahim is used widely across Arabic, Persian, Urdu, and Bengali-speaking cultures as a name that embodies divine kindness.",
     "phonetic": "rah-HEEM"
+  },
+  {
+    "name": "Rahma",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Arabic word for mercy and compassion. It is a popular girls' name.",
+    "phonetic": "RAH-mah"
   },
   {
     "name": "Rahman",
@@ -71839,6 +73526,13 @@
     "origin": "East Asian",
     "meaning": "Raiden comes from the Japanese words 'rai' meaning 'thunder' and 'den' meaning 'lightning,' making it a vivid, powerful name evoking the forces of nature. Raijin (or Raiden) is the Shinto god of thunder and lightning, a dynamic deity depicted as a fierce and energetic figure in Japanese mythology and art. The name has gained international popularity partly through pop culture, but its roots in Japanese tradition give it genuine depth and elemental power.",
     "phonetic": "RYE-den"
+  },
+  {
+    "name": "Raife",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A spelling of Rafe, the traditional English pronunciation of Ralph, from the Old Norse for wolf counsel. It is popular in England.",
+    "phonetic": "RAYF"
   },
   {
     "name": "Raiford",
@@ -71890,6 +73584,20 @@
     "phonetic": "RYE-sah"
   },
   {
+    "name": "Raiya",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Raya, from the Arabic for banner or flag. It is a modern girls' name.",
+    "phonetic": "RY-yah"
+  },
+  {
+    "name": "Raiyan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From Ar-Rayyan, a gate of paradise in Islamic tradition, from a word for well-watered. It is popular in Bangladeshi families.",
+    "phonetic": "ry-YAHN"
+  },
+  {
     "name": "Raizy",
     "gender": "female",
     "origin": "Yiddish",
@@ -71902,6 +73610,13 @@
     "origin": "South Asian",
     "meaning": "Raj is a Sanskrit name meaning 'king,' 'rule,' or 'to reign,' from the root 'raj' which is related to the Latin 'rex' and the broader Indo-European concept of kingship. It is one of the most widely recognized names across India and the South Asian diaspora, used both as a standalone name and as a common prefix in longer names. Raj carries a timeless sense of dignity, authority, and cultural pride.",
     "phonetic": "RAHJ"
+  },
+  {
+    "name": "Raja",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "The Sanskrit word for king. It is used as a first name in South Asian families.",
+    "phonetic": "RAH-jah"
   },
   {
     "name": "Rajesh",
@@ -71958,6 +73673,20 @@
     "origin": "English",
     "meaning": "Ralph evolved from the Old Norse Ráðúlfr, brought to England by Scandinavian settlers and later reinforced by the Norman Radulf, meaning 'wolf counsel' or 'wise wolf' from 'ráð' (counsel) and 'úlfr' (wolf). It was a common medieval English name borne by knights and noblemen, and later became a solid, no-frills English staple. Ralph carries a hearty, reliable character with centuries of Anglo-Saxon and Norse heritage behind it.",
     "phonetic": "RALF"
+  },
+  {
+    "name": "Ralphie",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A pet form of Ralph, from the Old Norse for wolf counsel. It is warm and playful.",
+    "phonetic": "RAL-fee"
+  },
+  {
+    "name": "Ralphy",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A spelling of Ralphie, the pet form of Ralph. Ralph comes from the Old Norse for wolf counsel.",
+    "phonetic": "RAL-fee"
   },
   {
     "name": "Ralston",
@@ -72289,6 +74018,13 @@
     "phonetic": "rah-KEL"
   },
   {
+    "name": "Rares",
+    "gender": "male",
+    "origin": "Latin",
+    "meaning": "A Romanian name meaning rare or curly-haired, after Petru Rareș, a 16th-century prince of Moldavia. It is common in Romanian families.",
+    "phonetic": "RAH-resh"
+  },
+  {
     "name": "Rashaad",
     "gender": "male",
     "origin": "Arabic",
@@ -72476,6 +74212,13 @@
     "origin": "Arabic",
     "meaning": "Rayaan is an Arabic name meaning 'lush,' 'full,' or 'watered with abundance,' and it is also the name of one of the gates of paradise in Islamic tradition, reserved for those who fast during Ramadan. It carries deep spiritual significance and a sense of divine reward and flourishing. This beautiful name is cherished throughout the Muslim world.",
     "phonetic": "ray-AAN"
+  },
+  {
+    "name": "Rayah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Raya, from the Arabic for banner or flag. It is gentle and modern.",
+    "phonetic": "RAY-ah"
   },
   {
     "name": "Rayan",
@@ -72891,6 +74634,13 @@
     "phonetic": "REES"
   },
   {
+    "name": "Reeva",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Sanskrit name for the Narmada river, often read as one who moves. It is popular in Indian families.",
+    "phonetic": "REE-vah"
+  },
+  {
     "name": "Refugia",
     "gender": "female",
     "origin": "Spanish",
@@ -72987,6 +74737,13 @@
     "origin": "Arabic",
     "meaning": "Rehan is a beautiful Arabic name meaning 'sweet basil' or 'fragrant herb,' referring to the aromatic plant held in high regard in Islamic tradition. In the Quran, the word 'reyhan' is mentioned as one of the gifts of paradise, giving the name a spiritually elevated, blessed connotation. It is a popular name across South Asia and the Middle East, evoking freshness, sweetness, and divine favor.",
     "phonetic": "reh-HAHN"
+  },
+  {
+    "name": "Rehmat",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Urdu and Punjabi form of the Arabic 'rahmah', meaning mercy. It is used for girls in Pakistani and Sikh families.",
+    "phonetic": "REH-mat"
   },
   {
     "name": "Reid",
@@ -73556,6 +75313,13 @@
     "phonetic": "ROHDZ"
   },
   {
+    "name": "Rhodri",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "A Welsh name meaning circle ruler, borne by Rhodri the Great, a 9th-century king of Wales. It is a classic Welsh name.",
+    "phonetic": "ROD-ree"
+  },
+  {
     "name": "Rhona",
     "gender": "female",
     "origin": "Scottish",
@@ -74065,6 +75829,13 @@
     "origin": "Spanish",
     "meaning": "Rito is a Spanish given name, used both independently and as a familiar short form (for example of Margarito), and it also evokes the Spanish word 'rito' meaning 'rite' or 'ceremony,' suggesting tradition and sacred practice. It is common as an affectionate, informal name in Latin American cultures. The name carries a warm, familiar quality with deep cultural resonance in Hispanic communities.",
     "phonetic": "REE-toh"
+  },
+  {
+    "name": "Riva",
+    "gender": "female",
+    "origin": "Hebrew",
+    "meaning": "A short form of Rivka, the Hebrew form of Rebecca. In Italian 'riva' means riverbank.",
+    "phonetic": "REE-vah"
   },
   {
     "name": "River",
@@ -74746,6 +76517,13 @@
     "phonetic": "ROHM"
   },
   {
+    "name": "Romee",
+    "gender": "female",
+    "origin": "Dutch",
+    "meaning": "A Dutch girls' name, often taken as a short form of Rosemarie. It is popular in the Netherlands.",
+    "phonetic": "ro-MAY"
+  },
+  {
     "name": "Romel",
     "gender": "male",
     "origin": "American",
@@ -74821,6 +76599,13 @@
     "origin": "Germanic",
     "meaning": "From the Germanic elements 'hrom' (glory, fame) and 'hild' (battle), meaning 'glorious in battle.' It is a strong, old-world name with a noble medieval ring.",
     "phonetic": "roh-MIL-duh"
+  },
+  {
+    "name": "Romilly",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "From an English and French place name and surname. It has a soft, literary feel.",
+    "phonetic": "ROM-ih-lee"
   },
   {
     "name": "Romina",
@@ -75600,6 +77385,20 @@
     "phonetic": "ROH-zee"
   },
   {
+    "name": "Roux",
+    "gender": "male",
+    "origin": "French",
+    "meaning": "A French word meaning russet or red-haired. It is a stylish modern choice.",
+    "phonetic": "ROO"
+  },
+  {
+    "name": "Rovan",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A Persian name meaning soul or flowing. It is used in Iranian and Kurdish families.",
+    "phonetic": "ROH-van"
+  },
+  {
     "name": "Rowan",
     "gender": "neutral",
     "origin": "Irish",
@@ -75775,6 +77574,13 @@
     "phonetic": "roh-ZET-uh"
   },
   {
+    "name": "Ruairi",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish and Scottish name meaning red king, the Gaelic form of Rory. It is popular in Ireland and Scotland.",
+    "phonetic": "ROO-ree"
+  },
+  {
     "name": "Rubbie",
     "gender": "female",
     "origin": "Latin",
@@ -75880,6 +77686,13 @@
     "phonetic": "ROOD-rah"
   },
   {
+    "name": "Rudransh",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Sanskrit name meaning part of Rudra, a fierce form of the god Shiva. It is popular in Hindu families.",
+    "phonetic": "ROO-dransh"
+  },
+  {
     "name": "Rudy",
     "gender": "male",
     "origin": "Germanic",
@@ -75950,6 +77763,13 @@
     "phonetic": "ROO-ger"
   },
   {
+    "name": "Ruhaan",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A modern name used in Indian families, often linked to 'ruh', meaning soul or spirit. It is soft and contemporary.",
+    "phonetic": "roo-HAHN"
+  },
+  {
     "name": "Ruhi",
     "gender": "female",
     "origin": "Arabic",
@@ -75964,11 +77784,25 @@
     "phonetic": "ROO-luhn"
   },
   {
+    "name": "Rumaisa",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "After Rumaysa bint Milhan, a companion of the Prophet known as Umm Sulaym. It is popular in British Muslim families.",
+    "phonetic": "roo-MAY-sah"
+  },
+  {
     "name": "Rumaldo",
     "gender": "male",
     "origin": "Spanish",
     "meaning": "A Spanish elaboration related to Romualdo or Romaldo, derived from the Germanic elements 'hrod' meaning 'fame' and 'wald' meaning 'rule' or 'power,' thus 'famous ruler.' The name has roots in medieval Germanic and Italian traditions and is used in Latin American communities with a sense of strength and heritage. It carries a dignified, bold character with a warm Spanish resonance.",
     "phonetic": "roo-MAL-doh"
+  },
+  {
+    "name": "Rumaysa",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "After Rumaysa bint Milhan, a companion of the Prophet also known as Umm Sulaym. It is a gentle girls' name.",
+    "phonetic": "roo-MAY-sah"
   },
   {
     "name": "Rumi",
@@ -75990,6 +77824,20 @@
     "origin": "Spanish",
     "meaning": "The Spanish and Italian form of Rupert, ultimately from the Old High German 'Hrodebert,' meaning 'bright fame,' combining 'hrod' (fame) and 'beraht' (bright). Ruperto carries the stately heritage of its Germanic origins wrapped in the warm musicality of the Spanish language. It is a distinguished, less common choice beloved in Latin American and Filipino Catholic communities.",
     "phonetic": "roo-PAIR-toh"
+  },
+  {
+    "name": "Ruqayya",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The name of a daughter of the Prophet Muhammad, often read as to rise or ascend. It is classic in Muslim families.",
+    "phonetic": "roo-KAY-yah"
+  },
+  {
+    "name": "Ruqayyah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Ruqayya, the name of a daughter of the Prophet Muhammad. It is often read as to rise or ascend.",
+    "phonetic": "roo-KAY-yah"
   },
   {
     "name": "Rush",
@@ -76426,11 +78274,46 @@
     "phonetic": "SAH-fah"
   },
   {
+    "name": "Safaa",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The Arabic word for purity and clarity. It is also linked to Mount Safa near the Kaaba.",
+    "phonetic": "sah-FAH"
+  },
+  {
+    "name": "Safia",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'safiyya', meaning pure or sincere friend. Safiyya was a wife of the Prophet Muhammad.",
+    "phonetic": "sah-FEE-ah"
+  },
+  {
     "name": "Safiya",
     "gender": "female",
     "origin": "Arabic",
     "meaning": "From the Arabic root 'safa,' meaning 'pure,' 'untroubled,' or 'best friend,' with 'Safiya' meaning 'pure one' or 'serene.' It was the name of one of the wives of the Prophet Muhammad, giving it significant standing in Islamic history and tradition. Safiya is a name of graceful purity, spiritual depth, and quiet confidence.",
     "phonetic": "sah-FEE-yah"
+  },
+  {
+    "name": "Safiyah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Safiyya, meaning pure or a sincere friend. It was the name of a wife of the Prophet Muhammad.",
+    "phonetic": "sah-FEE-yah"
+  },
+  {
+    "name": "Safiyyah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A spelling of Safiyya, meaning pure or a sincere friend. It was the name of a wife of the Prophet Muhammad.",
+    "phonetic": "sah-FEE-yah"
+  },
+  {
+    "name": "Safwan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "An Arabic name meaning clear or smooth stone. Safwan ibn al-Muattal was a companion of the Prophet.",
+    "phonetic": "saf-WAHN"
   },
   {
     "name": "Sagan",
@@ -76480,6 +78363,13 @@
     "origin": "South Asian",
     "meaning": "From the Sanskrit word 'sahasra,' meaning 'thousand' or 'infinite,' often used in Hindu texts to denote limitlessness and divine abundance, as in 'Sahasranama' (the thousand names of God). It carries a sacred quality in Hindu tradition, evoking the infinite nature of the divine and boundless potential. Sahasra is a spiritually profound name that bestows upon its bearer a sense of infinite possibility and divine grace.",
     "phonetic": "sah-HAS-rah"
+  },
+  {
+    "name": "Sahib",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'sahib', meaning companion or master. In Sikh usage it is a term of respect.",
+    "phonetic": "SAH-hib"
   },
   {
     "name": "Sahil",
@@ -76538,6 +78428,13 @@
     "phonetic": "SY-rah"
   },
   {
+    "name": "Sakina",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'sakinah', meaning tranquillity and the peace of God. It is popular in Shia and South Asian families.",
+    "phonetic": "sah-KEE-nah"
+  },
+  {
     "name": "Sakinah",
     "gender": "female",
     "origin": "Arabic",
@@ -76550,6 +78447,20 @@
     "origin": "Latin",
     "meaning": "A short, friendly name most commonly used as a nickname for Salvador or Salvatore, both rooted in the Latin 'salvare,' meaning 'to save.' It can also function as a standalone name with a warm, approachable feel. Sal has a classic mid-century American charm and is associated with characters in literature such as Sal Paradise in Jack Kerouac's 'On the Road.'",
     "phonetic": "SAL"
+  },
+  {
+    "name": "Salaar",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "A Persian word meaning commander or leader. It is popular in Pakistani families.",
+    "phonetic": "sah-LAHR"
+  },
+  {
+    "name": "Salahuddin",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "Means righteousness of the faith, after Salah ad-Din (Saladin), the 12th-century sultan. It is a respected choice in Muslim families.",
+    "phonetic": "sah-lah-ood-DEEN"
   },
   {
     "name": "Saleem",
@@ -77371,6 +79282,13 @@
     "phonetic": "SAH-shah"
   },
   {
+    "name": "Saskia",
+    "gender": "female",
+    "origin": "Dutch",
+    "meaning": "A Dutch name, perhaps from a Germanic word meaning Saxon. It was the name of Rembrandt's wife.",
+    "phonetic": "SAS-kee-ah"
+  },
+  {
     "name": "Satoshi",
     "gender": "male",
     "origin": "East Asian",
@@ -77474,6 +79392,13 @@
     "origin": "American",
     "meaning": "Saydee is a creative phonetic respelling of Sadie, which is itself a diminutive of Sarah, the Hebrew name meaning 'princess' or 'noblewoman.' The playful spelling gives this cheerful name a modern, individualized look while preserving its sweet, vintage charm. Sadie and its variants have surged in popularity, beloved for their joyful, warm-hearted energy.",
     "phonetic": "SAY-dee"
+  },
+  {
+    "name": "Sayed",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Sayyid, an Arabic title meaning lord, used for descendants of the Prophet. It is also given as a first name.",
+    "phonetic": "SY-ed"
   },
   {
     "name": "Saylor",
@@ -77770,6 +79695,13 @@
     "phonetic": "seh-LEEM"
   },
   {
+    "name": "Selin",
+    "gender": "female",
+    "origin": "Turkish",
+    "meaning": "A Turkish name, sometimes read as a flowing stream. It is one of the most popular girls' names in Turkey.",
+    "phonetic": "seh-LEEN"
+  },
+  {
     "name": "Selina",
     "gender": "female",
     "origin": "Greek",
@@ -77887,6 +79819,13 @@
     "origin": "Hebrew",
     "meaning": "Seraphina is an exquisitely beautiful name derived from the Hebrew 'seraphim,' the celestial beings of burning fire and divine light who appear in the visions of the prophet Isaiah. The name has been used by saints and noblewomen throughout history and gained modern celebrity when actress Jennifer Garner and Ben Affleck chose it for their daughter. Seraphina is a name of rare, luminous elegance with profound spiritual depth.",
     "phonetic": "sair-ah-FEE-nah"
+  },
+  {
+    "name": "Seren",
+    "gender": "female",
+    "origin": "Welsh",
+    "meaning": "The Welsh word for star. It is one of the most popular girls' names in Wales.",
+    "phonetic": "SEH-ren"
   },
   {
     "name": "Serena",
@@ -78078,6 +80017,13 @@
     "phonetic": "SHAFT"
   },
   {
+    "name": "Shah",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "The Persian word for king. It is used as a first name and surname in South Asian families.",
+    "phonetic": "SHAH"
+  },
+  {
     "name": "Shaheed",
     "gender": "male",
     "origin": "Arabic",
@@ -78090,6 +80036,13 @@
     "origin": "Arabic",
     "meaning": "Shaheem is an Arabic name derived from 'shahim,' meaning 'intelligent,' 'sharp,' or 'perceptive,' reflecting keen mental clarity and discernment. It is a name that honors intellectual gifts and is used across Arab and South Asian Muslim communities. Shaheem is a distinguished, melodious name that speaks to a bright, perceptive spirit.",
     "phonetic": "sha-HEEM"
+  },
+  {
+    "name": "Shahzain",
+    "gender": "male",
+    "origin": "Persian",
+    "meaning": "Joins the Persian 'shah', king, with the Arabic 'zain', grace. It is popular in Pakistan.",
+    "phonetic": "shah-ZAYN"
   },
   {
     "name": "Shai",
@@ -79483,6 +81436,13 @@
     "origin": "Scottish",
     "meaning": "Sheena is the Anglicized form of the Scottish Gaelic Sine, which is the Scottish equivalent of Jane or Jean, ultimately meaning 'God is gracious.' It has been widely used in Scotland and Ireland and gained international recognition through popular culture. Sheena is a name with a strong, melodic sound and a gracious spiritual meaning rooted in Celtic tradition.",
     "phonetic": "SHEE-nah"
+  },
+  {
+    "name": "Sheikh",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "An Arabic title meaning elder or respected leader. In Bangladeshi and Pakistani families it is also given as a first name.",
+    "phonetic": "SHAYKH"
   },
   {
     "name": "Sheila",
@@ -80934,6 +82894,13 @@
     "phonetic": "SEE-yah"
   },
   {
+    "name": "Siyana",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'siyanah', meaning protection or care. It is a modern girls' name.",
+    "phonetic": "see-YAH-nah"
+  },
+  {
     "name": "Skip",
     "gender": "male",
     "origin": "English",
@@ -81844,6 +83811,13 @@
     "phonetic": "STOR-ee"
   },
   {
+    "name": "Storie",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "A spelling of Story, from the English word. It is a modern, imaginative choice.",
+    "phonetic": "STOR-ee"
+  },
+  {
     "name": "Storm",
     "gender": "neutral",
     "origin": "Nordic",
@@ -81914,6 +83888,13 @@
     "phonetic": "SOO-an"
   },
   {
+    "name": "Subhan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From 'Subhan Allah', meaning glory be to God. It is used for boys in South Asian families.",
+    "phonetic": "soob-HAHN"
+  },
+  {
     "name": "Subrina",
     "gender": "female",
     "origin": "Celtic",
@@ -81956,6 +83937,13 @@
     "phonetic": "SOO-ell-in"
   },
   {
+    "name": "Sufyan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "An Arabic name, borne by Sufyan al-Thawri, an 8th-century scholar. It is popular in Muslim families.",
+    "phonetic": "soof-YAHN"
+  },
+  {
     "name": "Sula",
     "gender": "female",
     "origin": "Nordic",
@@ -81968,6 +83956,13 @@
     "origin": "Arabic",
     "meaning": "Sulaiman is the Arabic form of Solomon, derived from the Hebrew Shelomo, meaning 'peace' or 'peaceable.' In Islamic tradition, Sulaiman (Solomon) is revered as a prophet and king of immense wisdom, to whom God granted dominion over humans, jinn, and animals. The name carries profound spiritual significance and a legacy of wisdom and justice.",
     "phonetic": "soo-LAY-man"
+  },
+  {
+    "name": "Sulayman",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Solomon, the prophet and king, from the Hebrew for peace. It is classic in Muslim families.",
+    "phonetic": "soo-lay-MAHN"
   },
   {
     "name": "Suleiman",
@@ -81991,6 +83986,13 @@
     "phonetic": "SUL-ih-van"
   },
   {
+    "name": "Sully",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A short form of Sullivan, from the Irish surname meaning dark-eyed. It is friendly and modern.",
+    "phonetic": "SUL-ee"
+  },
+  {
     "name": "Sultan",
     "gender": "male",
     "origin": "Arabic",
@@ -82003,6 +84005,13 @@
     "origin": "Arabic",
     "meaning": "Sumaya is an Arabic name meaning 'high above' or 'elevated,' derived from the root word 'sama,' which relates to the sky or loftiness. It holds deep historical significance as Sumaya bint Khayyat is honored as the first martyr in Islam, making this name particularly cherished in Muslim communities. It conveys a sense of nobility, spiritual elevation, and enduring strength.",
     "phonetic": "soo-MY-ah"
+  },
+  {
+    "name": "Sumayyah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "After Sumayyah bint Khayyat, honoured as the first martyr of Islam. It is popular in British Muslim families.",
+    "phonetic": "soo-MAY-yah"
   },
   {
     "name": "Sumer",
@@ -82327,6 +84336,13 @@
     "phonetic": "SYED"
   },
   {
+    "name": "Syeda",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "The feminine of Sayyid, an Arabic title for descendants of the Prophet. In Pakistani and Bangladeshi families it is used as a first name.",
+    "phonetic": "SY-dah"
+  },
+  {
     "name": "Sylar",
     "gender": "male",
     "origin": "American",
@@ -82521,6 +84537,13 @@
     "origin": "Spanish",
     "meaning": "The Spanish and Italian form of 'Thaddeus,' derived from the Aramaic 'Thaddai,' believed to mean 'heart' or 'praised.' Tadeo is the form used in Spanish-speaking cultures for the biblical apostle also known as Jude Thaddaeus, the patron saint of desperate causes and lost cases. It's a beautifully melodic name deeply embedded in Catholic and Latin American tradition.",
     "phonetic": "tah-DAY-oh"
+  },
+  {
+    "name": "Tadhg",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning poet or philosopher. It is a traditional name enjoying a revival.",
+    "phonetic": "TYG"
   },
   {
     "name": "Taelor",
@@ -82780,6 +84803,13 @@
     "origin": "American",
     "meaning": "A modern name that appears to be an elaboration of 'Tal,' possibly inspired by the word 'talent,' from the Greek 'talanton,' meaning a unit of weight and later used to describe a natural gift or ability. It may also be a variant of the Cornish 'Talan.' As a given name, Talen has a sleek, modern sound and carries a sense of natural gifting and potential.",
     "phonetic": "TAY-len"
+  },
+  {
+    "name": "Talha",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "An Arabic name for a kind of acacia tree, borne by Talha ibn Ubaydullah, a companion of the Prophet. It is popular in South Asian families.",
+    "phonetic": "TAL-hah"
   },
   {
     "name": "Talia",
@@ -83340,6 +85370,13 @@
     "origin": "Slavic",
     "meaning": "Tanya is a beloved Slavic diminutive of Tatiana, a name with possible roots in the ancient Roman family name Tatius. It gained widespread international popularity through Russian literature and culture, becoming a classic in many countries. The name has a warm, approachable charm that works beautifully for any child.",
     "phonetic": "TAN-yah"
+  },
+  {
+    "name": "Taqdeer",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic and Urdu 'taqdir', meaning destiny or fate. It is used in Punjabi families.",
+    "phonetic": "tak-DEER"
   },
   {
     "name": "Taquan",
@@ -84217,6 +86254,13 @@
     "phonetic": "TAY-oh"
   },
   {
+    "name": "Teodor",
+    "gender": "male",
+    "origin": "Nordic",
+    "meaning": "The Scandinavian, Polish and Romanian form of Theodore, from the Greek for gift of God. It is popular across Europe.",
+    "phonetic": "TEH-oh-dor"
+  },
+  {
     "name": "Teodora",
     "gender": "female",
     "origin": "Greek",
@@ -84742,6 +86786,13 @@
     "phonetic": "THEE-ah"
   },
   {
+    "name": "Theadora",
+    "gender": "female",
+    "origin": "Greek",
+    "meaning": "A spelling of Theodora, from the Greek for gift of God. Theodora was a powerful Byzantine empress.",
+    "phonetic": "thee-ah-DOR-ah"
+  },
+  {
     "name": "Theadore",
     "gender": "male",
     "origin": "Greek",
@@ -85132,6 +87183,13 @@
     "origin": "Greek",
     "meaning": "Tiara comes from the Latin word 'tiara,' itself borrowed from the Greek, referring to a jeweled crown or ornamental headpiece traditionally worn by royalty and high priests. The word originally described the tall headdress worn by Persian kings, symbolizing authority and divine favor. As a given name, Tiara evokes regality, beauty, and a sense of being crowned with distinction.",
     "phonetic": "tee-AIR-ah"
+  },
+  {
+    "name": "Tiaraoluwa",
+    "gender": "female",
+    "origin": "African",
+    "meaning": "A Yoruba name, read as the wonder of God or God's marvel. It is used in Nigerian families.",
+    "phonetic": "tee-ah-rah-OH-loo-wah"
   },
   {
     "name": "Tiarra",
@@ -85832,6 +87890,13 @@
     "origin": "Aramaic",
     "meaning": "Tommye is a feminine-styled spelling variant of Tommy, rooted in the Aramaic name Thomas meaning 'twin.' The distinctive spelling with a final 'e' gives it a softer, more feminine quality while preserving the familiar, friendly sound. It is a charming choice that blends classic heritage with a uniquely personal touch.",
     "phonetic": "TOM-ee"
+  },
+  {
+    "name": "Tomos",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "The Welsh form of Thomas, from the Aramaic for twin. It is popular in Wales.",
+    "phonetic": "TOM-os"
   },
   {
     "name": "Tona",
@@ -86919,6 +88984,13 @@
     "phonetic": "TUK-er"
   },
   {
+    "name": "Tudor",
+    "gender": "male",
+    "origin": "Welsh",
+    "meaning": "From the Welsh Tudur, related to Theodore, and the name of the royal house of Tudor. It is also common in Romania.",
+    "phonetic": "TOO-der"
+  },
+  {
     "name": "Tuesday",
     "gender": "female",
     "origin": "English",
@@ -87682,6 +89754,13 @@
     "phonetic": "YOO-tah"
   },
   {
+    "name": "Uzair",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic name of Ezra, the scribe and prophet. It is popular in Pakistani families.",
+    "phonetic": "oo-ZAIR"
+  },
+  {
     "name": "Uziel",
     "gender": "male",
     "origin": "Hebrew",
@@ -87939,6 +90018,13 @@
     "origin": "Latin",
     "meaning": "A condensed and distinctive variant of Valerie, rooted in the Latin 'valere,' meaning 'to be strong and full of health.' This shortened form has a crisp, modern feel while maintaining the name's ancient Roman heritage. It is a rare and unique choice for parents who love the Val- family of names.",
     "phonetic": "VAL-ree"
+  },
+  {
+    "name": "Vamika",
+    "gender": "female",
+    "origin": "South Asian",
+    "meaning": "A Sanskrit name of the goddess Durga. It became well known in India after the cricketer Virat Kohli chose it for his daughter.",
+    "phonetic": "vah-MEE-kah"
   },
   {
     "name": "Van",
@@ -89313,6 +91399,13 @@
     "phonetic": "VIV-ee-en"
   },
   {
+    "name": "Vlad",
+    "gender": "male",
+    "origin": "Latin",
+    "meaning": "A Slavic name meaning rule, a short form of Vladimir or Vladislav. It is common in Romania.",
+    "phonetic": "VLAHD"
+  },
+  {
     "name": "Vladimir",
     "gender": "male",
     "origin": "Slavic",
@@ -89607,6 +91700,13 @@
     "phonetic": "war-DEL"
   },
   {
+    "name": "Waris",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'warith', meaning heir. It is used in Punjabi and Pakistani families.",
+    "phonetic": "WAH-ris"
+  },
+  {
     "name": "Warner",
     "gender": "male",
     "origin": "Germanic",
@@ -89633,6 +91733,13 @@
     "origin": "English",
     "meaning": "An English place name and surname meaning 'settlement of Wassa's people,' from the Old English personal name Wassa and 'tun' meaning settlement or estate. It carries immense historical weight as the surname of George Washington, the first President of the United States, making it a powerful symbol of leadership and founding American ideals. Washington is a bold, honorific name often given to celebrate Black American history and pride.",
     "phonetic": "WASH-ing-ton"
+  },
+  {
+    "name": "Wateen",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "An Arabic name, often linked to 'watin', a main artery, and read as close to the heart. It is a modern girls' name.",
+    "phonetic": "wah-TEEN"
   },
   {
     "name": "Watson",
@@ -90088,6 +92195,13 @@
     "origin": "English",
     "meaning": "Wiley is derived from an Old English place name meaning 'trickstery' or from 'wīlig' (willow tree) combined with 'lēah' (meadow or clearing). It also carries associations with cleverness and wit through its phonetic similarity to 'wily.' Wiley is a spirited, warm-hearted name with a playful, resourceful charm.",
     "phonetic": "WY-lee"
+  },
+  {
+    "name": "Wilf",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "A short form of Wilfred, from Old English words for will and peace. It is a vintage name popular again in England.",
+    "phonetic": "WILF"
   },
   {
     "name": "Wilferd",
@@ -90853,6 +92967,13 @@
     "phonetic": "ZAN-der"
   },
   {
+    "name": "Xanthe",
+    "gender": "female",
+    "origin": "Greek",
+    "meaning": "From the Greek 'xanthos', meaning golden or fair-haired. It appears in Greek mythology.",
+    "phonetic": "ZAN-thee"
+  },
+  {
     "name": "Xavi",
     "gender": "male",
     "origin": "Basque",
@@ -91105,6 +93226,13 @@
     "phonetic": "yah-LON-dah"
   },
   {
+    "name": "Yaman",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "After Yemen, and linked to the Arabic for blessed or the right-hand side. It is also the name of a raga in Indian music.",
+    "phonetic": "YAH-man"
+  },
+  {
     "name": "Yamil",
     "gender": "male",
     "origin": "Arabic",
@@ -91208,6 +93336,13 @@
     "origin": "Spanish",
     "meaning": "Yanuel appears to be a Spanish creative name, possibly a blend of 'Yann' (a form of John, meaning 'God is gracious') and 'Manuel' (from Hebrew 'Emmanuel,' meaning 'God is with us'). This gives it a deeply spiritual double meaning popular in Latin American Catholic communities. It is a strong, melodic masculine name with a distinctly modern flair.",
     "phonetic": "yah-noo-EL"
+  },
+  {
+    "name": "Yaqub",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Jacob, honoured as a prophet in Islam. The Hebrew original is usually read as holder of the heel.",
+    "phonetic": "yah-KOOB"
   },
   {
     "name": "Yaquelin",
@@ -91679,11 +93814,25 @@
     "phonetic": "yoo-LAHN-dah"
   },
   {
+    "name": "Younes",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Jonah, the prophet of the whale. It is common in North African families.",
+    "phonetic": "yoo-NES"
+  },
+  {
     "name": "Young",
     "gender": "male",
     "origin": "East Asian",
     "meaning": "A common Korean given name element meaning 'flower,' 'glory,' 'prosperity,' or 'forever,' depending on the Hanja (Chinese character) used. It appears both as a standalone name and as part of compound names like Young-soo or Young-jin. In Korean culture, names with this element express wishes for a bright, flourishing, and honorable life.",
     "phonetic": "YUNG"
+  },
+  {
+    "name": "Younis",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Yunus, the Arabic form of Jonah. It is common in Pakistani families.",
+    "phonetic": "yoo-NIS"
   },
   {
     "name": "Yousef",
@@ -91805,6 +93954,13 @@
     "phonetic": "yoo-LOHN-dah"
   },
   {
+    "name": "Yumna",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'yumn', meaning blessing and good fortune. It is popular in Muslim families.",
+    "phonetic": "YOOM-nah"
+  },
+  {
     "name": "Yuna",
     "gender": "female",
     "origin": "East Asian",
@@ -91852,6 +94008,13 @@
     "origin": "Arabic",
     "meaning": "A variant spelling of Yusuf, the Arabic form of Joseph, meaning 'God will increase' or 'may He add more.' This spelling is used across the Arab world and in Muslim communities globally, with slight regional variation in transliteration. The name is honored in Islam as that of a revered prophet known for his extraordinary wisdom, beauty, and forgiveness.",
     "phonetic": "YOO-sef"
+  },
+  {
+    "name": "Yusha",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "The Arabic form of Joshua, from the Hebrew for God is salvation. It is used in Muslim families.",
+    "phonetic": "YOO-shah"
   },
   {
     "name": "Yusra",
@@ -92239,6 +94402,20 @@
     "phonetic": "zak-uh-REE-yah"
   },
   {
+    "name": "Zakariyah",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Zakariya, the Arabic form of Zechariah, father of John the Baptist. The Hebrew original means God remembers.",
+    "phonetic": "zah-kah-REE-yah"
+  },
+  {
+    "name": "Zakariyya",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Zakariya, the Arabic form of Zechariah, honoured as a prophet in Islam. It means God remembers.",
+    "phonetic": "zah-kah-REE-yah"
+  },
+  {
     "name": "Zakary",
     "gender": "male",
     "origin": "Hebrew",
@@ -92251,6 +94428,13 @@
     "origin": "Hebrew",
     "meaning": "A spelling variant of Zachery and Zachary, rooted in the Hebrew Zekharyah meaning 'God has remembered.' Combining the bold 'Zak' opening with a softer ending, this form has a spirited, friendly quality. It's a popular alternative for parents who love the Zachary family of names and want a distinctive spelling.",
     "phonetic": "ZAK-uh-ree"
+  },
+  {
+    "name": "Zaki",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'zaki', meaning pure or intelligent. It is short and popular.",
+    "phonetic": "ZAH-kee"
   },
   {
     "name": "Zakia",
@@ -92449,6 +94633,13 @@
     "phonetic": "ZAY-vee-on"
   },
   {
+    "name": "Zaviyan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A modern boys' name used in Pakistani families, usually explained as bright or brilliant. It has a contemporary sound.",
+    "phonetic": "zah-vee-YAHN"
+  },
+  {
     "name": "Zaviyar",
     "gender": "male",
     "origin": "South Asian",
@@ -92470,6 +94661,13 @@
     "phonetic": "ZAY-ah"
   },
   {
+    "name": "Zayaan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A modern boys' name, usually linked to 'zayn', meaning grace or beauty. It is popular in British South Asian families.",
+    "phonetic": "zay-YAHN"
+  },
+  {
     "name": "Zayan",
     "gender": "male",
     "origin": "Arabic",
@@ -92489,6 +94687,13 @@
     "origin": "Arabic",
     "meaning": "Zayda is the feminine form of Zayd, an Arabic name meaning 'growth,' 'prosperity,' or 'one who increases.' It was also the name of a medieval Moorish princess in Spain, lending the name a sense of royal heritage bridging Islamic and European history. It is a beautiful, flowing name that suggests abundance and flourishing — a wonderful wish for a daughter.",
     "phonetic": "ZAY-dah"
+  },
+  {
+    "name": "Zaydan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "An Arabic name from the root meaning to grow or increase. It is a modern choice.",
+    "phonetic": "zay-DAHN"
   },
   {
     "name": "Zayden",
@@ -92540,6 +94745,13 @@
     "phonetic": "ZAY-nab"
   },
   {
+    "name": "Zaynah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'zayn', meaning beauty and grace. It is popular in Muslim families.",
+    "phonetic": "ZAY-nah"
+  },
+  {
     "name": "Zayne",
     "gender": "male",
     "origin": "Arabic",
@@ -92552,6 +94764,13 @@
     "origin": "American",
     "meaning": "Zayvion is a modern creative name that appears to be an extension of Zavion or a variation on Xavier, combining the energetic 'Z' initial with a strong, resonant ending. While it is a newly coined American name without ancient roots, it carries the spirit and sound of names with Basque and Arabic influences. It is a bold, distinctive choice for parents seeking something truly one of a kind.",
     "phonetic": "ZAY-vee-on"
+  },
+  {
+    "name": "Zayyan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'zayyan', meaning beautiful or adorned. It is popular in British South Asian families.",
+    "phonetic": "zay-YAHN"
   },
   {
     "name": "Zealand",
@@ -92834,6 +95053,20 @@
     "phonetic": "zee-AIR"
   },
   {
+    "name": "Zidan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A spelling of Zidane, an Arabic and Berber name from the root meaning growth. It was made famous by the footballer Zinedine Zidane.",
+    "phonetic": "zee-DAHN"
+  },
+  {
+    "name": "Zidane",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "An Arabic and Berber name from the root meaning growth, made famous by the footballer Zinedine Zidane. It is popular in Muslim families.",
+    "phonetic": "zee-DAHN"
+  },
+  {
     "name": "Ziggy",
     "gender": "male",
     "origin": "Germanic",
@@ -92846,6 +95079,13 @@
     "origin": "Germanic",
     "meaning": "A Slavic and Central European spelling of Sigmund, from elements meaning 'victory' and 'protection.' Carried to America by immigrant families, it conveys strength and a guardian's steadfastness.",
     "phonetic": "ZIG-muhnd"
+  },
+  {
+    "name": "Zimal",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A modern girls' name used in Pakistani families, often explained as precious or a gift. It is short and contemporary.",
+    "phonetic": "zee-MAHL"
   },
   {
     "name": "Zina",
@@ -92890,6 +95130,13 @@
     "phonetic": "ZEE-yah"
   },
   {
+    "name": "Ziyad",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'ziyadah', meaning growth or abundance. It is a classic Arabic name.",
+    "phonetic": "zee-YAHD"
+  },
+  {
     "name": "Zoe",
     "gender": "female",
     "origin": "Greek",
@@ -92916,6 +95163,20 @@
     "origin": "Slavic",
     "meaning": "Zofia is the Polish and Slovak form of Sophia, derived from the Greek word meaning 'wisdom.' It has been a beloved name in Central and Eastern Europe for centuries, carried by queens, saints, and noblewomen. Zofia is a sophisticated, culturally rich alternative to Sophia that honors Slavic heritage beautifully.",
     "phonetic": "ZOF-yah"
+  },
+  {
+    "name": "Zoha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "From the Arabic 'duha', meaning the light of late morning, also a surah of the Quran. It is popular in Pakistani families.",
+    "phonetic": "ZOH-hah"
+  },
+  {
+    "name": "Zohaan",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A modern boys' name used in South Asian families, often linked to 'duha', morning light. It is soft and contemporary.",
+    "phonetic": "zoh-HAHN"
   },
   {
     "name": "Zohan",
@@ -92988,6 +95249,20 @@
     "phonetic": "zoh-RY-dah"
   },
   {
+    "name": "Zoraiz",
+    "gender": "male",
+    "origin": "Arabic",
+    "meaning": "A modern boys' name used in Pakistani families, often given as meaning bright light or star. It has a strong, unusual sound.",
+    "phonetic": "zoh-RAYZ"
+  },
+  {
+    "name": "Zorawar",
+    "gender": "male",
+    "origin": "South Asian",
+    "meaning": "A Punjabi name meaning brave or powerful, after Sahibzada Zorawar Singh, a son of Guru Gobind Singh. It is popular in Sikh families.",
+    "phonetic": "ZOR-ah-war"
+  },
+  {
     "name": "Zoya",
     "gender": "female",
     "origin": "Slavic",
@@ -93023,6 +95298,27 @@
     "phonetic": "ZOOL-mah"
   },
   {
+    "name": "Zunaira",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "Linked to Zunairah, an early follower of Islam honoured for her faith. It is popular in Pakistani families.",
+    "phonetic": "zoo-NAY-rah"
+  },
+  {
+    "name": "Zunairah",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "After Zunairah, an early follower of Islam honoured for her faith. It is popular in British Muslim families.",
+    "phonetic": "zoo-NAY-rah"
+  },
+  {
+    "name": "Zunaisha",
+    "gender": "female",
+    "origin": "Arabic",
+    "meaning": "A modern girls' name used in Pakistani families, often explained as precious or beautiful. It has a soft, flowing sound.",
+    "phonetic": "zoo-NAY-shah"
+  },
+  {
     "name": "Zuri",
     "gender": "female",
     "origin": "African",
@@ -93035,6 +95331,13 @@
     "origin": "Hebrew",
     "meaning": "Zuriel is a Hebrew name meaning 'God is my rock' or 'my rock is God,' combining 'zur' (rock, strength) and 'El' (God). In the Bible, Zuriel was a leader of the Merarite clan of the Levites, giving the name a strong scriptural foundation. Zuriel is a powerful, faith-filled name with a majestic, angelic quality.",
     "phonetic": "ZOO-ree-el"
+  },
+  {
+    "name": "Zuzanna",
+    "gender": "female",
+    "origin": "Slavic",
+    "meaning": "The Polish form of Susanna, from the Hebrew for lily. It is one of the most popular girls' names in Poland.",
+    "phonetic": "zoo-ZAN-nah"
   },
   {
     "name": "Zya",

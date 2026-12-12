@@ -11,7 +11,8 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: [.github/workflows/uk-name-data.yml]
+    # Ranks are taken within Bambino's names, so a change to the pool rebuilds them.
+    paths: [.github/workflows/uk-name-data.yml, scripts/process-uk-data.py, data/names.json]
 permissions:
   contents: write
 jobs:

@@ -883,6 +883,61 @@ export const rebuildNameCategoryStats = internalMutation({
  * Idempotent: re-running skips anything already present. After running, re-run
  * populateOriginStats + rebuildNameCategoryStats so the new names are counted.
  */
+/**
+ * Adds new names to the pool (data/name-additions/*.json, loaded by
+ * scripts/import-name-additions.ts). Names that already exist are left alone,
+ * so re-running is safe. New names start in the long-tail tier with no
+ * categories; compute-categories and the origin and category stats rebuilds
+ * run afterwards.
+ */
+export const insertNames = internalMutation({
+  args: {
+    entries: v.array(
+      v.object({
+        name: v.string(),
+        gender: v.union(v.literal('male'), v.literal('female'), v.literal('neutral')),
+        origin: v.string(),
+        meaning: v.string(),
+        phonetic: v.string(),
+      }),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    let inserted = 0;
+    let existed = 0;
+    for (const e of args.entries) {
+      const existing = await ctx.db
+        .query('names')
+        .withIndex('by_name', (q) => q.eq('name', e.name))
+        .first();
+      if (existing) {
+        existed++;
+        continue;
+      }
+      await ctx.db.insert('names', {
+        name: e.name,
+        gender: e.gender,
+        origin: e.origin,
+        meaning: e.meaning,
+        phonetic: e.phonetic,
+        length: e.name.length,
+        firstLetter: e.name.charAt(0).toUpperCase(),
+        sortKey: Math.random(),
+        // Reachable by the swipe queue (which walks tiers 0-2) until a rank
+        // arrives. No SSA rank, so currentRank stays undefined.
+        popularityTier: 2,
+        primaryGender: e.gender === 'neutral' ? undefined : e.gender,
+        categories: [],
+        categoryMask: maskFor([]),
+        createdAt: now,
+      });
+      inserted++;
+    }
+    return { total: args.entries.length, inserted, existed };
+  },
+});
+
 export const insertCelebrityNames = internalMutation({
   args: {
     entries: v.array(
