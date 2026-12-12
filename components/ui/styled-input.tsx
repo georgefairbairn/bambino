@@ -112,6 +112,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 16,
     color: CandyColors.textPrimary,
+    // Always set: on the new architecture iOS reuses native text inputs, and an
+    // input without its own letterSpacing keeps the wide spacing of the share-code
+    // or verification-code field it was recycled from (placeholder "S e a r c h").
+    letterSpacing: 0,
   },
   inputWithIcon: {
     paddingLeft: 0,

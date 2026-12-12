@@ -30,13 +30,13 @@ The App Store screenshot style: pale mint backdrop, Poppins 600 headlines in #05
 - No pregnancy health, medical, fertility or safety advice. No pregnancy loss, no gender-reveal jokes, no politics, and no religion beyond what a name means.
 - No real babies or private people. Celebrities only as name inspiration, never gossip.
 - Stats only from the app's own data, with the year. Never invent trends, testimonials or user numbers.
-- No em-dashes, one exclamation mark at most, one emoji at most, three or four hashtags.
+- Plain, explanatory and classy, never cheesy marketing (see `brand-voice`). No em-dashes, no exclamation marks, no emoji, three hashtags at most.
 - Comments: reply to friendly ones in voice, hide spam. Anything upsetting, about loss, or a complaint about billing or accounts: don't reply publicly, flag it to George in the Monday brief (or now, if urgent).
 - If a run can't publish twice in a row, stop and raise it in the brief.
 
 ## Publishing
 
-Run `python3 scripts/social-publish.py` (add `--dry-run` first). It publishes every queued folder dated today or earlier (Vancouver time) to Instagram (@bambino_baby_names, id 17841425149285947) and the Facebook Page, then moves it to `/mnt/project-files/social/posted/` with the post ids in `ids.txt`. It refuses captions with em-dashes or more than one exclamation mark.
+Run `python3 scripts/social-publish.py` (add `--dry-run` first). It publishes every queued folder dated today or earlier (Vancouver time) to Instagram (@bambino_baby_names, id 17841425149285947) and the Facebook Page, then moves it to `/mnt/project-files/social/posted/` with the post ids in `ids.txt`. It refuses captions with em-dashes or exclamation marks.
 
 Token: META_ADS_TOKEN, a never-expiring system-user token that since 2026-12-12 also has `pages_manage_posts`, `pages_manage_engagement`, `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`. Instagram allows 50 API posts a day.
 
