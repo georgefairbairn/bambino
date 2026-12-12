@@ -17,43 +17,30 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download lists
         run: |
-          set +e -uo pipefail
+          set -euo pipefail
           mkdir -p data/uk-raw/ons data/uk-raw/nrs
-          get() { curl -sSfL --retry 3 --max-time 180 -o "$2" "$1" && echo "$(wc -c <"$2") bytes  $2" || echo "FAILED $1"; }
-          links() { curl -sSfL --max-time 60 "$1" | grep -oE 'href="[^"]+\.(xlsx|xls|csv|zip)[^"]*"' | sed 's/^href="//; s/"$//' | sort -u; }
-
-          ONS=https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets
-          for sex in boys girls inenglandandwalesfrom1996; do
-            case $sex in boys|girls) page="$ONS/babynamesenglandandwalesbabynamesstatistics$sex";; *) page="$ONS/babynames$sex";; esac
-            echo "--- ONS $sex ---"
-            links "$page" | tee /tmp/ons-$sex.txt | head -20
-            # Each year has its own file; the newest one carries every year since 1996.
-            u=$(awk -F/ '{for(i=1;i<=NF;i++) if($i ~ /^[0-9]{4}$/) print $i"\t"$0}' /tmp/ons-$sex.txt | sort -n | tail -1 | cut -f2)
-            echo "newest: $u"
-            [ -n "$u" ] && { case "$u" in http*) ;; *) u="https://www.ons.gov.uk$u";; esac; f=$sex; [ "$sex" = inenglandandwalesfrom1996 ] && f=from1996; get "$u" "data/uk-raw/ons/$f.${u##*.}"; }
+          get() { curl -sSfL --retry 3 --max-time 300 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
+          # ONS: every year's full list (names given to 3+ babies), newest edition.
+          ons=https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesinenglandandwalesfrom1996
+          u=$(curl -sSfL --max-time 60 "$ons" | grep -oE 'href="/file\?uri=[^"]+\.xlsx"' | sed 's/^href="//; s/"$//' \
+            | awk -F/ '{print $(NF-1)"\t"$0}' | sort | tail -1 | cut -f2)
+          echo "ONS: $u"
+          get "https://www.ons.gov.uk$u" data/uk-raw/ons/babynames.xlsx
+          # NRS: newest "Babies' First Names" publication with a full-list zip.
+          for y in $(seq "$(date +%Y)" -1 2024); do
+            page="https://www.nrscotland.gov.uk/publications/babies-first-names-$y/"
+            z=$(curl -sSL --max-time 60 "$page" | grep -oE 'href="[^"]*full-list-1974-[0-9]{4}\.zip"' | head -1 | sed 's/^href="//; s/"$//' || true)
+            [ -n "$z" ] || continue
+            case "$z" in http*) ;; *) z="https://www.nrscotland.gov.uk$z";; esac
+            echo "NRS: $z"; get "$z" /tmp/nrs.zip; unzip -o -q /tmp/nrs.zip -d data/uk-raw/nrs; break
           done
-
-          for u in https://nrscotland.gov.uk/ https://www.nrscotland.gov.uk/ \
-            https://www.nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/babies-first-names \
-            https://www.nrscotland.gov.uk/publications/babies-first-names-2024/ ; do
-            printf '%s ' "$u"; curl -sS -L -o /dev/null -w '%{http_code} %{url_effective}\n' --max-time 60 "$u"
-          done
-          for page in \
-            https://nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/babies-first-names/full-lists-of-babies-first-names-2020-to-2029 \
-            https://nrscotland.gov.uk/statistics-and-data/statistics/statistics-by-theme/vital-events/names/full-lists-of-babies-first-names-archive; do
-            echo "--- NRS $page ---"
-            links "$page" | tee -a /tmp/nrs.txt | head -60 || echo "page failed"
-          done
-          grep -iE '\.(csv|xlsx)' /tmp/nrs.txt | sort -u | while read -r u; do
-            case "$u" in http*) ;; *) u="https://nrscotland.gov.uk$u";; esac
-            get "$u" "data/uk-raw/nrs/$(basename "${u%%\?*}")"
-          done
-          du -sh data/uk-raw/*; ls data/uk-raw/*
+          rm -f data/uk-raw/ons/boys.xlsx data/uk-raw/ons/girls.xlsx
+          ls -la data/uk-raw/*
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data/uk-raw
+          git add -A data/uk-raw
           git diff --cached --quiet && { echo "No changes"; exit 0; }
           git commit -m "data: UK baby-name lists (#289)"
           git push
