@@ -8,7 +8,8 @@
  * - Store release (App Store phased release): crash-free sessions and new
  *   Sentry issues on the release.
  *
- * If a release breaks a threshold, the watchdog acts on its own. A bad OTA
+ * A clean OTA rollout is widened from 10% to 50% after 24h and to 100% after
+ * 48h. If a release breaks a threshold, the watchdog acts on its own. A bad OTA
  * update gets its rollout reverted, or everyone rolls back to the embedded JS
  * if the rollout already finished. A bad store release gets its phased release
  * paused. Either way it opens a dept:ops issue. With DRY_RUN=1 it only reports.
@@ -148,7 +149,20 @@ async function checkOta() {
     log('::warning::SENTRY_AUTH_TOKEN is not set, so the OTA check only covers failed launches.');
   }
 
-  if (findings.length === 0) return;
+  if (findings.length === 0) {
+    // Clean so far: widen the rollout to 50% after 24h and 100% after 48h.
+    const pct = latest.rolloutPercentage;
+    const target = !isRollout ? null : age >= 48 ? 100 : age >= 24 && pct < 50 ? 50 : null;
+    if (target && target > pct) {
+      if (DRY_RUN) {
+        log(`DRY RUN: would widen the rollout from ${pct}% to ${target}%`);
+      } else {
+        eas(['update:edit', latest.group, '--rollout-percentage', String(target)]);
+        log(`Widened the rollout of ${latest.group} from ${pct}% to ${target}%`);
+      }
+    }
+    return;
+  }
   const message = `Watchdog: ${findings[0]}`.slice(0, 200);
   if (DRY_RUN) {
     actions.push(
