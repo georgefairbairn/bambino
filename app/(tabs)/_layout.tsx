@@ -13,7 +13,9 @@ import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { useVoiceSettings } from '@/contexts/voice-settings-context';
 import { PushPrimingProvider } from '@/contexts/push-priming-context';
-import { OnboardingScreens } from '@/components/onboarding';
+import { OnboardingFlow } from '@/components/onboarding';
+import { markSignedInOnDevice } from '@/lib/first-launch';
+import { useEffect } from 'react';
 import { LoadingScreen } from '@/components/ui/loading-screen';
 
 export default function TabsLayout() {
@@ -40,6 +42,13 @@ export default function TabsLayout() {
   const { isLoading: isSkinToneLoading } = useSkinTone();
   const { isLoading: isVoiceLoading } = useVoiceSettings();
 
+  // Remember that this phone has signed in, so a later sign-out lands on
+  // sign-in rather than the first-launch welcome screen (#394).
+  const hasUserRow = !!convexUser;
+  useEffect(() => {
+    if (hasUserRow) markSignedInOnDevice();
+  }, [hasUserRow]);
+
   if (!isSignedIn) {
     return <Redirect href="/(auth)/sign-in" />;
   }
@@ -60,7 +69,7 @@ export default function TabsLayout() {
 
   // Show onboarding for new users
   if (!hasCompletedOnboarding) {
-    return <OnboardingScreens onComplete={completeOnboarding} />;
+    return <OnboardingFlow onComplete={completeOnboarding} />;
   }
 
   // Push registration lives here, below the gate, so the user row is

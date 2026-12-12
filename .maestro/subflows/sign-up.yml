@@ -12,13 +12,15 @@ appId: xyz.bambinobaby.app
     clearKeychain: true
 - runScript: ../scripts/new-account.js
 
+# First launch on a fresh install shows the welcome screen (#394). Pick the
+# "Start on my own" path, which leads to sign-up.
 - extendedWaitUntil:
-    visible: "Don't have an account?.*"
+    visible:
+      id: 'welcome-start'
     timeout: 30000
-# The sign-in screen fades its rows in; tap the link once they settle, and
-# tap again if the first tap landed mid-animation.
 - waitForAnimationToEnd:
     timeout: 5000
+- takeScreenshot: welcome
 - retry:
     maxRetries: 3
     commands:
@@ -26,58 +28,16 @@ appId: xyz.bambinobaby.app
           when:
             notVisible: 'Create your account'
           commands:
-            - tapOn: 'Sign Up'
+            - tapOn:
+                id: 'welcome-start'
       - extendedWaitUntil:
           visible: 'Create your account'
           timeout: 8000
 
-# The fields have placeholders, not labels, so tap them by text.
-- tapOn: 'Email'
-- inputText: ${output.email}
-# e2e builds switch off iOS's "Use Strong Password?" sheet on this field
-# (see IS_E2E_BUILD), since it sits outside the app where Maestro can't reach.
-- tapOn: 'Password'
-- inputText: ${output.password}
-# Maestro's hideKeyboard swipes on iOS, which can move this screen. Tap the
-# heading instead to drop the keyboard.
-- tapOn: 'Create your account'
-- tapOn:
-    text: 'Sign Up'
-    index: 0
-# Give iOS time to raise its "Save Password?" alert (a pause, not a check).
-- extendedWaitUntil:
-    visible: 'this text never appears'
-    timeout: 4000
-    optional: true
+- runFlow: sign-up-form.yml
 
-# iOS then asks "Save Password?" in a system alert over the app. Dismiss it
-# with Not Now until the verification screen is reachable.
-- retry:
-    maxRetries: 3
-    commands:
-      - runFlow:
-          when:
-            notVisible: 'Verify your email'
-          commands:
-            - tapOn:
-                text: 'Not Now'
-                optional: true
-            # Only tap blind when neither app screen is showing, i.e. the
-            # alert hides them; on the sign-up screen this point is Google.
-            - runFlow:
-                when:
-                  notVisible: 'Verify your email|Create your account'
-                commands:
-                  - tapOn:
-                      point: '32%,63%'
-      - extendedWaitUntil:
-          visible: 'Verify your email'
-          timeout: 10000
-- tapOn: '000000'
-- inputText: '424242'
-- tapOn: 'Verify Email'
-
-# Onboarding carousel: Next until the last screen, then Get Started.
+# Onboarding carousel: Next until the last screen ("works best with two"),
+# then skip the invite and the optional Premium offer.
 - extendedWaitUntil:
     visible: 'Next'
     timeout: 30000
@@ -86,4 +46,10 @@ appId: xyz.bambinobaby.app
       visible: 'Next'
     commands:
       - tapOn: 'Next'
-- tapOn: 'Get Started'
+- takeScreenshot: onboarding-better-with-two
+- tapOn: "I'll Do This Later"
+- extendedWaitUntil:
+    visible: 'Premium for both of you'
+    timeout: 10000
+- takeScreenshot: onboarding-premium-offer
+- tapOn: 'Continue With Free'

@@ -1,0 +1,55 @@
+# The invited partner's path (#394): pick "My partner sent me a code" on the
+# welcome screen, enter a code before signing up, then sign up. The code here
+# belongs to nobody, so after sign-up the automatic link fails and the user
+# can fix the code or skip, which is the path checked here. (Linking with a
+# real code is covered by convex/partners.test.ts and the link bonus test.)
+appId: xyz.bambinobaby.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runScript: scripts/new-account.js
+
+- extendedWaitUntil:
+    visible:
+      id: 'welcome-join'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    id: 'welcome-join'
+- extendedWaitUntil:
+    visible: "Enter your partner's code"
+    timeout: 8000
+- tapOn:
+    id: 'join-code-input'
+- inputText: 'ZZZZ9999'
+- tapOn: "Enter your partner's code"
+- takeScreenshot: join-code
+- tapOn: 'Continue'
+
+- extendedWaitUntil:
+    visible: 'Partner code ZZZZ9999 saved'
+    timeout: 8000
+- takeScreenshot: join-sign-up
+- runFlow: subflows/sign-up-form.yml
+
+# Joining partners get the short carousel, ending on Continue.
+- extendedWaitUntil:
+    visible: 'Next'
+    timeout: 30000
+- repeat:
+    while:
+      visible: 'Next'
+    commands:
+      - tapOn: 'Next'
+- tapOn: 'Continue'
+
+- extendedWaitUntil:
+    visible: "Enter your partner's code"
+    timeout: 20000
+- takeScreenshot: join-link-failed
+- tapOn: 'Skip for Now'
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 20000

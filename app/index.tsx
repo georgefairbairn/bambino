@@ -1,7 +1,22 @@
+import { useEffect, useState } from 'react';
 import { SignedIn, SignedOut } from '@clerk/clerk-expo';
 import { Redirect } from 'expo-router';
 
 import { LoadingScreen } from '@/components/ui/loading-screen';
+import { hasSignedInOnDevice } from '@/lib/first-launch';
+
+/**
+ * Signed out: a phone that has never signed in gets the welcome screen (new
+ * or joining a partner); one that has goes straight to sign-in (#394).
+ */
+function SignedOutRedirect() {
+  const [seenBefore, setSeenBefore] = useState<boolean | null>(null);
+  useEffect(() => {
+    hasSignedInOnDevice().then(setSeenBefore);
+  }, []);
+  if (seenBefore === null) return null;
+  return <Redirect href={seenBefore ? '/(auth)/sign-in' : '/(auth)/welcome'} />;
+}
 
 export default function Index() {
   // Paint the loader (not a blank screen) while the auth redirect resolves.
@@ -17,7 +32,7 @@ export default function Index() {
         <Redirect href="/(tabs)/explore" />
       </SignedIn>
       <SignedOut>
-        <Redirect href="/(auth)/sign-in" />
+        <SignedOutRedirect />
       </SignedOut>
     </>
   );
