@@ -1,0 +1,53 @@
+name: SSA name data import
+
+# Loads data/ssa/popularity-<year>.json (prepared by scripts/ssa-refresh.ts) into
+# Convex production and refreshes ranks, tiers, categories and filter counts.
+# On the PR, the "Convex staging" job loads it into dev first. Every step is
+# idempotent (scripts/import-ssa-data.ts), so re-running is safe.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "data/ssa/**"
+      # A changed importer re-runs too; every step is idempotent.
+      - "scripts/import-ssa-data.ts"
+      - ".github/workflows/ssa-name-import.yml"
+  workflow_dispatch: {}
+
+jobs:
+  prod:
+    name: Import into production
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    # Its own group: in convex-deploy.yml's group, a pending import was
+    # replaced (cancelled) by the next merge's pending backend deploy.
+    # Runs still queue behind each other, and the deploy below retries if it
+    # collides with convex-deploy.yml deploying the same commit.
+    concurrency:
+      group: ssa-name-import-prod
+      cancel-in-progress: false
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      # master's head, not the triggering commit: if a later merge already
+      # deployed, redeploying an older commit would roll the backend back.
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy master's backend (so LATEST_SSA_YEAR matches the data)
+        run: |
+          for i in 1 2 3; do
+            npx convex deploy && exit 0
+            echo "Deploy attempt $i failed; retrying in 30s."
+            sleep 30
+          done
+          exit 1
+      - name: Import
+        run: npx tsx scripts/import-ssa-data.ts

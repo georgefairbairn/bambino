@@ -118,7 +118,7 @@ export function OnboardingScreens({
           <View style={styles.actionStack}>
             <GradientButton
               title="Invite Your Partner"
-              icon="share-outline"
+              icon="share-social"
               loading={isInviting}
               onPress={async () => {
                 setIsInviting(true);

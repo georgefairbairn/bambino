@@ -66,12 +66,14 @@ export function FilterNudgeBanner({ visible, onPress }: FilterNudgeBannerProps) 
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLiveRegion="polite"
-        accessibilityLabel="Not feeling these? Tap to adjust your filters"
+        accessibilityLabel="Not seeing names you like? Try changing your filters."
       >
         <Ionicons name="options-outline" size={20} color={colors.tabActive} />
         <View style={styles.content}>
-          <Text style={[styles.title, { color: colors.tabActive }]}>Not feeling these?</Text>
-          <Text style={styles.subtitle}>Tap to adjust your filters</Text>
+          <Text style={[styles.title, { color: colors.tabActive }]}>
+            Not seeing names you like?
+          </Text>
+          <Text style={styles.subtitle}>Try changing your filters.</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color="#A89BB5" />
       </Pressable>

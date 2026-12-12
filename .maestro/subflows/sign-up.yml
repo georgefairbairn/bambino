@@ -38,14 +38,30 @@ appId: xyz.bambinobaby.app
 
 # Onboarding carousel: Next until the last screen ("works best with two"),
 # then skip the invite and the optional Premium offer.
-- extendedWaitUntil:
-    visible: 'Next'
-    timeout: 30000
+# iOS can raise "Save Password?" late, after verification, over the
+# carousel. That alert lives outside the app, so Maestro sees no text at
+# all while it is up (not even "Not Now"). When none of the app's own
+# screens is visible, tap Not Now blind by its position.
 - repeat:
+    times: 12
     while:
-      visible: 'Next'
+      notVisible: "I'll Do This Later"
     commands:
-      - tapOn: 'Next'
+      - runFlow:
+          when:
+            notVisible: "Next|I'll Do This Later|Verify your email"
+          commands:
+            - tapOn:
+                point: '32%,63%'
+      - runFlow:
+          when:
+            visible: 'Next'
+          commands:
+            - tapOn: 'Next'
+      - extendedWaitUntil:
+          visible: "Next|I'll Do This Later"
+          timeout: 5000
+          optional: true
 - takeScreenshot: onboarding-better-with-two
 - tapOn: "I'll Do This Later"
 - extendedWaitUntil:

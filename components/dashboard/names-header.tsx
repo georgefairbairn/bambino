@@ -92,7 +92,9 @@ export function NamesHeader<T extends string>({
 
       {!selectMode && !hideActions && (
         <View style={styles.countRow}>
-          <Text style={[styles.countText, count === 0 && { opacity: 0 }]}>{count} names</Text>
+          <Text style={[styles.countText, count === 0 && { opacity: 0 }]}>
+            {count} {count === 1 ? 'name' : 'names'}
+          </Text>
         </View>
       )}
 

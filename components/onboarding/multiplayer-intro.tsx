@@ -163,7 +163,7 @@ export function MultiplayerIntro({ isActive }: { isActive: boolean }) {
         </Text>
         <View style={[styles.bonus, { borderColor: colors.primaryLight }]}>
           <View style={[styles.bonusIcon, { backgroundColor: colors.primaryLight }]}>
-            <Ionicons name="gift-outline" size={22} color={colors.tabActive} />
+            <Ionicons name="gift" size={22} color={colors.tabActive} />
           </View>
           <View style={styles.bonusText}>
             <Text style={styles.bonusTitle}>{LINK_BONUS_SWIPES} extra swipes each</Text>

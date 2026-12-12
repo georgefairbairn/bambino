@@ -41,7 +41,7 @@ export default function Welcome() {
 
         <Animated.View entering={FadeInUp.delay(200).duration(400)} style={styles.choices}>
           <ChoiceRow
-            icon="sparkles-outline"
+            icon="sparkles"
             title="Start on my own"
             detail="Swipe now, invite your partner whenever you like"
             iconColor={colors.tabActive}
@@ -50,7 +50,7 @@ export default function Welcome() {
             testID="welcome-start"
           />
           <ChoiceRow
-            icon="people-outline"
+            icon="people"
             title="My partner sent me a code"
             detail="Join them and start matching"
             iconColor="#7C3AED"

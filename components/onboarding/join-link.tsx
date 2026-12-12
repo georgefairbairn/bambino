@@ -142,7 +142,7 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
             {bonus > 0 && (
               <View style={[styles.card, { borderColor: colors.primaryLight }]}>
                 <View style={[styles.cardIcon, { backgroundColor: colors.primaryLight }]}>
-                  <Ionicons name="gift-outline" size={22} color={colors.tabActive} />
+                  <Ionicons name="gift" size={22} color={colors.tabActive} />
                 </View>
                 <View style={styles.cardText}>
                   <Text style={styles.cardTitle}>{bonus} extra swipes each</Text>

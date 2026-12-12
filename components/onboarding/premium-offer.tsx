@@ -79,7 +79,7 @@ export function PremiumOffer({ onDone }: { onDone: () => void }) {
         <View style={styles.benefits}>
           {BENEFITS.map((b) => (
             <View key={b} style={styles.benefit}>
-              <Ionicons name="checkmark" size={20} color={colors.tabActive} />
+              <Ionicons name="checkmark-circle" size={22} color={colors.tabActive} />
               <Text style={styles.benefitText}>{b}</Text>
             </View>
           ))}

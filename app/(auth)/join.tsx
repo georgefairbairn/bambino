@@ -66,7 +66,7 @@ export default function Join() {
     <GradientBackground variant="auth">
       <Pressable style={styles.container} onPress={Keyboard.dismiss} accessible={false}>
         <View style={styles.iconCircle}>
-          <Ionicons name="people-outline" size={34} color="#7C3AED" />
+          <Ionicons name="people" size={34} color="#7C3AED" />
         </View>
         <Text style={styles.title}>Enter your partner&apos;s code</Text>
         <Text style={styles.subtitle}>It&apos;s the 8 letters in the message they sent you.</Text>
@@ -97,7 +97,7 @@ export default function Join() {
           accessibilityRole="button"
           accessibilityLabel="Paste Code"
         >
-          <Ionicons name="clipboard-outline" size={18} color={colors.tabActive} />
+          <Ionicons name="clipboard" size={18} color={colors.tabActive} />
           <Text style={[styles.pasteText, { color: colors.tabActive }]}>Paste Code</Text>
         </Pressable>
 

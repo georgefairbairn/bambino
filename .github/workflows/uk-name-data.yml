@@ -1,0 +1,53 @@
+# Downloads UK baby-name lists into data/uk-raw/ (not committed: the ONS
+# workbook is 12 MB), rebuilds data/uk/popularity.json with
+# scripts/process-uk-data.py, and commits that to the branch it runs on
+# (issue #289). ONS publishes the previous year in July and NRS in March;
+# run it on a fresh branch then and open a PR. Sources, both under the Open
+# Government Licence:
+#   ONS, England and Wales: full lists of names given to 3+ babies, 1996-
+#   National Records of Scotland: full lists of babies' first names
+name: UK name data
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [.github/workflows/uk-name-data.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download lists
+        run: |
+          set -euo pipefail
+          mkdir -p data/uk-raw/ons data/uk-raw/nrs
+          get() { curl -sSfL --retry 3 --max-time 300 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
+          # ONS: every year's full list (names given to 3+ babies), newest edition.
+          ons=https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesinenglandandwalesfrom1996
+          u=$(curl -sSfL --max-time 60 "$ons" | grep -oE 'href="/file\?uri=[^"]+\.xlsx"' | sed 's/^href="//; s/"$//' \
+            | awk -F/ '{print $(NF-1)"\t"$0}' | sort | tail -1 | cut -f2)
+          echo "ONS: $u"
+          get "https://www.ons.gov.uk$u" data/uk-raw/ons/babynames.xlsx
+          # NRS: newest "Babies' First Names" publication with a full-list zip.
+          for y in $(seq "$(date +%Y)" -1 2024); do
+            page="https://www.nrscotland.gov.uk/publications/babies-first-names-$y/"
+            z=$(curl -sSL --max-time 60 "$page" | grep -oE 'href="[^"]*full-list-1974-[0-9]{4}\.zip"' | head -1 | sed 's/^href="//; s/"$//' || true)
+            [ -n "$z" ] || continue
+            case "$z" in http*) ;; *) z="https://www.nrscotland.gov.uk$z";; esac
+            echo "NRS: $z"; get "$z" /tmp/nrs.zip; unzip -o -q /tmp/nrs.zip -d data/uk-raw/nrs; break
+          done
+          ls -la data/uk-raw/*
+      - name: Build popularity
+        run: |
+          pip install --quiet openpyxl
+          python3 scripts/process-uk-data.py --summary="$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/uk
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "data: UK name popularity (#289)"
+          git push

@@ -123,6 +123,8 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+          xcodebuild -version
 
       - name: Boot a simulator and install the app
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
@@ -135,6 +137,10 @@ jobs:
 
       - name: Run Maestro flows
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        env:
+          # Shared macOS runners can be slow to start Maestro's XCTest driver
+          # (default 120s), which fails a run before any step executes.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
         run: |
           mkdir -p e2e-artifacts
           # Gate flows, then any screenshot flows in .maestro/screenshots/
@@ -143,7 +149,38 @@ jobs:
           for flow in $flows; do
             name=$(basename "$flow" .yml)
             echo "::group::$flow"
-            if ! maestro test "$flow" --format junit --output "e2e-artifacts/$name.xml" --test-output-dir "e2e-artifacts/$name"; then
+            # Maestro's XCTest driver sometimes fails to start on shared
+            # runners before any step runs. Retry only that infra failure,
+            # once, after restarting the simulator; real test failures still
+            # fail the gate on the first attempt.
+            ok=false
+            for attempt in 1 2; do
+              if maestro test "$flow" --format junit --output "e2e-artifacts/$name.xml" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
+                ok=true; break
+              fi
+              grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log" || break
+              # Show why the driver didn't come up (#444): Maestro's own log
+              # holds the xcodebuild/XCTest runner output.
+              echo "::group::Maestro driver log (attempt $attempt)"
+              dir=$(ls -td "$HOME"/.maestro/tests/*/ 2>/dev/null | head -1)
+              if [ -n "$dir" ]; then
+                ls -la "$dir"
+                grep -v "driver status check" "$dir/maestro.log" | grep -iE "xctest|xcodebuild|driver|runner|error|fail|exception|port" | tail -60 || true
+                for f in "$dir"/*.log "$HOME"/Library/Logs/maestro/xctest_runner_logs/*; do
+                  [ -f "$f" ] && [ "$(basename "$f")" != maestro.log ] && { echo "--- $f"; tail -60 "$f"; }
+                done
+              fi
+              echo "::endgroup::"
+              [ "$attempt" = 1 ] || break
+              echo "::warning::Maestro driver didn't start; restarting the simulator and retrying $flow once."
+              pkill -f xcodebuild || true
+              udid=$(xcrun simctl list devices booted -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{for(const v of Object.values(JSON.parse(s).devices))for(const x of v)if(x.state==='Booted'){console.log(x.udid);return}})")
+              echo "Restarting simulator $udid"
+              xcrun simctl shutdown "$udid" || echo "shutdown failed"
+              xcrun simctl boot "$udid"
+              xcrun simctl bootstatus "$udid" -b
+            done
+            if [ "$ok" != true ]; then
               echo "::endgroup::"
               echo "::error::$flow failed. Screen at the point of failure:"
               maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true

@@ -34,15 +34,28 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: join-sign-up
 - runFlow: subflows/sign-up-form.yml
 
-# Joining partners get the short carousel, ending on Continue.
-- extendedWaitUntil:
-    visible: 'Next'
-    timeout: 30000
+# Joining partners get the short carousel, ending on Continue. Same blind
+# tap as subflows/sign-up.yml for a late "Save Password?" alert.
 - repeat:
+    times: 12
     while:
-      visible: 'Next'
+      notVisible: 'Continue'
     commands:
-      - tapOn: 'Next'
+      - runFlow:
+          when:
+            notVisible: 'Next|Continue|Verify your email'
+          commands:
+            - tapOn:
+                point: '32%,63%'
+      - runFlow:
+          when:
+            visible: 'Next'
+          commands:
+            - tapOn: 'Next'
+      - extendedWaitUntil:
+          visible: 'Next|Continue'
+          timeout: 5000
+          optional: true
 - tapOn: 'Continue'
 
 - extendedWaitUntil:

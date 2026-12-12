@@ -30,20 +30,42 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible: 'Test valid purchase'
     timeout: 15000
-- tapOn: 'Cancel'
-- extendedWaitUntil:
-    visible: 'Unlock for .*'
-    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+# A tap can land while the alert is still animating in and do nothing, so
+# tap again while the Test Purchase alert is still up.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            visible: 'Test Purchase'
+          commands:
+            - tapOn: 'Cancel'
+      - extendedWaitUntil:
+          visible: 'Unlock for .*'
+          timeout: 10000
 
 # Failed purchase: still on the paywall, still not premium.
 - tapOn: 'Unlock for .*'
 - extendedWaitUntil:
     visible: 'Test failed purchase'
     timeout: 15000
-- tapOn: 'Test failed purchase'
-- extendedWaitUntil:
-    visible: 'Unlock for .*'
-    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+# A tap can land while the alert is still animating in and do nothing, so
+# tap again while the Test Purchase alert is still up.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            visible: 'Test Purchase'
+          commands:
+            - tapOn: 'Test failed purchase'
+      - extendedWaitUntil:
+          visible: 'Unlock for .*'
+          timeout: 10000
 
 # Successful purchase: celebration, then Settings shows premium.
 - tapOn: 'Unlock for .*'

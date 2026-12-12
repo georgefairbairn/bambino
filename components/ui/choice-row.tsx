@@ -23,21 +23,26 @@ export function ChoiceRow({
   testID,
 }: ChoiceRowProps) {
   return (
+    // Style goes on an inner View: NativeWind's Pressable wrapper drops a
+    // style function, which collapsed this row on device.
     <Pressable
-      style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${detail}`}
       testID={testID}
     >
-      <View style={[styles.icon, { backgroundColor: iconBackground }]}>
-        <Ionicons name={icon} size={22} color={iconColor} />
-      </View>
-      <View style={styles.text}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.detail}>{detail}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={20} color="#A89BB5" />
+      {({ pressed }) => (
+        <View style={[styles.choice, pressed && styles.pressed]}>
+          <View style={[styles.icon, { backgroundColor: iconBackground }]}>
+            <Ionicons name={icon} size={22} color={iconColor} />
+          </View>
+          <View style={styles.text}>
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.detail}>{detail}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#A89BB5" />
+        </View>
+      )}
     </Pressable>
   );
 }

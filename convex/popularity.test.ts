@@ -1,0 +1,80 @@
+import { describe, expect, test } from 'vitest';
+import { api, internal } from './_generated/api';
+import { LATEST_SSA_YEAR } from './nameData';
+import { newTest, seedName, type TestConvex } from './test.helpers';
+
+async function seedRecords(
+  t: TestConvex,
+  name: string,
+  gender: 'M' | 'F',
+  rows: [year: number, rank: number][],
+) {
+  await t.mutation(internal.popularity.seedPopularity, {
+    records: rows.map(([year, rank]) => ({ name, gender, year, rank, count: 1000 - rank })),
+  });
+}
+
+async function setGender(t: TestConvex, id: Awaited<ReturnType<typeof seedName>>, g: string) {
+  await t.run((ctx) => ctx.db.patch(id, { gender: g }));
+}
+
+describe('updateNamesWithCurrentRank', () => {
+  test('uses the target year, and falls back to the most recent year without it', async () => {
+    const t = newTest();
+    const ava = await seedName(t, 'Ava');
+    const ida = await seedName(t, 'Ida');
+    await setGender(t, ava, 'female');
+    await setGender(t, ida, 'female');
+    await seedRecords(t, 'Ava', 'F', [
+      [2023, 9],
+      [2025, 7],
+    ]);
+    // Ida drops out of the 2025 list; her latest rank is 2024's, not 2023's.
+    await seedRecords(t, 'Ida', 'F', [
+      [2023, 900],
+      [2024, 950],
+    ]);
+    await t.run((ctx) => ctx.db.patch(ida, { currentRank: 900 }));
+
+    await t.mutation(internal.popularity.updateNamesWithCurrentRank, { year: 2025 });
+
+    const [a, i] = await t.run(async (ctx) => [await ctx.db.get(ava), await ctx.db.get(ida)]);
+    expect(a?.currentRank).toBe(7);
+    expect(i?.currentRank).toBe(950);
+  });
+
+  test('neutral names fall back to the gender with the more recent record', async () => {
+    const t = newTest();
+    const rio = await seedName(t, 'Rio');
+    await setGender(t, rio, 'neutral');
+    await seedRecords(t, 'Rio', 'M', [[2022, 300]]);
+    await seedRecords(t, 'Rio', 'F', [[2024, 800]]);
+
+    await t.mutation(internal.popularity.updateNamesWithCurrentRank, { year: 2025 });
+
+    const r = await t.run((ctx) => ctx.db.get(rio));
+    expect(r?.currentRank).toBe(800);
+    expect(r?.primaryGender).toBe('female');
+  });
+});
+
+describe('getNamePopularity', () => {
+  test('slides a window from an older client forward to LATEST_SSA_YEAR', async () => {
+    const t = newTest();
+    const rows: [number, number][] = [];
+    for (let y = LATEST_SSA_YEAR - 25; y <= LATEST_SSA_YEAR; y++) rows.push([y, 10]);
+    await seedRecords(t, 'Ava', 'F', rows);
+    const asUser = t.withIdentity({ subject: 'clerk_user' });
+
+    const stale = LATEST_SSA_YEAR - 2;
+    const res = await asUser.query(api.popularity.getNamePopularity, {
+      name: 'Ava',
+      gender: 'female',
+      startYear: stale - 19,
+      endYear: stale,
+    });
+    expect(res).toHaveLength(20);
+    expect(res[0]?.year).toBe(LATEST_SSA_YEAR - 19);
+    expect(res[res.length - 1]?.year).toBe(LATEST_SSA_YEAR);
+  });
+});
