@@ -5,10 +5,10 @@
 appId: xyz.bambinobaby.app
 ---
 - launchApp
-- extendedWaitUntil:
-    visible: 'Explore'
-    timeout: 30000
-- tapOn: 'Explore'
+# The relaunch lands on the swipe screen (the tab's label is "Explore names").
+- tapOn:
+    text: 'Explore names'
+    optional: true
 - extendedWaitUntil:
     visible: 'Pronounce name'
     timeout: 30000
