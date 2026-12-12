@@ -78,12 +78,37 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Verify Email'
 
 # Onboarding carousel: Next until the last screen, then Get Started.
-- extendedWaitUntil:
-    visible: 'Next'
-    timeout: 30000
+# iOS can raise "Save Password?" late, after verification, over the
+# carousel. That alert lives outside the app, so Maestro sees no text at
+# all while it is up (not even "Not Now"). When none of the app's own
+# screens is visible, tap Not Now blind by its position.
 - repeat:
+    times: 12
     while:
-      visible: 'Next'
+      notVisible: 'Get Started'
     commands:
-      - tapOn: 'Next'
-- tapOn: 'Get Started'
+      - runFlow:
+          when:
+            notVisible: 'Next|Get Started|Verify your email'
+          commands:
+            - tapOn:
+                point: '32%,63%'
+      - runFlow:
+          when:
+            visible: 'Next'
+          commands:
+            - tapOn: 'Next'
+      - extendedWaitUntil:
+          visible: 'Next|Get Started'
+          timeout: 5000
+          optional: true
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Get Started'
+          commands:
+            - tapOn:
+                point: '32%,63%'
+      - tapOn: 'Get Started'
