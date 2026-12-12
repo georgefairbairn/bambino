@@ -84,7 +84,14 @@ const APP_STORE_BADGE = `<a class="app-store-badge" href="${APP_STORE_URL}">
         <img src="/app-store-badge.svg" alt="Download on the App Store" width="180" height="60">
       </a>`;
 
-function layout({ title, description, path, body }) {
+// Pages listed in sitemap.xml, filled in as they are written.
+const SITEMAP = [];
+
+// schema.org data for search engines and AI assistants, as a JSON-LD script tag.
+const jsonLd = (data) =>
+  `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+
+function layout({ title, description, path, body, structuredData }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -109,7 +116,7 @@ function layout({ title, description, path, body }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-</head>
+${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
 <body>
   <header class="site-header">
     <div class="wrap">
@@ -136,7 +143,8 @@ ${body}
 `;
 }
 
-function write(path, html) {
+function write(path, html, { sitemap = true } = {}) {
+  if (sitemap) SITEMAP.push(`/${path}${path ? '/' : ''}`);
   const file = join(OUT, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
@@ -186,7 +194,7 @@ write(
 );
 
 // The flyer is its own page (no site header or footer) so it prints cleanly.
-write('share/flyer', readFileSync(join(SRC, 'flyer.html'), 'utf8'));
+write('share/flyer', readFileSync(join(SRC, 'flyer.html'), 'utf8'), { sitemap: false });
 
 // Just enough Markdown for the legal and support pages: headings, paragraphs,
 // bullet lists, **bold**, *italic*, [links](url), and bare email addresses.
@@ -235,6 +243,28 @@ const pages = [
   },
 ];
 
+// The support page's "### Question" headings and the paragraphs under them,
+// as schema.org FAQPage data.
+function faq(source) {
+  const items = [];
+  for (const block of source.trim().split(/\n\s*\n/)) {
+    const question = /^### (.*)$/.exec(block);
+    if (question) items.push({ question: question[1], answer: [] });
+    else if (/^#/.test(block)) items.push(null);
+    else if (items.at(-1)) items.at(-1).answer.push(block.replace(/\n- /g, ' ').replace(/^- /, ''));
+  }
+  const strip = (text) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*+/g, '');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.filter(Boolean).map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: strip(question),
+      acceptedAnswer: { '@type': 'Answer', text: strip(answer.join(' ')) },
+    })),
+  };
+}
+
 for (const page of pages) {
   const source = readFileSync(join(SRC, `${page.path}.md`), 'utf8');
   write(
@@ -244,8 +274,23 @@ for (const page of pages) {
       description: page.description,
       path: `/${page.path}/`,
       body: `    <article class="prose wrap">\n${markdown(source)}\n    </article>`,
+      structuredData: page.path === 'support' ? faq(source) : undefined,
     }),
   );
 }
+
+// Crawlers, AI assistants included, may read everything; the sitemap lists the pages.
+writeFileSync(
+  join(OUT, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${SITEMAP.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')}
+</urlset>
+`,
+);
+writeFileSync(
+  join(OUT, 'robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+);
 
 console.log('Built website/public');
