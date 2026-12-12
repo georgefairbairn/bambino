@@ -14,6 +14,7 @@ Ops keeps Bambino healthy. It runs once a day and stays quiet unless something n
 3. **Dependabot**: patch and minor PRs with green CI auto-merge. Majors get a `dept:eng` issue. Security updates first.
 4. **App Store reviews** (Expo connector): draft a reply for every new review using `brand-voice`. Post replies only once George has switched review replies to auto; until then list drafts in the Monday brief.
 5. **Uptime**: bambinobaby.xyz returns 200, latest Netlify deploy succeeded, Convex production functions are not erroring.
+6. **Name data**: if an open issue says "SSA baby-name data for <year> is out", open a PR from its `ssa-data/<year>` branch (`Closes` the issue), check the dev import job and the summary, and merge per the tiers in CLAUDE.md. Merging imports the year into production. An open "SSA name data check is failing" issue means the scheduled check couldn't reach SSA; look at the linked run.
 
 ## Fix or file
 

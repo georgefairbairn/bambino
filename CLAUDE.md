@@ -18,6 +18,8 @@ npm run extract-names    # Extract candidate names from SSA data files
 npm run enrich-names     # Enrich extracted names via Claude API (needs ANTHROPIC_API_KEY)
 ```
 
+Name popularity comes from the SSA national baby-name data (ssa.gov/oact/babynames). 1880-2023 is in `data/popularity.json` + `data/popularity-new.json`; each later year is `data/ssa/popularity-<year>.json`, and `LATEST_SSA_YEAR` in `convex/nameData.ts` is the newest loaded year. `.github/workflows/ssa-name-data.yml` checks SSA on a schedule and prepares new years on an `ssa-data/<year>` branch plus an issue; merging that PR runs `ssa-name-import.yml` (`scripts/import-ssa-data.ts`) against production.
+
 E2E tests are Maestro flows in `.maestro/` (shared steps in `.maestro/subflows/`). The "E2E (iOS)" check runs them on PRs via `.eas/workflows/e2e-ios.yml`: an `e2e-test` simulator build against Clerk dev + Convex dev, with purchases going to RevenueCat's Test Store (product `bambino_premium_test`, attached to the `premium` entitlement and the default offering). A new user-facing flow gets a new flow file there.
 
 ## Architecture

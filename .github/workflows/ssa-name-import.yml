@@ -1,0 +1,69 @@
+name: SSA name data import
+
+# Loads data/ssa/popularity-<year>.json (prepared by ssa-name-data.yml) into
+# Convex and refreshes ranks, tiers, categories and filter counts. A PR loads
+# it into the dev deployment; merging loads it into production. Every step is
+# idempotent (scripts/import-ssa-data.ts), so re-running is safe.
+
+on:
+  pull_request:
+    paths:
+      - "data/ssa/**"
+      - "scripts/import-ssa-data.ts"
+  push:
+    branches: [master]
+    paths:
+      - "data/ssa/**"
+  workflow_dispatch: {}
+
+jobs:
+  dev:
+    name: Import into dev
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: development
+    concurrency:
+      group: ssa-name-import-dev
+      cancel-in-progress: true
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy this branch's backend to dev
+        run: npx convex deploy
+      - name: Import
+        run: npx tsx scripts/import-ssa-data.ts
+
+  prod:
+    name: Import into production
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    # Same group as convex-deploy.yml, so this never deploys alongside it.
+    concurrency:
+      group: convex-deploy-prod
+      cancel-in-progress: false
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      # master's head, not the triggering commit: if a later merge already
+      # deployed, redeploying an older commit would roll the backend back.
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy master's backend (so LATEST_SSA_YEAR matches the data)
+        run: npx convex deploy
+      - name: Import
+        run: npx tsx scripts/import-ssa-data.ts
