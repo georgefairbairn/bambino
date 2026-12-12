@@ -175,14 +175,15 @@ const homeRest = home
 const switcher = (v) =>
   `<nav class="pv-switch" aria-label="Prototypes">${[
     ['Current', '/'],
-    ['A', '/preview/a/'],
-    ['B', '/preview/b/'],
-    ['C', '/preview/c/'],
+    ['D', '/preview/d/'],
+    ['E', '/preview/e/'],
   ]
     .map(([label, href]) => `<a href="${href}"${label.toLowerCase() === v ? ' aria-current="page"' : ''}>${label}</a>`)
     .join('')}</nav>`;
-for (const v of ['a', 'b', 'c']) {
+const tourPartial = readFileSync(join(SRC, 'preview-tour.html'), 'utf8');
+for (const v of ['d', 'e']) {
   const body = readFileSync(join(SRC, `preview-${v}.html`), 'utf8')
+    .replaceAll('{{TOUR}}', tourPartial)
     .replaceAll('{{REST}}', homeRest)
     .replaceAll('{{APP_STORE_BADGE}}', APP_STORE_BADGE);
   write(
@@ -194,7 +195,7 @@ for (const v of ['a', 'b', 'c']) {
       body: body + switcher(v),
     })
       .replace('<head>', '<head>\n  <meta name="robots" content="noindex">')
-      .replace('<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/styles.css">\n  <link rel="stylesheet" href="/pv.css">'),
+      .replace('<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/styles.css">\n  <link rel="stylesheet" href="/pv2.css">'),
   );
 }
 
