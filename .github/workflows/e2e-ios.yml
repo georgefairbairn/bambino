@@ -1,25 +1,34 @@
 name: E2E (iOS)
 
-# End-to-end gate for app changes (#369). Runs the EAS workflow in
-# .eas/workflows/e2e-ios.yml (simulator build + Maestro flows against the dev
-# backend) and waits for it, so the result is a check on the PR. EAS build
-# minutes cost money, so PRs that don't touch the app pass straight through;
-# the job always reports, so it can be a required check.
+# End-to-end gate for app changes (#369). Builds an e2e-test simulator app and
+# runs the Maestro flows in .maestro/ on a local iOS simulator, all on
+# GitHub's macOS runners, which are free for public repos (#427). Nothing here
+# uses EAS build credit or workflow minutes.
+#
+# Native builds are slow, so the built .app is cached by its iOS fingerprint.
+# When the fingerprint is unchanged (most PRs only change JS), the cached app
+# is repacked with this commit's JS bundle instead of rebuilt. PRs can only
+# restore caches made on master, so master pushes refresh the cache.
+#
+# PRs that don't touch the app pass straight through; the job always reports,
+# so it can be a required check.
 
 on:
   pull_request:
+  push:
+    branches: [master]
 
 concurrency:
-  group: e2e-ios-${{ github.event.pull_request.number }}
+  group: e2e-ios-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   e2e:
     name: E2E (iOS)
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 90
-    # For CONVEX_DEPLOY_KEY_DEV: the flows run against the shared dev backend.
-    environment: development
+    permissions:
+      contents: write # publishes screenshots to the e2e-screenshots branch
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -29,29 +38,14 @@ jobs:
       - name: Detect app changes
         id: changes
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|\.eas/|app\.config\.ts$|scripts/e2e-failure-report\.mjs$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the simulator run."
             echo "app=false" >> "$GITHUB_OUTPUT"
-          fi
-          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE '^convex/'; then
-            echo "convex=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "convex=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Check for EXPO_TOKEN
-        if: steps.changes.outputs.app == 'true'
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::EXPO_TOKEN is not available to this run (fork and Dependabot PRs can't read it)."
-            exit 1
           fi
 
       - name: Setup Node
@@ -61,37 +55,147 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Setup EAS
-        if: steps.changes.outputs.app == 'true'
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-
       - name: Install dependencies
         if: steps.changes.outputs.app == 'true'
         run: npm ci
 
-      # The dev deployment is shared, so another PR's Convex staging deploy can
-      # replace this PR's functions between its own staging run and these flows.
-      # A build that calls a new or changed function then fails against the old
-      # one. Re-deploy this PR's backend right before the run to shrink that
-      # window. Full fix tracked in #403.
-      - name: Deploy this PR's backend to dev
-        if: steps.changes.outputs.app == 'true' && steps.changes.outputs.convex == 'true'
-        env:
-          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
-        run: npx convex deploy
-
-      - name: Run Maestro flows on EAS
+      - name: Load the e2e-test profile env
         if: steps.changes.outputs.app == 'true'
         run: |
-          set -o pipefail
-          eas workflow:run .eas/workflows/e2e-ios.yml --non-interactive --wait --json | tee run.json
-          status=$(node -e "const r=require('./run.json'); console.log(r.status ?? r.workflowRun?.status ?? '')")
-          echo "EAS workflow status: $status"
-          [ "$status" = "SUCCESS" ]
+          # Same env as the e2e-test profile in eas.json, so the app talks to
+          # Clerk dev, Convex dev and the RevenueCat Test Store.
+          node -e "const e=require('./eas.json').build['e2e-test'].env; for (const [k,v] of Object.entries(e)) console.log(k+'='+v)" >> "$GITHUB_ENV"
+          echo "SENTRY_DISABLE_AUTO_UPLOAD=true" >> "$GITHUB_ENV"
 
-      - name: Show Maestro details
-        if: failure() && steps.changes.outputs.app == 'true'
-        run: node scripts/e2e-failure-report.mjs run.json
+      - name: Compute the iOS fingerprint
+        if: steps.changes.outputs.app == 'true'
+        id: fingerprint
+        run: |
+          fp=$(npx expo-updates runtimeversion:resolve --platform ios | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).runtimeVersion))")
+          echo "iOS fingerprint: $fp"
+          echo "hash=$fp" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the cached simulator app
+        if: steps.changes.outputs.app == 'true'
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: e2e-build/Bambino.app
+          key: e2e-ios-app-v2-${{ steps.fingerprint.outputs.hash }}
+
+      - name: Build the simulator app
+        if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          npx expo prebuild --platform ios --clean
+          workspace=$(ls -d ios/*.xcworkspace | head -1)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            build | tail -n 200
+          # Ad-hoc signing (not CODE_SIGNING_ALLOWED=NO) keeps the simulated
+          # entitlements, including keychain access. Without them SecureStore
+          # can't keep Clerk's client token and sign-up fails ("Invalid action").
+          mkdir -p e2e-build
+          rm -rf e2e-build/Bambino.app
+          cp -R "ios/build/Build/Products/Release-iphonesimulator/$scheme.app" e2e-build/Bambino.app
+          echo "Simulated entitlements:"
+          codesign -d --entitlements - e2e-build/Bambino.app 2>&1 | head -40 || true
+
+      - name: Save the simulator app to the cache
+        if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: e2e-build/Bambino.app
+          key: e2e-ios-app-v2-${{ steps.fingerprint.outputs.hash }}
+
+      - name: Repack the cached app with this commit's JS
+        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit == 'true'
+        run: |
+          npx -y @expo/repack-app --platform ios --source-app e2e-build/Bambino.app --output e2e-build/Repacked.app
+          rm -rf e2e-build/Bambino.app
+          mv e2e-build/Repacked.app e2e-build/Bambino.app
+
+      - name: Install Maestro
+        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Boot a simulator and install the app
+        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        run: |
+          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
+          echo "Simulator: $udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" e2e-build/Bambino.app
+
+      - name: Run Maestro flows
+        if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        run: |
+          mkdir -p e2e-artifacts
+          # Gate flows, then any screenshot flows in .maestro/screenshots/
+          # (design review shots for UI PRs, in place of paid cloud simulators).
+          flows=".maestro/sign-up-and-swipe.yml .maestro/purchase.yml .maestro/swipe-allowance.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
+          for flow in $flows; do
+            name=$(basename "$flow" .yml)
+            echo "::group::$flow"
+            if ! maestro test "$flow" --format junit --output "e2e-artifacts/$name.xml" --test-output-dir "e2e-artifacts/$name"; then
+              echo "::endgroup::"
+              echo "::error::$flow failed. Screen at the point of failure:"
+              maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
+
+      - name: Collect screenshots
+        if: always() && github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        run: |
+          mkdir -p e2e-artifacts/screenshots
+          # takeScreenshot writes next to where maestro ran; gather every PNG.
+          find . .maestro -maxdepth 1 -name '*.png' -newer package.json -exec cp {} e2e-artifacts/screenshots/ \; || true
+          find e2e-artifacts -name '*.png' -not -path 'e2e-artifacts/screenshots/*' -exec cp {} e2e-artifacts/screenshots/ \; || true
+          ls e2e-artifacts/screenshots | head -50
+
+      # Artifacts can't be downloaded from Claude's sandbox, so screenshots go
+      # to the e2e-screenshots branch, where raw.githubusercontent.com serves
+      # them (for design review in PRs and for debugging failures).
+      - name: Publish screenshots
+        if: always() && github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          ls e2e-artifacts/screenshots/*.png >/dev/null 2>&1 || { echo "No screenshots."; exit 0; }
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if ! git clone -q --depth 1 --branch e2e-screenshots "$url" shots; then
+            git init -q shots && git -C shots checkout -q --orphan e2e-screenshots && git -C shots remote add origin "$url"
+          fi
+          rm -rf "shots/pr-$PR" && mkdir -p "shots/pr-$PR"
+          cp e2e-artifacts/screenshots/*.png "shots/pr-$PR/"
+          cd shots
+          git add -A
+          git -c user.name="e2e-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screenshots for #$PR at ${SHA:0:7}" || exit 0
+          for i in 1 2 3 4; do git push -q origin HEAD:e2e-screenshots && break; sleep $((i * 3)); git pull -q --rebase origin e2e-screenshots; done
+          {
+            echo "### Screenshots (${SHA:0:7})"
+            for f in "pr-$PR"/*.png; do
+              u="https://raw.githubusercontent.com/${REPO}/e2e-screenshots/$f"
+              echo "- $u"
+              echo "  ![]($u)"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Maestro results
+        if: failure() && github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-results
+          path: e2e-artifacts
+          if-no-files-found: ignore

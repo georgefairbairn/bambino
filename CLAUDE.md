@@ -18,7 +18,7 @@ npm run extract-names    # Extract candidate names from SSA data files
 npm run enrich-names     # Enrich extracted names via Claude API (needs ANTHROPIC_API_KEY)
 ```
 
-E2E tests are Maestro flows in `.maestro/` (shared steps in `.maestro/subflows/`). The "E2E (iOS)" check runs them on PRs via `.eas/workflows/e2e-ios.yml`: an `e2e-test` simulator build against Clerk dev + Convex dev, with purchases going to RevenueCat's Test Store (product `bambino_premium_test`, attached to the `premium` entitlement and the default offering). A new user-facing flow gets a new flow file there.
+E2E tests are Maestro flows in `.maestro/` (shared steps in `.maestro/subflows/`). The "E2E (iOS)" check runs them on PRs via `.github/workflows/e2e-ios.yml` on GitHub's free macOS runners (no EAS spend): a simulator build with the `e2e-test` profile env (Clerk dev + Convex dev, purchases going to RevenueCat's Test Store product `bambino_premium_test`, attached to the `premium` entitlement and the default offering). The built app is cached by fingerprint and repacked with new JS when native code is unchanged. A new user-facing flow gets a new flow file there and a line in that workflow's flow list. Never move this gate back onto EAS builds without George's OK (cost). Design screenshots for UI PRs come from the same run: `takeScreenshot` steps (put review-only flows in `.maestro/screenshots/`) are published to the `e2e-screenshots` branch under `pr-<number>/` (links in the run's summary and log; fetch them from raw.githubusercontent.com, since Actions artifacts can't be downloaded from Claude's sandbox). Don't use Expo cloud simulators or EAS builds for checks or screenshots (George, 2026-12-12: they cost money).
 
 ## Architecture
 
