@@ -22,7 +22,6 @@ const config: ExpoConfig = {
   icon: './assets/images/icon.png',
   scheme: 'bambino',
   userInterfaceStyle: 'automatic',
-  newArchEnabled: true,
   // Over-the-air JS updates (#371). The fingerprint runtime version changes
   // whenever native code does, so an update only reaches builds that can run
   // it; native changes still need a store build. Release charter has the
@@ -164,7 +163,6 @@ const config: ExpoConfig = {
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
-    edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
     package: 'xyz.bambinobaby.app',
   },

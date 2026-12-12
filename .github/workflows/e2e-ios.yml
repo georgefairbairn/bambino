@@ -25,6 +25,10 @@ concurrency:
 jobs:
   e2e:
     name: E2E (iOS)
+    # macos-15, with Xcode 26 selected below (Expo SDK 55+ needs Xcode 26).
+    # macos-26 has newer Xcode, but its simulators kept failing TLS
+    # certificate checks (CERTIFICATE_VERIFY_FAILED to Clerk, RevenueCat and
+    # Facebook) while the runner itself reached those hosts fine (#463).
     runs-on: macos-15
     timeout-minutes: 90
     permissions:
@@ -53,6 +57,15 @@ jobs:
             echo "No app changes; skipping the simulator run."
             echo "app=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Select Xcode 26
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          # macos-15 defaults to Xcode 16.4; use its newest Xcode 26.
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
 
       - name: Setup Node
         if: steps.changes.outputs.app == 'true'
@@ -139,9 +152,12 @@ jobs:
         run: |
           # Booting earlier, alongside the build, starved the 3-CPU runner and
           # doubled the Xcode build (#488), so boot here.
+          # Newest iOS runtime with an iPhone (iOS 26.2 on macos-15).
           udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
           echo "Simulator: $udid"
           echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$udid" || true
+          xcrun simctl list runtimes | grep -i ios || true
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" e2e-build/Bambino.app
@@ -203,6 +219,27 @@ jobs:
               echo "::endgroup::"
               echo "::error::$flow failed. Screen at the point of failure:"
               maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true
+              # The app's own warnings and errors from the simulator (RevenueCat,
+              # Clerk, React Native), since a Release build has no JS console.
+              echo "::group::App log, last 10 minutes (warnings and errors)"
+              xcrun simctl spawn booted log show --last 10m --style compact \
+                --predicate 'process == "Bambino" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "revenuecat" OR eventMessage CONTAINS[c] "offering") AND NOT (subsystem BEGINSWITH "com.apple.TextInput" OR subsystem BEGINSWITH "com.apple.UIKit" OR eventMessage CONTAINS "CHHapticPattern" OR subsystem BEGINSWITH "com.apple.RemoteTextInput")' \
+                2>/dev/null | tail -150 || true
+              echo "::endgroup::"
+              # Can the runner itself reach the app's backends right now? Tells a
+              # runner network problem apart from one inside the simulator.
+              echo "::group::Runner network check"
+              for u in https://assured-lobster-9.clerk.accounts.dev/v1/environment https://api.revenuecat.com/v1/health https://sincere-greyhound-838.convex.cloud; do
+                curl -sS -o /dev/null -m 15 -w "$u %{http_code} %{time_total}s\n" "$u" || echo "$u failed"
+              done
+              echo "::endgroup::"
+              # If the app crashed, the crash report names the thread and frames.
+              for f in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/Bambino*.ips 2>/dev/null | head -2); do
+                echo "::group::Crash report $(basename "$f")"
+                head -c 20000 "$f"
+                echo
+                echo "::endgroup::"
+              done
               exit 1
             fi
             echo "::endgroup::"
