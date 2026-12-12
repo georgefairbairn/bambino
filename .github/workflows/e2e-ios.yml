@@ -27,6 +27,8 @@ jobs:
     name: E2E (iOS)
     runs-on: macos-15
     timeout-minutes: 90
+    permissions:
+      contents: write # publishes screenshots to the e2e-screenshots branch
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -127,18 +129,66 @@ jobs:
       - name: Run Maestro flows
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
         run: |
-          for flow in .maestro/sign-up-and-swipe.yml .maestro/purchase.yml; do
+          mkdir -p e2e-artifacts
+          # Gate flows, then any screenshot flows in .maestro/screenshots/
+          # (design review shots for UI PRs, in place of paid cloud simulators).
+          flows=".maestro/sign-up-and-swipe.yml .maestro/purchase.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
+          for flow in $flows; do
+            name=$(basename "$flow" .yml)
             echo "::group::$flow"
-            maestro test "$flow" --format junit --output "maestro-$(basename "$flow" .yml).xml"
+            if ! maestro test "$flow" --format junit --output "e2e-artifacts/$name.xml" --test-output-dir "e2e-artifacts/$name"; then
+              echo "::endgroup::"
+              echo "::error::$flow failed. Screen at the point of failure:"
+              maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true
+              exit 1
+            fi
             echo "::endgroup::"
           done
+
+      - name: Collect screenshots
+        if: always() && github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        run: |
+          mkdir -p e2e-artifacts/screenshots
+          # takeScreenshot writes next to where maestro ran; gather every PNG.
+          find . -maxdepth 3 -name '*.png' -newer package.json -not -path './node_modules/*' -not -path './ios/*' -not -path './assets/*' -not -path './e2e-artifacts/*' -exec cp {} e2e-artifacts/screenshots/ \; || true
+          find e2e-artifacts -name '*.png' -not -path 'e2e-artifacts/screenshots/*' -exec cp {} e2e-artifacts/screenshots/ \; || true
+          ls e2e-artifacts/screenshots | head -50
+
+      # Artifacts can't be downloaded from Claude's sandbox, so screenshots go
+      # to the e2e-screenshots branch, where raw.githubusercontent.com serves
+      # them (for design review in PRs and for debugging failures).
+      - name: Publish screenshots
+        if: always() && github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          ls e2e-artifacts/screenshots/*.png >/dev/null 2>&1 || { echo "No screenshots."; exit 0; }
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if ! git clone -q --depth 1 --branch e2e-screenshots "$url" shots; then
+            git init -q shots && git -C shots checkout -q --orphan e2e-screenshots && git -C shots remote add origin "$url"
+          fi
+          rm -rf "shots/pr-$PR" && mkdir -p "shots/pr-$PR"
+          cp e2e-artifacts/screenshots/*.png "shots/pr-$PR/"
+          cd shots
+          git add -A
+          git -c user.name="e2e-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screenshots for #$PR at ${SHA:0:7}" || exit 0
+          for i in 1 2 3 4; do git push -q origin HEAD:e2e-screenshots && break; sleep $((i * 3)); git pull -q --rebase origin e2e-screenshots; done
+          {
+            echo "### Screenshots (${SHA:0:7})"
+            for f in "pr-$PR"/*.png; do
+              u="https://raw.githubusercontent.com/${REPO}/e2e-screenshots/$f"
+              echo "- $u"
+              echo "  ![]($u)"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Maestro results
         if: failure() && github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: maestro-results
-          path: |
-            maestro-*.xml
-            ~/.maestro/tests
+          path: e2e-artifacts
           if-no-files-found: ignore
