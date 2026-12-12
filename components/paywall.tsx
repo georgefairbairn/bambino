@@ -204,7 +204,9 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
           <View style={styles.avatarOverlap}>
             <Avatar
               name={partnerInfo?.partner?.name}
-              gradient={[colors.secondary, colors.primary]}
+              // The partner gets the shared purple accent so the two people
+              // read as two (the theme's own secondary is too close to primary).
+              gradient={gradients.accent as unknown as [string, string]}
             />
           </View>
         </View>
