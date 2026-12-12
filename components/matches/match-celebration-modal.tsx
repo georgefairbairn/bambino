@@ -139,7 +139,7 @@ export function MatchCelebrationModal({
 
             {/* Description */}
             <Animated.Text style={[styles.description, descStyle]}>
-              {"You and your partner both love this name \u2014 it's on your shortlist!"}
+              {"You both liked this name, so it's on your shortlist."}
             </Animated.Text>
 
             {/* Buttons */}

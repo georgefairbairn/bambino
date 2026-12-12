@@ -227,7 +227,7 @@ export function LoadingScreen({
         </View>
         {timedOut && (
           <View style={styles.timeoutContainer}>
-            <Text style={styles.timeoutText}>Taking longer than expected...</Text>
+            <Text style={styles.timeoutText}>Taking longer than usual…</Text>
             <Pressable
               onPress={() => {
                 setTimedOut(false);

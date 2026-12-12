@@ -49,7 +49,10 @@ export default function SignUp() {
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
       setPendingVerification(true);
     } catch (err: unknown) {
-      const message = getClerkErrorMessage(err, 'Sign up failed');
+      const message = getClerkErrorMessage(
+        err,
+        "Couldn't create your account. Check your details and try again.",
+      );
       setError(message);
       reportClerkError(err, { flow: 'sign_up', method: 'email' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'email', reason: message });
@@ -73,7 +76,10 @@ export default function SignUp() {
         router.replace('/');
       }
     } catch (err: unknown) {
-      const message = getClerkErrorMessage(err, 'Verification failed');
+      const message = getClerkErrorMessage(
+        err,
+        "Couldn't verify that code. Check it and try again.",
+      );
       setError(message);
       reportClerkError(err, { flow: 'sign_up_verify', method: 'email' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'email', reason: message });
@@ -101,7 +107,7 @@ export default function SignUp() {
         router.replace('/');
       }
     } catch (err: unknown) {
-      const message = getClerkErrorMessage(err, 'Google sign up failed');
+      const message = getClerkErrorMessage(err, "Couldn't sign up with Google. Try again.");
       setError(message);
       reportClerkError(err, { flow: 'sign_up', method: 'google' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'google', reason: message });
@@ -126,7 +132,7 @@ export default function SignUp() {
     } catch (err: unknown) {
       const appleError = err as { code?: string };
       if (appleError.code === 'ERR_REQUEST_CANCELED') return;
-      const message = getClerkErrorMessage(err, 'Apple sign up failed');
+      const message = getClerkErrorMessage(err, "Couldn't sign up with Apple. Try again.");
       setError(message);
       reportClerkError(err, { flow: 'sign_up', method: 'apple' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'apple', reason: message });

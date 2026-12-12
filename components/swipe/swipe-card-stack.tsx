@@ -110,9 +110,7 @@ export function SwipeCardStack({
   const [matchToastName, setMatchToastName] = useState<string | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showErrorToast, setShowErrorToast] = useState(false);
-  const [errorToastMessage, setErrorToastMessage] = useState(
-    'Something went wrong. Please try again.',
-  );
+  const [errorToastMessage, setErrorToastMessage] = useState("That swipe didn't save. Try again.");
   const [hintEligible, setHintEligible] = useState(true);
   const [showListenHint, setShowListenHint] = useState(false);
 
@@ -253,7 +251,7 @@ export function SwipeCardStack({
         // Roll back the optimistic removal so the card returns to the queue.
         setLocalQueue((prev) => [currentName, ...prev]);
         if (optimisticMatch) setShowMatchToast(false);
-        const { message } = decodeConvexError(error, 'Something went wrong. Please try again.');
+        const { message } = decodeConvexError(error, "That swipe didn't save. Try again.");
         setErrorToastMessage(message);
         setShowErrorToast(true);
       }

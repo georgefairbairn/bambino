@@ -30,7 +30,7 @@ export function ShareCodeDisplay({ code, source, showLabel = true }: ShareCodeDi
     try {
       await Clipboard.setStringAsync(code);
       trackEvent(Events.PARTNER_CODE_COPIED, { source });
-      Alert.alert('Copied', 'Share code copied to clipboard!');
+      Alert.alert('Code copied');
     } catch (err) {
       // Clipboard writes can fail (restricted device profile, sandbox). Don't
       // claim success when nothing landed on the clipboard (#223).

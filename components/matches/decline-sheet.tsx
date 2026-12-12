@@ -44,7 +44,7 @@ export function DeclineSheet({ visible, nameName, onDecline, onClose }: DeclineS
         <StyledInput
           value={message}
           onChangeText={(text) => setMessage(text.slice(0, 200))}
-          placeholder="Add a note..."
+          placeholder="Add a note"
           multiline
           maxLength={200}
           containerStyle={styles.inputContainer}

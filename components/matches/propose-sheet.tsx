@@ -46,7 +46,7 @@ export function ProposeSheet({ visible, name, onPropose, onClose }: ProposeSheet
         <StyledInput
           value={message}
           onChangeText={(text) => setMessage(text.slice(0, 200))}
-          placeholder="Add a note for your partner..."
+          placeholder="Add a note for your partner"
           multiline
           maxLength={200}
           containerStyle={styles.inputContainer}

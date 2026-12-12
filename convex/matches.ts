@@ -386,7 +386,7 @@ export const proposeName = mutation({
     await ctx.scheduler.runAfter(0, internal.notifications.sendPushNotification, {
       userId: partnerId,
       title: `${proposerName} proposed a name`,
-      body: name ? `What do you think about ${name.name}?` : 'They want your thoughts on a name',
+      body: name ? `What do you think about ${name.name}?` : 'Open Bambino to see it.',
       data: { type: 'proposal', matchId: args.matchId },
     });
 
@@ -451,7 +451,7 @@ export const respondToProposal = mutation({
         await ctx.scheduler.runAfter(0, internal.notifications.sendPushNotification, {
           userId: match.proposedBy,
           title: `${responderName} accepted your proposal`,
-          body: name ? `${name.name} it is!` : 'You agreed on a name!',
+          body: name ? `${name.name} it is.` : "You've agreed on a name.",
           data: { type: 'proposal_accepted', matchId: args.matchId },
         });
       }
