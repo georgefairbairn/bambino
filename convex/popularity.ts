@@ -69,19 +69,14 @@ export const seedPopularity = internalMutation({
   },
 });
 
-// A name's most recent popularity record for one SSA gender (highest year,
-// then best rank). Used when a name has no record in the target year.
+// A name's most recent popularity record for one SSA gender. Reads one row
+// (the index is ordered by year), so it stays cheap across a 500-name page.
 async function mostRecentRecord(ctx: MutationCtx, name: string, gender: 'M' | 'F') {
-  const records = await ctx.db
+  return ctx.db
     .query('namePopularity')
-    .withIndex('by_name_gender', (q) => q.eq('name', name).eq('gender', gender))
-    .collect();
-  if (records.length === 0) return null;
-  return records.reduce((best, r) => {
-    if (r.year > best.year) return r;
-    if (r.year === best.year && r.rank < best.rank) return r;
-    return best;
-  });
+    .withIndex('by_name_gender_year', (q) => q.eq('name', name).eq('gender', gender))
+    .order('desc')
+    .first();
 }
 
 // Sets currentRank (and tier) from the given year. A name with no record in
