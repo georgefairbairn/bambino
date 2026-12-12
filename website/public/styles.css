@@ -280,7 +280,6 @@ section {
   display: grid;
 }
 
-
 .tour-stage {
   position: relative;
   isolation: isolate;
@@ -1688,5 +1687,378 @@ section {
 
   .kit-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Site navigation */
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 16px;
+}
+
+.site-nav a {
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-nav .nav-cta {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+@media (max-width: 420px) {
+  .site-nav {
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .site-nav .nav-cta {
+    padding: 7px 11px;
+  }
+}
+
+/* Baby name pages and lists (/names/) */
+
+.names-page {
+  max-width: 880px;
+  padding-bottom: 56px;
+}
+
+.names-page .crumbs {
+  margin: 8px 0 20px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.names-page .crumbs a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.names-page .eyebrow {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mint-deep);
+}
+
+.names-page h1 {
+  margin: 4px 0 8px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(44px, 8vw, 72px);
+  line-height: 1.05;
+}
+
+.names-page h1.list-title {
+  font-size: clamp(34px, 6vw, 52px);
+}
+
+.names-page h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.names-page .say {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.names-page .say strong {
+  color: var(--ink);
+}
+
+.names-page .block {
+  margin-top: 36px;
+}
+
+.names-page .meaning p {
+  margin: 0;
+  font-size: 20px;
+}
+
+.names-page .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.names-page .stat {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.names-page .stat strong {
+  margin-top: 6px;
+  font-family: var(--font-title);
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.names-page .stat span:not(.flag) {
+  font-size: 15px;
+}
+
+.names-page .stat small {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.names-page .flag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+}
+
+.names-page .flag.uk {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.names-page .flag.au {
+  background: #ffe4ec;
+  color: #c81e5b;
+}
+
+.names-page .trend > p {
+  margin: 0 0 12px;
+}
+
+.names-page .legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.names-page .legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.names-page .chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.names-page .chart .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+/* Sizes are in chart units, so phones get bigger numbers to stay readable. */
+.names-page .chart .axis {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  fill: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .names-page .chart .axis {
+    font-size: 24px;
+  }
+}
+
+.names-page .source {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.names-page .app-cta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 40px;
+  padding: 20px 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  background: var(--mint-wash);
+}
+
+.names-page .app-cta > img {
+  border-radius: 14px;
+}
+
+.names-page .app-cta > div {
+  flex: 1;
+}
+
+.names-page .app-cta h2 {
+  margin: 0 0 2px;
+  font-size: 21px;
+}
+
+.names-page .app-cta p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.names-page .app-cta .app-store-badge img {
+  width: 150px;
+}
+
+.names-page .muted {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.names-page .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.names-page .chips a {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.names-page .chips.small a {
+  padding: 5px 12px;
+  font-size: 15px;
+}
+
+.names-page .letter {
+  margin: 20px 0 8px;
+  font-family: var(--font-title);
+  font-size: 20px;
+}
+
+.names-page .lede {
+  margin: 0 0 24px;
+  font-size: 19px;
+  color: var(--ink-soft);
+}
+
+.names-page .rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.names-page .row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.names-page .row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.names-page .row h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.names-page .row p {
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.names-page .spark {
+  flex: none;
+  width: 120px;
+  height: 32px;
+}
+
+.names-page .row-rank {
+  flex: none;
+  width: 140px;
+  text-align: right;
+}
+
+.names-page .row-rank strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 22px;
+}
+
+.names-page .row-rank span {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .names-page .stats {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 8px;
+  }
+
+  .names-page .stat {
+    padding: 12px;
+  }
+
+  .names-page .stat strong {
+    font-size: 26px;
+  }
+
+  .names-page .stat span:not(.flag) {
+    font-size: 13px;
+  }
+
+  .names-page .app-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .names-page .spark {
+    display: none;
+  }
+
+  .names-page .row-rank {
+    width: auto;
   }
 }

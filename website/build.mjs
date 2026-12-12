@@ -11,6 +11,7 @@
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeNames } from './names.mjs';
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const SRC = join(SITE_DIR, 'src');
@@ -121,6 +122,10 @@ ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">bambino</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/names/">Baby names</a>
+        <a class="nav-cta" href="${APP_STORE_URL}">Get the app</a>
+      </nav>
     </div>
   </header>
   <main>
@@ -167,11 +172,24 @@ const home = readFileSync(join(SRC, 'home.html'), 'utf8')
 write(
   '',
   layout({
-    title: 'Bambino: Baby names, together',
+    title: 'Bambino: the baby name app for couples',
     description:
       'Swipe through baby names with your partner and see the ones you both love. Download Bambino on the App Store.',
     path: '/',
     body: home,
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'MobileApplication',
+      name: 'Bambino',
+      description:
+        'An iPhone app for choosing a baby name with your partner. You each swipe through baby names on your own phone, and the names you both like become matches.',
+      operatingSystem: 'iOS',
+      applicationCategory: 'LifestyleApplication',
+      url: SITE_URL,
+      downloadUrl: APP_STORE_URL,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@type': 'Person', name: DEVELOPER },
+    },
   }),
 );
 
@@ -195,6 +213,9 @@ write(
 
 // The flyer is its own page (no site header or footer) so it prints cleanly.
 write('share/flyer', readFileSync(join(SRC, 'flyer.html'), 'utf8'), { sitemap: false });
+
+// Baby name pages and lists (/names/), from website/data/names.json.
+writeNames({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
 
 // Just enough Markdown for the legal and support pages: headings, paragraphs,
 // bullet lists, **bold**, *italic*, [links](url), and bare email addresses.
