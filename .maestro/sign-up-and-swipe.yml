@@ -1,0 +1,30 @@
+# New user signs up, gets through onboarding, swipes, and finds their likes
+# in the Shortlist.
+appId: xyz.bambinobaby.app
+---
+- runFlow: subflows/sign-up.yml
+
+# Swipe screen: names load from the dev backend.
+- extendedWaitUntil:
+    visible: 'Liked names'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- takeScreenshot: explore
+- swipe:
+    direction: RIGHT
+    duration: 400
+- swipe:
+    direction: LEFT
+    duration: 400
+- swipe:
+    direction: RIGHT
+    duration: 400
+
+# Two likes (the left swipe is a pass) land in the Shortlist.
+- tapOn: 'Shortlist'
+- extendedWaitUntil:
+    visible: '2 names'
+    timeout: 15000
+- takeScreenshot: shortlist

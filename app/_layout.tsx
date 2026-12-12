@@ -15,6 +15,7 @@ import { useFonts } from 'expo-font';
 import { Image as ExpoImage } from 'expo-image';
 import { Slot } from 'expo-router';
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { Animated } from 'react-native';
@@ -45,6 +46,11 @@ Sentry.init({
   environment: __DEV__ ? 'development' : 'production',
   tracesSampleRate: 0.2,
 });
+// OTA updates keep the build's release name, so tag which update is running.
+// The release watchdog (#372) uses these to tell a bad update from a bad build.
+Sentry.setTag('expo-update-id', Updates.updateId ?? 'embedded');
+Sentry.setTag('expo-is-embedded-update', String(Updates.isEmbeddedLaunch));
+if (Updates.channel) Sentry.setTag('expo-channel', Updates.channel);
 
 // Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();

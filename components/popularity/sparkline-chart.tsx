@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
+import { LATEST_SSA_YEAR } from '@/convex/nameData';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 
@@ -21,7 +22,7 @@ const GENDER_COLORS: Record<Gender, string> = {
 const CHART_WIDTH = 100;
 const CHART_HEIGHT = 40;
 const YEARS_TO_SHOW = 20;
-const END_YEAR = 2023;
+const END_YEAR = LATEST_SSA_YEAR;
 const START_YEAR = END_YEAR - YEARS_TO_SHOW + 1;
 
 export function SparklineChart({ name, gender }: SparklineChartProps) {

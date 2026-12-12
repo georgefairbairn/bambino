@@ -39,7 +39,7 @@ import {
 } from '@/components/settings';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
-import { buildInviteMessage } from '@/constants/links';
+import { buildInviteMessage, PRIVACY_URL, TERMS_URL } from '@/constants/links';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useOnboarding } from '@/hooks/use-onboarding';
@@ -73,7 +73,14 @@ function PremiumBanner({
         end={{ x: 1, y: 1 }}
         style={[styles.premiumBannerGradient, { borderColor: `${colors.primary}40` }]}
       >
-        <Pressable onPress={onPress} style={styles.premiumBannerContent}>
+        {/* Labelled so VoiceOver (and the e2e tests) can find the banner; the
+            gradient around it otherwise hides its text from accessibility. */}
+        <Pressable
+          onPress={onPress}
+          style={styles.premiumBannerContent}
+          accessibilityRole="button"
+          accessibilityLabel="Go Premium. See all your matches and pick a name together"
+        >
           <View style={[styles.premiumIconWrap, { backgroundColor: colors.primary }]}>
             <Ionicons name="star" size={18} color="#fff" />
           </View>
@@ -682,11 +689,7 @@ export default function Profile() {
               style={styles.settingsCardRow}
               accessibilityRole="button"
               accessibilityLabel="Privacy Policy"
-              onPress={() =>
-                WebBrowser.openBrowserAsync(
-                  'https://bambino-baby.notion.site/325d3b58308281158ce6c6cbdd562734',
-                )
-              }
+              onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}
             >
               <Ionicons
                 name="shield-checkmark-outline"
@@ -703,11 +706,7 @@ export default function Profile() {
               style={styles.settingsCardRow}
               accessibilityRole="button"
               accessibilityLabel="Terms of Service"
-              onPress={() =>
-                WebBrowser.openBrowserAsync(
-                  'https://bambino-baby.notion.site/325d3b58308281768597f8bd57581eb7',
-                )
-              }
+              onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}
             >
               <Ionicons
                 name="document-text-outline"

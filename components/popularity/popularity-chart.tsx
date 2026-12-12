@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Animated } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
+import { LATEST_SSA_YEAR } from '@/convex/nameData';
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
@@ -22,7 +23,7 @@ const GENDER_COLORS: Record<Gender, { line: string; gradient: string }> = {
   neutral: { line: '#C4A7E7', gradient: 'rgba(196, 167, 231, 0.2)' },
 };
 
-const END_YEAR = 2023;
+const END_YEAR = LATEST_SSA_YEAR;
 const CHART_HEIGHT = 180;
 
 function getStartYear(range: YearRange): number | undefined {
