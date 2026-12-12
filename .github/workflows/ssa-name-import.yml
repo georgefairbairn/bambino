@@ -1,6 +1,6 @@
 name: SSA name data import
 
-# Loads data/ssa/popularity-<year>.json (prepared by ssa-name-data.yml) into
+# Loads data/ssa/popularity-<year>.json (prepared by scripts/ssa-refresh.ts) into
 # Convex production and refreshes ranks, tiers, categories and filter counts.
 # On the PR, the "Convex staging" job loads it into dev first. Every step is
 # idempotent (scripts/import-ssa-data.ts), so re-running is safe.

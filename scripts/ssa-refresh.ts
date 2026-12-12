@@ -5,8 +5,9 @@
  *
  * For each new year it writes data/ssa/popularity-<year>.json (ranked the same
  * way as the 1880-2023 data) and bumps LATEST_SSA_YEAR in convex/nameData.ts.
- * Run by .github/workflows/ssa-name-data.yml; does nothing when SSA has no new
- * year. Seeding Convex is a separate step (scripts/import-ssa-data.ts).
+ * Run on an unzipped names.zip (ssa.gov blocks automated downloads, so a person
+ * fetches it); does nothing when SSA has no new year. Seeding Convex is a
+ * separate step (scripts/import-ssa-data.ts).
  */
 import * as fs from 'fs';
 import * as path from 'path';
