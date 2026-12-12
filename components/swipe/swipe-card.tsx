@@ -390,7 +390,7 @@ export function SwipeCard({
     } catch (error) {
       Sentry.captureException(error);
       setIsSpeaking(false);
-      Alert.alert('Speech Unavailable', 'Unable to pronounce this name right now.');
+      Alert.alert("Can't play this name", 'Try again in a moment.');
     }
   }, [name.name, getBestVoice, onListenPress]);
 

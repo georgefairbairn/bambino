@@ -43,10 +43,9 @@ export function ProposalConflictSheet({
           <Ionicons name="chatbubbles-outline" size={32} color={colors.primary} />
         </View>
 
-        <Text style={styles.title}>Heads up</Text>
+        <Text style={styles.title}>Your partner proposed {partnerProposalName ?? 'a name'}</Text>
         <Text style={styles.subtitle}>
-          Your partner proposed {partnerProposalName ?? 'a name'} and is waiting on you. Want to see
-          it first, or send yours anyway?
+          They&apos;re waiting for your answer. You can look at theirs first, or send yours anyway.
         </Text>
 
         <View style={styles.buttons}>

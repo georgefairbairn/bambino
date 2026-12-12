@@ -185,8 +185,8 @@ export default function Profile() {
 
   const handleDeleteAccount = useCallback(() => {
     Alert.alert(
-      'Delete Account',
-      'This will permanently delete your account and all associated data (selections, matches). This cannot be undone.',
+      'Delete your account?',
+      "This deletes your account, your liked names and your matches. You can't undo this.",
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -208,7 +208,10 @@ export default function Profile() {
               await resetPurchaser();
             } catch (error) {
               Sentry.captureException(error);
-              Alert.alert('Error', 'Failed to delete account. Please try again.');
+              Alert.alert(
+                "Couldn't delete your account",
+                'Try again, or email hello@bambinobaby.xyz.',
+              );
             } finally {
               setIsLoading(false);
             }
@@ -240,7 +243,7 @@ export default function Profile() {
     try {
       await Clipboard.setStringAsync(partnerInfo.shareCode);
       trackEvent(Events.PARTNER_CODE_COPIED);
-      Alert.alert('Copied', 'Share code copied to clipboard!');
+      Alert.alert('Code copied');
     } catch (err) {
       // Clipboard writes can fail (restricted device profile, sandbox). Don't
       // claim success when nothing landed on the clipboard (#223).
@@ -338,7 +341,10 @@ export default function Profile() {
               await regenerateShareCode();
             } catch (error) {
               Sentry.captureException(error);
-              const { message } = decodeConvexError(error, 'Could not generate a new code.');
+              const { message } = decodeConvexError(
+                error,
+                "Couldn't generate a new code. Try again.",
+              );
               Alert.alert("Couldn't generate a code", message);
             } finally {
               setIsRegeneratingCode(false);
@@ -351,8 +357,8 @@ export default function Profile() {
 
   const handleUnlinkPartner = useCallback(() => {
     Alert.alert(
-      'Unlink Partner',
-      'Are you sure you want to unlink your partner? Your liked names will be kept, but matches between you will be cleared.',
+      `Unlink from ${partnerInfo?.partner?.name || 'your partner'}?`,
+      "You'll keep your liked names, but your matches will be cleared.",
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -365,7 +371,10 @@ export default function Profile() {
               trackEvent(Events.PARTNER_UNLINKED);
             } catch (error) {
               Sentry.captureException(error);
-              const { message } = decodeConvexError(error, 'Could not unlink your partner.');
+              const { message } = decodeConvexError(
+                error,
+                "Couldn't unlink your partner. Try again.",
+              );
               Alert.alert("Couldn't unlink", message);
             } finally {
               setIsUnlinking(false);
@@ -374,7 +383,7 @@ export default function Profile() {
         },
       ],
     );
-  }, [unlinkPartner]);
+  }, [unlinkPartner, partnerInfo?.partner?.name]);
 
   return (
     <GradientBackground>
@@ -470,9 +479,12 @@ export default function Profile() {
                 try {
                   const success = await restorePurchases();
                   if (success) {
-                    Alert.alert('Restored', 'Your premium purchase has been restored!');
+                    Alert.alert('Premium restored');
                   } else {
-                    Alert.alert('No Purchase Found', 'No previous purchase was found to restore.');
+                    Alert.alert(
+                      'No purchase found',
+                      "We couldn't find a Premium purchase on this Apple ID.",
+                    );
                   }
                 } finally {
                   setIsRestoring(false);
@@ -552,7 +564,7 @@ export default function Profile() {
                   )}
                   <View style={styles.partnerDetails}>
                     <Text style={styles.partnerName}>
-                      {partnerInfo.partner.name || 'Bambino User'}
+                      {partnerInfo.partner.name || 'Your partner'}
                     </Text>
                   </View>
                 </View>

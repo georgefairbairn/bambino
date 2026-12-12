@@ -1,34 +1,32 @@
 # Support
 
-Need help with Bambino? You're in the right place.
-
 For anything not covered below, email us at **hello@bambinobaby.xyz**. We try to respond within a couple of business days.
 
 ## Frequently asked questions
 
 ### How does the partner matching work?
 
-Each partner swipes through baby names independently. When you both like the same name, it shows up in your **Matches** tab. To link with your partner, share the 8-character code shown on your Profile screen. They enter it on their device under Profile → Link Partner.
+Each partner swipes through baby names independently. When you both like the same name, it shows up in your **Matches** tab. To link with your partner, share the 8-character code shown on your Profile screen. They enter it on their phone under Profile → **Enter Partner's Code**.
 
 ### Can I change my partner?
 
-Yes. On the Profile screen, tap **Unlink Partner** to disconnect from your current partner. You can then link with a new partner using their share code. Your existing matches and likes are kept.
+Yes. On the Profile screen, tap **Unlink Partner** to disconnect from your current partner. You can then link with someone new using their code. You keep your liked names, but your matches with your old partner are cleared.
 
 ### Why am I seeing names I don't like?
 
-The swipe queue surfaces popular names first, then progressively less common ones as you swipe. You can narrow the pool by adjusting filters (gender, origin) on the Filters screen.
+Bambino shows popular names first, then less common ones as you go. Filters narrow it down by gender, origin or style.
 
 ### How do I propose a name as our final pick?
 
-In the **Matches** tab, tap a match to open its detail view, then tap **Choose This Name**. Your partner gets a notification and can accept or decline. If they accept, the name is marked as your final choice.
+In the **Matches** tab, tap a name, then tap **Propose**. Your partner gets a notification and can accept or decline. If they accept, it's marked as your chosen name. Proposing is part of Premium.
 
 ### Why isn't my popularity chart showing data?
 
-Some less-common names only have historical data (e.g. names popular in the 1950s but rare today). The chart automatically expands to show whatever data is available. If a name has no SSA records at all, no chart will appear.
+Some less-common names only have historical data (e.g. names popular in the 1950s but rare today). The chart shows whatever years we have. If a name has no SSA records at all, no chart will appear.
 
 ### How do I unlock Premium?
 
-Premium unlocks unlimited swipes, the Matches feature, and partner linking. Tap any Premium prompt in the app and follow the in-app purchase flow. Premium is a one-time purchase — no subscription, no recurring fees. Premium is shared between linked partners.
+Swiping, matching and linking with your partner are free. Premium lets you see every match, not just your first, and propose a name as your final pick. It's a one-time purchase with no subscription, and it covers both of you once you're linked. Tap **Go Premium** on the Profile screen to buy it.
 
 ### Can I get a refund for Premium?
 
@@ -36,7 +34,7 @@ Refunds for in-app purchases are handled by Apple. Visit [reportaproblem.apple.c
 
 ### How do I delete my account?
 
-Profile tab → **Delete Account**. This permanently removes your account and all associated data (selections, matches, partner link, settings). This action cannot be undone.
+Profile tab → **Delete Account**. This deletes your account, your liked names, your matches and your partner link. You can't undo this.
 
 ### Is my data private?
 
