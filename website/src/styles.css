@@ -353,9 +353,30 @@ section {
   z-index: 2;
 }
 
+/* The loop's dissolve: a copy of the last frame over the restarted clip */
+.tour-loop {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--band) + var(--bezel));
+  left: calc(var(--band) + var(--bezel));
+  height: var(--screen-h);
+  aspect-ratio: 886 / 1920;
+  border-radius: var(--screen-r);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tour-loop.is-on {
+  opacity: 1;
+}
+
+.tour-loop.is-fading {
+  transition: opacity 0.7s ease;
+}
+
 .tour-phones .island,
 .tour-phones .phone-label {
-  z-index: 3;
+  z-index: 4;
 }
 
 .tour-you {

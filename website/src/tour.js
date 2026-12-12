@@ -14,7 +14,7 @@
   const duo = steps.map((li) => li.hasAttribute('data-duo'));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const n = steps.length;
-  const HOLD = 1200; // ms on a clip's last frame before it plays again
+  const HOLD = 900; // ms on a clip's last frame before it plays again
 
   tour.style.setProperty('--steps', n);
   tour.classList.add('is-live');
@@ -41,12 +41,51 @@
     });
   };
 
+  // Looping back to the start would jump, so each phone has a canvas that
+  // holds a copy of the last frame over the restarted clip and fades it out:
+  // the end dissolves into the beginning.
+  const covers = [...tour.querySelectorAll('.tour-phones .phone')].map((phone) => {
+    const c = document.createElement('canvas');
+    c.className = 'tour-loop';
+    phone.insertBefore(c, phone.querySelector('.island'));
+    return c;
+  });
+  const coverFor = (v) => covers[yours.includes(v) ? 0 : 1];
+
+  const loopActive = () => {
+    const pair = [yours[active], partners[active]].filter(Boolean);
+    pair.forEach((v) => {
+      const c = coverFor(v);
+      try {
+        c.width = v.videoWidth;
+        c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        c.classList.remove('is-fading');
+        c.classList.add('is-on');
+      } catch {
+        return;
+      }
+      v.addEventListener(
+        'playing',
+        () => {
+          // Let the first new frame paint, then dissolve.
+          requestAnimationFrame(() => {
+            c.classList.add('is-fading');
+            c.classList.remove('is-on');
+          });
+        },
+        { once: true },
+      );
+    });
+    playActive();
+  };
+
   // Loop: when your clip ends, hold its last frame, then play both again.
   yours.forEach((v, i) =>
     v.addEventListener('ended', () => {
       if (i !== active) return;
       clearTimeout(holdTimer);
-      holdTimer = setTimeout(playActive, HOLD);
+      holdTimer = setTimeout(loopActive, HOLD);
     }),
   );
 
@@ -63,6 +102,7 @@
   const setStep = (i) => {
     if (i === active) return;
     active = i;
+    covers.forEach((c) => c.classList.remove('is-on', 'is-fading'));
     swap(yours, i);
     // The partner's phone keeps its last clip on screen while it slides away.
     if (partners[i]) swap(partners, i);
