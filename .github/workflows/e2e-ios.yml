@@ -156,7 +156,7 @@ jobs:
           mkdir -p e2e-artifacts
           # Gate flows, then any screenshot flows in .maestro/screenshots/
           # (design review shots for UI PRs, in place of paid cloud simulators).
-          flows=".maestro/sign-up-and-swipe.yml .maestro/purchase.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
+          flows=".maestro/core-journey.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
           for flow in $flows; do
             name=$(basename "$flow" .yml)
             echo "::group::$flow"
@@ -166,7 +166,7 @@ jobs:
             # attempt.
             ok=false
             for attempt in 1 2 3; do
-              if maestro test "$flow" --format junit --output "e2e-artifacts/$name.xml" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
+              if maestro test "$flow" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
                 ok=true; break
               fi
               grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log" || break

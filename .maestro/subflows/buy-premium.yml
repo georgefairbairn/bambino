@@ -1,5 +1,5 @@
-# A new user opens the paywall from Settings, cancels, sees a failed
-# purchase, then buys premium and the server confirms it (#370).
+# Shared steps (#370): a signed-in free user opens the paywall from Settings,
+# cancels, sees a failed purchase, then buys Premium and the server confirms it.
 #
 # e2e builds use RevenueCat's Test Store, so instead of Apple's payment sheet
 # the SDK shows a "Test Purchase" alert with buttons for each outcome.
@@ -7,11 +7,6 @@
 # RevenueCat), so seeing it proves the whole path, not just the SDK.
 appId: xyz.bambinobaby.app
 ---
-- runFlow: subflows/sign-up.yml
-
-- extendedWaitUntil:
-    visible: 'Liked names'
-    timeout: 30000
 - tapOn: 'Settings'
 # The banner's accessibility label starts "Go Premium".
 - extendedWaitUntil:
