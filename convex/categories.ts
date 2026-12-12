@@ -1,6 +1,8 @@
 // Pure, dependency-free. Safe to import from both Convex functions and the RN app.
 // Do NOT import 'convex/values' or any server API here.
 
+import { LATEST_SSA_YEAR, TRENDING_WINDOW_YEARS } from './nameData';
+
 export const CATEGORY_KEYS = [
   'trending',
   'classic',
@@ -44,7 +46,7 @@ export interface PopPoint {
 // Tunable thresholds. CALIBRATE on dev before any prod write.
 export const CATEGORY_THRESHOLDS = {
   trendingMaxCurrentRank: 1000,
-  trendingMinGain: 150, // rank2013 - rank2023
+  trendingMinGain: 150, // rank(LATEST - 10) - rank(LATEST)
   classicDecadeTopN: 200,
   classicMinDecades: 6, // of the 8 decades 1950s..2020s
   classicMaxCurrentRank: 500,
@@ -111,14 +113,14 @@ export function deriveCategories(input: DeriveInput): CategoryKey[] {
   const out: CategoryKey[] = [];
 
   // Trending — currently ranked and climbed hard over the last decade.
-  const r2013 = rankInYear(primary, 2013);
-  const r2023 = rankInYear(primary, 2023);
+  const rThen = rankInYear(primary, LATEST_SSA_YEAR - TRENDING_WINDOW_YEARS);
+  const rNow = rankInYear(primary, LATEST_SSA_YEAR);
   if (
     currentRank != null &&
     currentRank <= T.trendingMaxCurrentRank &&
-    r2013 != null &&
-    r2023 != null &&
-    r2013 - r2023 >= T.trendingMinGain
+    rThen != null &&
+    rNow != null &&
+    rThen - rNow >= T.trendingMinGain
   ) {
     out.push('trending');
   }
@@ -148,15 +150,15 @@ export function deriveCategories(input: DeriveInput): CategoryKey[] {
   // Unisex — neutral, or meaningful in both genders recently.
   let unisex = gender === 'neutral';
   if (!unisex) {
-    const cM = countInYear(seriesM, 2023);
-    const cF = countInYear(seriesF, 2023);
+    const cM = countInYear(seriesM, LATEST_SSA_YEAR);
+    const cF = countInYear(seriesF, LATEST_SSA_YEAR);
     if (cM != null && cF != null) {
       const minority = Math.min(cM, cF);
       const combined = cM + cF;
       if (combined > 0 && minority / combined >= T.unisexMinorityShare) unisex = true;
     }
-    const rM = rankInYear(seriesM, 2023);
-    const rF = rankInYear(seriesF, 2023);
+    const rM = rankInYear(seriesM, LATEST_SSA_YEAR);
+    const rF = rankInYear(seriesF, LATEST_SSA_YEAR);
     if (rM != null && rF != null && rM <= T.unisexBothTopN && rF <= T.unisexBothTopN) unisex = true;
   }
   if (unisex) out.push('unisex');
