@@ -1,8 +1,8 @@
 // The tour: the phones pin while the section scrolls past. Scrolling picks the
 // step; each step's clip plays on a loop by itself (a short hold on its last
-// frame, then again), and changing step crossfades to the next clip. The
-// partner's phone slides out for the steps marked data-duo, and the captions
-// move with the scroll.
+// frame, then again). Changing step crossfades to the next clip, slides the
+// partner's phone out or in (steps marked data-duo) and swaps the caption,
+// each on a short CSS transition so it stays snappy whatever the scroll does.
 (() => {
   const tour = document.querySelector('.tour');
   if (!tour) return;
@@ -13,7 +13,6 @@
   const steps = [...tour.querySelectorAll('.tour-steps li')];
   const duo = steps.map((li) => li.hasAttribute('data-duo'));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wide = matchMedia('(min-width: 900px)');
   const n = steps.length;
   const HOLD = 1200; // ms on a clip's last frame before it plays again
 
@@ -51,22 +50,50 @@
     }),
   );
 
+  // The incoming clip fades in on top of the outgoing one, which stays fully
+  // visible underneath until it's covered, so the screen never dims.
+  const swap = (list, i) => {
+    list.forEach((v, j) => {
+      v.classList.toggle('is-prev', v.classList.contains('is-on') && j !== i);
+      v.classList.toggle('is-on', j === i);
+    });
+  };
+
+  let swapTimer = 0;
   const setStep = (i) => {
     if (i === active) return;
     active = i;
-    yours.forEach((v, j) => v.classList.toggle('is-on', j === i));
+    swap(yours, i);
     // The partner's phone keeps its last clip on screen while it slides away.
-    if (partners[i]) partners.forEach((v, j) => v.classList.toggle('is-on', j === i));
-    // Let the outgoing clips finish fading before they stop.
-    setTimeout(() => {
+    if (partners[i]) swap(partners, i);
+    phones.classList.toggle('is-duo', duo[i]);
+    steps.forEach((li, j) => {
+      li.classList.toggle('is-on', j === i);
+      li.classList.toggle('is-past', j < i);
+    });
+    clearTimeout(swapTimer);
+    swapTimer = setTimeout(() => {
       [...yours, ...partners].forEach((v) => {
+        v.classList.remove('is-prev');
         if (v !== yours[active] && v !== partners[active]) v.pause();
       });
-    }, 500);
+    }, 350);
     playActive();
   };
 
-  let d = 0;
+  // Size the pair so the two phones fill the stage's width, never larger than
+  // a single phone.
+  const fit = () => {
+    const stage = phones.parentElement;
+    const cs = getComputedStyle(stage);
+    const width = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const phone = phones.querySelector('.phone').offsetWidth;
+    const gap = parseFloat(getComputedStyle(phones).getPropertyValue('--gap')) || 8;
+    phones.style.setProperty('--s', Math.min(0.94, (width - gap * 2) / (2 * phone)).toFixed(3));
+  };
+  fit();
+  addEventListener('resize', fit);
+
   let running = false;
 
   const frame = () => {
@@ -75,31 +102,11 @@
     const pos = clamp(-rect.top / (vh * 0.9), 0, n - 0.0001);
     setStep(Math.floor(pos));
 
-    // Partner's phone slides out for the partner steps, then tucks back in.
-    const dt = duo[active] ? 1 : 0;
-    d = reduce ? dt : d + (dt - d) * 0.1;
-    phones.style.setProperty('--d', d.toFixed(4));
-
     // The phones stand up as the section arrives.
     const enter = reduce ? 1 : smooth(clamp((vh - rect.top) / vh));
     phones.style.setProperty('--e', enter.toFixed(4));
 
     bar.style.transform = `scaleX(${clamp(pos / n)})`;
-
-    // Captions: on phones they slide through under the phones with the scroll;
-    // beside the phones they scroll naturally and the current one brightens.
-    // The first and last stay put at the ends of the tour.
-    steps.forEach((li, j) => {
-      let dist = pos - (j + 0.5);
-      if ((j === 0 && dist < 0) || (j === n - 1 && dist > 0)) dist = 0;
-      if (wide.matches) {
-        li.style.opacity = (0.25 + 0.75 * clamp(1 - Math.abs(dist) * 1.6)).toFixed(3);
-        li.style.transform = '';
-      } else {
-        li.style.opacity = clamp(1 - Math.abs(dist) * 2.4).toFixed(3);
-        li.style.transform = reduce ? '' : `translateY(${(-dist * 36).toFixed(1)}px)`;
-      }
-    });
 
     if (running) requestAnimationFrame(frame);
   };

@@ -1,6 +1,8 @@
 // A live swipe deck in the hero. Same names, numbers and swipe
 // physics as the app (constants/swipe.ts, hooks/use-card-animation.ts, via
-// ads/src/card-visuals.ts). It demos itself until you grab a card.
+// ads/src/card-visuals.ts). Until someone touches it, the top card leans
+// halfway and springs back as a nudge. After three swipes (with at least one
+// like) it plays the match moment, which is where the demo ends.
 (() => {
   const screen = document.querySelector('.deck-screen');
   if (!screen) return;
@@ -12,17 +14,17 @@
   const hint = document.querySelector('.hero-hint');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Real rows (ads/src/names.ts SITE_CAST). `auto` is the demo's choice.
+  // Real rows (ads/src/names.ts SITE_CAST).
   const NAMES = [
-    { name: 'Olivia', g: 'f', origin: '🏛️ Latin', rank: 1, ranks: [2, 2, 2, 2, 2, 1, 1, 1, 1, 1], auto: 1,
+    { name: 'Olivia', g: 'f', origin: '🏛️ Latin', rank: 1, ranks: [2, 2, 2, 2, 2, 1, 1, 1, 1, 1],
       meaning: "Derived from the Latin word 'oliva' meaning olive tree. The olive branch is a symbol of peace, giving this name connotations of harmony and beauty." },
-    { name: 'Otto', g: 'm', origin: '🇩🇪 Germanic', rank: 282, ranks: [630, 544, 526, 478, 431, 429, 389, 335, 311, 282], auto: -1,
+    { name: 'Otto', g: 'm', origin: '🇩🇪 Germanic', rank: 282, ranks: [630, 544, 526, 478, 431, 429, 389, 335, 311, 282],
       meaning: "A strong and classic name derived directly from the Old High German element 'aud' or 'od' meaning 'wealth,' 'fortune,' or 'prosperity.'" },
-    { name: 'Mia', g: 'f', origin: '🇸🇪 Nordic', rank: 6, ranks: [6, 6, 6, 6, 7, 8, 8, 8, 8, 6], auto: 1,
+    { name: 'Mia', g: 'f', origin: '🇸🇪 Nordic', rank: 6, ranks: [6, 6, 6, 6, 7, 8, 8, 8, 8, 6],
       meaning: 'A Scandinavian diminutive of Maria, meaning beloved or wished-for child. Mia is short, sweet, and internationally recognized.' },
-    { name: 'Theodore', g: 'm', origin: '🇬🇷 Greek', rank: 7, ranks: [126, 99, 83, 61, 44, 36, 23, 10, 10, 7], auto: -1,
+    { name: 'Theodore', g: 'm', origin: '🇬🇷 Greek', rank: 7, ranks: [126, 99, 83, 61, 44, 36, 23, 10, 10, 7],
       meaning: 'From the Greek name Theodoros meaning gift of God. Theodore Roosevelt made this name synonymous with adventurous leadership.' },
-    { name: 'Esme', g: 'f', origin: '🇫🇷 French', rank: 325, ranks: [812, 680, 682, 585, 548, 426, 396, 377, 303, 325], auto: 1, match: true,
+    { name: 'Esme', g: 'f', origin: '🇫🇷 French', rank: 325, ranks: [812, 680, 682, 585, 548, 426, 396, 377, 303, 325], match: true,
       meaning: "Esme comes from the Old French word 'esmé,' meaning 'esteemed' or 'beloved,' and was historically used in Scotland where it was brought by French courtiers." },
   ];
 
@@ -126,14 +128,21 @@
   const spring = (t) => 1 - Math.cos(t * Math.PI * 2.5) * Math.exp(-t * 6);
 
   let busy = false;
+  let swipes = 0;
+  let lastLiked = null;
+  let done = false;
+  let flying = false;
+  const SWIPES_BEFORE_MATCH = 3;
+
   const fly = async (dir, fromX = 0) => {
-    busy = true;
+    busy = flying = true;
     const el = cards[index];
-    await tween(fromX, dir * EXIT_X, 380, easeOut, (x) => paint(el, x));
+    await tween(fromX, dir * EXIT_X, 340, easeOut, (x) => paint(el, x));
     el.remove();
-    const liked = dir > 0;
-    if (liked) {
+    swipes++;
+    if (dir > 0) {
       likes++;
+      lastLiked = el.data.name;
       countN.textContent = likes;
       count.classList.remove('is-pop');
       void count.offsetWidth;
@@ -141,13 +150,13 @@
     }
     index++;
     if (cards[index + 1]) cards[index + 1].style.visibility = '';
-    if (liked && el.data.match) await celebrate(el.data.name);
-    if (index >= cards.length) {
-      likes = 0;
-      countN.textContent = 0;
-      build();
+    // Three swipes with at least one like (or the last card): it's a match.
+    if ((swipes >= SWIPES_BEFORE_MATCH && lastLiked) || index >= cards.length) {
+      done = true;
+      celebrate(lastLiked || el.data.name);
+      return;
     }
-    busy = false;
+    busy = flying = false;
   };
 
   const celebrate = async (name) => {
@@ -166,34 +175,36 @@
         confetti.append(c);
       }
     }
-    await new Promise((r) => setTimeout(r, 2400));
-    match.classList.remove('is-on');
-    await new Promise((r) => setTimeout(r, 400));
+    // The demo ends here; the hint becomes a way to carry on in the app.
+    hint.classList.add('is-done');
   };
 
-  // Demo: lean the card a little, as if deciding, then swipe.
-  let paused = 0;
-  const demo = async () => {
-    while (true) {
-      await new Promise((r) => setTimeout(r, 1500));
-      if (busy || Date.now() < paused || document.hidden) continue;
-      const rect = screen.getBoundingClientRect(); // only while on screen
+  // Nudge: until someone touches the deck, the top card leans halfway one
+  // way, springs back, and next time the other way.
+  let touched = false;
+  const nudge = async () => {
+    let dir = 1;
+    while (!touched) {
+      await new Promise((r) => setTimeout(r, 2200));
+      if (touched || busy || document.hidden) continue;
+      const rect = screen.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > innerHeight) continue;
       const el = cards[index];
-      const dir = el.data.auto;
       busy = true;
-      await tween(0, dir * 70, 520, easeInOut, (x) => paint(el, x));
-      if (Date.now() < paused) { busy = false; continue; }
-      await fly(dir, dir * 70);
+      await tween(0, dir * 70, 420, easeInOut, (x) => !touched && paint(el, x));
+      if (!touched) await tween(dir * 70, 0, 620, spring, (x) => !touched && paint(el, x));
+      if (!touched) paint(el, 0);
+      busy = false;
+      dir = -dir;
     }
   };
 
   // Drag
   let drag = null;
   deck.addEventListener('pointerdown', (e) => {
-    if (busy) return;
-    paused = Date.now() + 9000;
-    hint.style.opacity = 0;
+    if (done || flying) return;
+    touched = true;
+    busy = false;
     drag = { x0: e.clientX, x: 0, id: e.pointerId };
     deck.setPointerCapture(e.pointerId);
   });
@@ -217,8 +228,8 @@
   deck.addEventListener('pointercancel', release);
 
   build();
+  hint.classList.add('is-live');
   addEventListener('resize', () => cards[index] && paint(cards[index], 0));
-  // With reduced motion the deck doesn't swipe by itself; dragging still works.
-  hint.style.opacity = 1;
-  if (!reduce) demo();
+  // With reduced motion there's no nudge; dragging still works.
+  if (!reduce) nudge();
 })();
