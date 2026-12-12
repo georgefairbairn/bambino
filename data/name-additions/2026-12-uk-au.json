@@ -252,6 +252,13 @@
     "phonetic": "ah-MAY-rah"
   },
   {
+    "name": "Amelia-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Amelia, from the Germanic word for work, with Rose, the classic flower name. It pairs two long-standing favourites.",
+    "phonetic": "ah-MEE-lee-ah-rohz"
+  },
+  {
     "name": "Ammarah",
     "gender": "female",
     "origin": "Arabic",
@@ -301,6 +308,13 @@
     "phonetic": "AK-sah"
   },
   {
+    "name": "Arabella-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Arabella, an old Scottish name perhaps from the Latin for yielding to prayer, with Rose, the classic flower name. It has an elegant, storybook feel.",
+    "phonetic": "ar-ah-BEL-ah-rohz"
+  },
+  {
     "name": "Aran",
     "gender": "male",
     "origin": "Irish",
@@ -343,6 +357,20 @@
     "phonetic": "AR-jun"
   },
   {
+    "name": "Arlo-James",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "Joins Arlo, a modern name of uncertain origin, with James, from the Hebrew Jacob. It pairs a fresh name with a classic.",
+    "phonetic": "AR-loh-jaymz"
+  },
+  {
+    "name": "Arlo-Jay",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "Joins Arlo, a modern name of uncertain origin, with Jay, the bird or a short form of names starting with J. It is short and lively.",
+    "phonetic": "AR-loh-jay"
+  },
+  {
     "name": "Arwa",
     "gender": "female",
     "origin": "Arabic",
@@ -362,6 +390,34 @@
     "origin": "English",
     "meaning": "A modern English name, likely shaped like Atlee or Hatley and taken from a surname meaning at the meadow. It is rare but growing.",
     "phonetic": "AT-lee"
+  },
+  {
+    "name": "Aurora-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Aurora, the Latin for dawn, with Rose, the classic flower name. It brings to mind Sleeping Beauty, whose princess is called both.",
+    "phonetic": "aw-ROR-ah-rohz"
+  },
+  {
+    "name": "Ava-Grace",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Ava, linked to life and birds, with Grace, from the Latin for favour and kindness. It is simple and classic.",
+    "phonetic": "AY-vah-grays"
+  },
+  {
+    "name": "Ava-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Ava, a name with roots in Latin and Hebrew linked to life and birds, with Mae, a spelling of May. It is a popular British double name.",
+    "phonetic": "AY-vah-may"
+  },
+  {
+    "name": "Ava-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Ava, linked to life and birds, with Rose, the classic flower name. It is simple and elegant.",
+    "phonetic": "AY-vah-rohz"
   },
   {
     "name": "Aveer",
@@ -448,6 +504,13 @@
     "phonetic": "BAR-nuh-bee"
   },
   {
+    "name": "Bella-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Bella, the Italian for beautiful, with Rose, the classic flower name. It is sweet and romantic.",
+    "phonetic": "BEL-ah-rohz"
+  },
+  {
     "name": "Bleu",
     "gender": "male",
     "origin": "French",
@@ -490,6 +553,13 @@
     "phonetic": "chee-ZAH-ram"
   },
   {
+    "name": "Daisy-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Daisy, the flower and a nickname for Margaret, with Mae, a spelling of May. It is cheerful and vintage.",
+    "phonetic": "DAY-zee-may"
+  },
+  {
     "name": "Daniyal",
     "gender": "male",
     "origin": "Arabic",
@@ -497,11 +567,32 @@
     "phonetic": "dah-nee-YAHL"
   },
   {
+    "name": "Darcie-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Darcie, from the Norman surname D'Arcy, with Mae, a spelling of May. It has a playful, vintage feel.",
+    "phonetic": "DAR-see-may"
+  },
+  {
     "name": "Dawood",
     "gender": "male",
     "origin": "Arabic",
     "meaning": "The Arabic form of David, the prophet and king, from the Hebrew for beloved. It is common across the Muslim world.",
     "phonetic": "dah-WOOD"
+  },
+  {
+    "name": "Delilah-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Delilah, a Hebrew name often read as delicate, with Mae, a spelling of May. It is soft and melodic.",
+    "phonetic": "deh-LY-lah-may"
+  },
+  {
+    "name": "Delilah-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Delilah, a Hebrew name often read as delicate, with Rose, the classic flower name. It has a soft, romantic sound.",
+    "phonetic": "deh-LY-lah-rohz"
   },
   {
     "name": "Deniz",
@@ -595,6 +686,27 @@
     "phonetic": "EL-iss"
   },
   {
+    "name": "Ella-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Ella, from a Germanic word meaning all or other, with Rose, the classic flower name. It is short and pretty.",
+    "phonetic": "EL-ah-rohz"
+  },
+  {
+    "name": "Ellie-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Ellie, a short form of Eleanor or Ellen, with Mae, a spelling of May. It is a popular British double name.",
+    "phonetic": "EL-ee-may"
+  },
+  {
+    "name": "Elsie-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Elsie, a Scottish short form of Elizabeth, with Mae, a spelling of May. It has a cosy, vintage feel.",
+    "phonetic": "EL-see-may"
+  },
+  {
     "name": "Emaan",
     "gender": "female",
     "origin": "Arabic",
@@ -656,6 +768,13 @@
     "origin": "English",
     "meaning": "A modern elaboration of Eva or Evan. It has a gentle, flowing sound.",
     "phonetic": "eh-VAH-nah"
+  },
+  {
+    "name": "Evie-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Evie, a pet form of Eve or Evelyn, with Mae, a spelling of May. It is light and friendly.",
+    "phonetic": "EE-vee-may"
   },
   {
     "name": "Eziah",
@@ -777,6 +896,13 @@
     "phonetic": "FRAY-ah"
   },
   {
+    "name": "Gracie-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Gracie, a pet form of Grace, with Mae, a spelling of May. It has a warm, old-fashioned charm.",
+    "phonetic": "GRAY-see-may"
+  },
+  {
     "name": "Gruffydd",
     "gender": "male",
     "origin": "Welsh",
@@ -847,6 +973,13 @@
     "phonetic": "hah-LEE-mah"
   },
   {
+    "name": "Hallie-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Hallie, a pet form of Harriet or Hannah, with Mae, a spelling of May. It is warm and cheerful.",
+    "phonetic": "HAL-ee-may"
+  },
+  {
     "name": "Hamdan",
     "gender": "male",
     "origin": "Arabic",
@@ -887,6 +1020,13 @@
     "origin": "South Asian",
     "meaning": "A Sanskrit name of the god Vishnu, also used for Krishna, often explained as one who removes sorrow. It is popular in Hindu families.",
     "phonetic": "HAH-ree"
+  },
+  {
+    "name": "Harper-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Harper, an English surname for a harp player, with Rose, the classic flower name. It mixes a modern and a classic name.",
+    "phonetic": "HAR-per-rohz"
   },
   {
     "name": "Harri",
@@ -1064,11 +1204,53 @@
     "phonetic": "ish-HAHK"
   },
   {
+    "name": "Isla-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Isla, after the Scottish island of Islay, with Mae, a spelling of May. It is short, soft and popular in Britain.",
+    "phonetic": "EYE-lah-may"
+  },
+  {
+    "name": "Isla-Rae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Isla, after the Scottish island of Islay, with Rae, a short form of Rachel or a name meaning ray of light. It is short and modern.",
+    "phonetic": "EYE-lah-ray"
+  },
+  {
+    "name": "Isla-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Isla, after the Scottish island of Islay, with Rose, the classic flower name. It is one of the most popular double names in England.",
+    "phonetic": "EYE-lah-rohz"
+  },
+  {
     "name": "Ismaeel",
     "gender": "male",
     "origin": "Arabic",
     "meaning": "A spelling of Ismail, the Arabic form of Ishmael, son of Abraham. The name means God will hear.",
     "phonetic": "is-mah-EEL"
+  },
+  {
+    "name": "Ivy-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Ivy, the evergreen plant, with Mae, a spelling of May. It is a popular double name in England.",
+    "phonetic": "EYE-vee-may"
+  },
+  {
+    "name": "Ivy-Rae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Ivy, the evergreen plant, with Rae, a short form of Rachel or a name meaning ray of light. It is short and bright.",
+    "phonetic": "EYE-vee-ray"
+  },
+  {
+    "name": "Ivy-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Ivy, the evergreen climbing plant, with Rose, the classic flower name. Double names ending in Rose are a popular British style.",
+    "phonetic": "EYE-vee-rohz"
   },
   {
     "name": "Izaan",
@@ -1169,6 +1351,20 @@
     "phonetic": "LAYTH"
   },
   {
+    "name": "Lily-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Lily, the flower, with Mae, a spelling of May. It is a long-standing British favourite.",
+    "phonetic": "LIL-ee-may"
+  },
+  {
+    "name": "Lily-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins two flower names, Lily and Rose. It is one of the best-known double names in Britain.",
+    "phonetic": "LIL-ee-rohz"
+  },
+  {
     "name": "Liyanah",
     "gender": "female",
     "origin": "Arabic",
@@ -1188,6 +1384,13 @@
     "origin": "Irish",
     "meaning": "An Irish name meaning little fierce one, borne by Saint Lorcán Ua Tuathail, patron of Dublin. It is popular in Ireland.",
     "phonetic": "LOR-kan"
+  },
+  {
+    "name": "Lottie-Mae",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Lottie, a pet form of Charlotte, with Mae, a spelling of May. It is playful and vintage.",
+    "phonetic": "LOT-ee-may"
   },
   {
     "name": "Lowen",
@@ -1519,6 +1722,13 @@
     "phonetic": "nee-VAHN"
   },
   {
+    "name": "Noah-James",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "Joins Noah, from the Hebrew for rest, with James, from the Hebrew Jacob. It pairs two of the most popular boys' names.",
+    "phonetic": "NOH-ah-jaymz"
+  },
+  {
     "name": "Noora",
     "gender": "female",
     "origin": "Arabic",
@@ -1566,6 +1776,13 @@
     "origin": "Irish",
     "meaning": "An Irish name meaning little deer, borne by Oisín, the poet-son of Fionn mac Cumhaill. It is popular in Ireland.",
     "phonetic": "uh-SHEEN"
+  },
+  {
+    "name": "Olivia-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Olivia, linked to the olive tree, with Rose, the classic flower name. It pairs two of the UK's best-loved names.",
+    "phonetic": "oh-LIV-ee-ah-rohz"
   },
   {
     "name": "Oliwia",
@@ -2058,6 +2275,13 @@
     "phonetic": "tee-ah-rah-OH-loo-wah"
   },
   {
+    "name": "Tommy-Lee",
+    "gender": "male",
+    "origin": "English",
+    "meaning": "Joins Tommy, a pet form of Thomas, with Lee, from the Old English for meadow. It is a familiar British double name.",
+    "phonetic": "TOM-ee-lee"
+  },
+  {
     "name": "Tomos",
     "gender": "male",
     "origin": "Welsh",
@@ -2112,6 +2336,13 @@
     "origin": "English",
     "meaning": "A short form of Wilfred, from Old English words for will and peace. It is a vintage name popular again in England.",
     "phonetic": "WILF"
+  },
+  {
+    "name": "Willow-Rose",
+    "gender": "female",
+    "origin": "English",
+    "meaning": "Joins Willow, the graceful tree, with Rose, the classic flower name. It is a nature-inspired double name.",
+    "phonetic": "WIL-oh-rohz"
   },
   {
     "name": "Xanthe",
