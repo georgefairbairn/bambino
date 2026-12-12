@@ -167,6 +167,27 @@ write(
   }),
 );
 
+// Share kit for instructors, doulas and group organisers. The QR code and the
+// flyer's printed link use SHARE_URL, which _redirects sends to the App Store.
+const SHARE_URL = `${SITE_URL}/app`;
+const share = readFileSync(join(SRC, 'share.html'), 'utf8')
+  .replaceAll('{{EMAIL}}', EMAIL)
+  .replaceAll('{{SHARE_URL}}', SHARE_URL);
+
+write(
+  'share',
+  layout({
+    title: 'Share Bambino | Bambino',
+    description:
+      'A QR code, printable flyer, social image and ready-made posts for sharing Bambino.',
+    path: '/share/',
+    body: share,
+  }),
+);
+
+// The flyer is its own page (no site header or footer) so it prints cleanly.
+write('share/flyer', readFileSync(join(SRC, 'flyer.html'), 'utf8'));
+
 // Just enough Markdown for the legal and support pages: headings, paragraphs,
 // bullet lists, **bold**, *italic*, [links](url), and bare email addresses.
 function inline(text) {
