@@ -222,6 +222,7 @@ export default function Profile() {
   }, [deleteAccount, signOut, user]);
 
   const handleRateApp = useCallback(() => {
+    trackEvent(Events.RATE_APP_TAPPED);
     // Opens the App Store straight to Bambino's rating screen (stars only, no
     // writing required). Deep link rather than SKStoreReviewController: a
     // settings-row tap must always land on the review UI, and Apple rate-limits
