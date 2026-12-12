@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bgFlash: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderRadius: 8,
     zIndex: 1,
   },

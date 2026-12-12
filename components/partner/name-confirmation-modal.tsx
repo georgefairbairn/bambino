@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   uploadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(255,255,255,0.6)',
     borderRadius: 44,
     alignItems: 'center',
