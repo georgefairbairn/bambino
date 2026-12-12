@@ -135,6 +135,10 @@ jobs:
 
       - name: Run Maestro flows
         if: github.event_name == 'pull_request' && steps.changes.outputs.app == 'true'
+        env:
+          # The XCTest driver can take over Maestro's default 2 minutes to start
+          # on a cold hosted runner ("iOS driver not ready in time").
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
         run: |
           mkdir -p e2e-artifacts
           # Gate flows, then any screenshot flows in .maestro/screenshots/
