@@ -46,6 +46,76 @@ export const setSwipesRemaining = mutation({
 });
 
 /**
+ * Put one name at the top of a test account's deck, for a review screenshot of
+ * that exact swipe card (website share image, store shots). Filters the deck
+ * to the name's gender with US data and hides every other top-tier name of
+ * that gender, so the queue's first card is the named one whatever the random
+ * seed. Hidden selections stay out of the account's like/reject/skip stats.
+ */
+export const showNameFirst = mutation({
+  args: { email: v.string(), name: v.string() },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user) throw new Error('No such user');
+    const target = (
+      await ctx.db
+        .query('names')
+        .withIndex('by_name', (q) => q.eq('name', args.name))
+        .collect()
+    ).find((n) => n.popularityTier === 0);
+    if (!target) throw new Error('No top-tier name called ' + args.name);
+
+    const now = Date.now();
+    await ctx.db.patch(user._id, {
+      genderFilter: target.gender === 'male' ? 'boy' : 'girl',
+      originFilter: [],
+      categoryFilter: [],
+      originNone: false,
+      categoryNone: false,
+      popularityCountry: 'us',
+      updatedAt: now,
+    });
+
+    let hidden = 0;
+    const tier = ctx.db
+      .query('names')
+      .withIndex('by_gender_tier_sort_key', (q) =>
+        q.eq('gender', target.gender).eq('popularityTier', 0),
+      );
+    for await (const name of tier) {
+      const existing = await ctx.db
+        .query('selections')
+        .withIndex('by_user_name', (q) => q.eq('userId', user._id).eq('nameId', name._id))
+        .first();
+      if (name._id === target._id) {
+        if (existing) await ctx.db.delete(existing._id);
+        continue;
+      }
+      if (existing) continue;
+      await ctx.db.insert('selections', {
+        userId: user._id,
+        nameId: name._id,
+        selectionType: 'hidden',
+        origin: name.origin,
+        gender: name.gender,
+        categoryMask: name.categoryMask,
+        createdAt: now,
+        updatedAt: now,
+      });
+      hidden++;
+    }
+    return { hidden };
+  },
+});
+
+/**
  * The commit the E2E workflow stamped into this deployment's backend (#526),
  * or "unstamped" for any other deploy. The workflow checks it before each
  * Maestro flow, because Convex staging runs from other PRs deploy their own
