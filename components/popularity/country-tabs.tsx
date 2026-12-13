@@ -3,6 +3,9 @@ import { BUTTON_TEXT } from '@/constants/theme';
 import { SUPPORTED_COUNTRIES, type PopularityCountry } from '@/constants/countries';
 import { useTheme } from '@/contexts/theme-context';
 
+// US, UK, Australia: the order in the design George picked.
+const TAB_ORDER: PopularityCountry[] = ['us', 'gb', 'au'];
+
 interface CountryTabsProps {
   selected: PopularityCountry;
   /** Countries with data for this name. The others are shown but disabled. */
@@ -22,7 +25,8 @@ export function CountryTabs({ selected, available, onSelect }: CountryTabsProps)
       style={[styles.container, { backgroundColor: colors.surfaceSubtle }]}
       accessibilityRole="tablist"
     >
-      {SUPPORTED_COUNTRIES.map((c) => {
+      {TAB_ORDER.map((code) => {
+        const c = SUPPORTED_COUNTRIES.find((sc) => sc.code === code)!;
         const isSelected = selected === c.code;
         // Until we know, leave every tab enabled rather than flash them grey.
         const hasData = available === undefined || available.includes(c.code);

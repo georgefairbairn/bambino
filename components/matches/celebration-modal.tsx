@@ -79,7 +79,7 @@ export function CelebrationModal({
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
       {!isPremium && <Confetti visible={visible} />}
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, isPremium && styles.overlaySolid]}>
         <Animated.View entering={FadeIn.duration(400)} style={styles.content}>
           {isPremium ? (
             <>
@@ -122,6 +122,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 32,
+  },
+  // The purchase screen stands on its own, like the mockup: no app showing through.
+  overlaySolid: {
+    backgroundColor: '#fff',
   },
   content: {
     alignItems: 'center',
