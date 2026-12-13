@@ -1,0 +1,30 @@
+# Review-only: one chosen name's swipe card, for the website share image.
+# Runs straight after core-journey.yml (it sorts before the other screenshot
+# flows, one of which clears the app) and reuses its signed-in account.
+# A dev-only hook puts NAME at the top of the deck; the app is relaunched so
+# the card stack loads the new queue.
+appId: xyz.bambinobaby.app
+env:
+  NAME: 'Ivy'
+---
+- launchApp
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 30000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/show-name-first.js
+    env:
+      EMAIL: ${maestro.copiedText}
+- stopApp
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: ${NAME}
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: card-share-image
