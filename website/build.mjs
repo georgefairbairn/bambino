@@ -187,7 +187,7 @@ write(
   layout({
     title: 'Bambino: the baby name app for couples',
     description:
-      "Bambino helps couples choose a baby name together. Swipe through thousands of names in your own time. When you both like a name, it's a match.",
+      'Bambino helps couples choose a baby name together. Swipe through baby names in your own time, and any name you and your partner both like is a match.',
     path: '/',
     body: home,
     structuredData: {
@@ -195,7 +195,7 @@ write(
       '@type': 'MobileApplication',
       name: 'Bambino',
       description:
-        "Bambino helps couples choose a baby name together. Swipe through thousands of names in your own time. When you and your partner both like a name, it's a match.",
+        'Bambino helps couples choose a baby name together. Swipe through baby names in your own time, and any name you and your partner both like is a match.',
       operatingSystem: 'iOS',
       applicationCategory: 'LifestyleApplication',
       url: SITE_URL,
