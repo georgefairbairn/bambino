@@ -127,3 +127,14 @@ appId: xyz.bambinobaby.app
             - tapOn:
                 point: '32%,63%'
       - tapOn: 'Get Started'
+
+# The Save Password? alert can also come up after onboarding, over the swipe
+# screen (seen on #504 with Xcode 26). Maestro sees it there, so dismiss it by
+# name until the app's swipe screen shows.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: dismiss-save-password.yml
+      - extendedWaitUntil:
+          visible: 'Liked names'
+          timeout: 15000
