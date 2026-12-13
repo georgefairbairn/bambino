@@ -48,10 +48,12 @@ env:
       EMAIL: ${maestro.copiedText}
       COUNTRY: 'gb'
 - tapOn: 'Shortlist'
+# The row reads as one element ("Neythan, Hebrew, Liked just now"), so match
+# the name anywhere in it.
 - extendedWaitUntil:
-    visible: ${NAME}
+    visible: '.*Neythan.*'
     timeout: 15000
-- tapOn: ${NAME}
+- tapOn: '.*Neythan.*'
 - scrollUntilVisible:
     element:
       id: 'popularity-no-data'
