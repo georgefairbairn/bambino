@@ -1,5 +1,6 @@
 # Review-only: raw screens for the App Store listing (store-*.png), framed
-# into the store screenshots by hand. Runs after join-partner.yml and reuses
+# into the store screenshots by hand. Runs right after join-partner.yml (it
+# sorts first in this folder; sign-in-no-account.yml clears state) and reuses
 # its signed-in account (no clearState), which the e2e:seedStoreScreenshots
 # hook links to a Premium partner, "Sam", with ten matches.
 appId: xyz.bambinobaby.app
