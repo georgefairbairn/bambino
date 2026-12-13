@@ -617,6 +617,12 @@ export const resetAppReviewDemo = internalMutation({
         rejectedCount: 0,
         skippedCount: 0,
         lifetimeSwipeCount: 0,
+        // A fresh daily allowance, so a reviewer never starts at the limit.
+        swipeAllowanceDay: undefined,
+        swipeAllowanceUsed: undefined,
+        swipeBonusRemaining: undefined,
+        linkBonusGranted: undefined,
+        popularityCountry: undefined,
         updatedAt: Date.now(),
       });
     }

@@ -1,0 +1,57 @@
+# Review-only: raw screens for the App Store listing (store-*.png), framed
+# into the store screenshots by hand. Runs after join-partner.yml and reuses
+# its signed-in account (no clearState), which the e2e:seedStoreScreenshots
+# hook links to a Premium partner, "Sam", with ten matches.
+appId: xyz.bambinobaby.app
+---
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-explore
+- tapOn: 'Popularity and ranking'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: store-name-detail
+- runFlow:
+    when:
+      visible: 'Close'
+    commands:
+      - tapOn: 'Close'
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*clerk_test@example.com'
+    timeout: 15000
+- copyTextFrom: '.*clerk_test@example.com'
+- runScript: ../scripts/seed-store-screenshots.js
+- tapOn: 'Partner matches'
+- extendedWaitUntil:
+    visible: 'Hazel'
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-matches
+- tapOn:
+    text: 'Propose name'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Add a note for your partner'
+    timeout: 10000
+- tapOn: 'Add a note for your partner'
+- inputText: 'I keep coming back to this one'
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-propose
+- tapOn: 'Cancel'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Hazel'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: store-match-detail

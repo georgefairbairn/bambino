@@ -43,3 +43,114 @@ export const setSwipesRemaining = mutation({
     return { day: user.swipeAllowanceDay };
   },
 });
+
+/** Names the store-screenshot account matches on, newest first. */
+export const STORE_MATCH_NAMES = [
+  'Hazel',
+  'Theodore',
+  'Juniper',
+  'Arthur',
+  'Ivy',
+  'Felix',
+  'Eleanor',
+  'Oscar',
+  'Wren',
+  'Iris',
+];
+
+/**
+ * Give a test account a linked partner ("Sam"), Premium and a list of
+ * matches, so the App Store screenshot flow (.maestro/screenshots/store.yml)
+ * can show a lived-in Matches tab without swiping through dozens of names.
+ * Safe to run twice: the partner and matches are reused.
+ */
+export const seedStoreScreenshots = mutation({
+  args: { email: v.string() },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user) throw new Error('No such user');
+
+    const now = Date.now();
+    const partnerEmail = args.email.replace(/\+clerk_test@/i, '-partner+clerk_test@');
+    let partner = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', partnerEmail))
+      .unique();
+    if (!partner) {
+      const id = await ctx.db.insert('users', {
+        clerkId: `e2e-store-partner-${user._id}`,
+        email: partnerEmail,
+        name: 'Sam',
+        nameConfirmed: true,
+        onboardingCompleted: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+      partner = (await ctx.db.get(id))!;
+    }
+    await ctx.db.patch(user._id, {
+      partnerId: partner._id,
+      isPremium: true,
+      purchasedAt: now,
+      updatedAt: now,
+    });
+    await ctx.db.patch(partner._id, { partnerId: user._id, isPremium: true, updatedAt: now });
+
+    const [user1Id, user2Id] =
+      user._id < partner._id ? [user._id, partner._id] : [partner._id, user._id];
+    let matches = 0;
+    for (const [i, name] of STORE_MATCH_NAMES.entries()) {
+      const nameDoc = await ctx.db
+        .query('names')
+        .withIndex('by_name', (q) => q.eq('name', name))
+        .first();
+      if (!nameDoc) continue;
+      // Matched over the last few days, so the list doesn't read "Just now" throughout.
+      const at = now - (i * 7 + 2) * 60 * 60 * 1000;
+      for (const userId of [user._id, partner._id]) {
+        const existing = await ctx.db
+          .query('selections')
+          .withIndex('by_user_name', (q) => q.eq('userId', userId).eq('nameId', nameDoc._id))
+          .unique();
+        if (existing) {
+          await ctx.db.patch(existing._id, { selectionType: 'like', updatedAt: at });
+        } else {
+          await ctx.db.insert('selections', {
+            userId,
+            nameId: nameDoc._id,
+            selectionType: 'like',
+            origin: nameDoc.origin,
+            gender: nameDoc.gender,
+            createdAt: at,
+            updatedAt: at,
+          });
+        }
+      }
+      const match = await ctx.db
+        .query('matches')
+        .withIndex('by_name_users', (q) =>
+          q.eq('nameId', nameDoc._id).eq('user1Id', user1Id).eq('user2Id', user2Id),
+        )
+        .unique();
+      if (!match) {
+        await ctx.db.insert('matches', {
+          nameId: nameDoc._id,
+          user1Id,
+          user2Id,
+          matchedAt: at,
+          createdAt: at,
+          updatedAt: at,
+        });
+      }
+      matches++;
+    }
+    return { partnerId: partner._id, matches };
+  },
+});
