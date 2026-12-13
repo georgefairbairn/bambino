@@ -86,14 +86,33 @@ jobs:
 
       - run: npm ci
 
+      # A production build of this version may already be on TestFlight, made
+      # ahead of the release so it could be tested on a device. Ship that one
+      # rather than paying for a second build of the same version.
+      - name: Look for a TestFlight build of this version
+        id: existing
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          sha=$(eas build:list --platform ios --build-profile production --app-version "$VERSION" \
+            --status finished --limit 1 --json --non-interactive | jq -r '.[0].gitCommitHash // empty')
+          if [ -n "$sha" ]; then
+            echo "Using the existing $VERSION build from $sha."
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Note the commit being built
         id: sha
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        env:
+          EXISTING: ${{ steps.existing.outputs.sha }}
+        run: echo "sha=${EXISTING:-$(git rev-parse HEAD)}" >> "$GITHUB_OUTPUT"
 
       - name: Build production
+        if: steps.existing.outputs.sha == ''
         run: eas build --platform ios --profile production --non-interactive --wait
 
       - name: Upload to App Store Connect
+        if: steps.existing.outputs.sha == ''
         run: eas submit --platform ios --latest --non-interactive
 
   reset-demo:

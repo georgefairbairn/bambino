@@ -1,0 +1,38 @@
+# A production build sent to TestFlight before a store release, so George can
+# try it on a device. Runs when a releases/testflight/<version>.md file is
+# pushed to a claude/** branch (Claude can't start workflows by hand), or by
+# hand. "Store release" later ships this same build instead of building again.
+name: TestFlight build
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['releases/testflight/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: testflight-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and upload to TestFlight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Build production and submit
+        run: eas build --platform ios --profile production --non-interactive --wait --auto-submit

@@ -25,8 +25,8 @@ Partners swipe separately. Names both like become matches, and either can propos
 
 SUGGESTED REVIEW FLOW
 
-1. Sign in with the account above.
-2. Explore: swipe right to like, left to pass. The demo account has the free daily limit of 100 swipes; after that the limit sheet appears and the Premium page can be opened from it. Tap a name for its meaning and popularity. Filters narrow by gender, origin or category.
+1. On the welcome screen, tap Log In ("Already have an account?") and sign in with the account above. New users instead choose "Start on my own" or "My partner sent me a code"; the second asks for the partner's 8-character code before sign-up and links the two accounts once the account exists.
+2. Explore: swipe right to like, left to pass. The demo account has the free daily limit of 100 swipes; after that the limit sheet appears and the Premium page can be opened from it. Tap a name for its meaning and popularity. Filters narrow by gender, origin or category, and "Popularity data" in Filters switches rankings and charts between the United States, Australia and the United Kingdom (official birth records).
 3. Matches: the first match shows in full. The other 7 are blurred placeholders, locked on the free tier.
 4. Tap a blurred row to open the paywall and buy with your Sandbox Apple ID. All 8 unlock and Propose appears.
 5. Alex's proposal at the top of Matches can be accepted or declined without buying.
