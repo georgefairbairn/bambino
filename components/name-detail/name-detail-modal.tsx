@@ -5,7 +5,7 @@ import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Doc } from '@/convex/_generated/dataModel';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BUTTON_TEXT, Fonts } from '@/constants/theme';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { getGenderEmoji } from '@/constants/skin-tone';
@@ -15,6 +15,7 @@ import { QuickActionButtons } from './quick-action-buttons';
 import { RankBadge, PopularityChart } from '@/components/popularity';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { CountryChip } from '@/components/country/country-chip';
+import { GradientButton } from '@/components/ui/gradient-button';
 
 function ordinalSuffix(n: number): string {
   const mod100 = n % 100;
@@ -271,16 +272,9 @@ export function NameDetailModal({
 
             {/* Propose action (match context) */}
             {context === 'match' && onPropose && (
-              <Pressable
-                style={[styles.proposeButton, { backgroundColor: colors.primary }]}
-                onPress={onPropose}
-                accessibilityRole="button"
-                accessibilityLabel={proposeLabel ?? 'Propose'}
-              >
-                <Text style={[BUTTON_TEXT.cta, styles.proposeButtonText]}>
-                  {proposeLabel ?? 'Propose'}
-                </Text>
-              </Pressable>
+              <View style={styles.proposeButton}>
+                <GradientButton title={proposeLabel ?? 'Propose'} onPress={onPropose} />
+              </View>
             )}
 
             {/* Info cards */}
@@ -379,14 +373,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   proposeButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: 12,
     marginBottom: 16,
-  },
-  proposeButtonText: {
-    color: '#fff',
   },
   infoCards: {
     gap: 12,

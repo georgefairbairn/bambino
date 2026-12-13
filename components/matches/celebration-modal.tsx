@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { View, Text, Pressable, StyleSheet, Modal, Share } from 'react-native';
+import { View, StyleSheet, Modal, Share } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/contexts/theme-context';
 import { Confetti } from '@/components/ui/confetti';
 import * as Haptics from 'expo-haptics';
 import * as Sentry from '@sentry/react-native';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { PlainButton } from '@/components/ui/plain-button';
 
 interface CelebrationModalProps {
   visible: boolean;
@@ -37,8 +38,6 @@ export function CelebrationModal({
   secondaryButtonLabel = 'Done',
   hideShare = false,
 }: CelebrationModalProps) {
-  const { colors } = useTheme();
-
   useEffect(() => {
     if (visible) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -81,17 +80,8 @@ export function CelebrationModal({
           )}
 
           <Animated.View entering={FadeIn.delay(800).duration(400)} style={styles.buttons}>
-            <Pressable
-              style={[styles.shareButton, { backgroundColor: colors.primary }]}
-              onPress={resolvedPrimaryPress}
-            >
-              <Text style={styles.shareButtonText}>{resolvedPrimaryLabel}</Text>
-            </Pressable>
-            <Pressable style={styles.doneButton} onPress={onClose}>
-              <Text style={[styles.doneButtonText, { color: colors.primary }]}>
-                {secondaryButtonLabel}
-              </Text>
-            </Pressable>
+            <GradientButton title={resolvedPrimaryLabel} onPress={resolvedPrimaryPress} />
+            <PlainButton title={secondaryButtonLabel} onPress={onClose} />
           </Animated.View>
         </Animated.View>
       </View>
@@ -128,27 +118,5 @@ const styles = StyleSheet.create({
   buttons: {
     width: '100%',
     gap: 12,
-  },
-  shareButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    borderRadius: 12,
-  },
-  shareButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  doneButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-  },
-  doneButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
   },
 });

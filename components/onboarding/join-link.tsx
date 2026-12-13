@@ -155,7 +155,11 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
             )}
             <View style={styles.actions}>
               <GradientButton title="Start Swiping" onPress={onDone} />
-              <PlainButton title="Wrong Person? Use a Different Code" onPress={handleWrongPerson} />
+              <GradientButton
+                title="Wrong Person? Use a Different Code"
+                variant="secondary"
+                onPress={handleWrongPerson}
+              />
             </View>
           </>
         )}

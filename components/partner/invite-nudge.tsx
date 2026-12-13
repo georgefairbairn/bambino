@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
 import * as Sentry from '@sentry/react-native';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { GradientButton } from '@/components/ui/gradient-button';
-import { BUTTON_TEXT, Fonts } from '@/constants/theme';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
 import { buildInviteMessage } from '@/constants/links';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { Events, trackEvent } from '@/lib/analytics';
+import { PlainButton } from '@/components/ui/plain-button';
 
 const LIKES_BEFORE_NUDGE = 10;
 
@@ -118,14 +119,9 @@ export function InviteNudge({ suppressed = false }: InviteNudgeProps) {
         )}
       </View>
 
-      <Pressable
-        style={styles.dismissButton}
-        onPress={handleDismiss}
-        accessibilityRole="button"
-        accessibilityLabel="Not now"
-      >
-        <Text style={[styles.dismissText, { color: colors.primary }]}>Not now</Text>
-      </Pressable>
+      <View style={styles.dismissButton}>
+        <PlainButton title="Not Now" onPress={handleDismiss} />
+      </View>
     </AnimatedBottomSheet>
   );
 }
@@ -158,10 +154,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dismissButton: {
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  dismissText: {
-    ...BUTTON_TEXT.link,
+    marginTop: 10,
   },
 });

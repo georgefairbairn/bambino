@@ -12,6 +12,7 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { CelebrationModal } from '@/components/matches/celebration-modal';
 import { ReviewCarousel } from '@/components/ui/review-carousel';
 import { trackEvent, Events } from '@/lib/analytics';
+import { PlainButton } from '@/components/ui/plain-button';
 
 interface PaywallProps {
   visible: boolean;
@@ -235,9 +236,7 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
               <Text style={styles.errorText}>
                 Couldn&apos;t load the price. Check your connection.
               </Text>
-              <Pressable onPress={onClose}>
-                <Text style={[styles.restoreButtonText, { color: colors.primary }]}>Dismiss</Text>
-              </Pressable>
+              <PlainButton title="Dismiss" onPress={onClose} />
             </View>
           ) : (
             <GradientButton

@@ -4,7 +4,7 @@ import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { ChoiceRow } from '@/components/ui/choice-row';
-import { PlainButton } from '@/components/ui/plain-button';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { trackEvent, Events } from '@/lib/analytics';
@@ -62,7 +62,12 @@ export default function Welcome() {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Already have an account?</Text>
-          <PlainButton title="Log In" compact onPress={() => router.push('/(auth)/sign-in')} />
+          <GradientButton
+            title="Log In"
+            variant="secondary"
+            compact
+            onPress={() => router.push('/(auth)/sign-in')}
+          />
         </View>
       </View>
     </GradientBackground>

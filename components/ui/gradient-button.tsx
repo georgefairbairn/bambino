@@ -26,6 +26,9 @@ interface GradientButtonProps {
   icon?: keyof typeof Ionicons.glyphMap;
   /** A soft light sweep across the button every few seconds (purchase CTAs). */
   shimmer?: boolean;
+  /** Secondary only: a shorter button that sizes to its label, for inline use. */
+  compact?: boolean;
+  testID?: string;
 }
 
 const SHIMMER_WIDTH = 90;
@@ -86,6 +89,8 @@ export function GradientButton({
   disabled = false,
   icon,
   shimmer = false,
+  compact = false,
+  testID,
 }: GradientButtonProps) {
   const scale = useSharedValue(1);
   const { colors, gradients } = useTheme();
@@ -108,6 +113,7 @@ export function GradientButton({
         style={[
           animatedStyle,
           styles.secondaryButton,
+          compact && styles.secondaryCompact,
           { borderColor: colors.primary },
           disabled && styles.disabled,
         ]}
@@ -115,6 +121,9 @@ export function GradientButton({
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         disabled={disabled || loading}
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        testID={testID}
       >
         {loading ? (
           <ActivityIndicator size="small" color={colors.primary} />
@@ -140,6 +149,9 @@ export function GradientButton({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      testID={testID}
     >
       <LinearGradient colors={[...gradientColors]} style={[styles.gradient, { shadowColor }]}>
         {shimmer && !loading && !disabled && <Shimmer />}
@@ -178,6 +190,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#ffffff',
     borderWidth: 1.5,
+  },
+  secondaryCompact: {
+    paddingVertical: 9,
+    paddingHorizontal: 18,
   },
   secondaryText: BUTTON_TEXT.cta,
   contentRow: {
