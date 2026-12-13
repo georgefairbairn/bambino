@@ -263,7 +263,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         ${chart(n, esc)}
         <p class="source">${SOURCES}</p>
       </div>
-      ${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} in your own time. When you and your partner both like a name, it's a match.`, badge, esc })}
+      ${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} in your own time, and any name you and your partner both like is a match.`, badge, esc })}
       <div class="block"><h2>Names with a similar story</h2><p class="muted">Names whose popularity has followed the same path as ${esc(n.name)}.</p>
         ${chips(n.similar.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
       </div>
@@ -301,7 +301,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       <h1 class="list-title">${esc(list.title)}</h1>
       <p class="lede">${esc(list.intro)}</p>
       <ol class="rows">${list.rows.map((row) => listRow(list, row, esc)).join('')}</ol>
-      ${appCta({ title: 'Shortlisting with a partner?', text: "Swipe through thousands of names in your own time. When you and your partner both like a name, it's a match.", badge, esc })}
+      ${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names in your own time, and any name you and your partner both like is a match.', badge, esc })}
       <div class="block"><h2>More lists</h2>${chips(more, 'plain')}</div>
       <p class="source">${SOURCES}</p>
     </article>`;
@@ -339,7 +339,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
             )}</div>`,
         )
         .join('\n      ')}
-      ${appCta({ title: 'Choosing a name together?', text: "Bambino helps couples choose a baby name together. Swipe through thousands of names in your own time. When you and your partner both like a name, it's a match.", badge, esc })}
+      ${appCta({ title: 'Choosing a name together?', text: 'Bambino helps couples choose a baby name together. Swipe through baby names in your own time, and any name you and your partner both like is a match.', badge, esc })}
       <div class="block"><h2>All names A to Z</h2>
         ${Object.entries(byLetter)
           .map(([letter, items]) => `<h3 class="letter">${letter}</h3>${chips(items, 'small')}`)
