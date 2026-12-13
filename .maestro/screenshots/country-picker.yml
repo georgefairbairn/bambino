@@ -16,11 +16,14 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible: 'Names available'
     timeout: 15000
+# The section sits below the long Origin list (about six screens).
 - scrollUntilVisible:
     element:
       id: 'popularity-country-row'
     direction: DOWN
-    timeout: 20000
+    speed: 90
+    visibilityPercentage: 50
+    timeout: 90000
 - scroll
 - waitForAnimationToEnd:
     timeout: 3000
