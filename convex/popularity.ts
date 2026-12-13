@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { internalMutation, query, QueryCtx, MutationCtx } from './_generated/server';
 import { LATEST_SSA_YEAR } from './nameData';
+import { countrySeries, dataCountryFor, type DataCountry } from './countries';
 
 // #201: catalog data is public-domain SSA data (no PII), but these queries
 // were reachable by anyone with the deployment URL. Require auth to drop the
@@ -24,6 +25,33 @@ export function rankToTier(rank: number | undefined | null): number | undefined 
   if (rank <= 1000) return TIER_TOP;
   if (rank <= 5000) return TIER_MID;
   return TIER_LONG_TAIL;
+}
+
+// The signed-in user's popularity country (#449), or null for the US.
+async function viewerCountry(ctx: QueryCtx): Promise<DataCountry | null> {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) return null;
+  const user = await ctx.db
+    .query('users')
+    .withIndex('by_clerk_id', (q) => q.eq('clerkId', identity.subject))
+    .first();
+  return dataCountryFor(user);
+}
+
+// One name's series for one gender, from the US table or the viewer's country.
+async function seriesFor(
+  ctx: QueryCtx,
+  country: DataCountry | null,
+  name: string,
+  gender: string,
+): Promise<{ year: number; rank: number; count: number; gender: string }[]> {
+  if (country && (gender === 'M' || gender === 'F')) {
+    return countrySeries(ctx, country, name, gender);
+  }
+  return ctx.db
+    .query('namePopularity')
+    .withIndex('by_name_gender', (q) => q.eq('name', name).eq('gender', gender))
+    .collect();
 }
 
 const popularityRecordValidator = v.object({
@@ -343,10 +371,8 @@ export const getNamePopularity = query({
     // Map app gender to SSA gender format
     const ssaGender = args.gender === 'male' ? 'M' : args.gender === 'female' ? 'F' : args.gender;
 
-    const records = await ctx.db
-      .query('namePopularity')
-      .withIndex('by_name_gender', (q) => q.eq('name', args.name).eq('gender', ssaGender))
-      .collect();
+    const country = await viewerCountry(ctx);
+    const records = await seriesFor(ctx, country, args.name, ssaGender);
 
     // Clients compile in LATEST_SSA_YEAR. One built before a data refresh asks
     // for a window ending at an older year; slide it forward so it still shows
@@ -429,12 +455,8 @@ export const getNamePopularitySummary = query({
     // and pick the series whose most recent record is more recent — matches
     // the backfill logic so currentRank and the sparkline come from the
     // same gender that update-ranks chose.
-    async function fetchByGender(g: 'M' | 'F') {
-      return ctx.db
-        .query('namePopularity')
-        .withIndex('by_name_gender', (q) => q.eq('name', args.name).eq('gender', g))
-        .collect();
-    }
+    const country = await viewerCountry(ctx);
+    const fetchByGender = (g: 'M' | 'F') => seriesFor(ctx, country, args.name, g);
 
     let records: Awaited<ReturnType<typeof fetchByGender>>;
     if (args.gender === 'male') {
@@ -501,13 +523,21 @@ export const getNamePopularitySummary = query({
     const sparklinePoints = last10.map((r) => maxRank - r.rank + 1);
 
     // Get the highest rank for the chosen gender in the most recent year (1 record via index)
-    const highestRankRecord = await ctx.db
-      .query('namePopularity')
-      .withIndex('by_year_gender_rank', (q) =>
-        q.eq('year', mostRecent.year).eq('gender', mostRecent.gender),
-      )
-      .order('desc')
-      .first();
+    const highestRankRecord = country
+      ? await ctx.db
+          .query('countryPopularity')
+          .withIndex('by_country_year_gender_rank', (q) =>
+            q.eq('country', country).eq('year', mostRecent.year).eq('gender', mostRecent.gender),
+          )
+          .order('desc')
+          .first()
+      : await ctx.db
+          .query('namePopularity')
+          .withIndex('by_year_gender_rank', (q) =>
+            q.eq('year', mostRecent.year).eq('gender', mostRecent.gender),
+          )
+          .order('desc')
+          .first();
     const totalRankedNames = highestRankRecord?.rank ?? 0;
 
     return {

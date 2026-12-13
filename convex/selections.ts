@@ -5,6 +5,7 @@ import { Doc, Id } from './_generated/dataModel';
 import { internal } from './_generated/api';
 import { convexError } from './errors';
 import { getEffectivePremiumStatusHelper } from './premium';
+import { dataCountryFor } from './countries';
 
 // Cap on selectionIds accepted by the bulk mutations (#203). The dashboard's
 // "select all" only ever covers the loaded list, so 200 is generous while
@@ -605,6 +606,48 @@ export const getSwipeQueue = query({
       return true;
     }
 
+    // #449: a user who picked Australia or the UK sees that country's popular
+    // names first (nameCountryRanks tiers, same seed-and-wrap walk), then the
+    // US tiers below fill the rest. Ranks shown on cards are that country's.
+    const country = dataCountryFor(user);
+    const countryRanks = new Map<Id<'names'>, number | undefined>();
+    if (country) {
+      const buildCountryQuery = (tier: number, startKey: number) =>
+        genderValue !== null
+          ? ctx.db
+              .query('nameCountryRanks')
+              .withIndex('by_country_gender_tier_sort_key', (q) =>
+                q
+                  .eq('country', country)
+                  .eq('gender', genderValue)
+                  .eq('tier', tier)
+                  .gte('sortKey', startKey),
+              )
+          : ctx.db
+              .query('nameCountryRanks')
+              .withIndex('by_country_tier_sort_key', (q) =>
+                q.eq('country', country).eq('tier', tier).gte('sortKey', startKey),
+              );
+      const acceptRow = async (row: Doc<'nameCountryRanks'>) => {
+        countryRanks.set(row.nameId, row.currentRank);
+        const name = await ctx.db.get(row.nameId);
+        if (name) await tryAccept(name);
+      };
+      for (const tier of [0, 1]) {
+        if (results.length >= limit) break;
+        for await (const row of buildCountryQuery(tier, args.randomSeed)) {
+          await acceptRow(row);
+          if (results.length >= limit) break;
+        }
+        if (results.length >= limit) break;
+        for await (const row of buildCountryQuery(tier, 0)) {
+          if (row.sortKey >= args.randomSeed) break;
+          await acceptRow(row);
+          if (results.length >= limit) break;
+        }
+      }
+    }
+
     // Walk each tier in order. Within a tier, scan from randomSeed forward
     // then wrap around to 0..randomSeed. Stop as soon as we hit `limit`.
     for (const tier of TIER_ORDER) {
@@ -625,7 +668,22 @@ export const getSwipeQueue = query({
       }
     }
 
-    return results;
+    if (!country) return results;
+    // Show the country's rank on each card, not the US one. Names that came
+    // from the US tiers may still rank in the country, so look those up.
+    return await Promise.all(
+      results.map(async (name) => {
+        let rank = countryRanks.get(name._id);
+        if (!countryRanks.has(name._id)) {
+          const row = await ctx.db
+            .query('nameCountryRanks')
+            .withIndex('by_country_name', (q) => q.eq('country', country).eq('nameId', name._id))
+            .first();
+          rank = row?.currentRank;
+        }
+        return { ...name, currentRank: rank };
+      }),
+    );
   },
 });
 

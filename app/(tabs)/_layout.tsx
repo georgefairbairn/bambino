@@ -9,6 +9,7 @@ import { api } from '@/convex/_generated/api';
 import { useStoreUser } from '@/hooks/use-store-user';
 import { usePushRegistration } from '@/hooks/use-push-registration';
 import { useOnboarding } from '@/hooks/use-onboarding';
+import { useAutoPopularityCountry } from '@/hooks/use-popularity-country';
 import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { useVoiceSettings } from '@/contexts/voice-settings-context';
@@ -29,6 +30,8 @@ export default function TabsLayout() {
   // query/mutation in (tabs)/* that calls getCurrentUserOrThrow would throw
   // "User not found" — so we hold the loading screen.
   const convexUser = useQuery(api.users.getCurrentUser, isSignedIn ? {} : 'skip');
+  // #449: pick the popularity country from the storefront or region, once.
+  useAutoPopularityCountry(convexUser);
   const {
     hasCompletedOnboarding,
     isLoading: isOnboardingLoading,

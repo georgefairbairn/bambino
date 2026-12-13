@@ -9,6 +9,7 @@ import { api } from '@/convex/_generated/api';
 import { GenderFilterSelector } from '@/components/search/gender-filter-selector';
 import { OriginToggleList } from '@/components/search/origin-toggle-list';
 import { CategoryToggleList } from '@/components/search/category-toggle-list';
+import { PopularityCountrySection } from '@/components/country/popularity-country-section';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { SlotCounter } from '@/components/ui/slot-counter';
 import { Fonts } from '@/constants/theme';
@@ -169,6 +170,9 @@ export default function Filters() {
           <Pressable
             style={[styles.backButton, { shadowColor: colors.secondary }]}
             onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            testID="filters-back"
           >
             <Ionicons name="arrow-back" size={24} color="#2D1B4E" />
           </Pressable>
@@ -245,6 +249,9 @@ export default function Filters() {
             onChange={handleOriginChange}
             genderFilter={genderFilter}
           />
+
+          {/* #449: country for popularity data, at the bottom since it's set automatically */}
+          <PopularityCountrySection />
         </ScrollView>
       </SafeAreaView>
     </GradientBackground>

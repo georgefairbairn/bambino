@@ -14,6 +14,7 @@ import { GenderBadge } from './gender-badge';
 import { QuickActionButtons } from './quick-action-buttons';
 import { RankBadge, PopularityChart } from '@/components/popularity';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
+import { CountryChip } from '@/components/country/country-chip';
 
 function ordinalSuffix(n: number): string {
   const mod100 = n % 100;
@@ -146,14 +147,17 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
 
         {/* Right: tier badge + description */}
         <View style={swipeStyles.tierSection}>
-          <LinearGradient
-            colors={tier.gradientColors}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={swipeStyles.tierBadge}
-          >
-            <Text style={swipeStyles.tierLabel}>{tier.label}</Text>
-          </LinearGradient>
+          <View style={swipeStyles.tierRow}>
+            <LinearGradient
+              colors={tier.gradientColors}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={swipeStyles.tierBadge}
+            >
+              <Text style={swipeStyles.tierLabel}>{tier.label}</Text>
+            </LinearGradient>
+            <CountryChip testID="name-detail-country-chip" />
+          </View>
           {hasRank && popularitySummary?.totalRankedNames ? (
             <Text style={swipeStyles.tierDescription}>
               Ranked {currentRank}
@@ -473,11 +477,18 @@ const swipeStyles = StyleSheet.create({
     justifyContent: 'center',
     top: 2,
   },
+  tierRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
   tierBadge: {
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 12,
-    marginBottom: 4,
   },
   tierDescription: {
     fontSize: 11,

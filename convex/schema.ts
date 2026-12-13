@@ -58,6 +58,10 @@ export default defineSchema({
     // and the swipe queue is empty until they pick one.
     originNone: v.optional(v.boolean()),
     categoryNone: v.optional(v.boolean()),
+    // Which country's popularity data ranks and orders names (#449). undefined =
+    // not chosen yet, treated as 'us'. The app sets it once from the App Store
+    // storefront or device region; the user can change it in Filters.
+    popularityCountry: v.optional(v.union(v.literal('us'), v.literal('au'), v.literal('gb'))),
     pushToken: v.optional(v.string()),
     pushTokenPlatform: v.optional(v.union(v.literal('ios'), v.literal('android'))),
     // Absent = enabled; only an explicit false opts out of push (#229).
@@ -117,6 +121,49 @@ export default defineSchema({
     .index('by_year_gender', ['year', 'gender'])
     .index('by_name_gender_year', ['name', 'gender', 'year'])
     .index('by_year_gender_rank', ['year', 'gender', 'rank']),
+
+  // Popularity by year for countries other than the US (#449): 'au' (NSW, VIC
+  // and QLD summed) and 'gb' (England and Wales plus Scotland). Same shape as
+  // namePopularity, ranked within Bambino's own names. Kept separate so every
+  // US query on namePopularity stays as it is. Loaded by
+  // scripts/import-country-data.ts from data/au and data/uk.
+  countryPopularity: defineTable({
+    country: v.union(v.literal('au'), v.literal('gb')),
+    name: v.string(),
+    gender: v.string(), // 'M' | 'F'
+    year: v.number(),
+    rank: v.number(),
+    count: v.number(),
+  })
+    .index('by_country_name_gender_year', ['country', 'name', 'gender', 'year'])
+    .index('by_country_year_gender_rank', ['country', 'year', 'gender', 'rank']),
+
+  // Per-country swipe order and rank for names that are popular there (#449).
+  // getSwipeQueue walks these tiers first for a user whose popularityCountry
+  // is 'au' or 'gb', then falls back to the US tiers on names. Rebuilt from
+  // countryPopularity by countries:rebuildCountryRanks.
+  nameCountryRanks: defineTable({
+    country: v.union(v.literal('au'), v.literal('gb')),
+    nameId: v.id('names'),
+    gender: v.string(), // copied from names.gender, for the gender filter
+    tier: v.number(), // 0 = top 1000 in the last 3 years, 1 = ranked in the last 20
+    sortKey: v.number(), // copied from names.sortKey
+    currentRank: v.optional(v.number()), // rank in the newest year, if ranked then
+  })
+    .index('by_country_name', ['country', 'nameId'])
+    .index('by_country_tier_sort_key', ['country', 'tier', 'sortKey'])
+    .index('by_country_gender_tier_sort_key', ['country', 'gender', 'tier', 'sortKey']),
+
+  // "Request your country" taps from the Filters country sheet (#449). A
+  // demand signal for which country's data to add next. One row per user and
+  // country; repeat taps only bump requestedAt.
+  countryRequests: defineTable({
+    userId: v.id('users'),
+    country: v.string(), // ISO 3166-1 alpha-2, upper case
+    requestedAt: v.number(),
+  })
+    .index('by_user_country', ['userId', 'country'])
+    .index('by_country', ['country']),
 
   selections: defineTable({
     userId: v.id('users'),
