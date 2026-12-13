@@ -33,7 +33,11 @@ export function CountryTabs({ selected, available, onSelect }: CountryTabsProps)
         return (
           <Pressable
             key={c.code}
-            style={[styles.option, isSelected && styles.optionSelected, !hasData && styles.off]}
+            style={[
+              styles.option,
+              isSelected && styles.optionSelected,
+              !hasData && !isSelected && styles.off,
+            ]}
             onPress={() => onSelect(c.code)}
             disabled={!hasData || isSelected}
             accessibilityRole="tab"

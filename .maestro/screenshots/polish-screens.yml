@@ -65,7 +65,7 @@ env:
 - tapOn: 'Close'
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn: 'Matches'
+- tapOn: 'Partner matches'
 - extendedWaitUntil:
     visible: "Enter Partner's Code"
     timeout: 15000
