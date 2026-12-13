@@ -148,6 +148,9 @@ jobs:
     # macos-26 ones didn't (see the top of this file).
     runs-on: macos-15
     timeout-minutes: 60
+    # For CONVEX_DEPLOY_KEY_DEV: the job deploys its own backend to the shared
+    # dev deployment before the flows run (#526).
+    environment: development
     permissions:
       contents: write # publishes screenshots to the e2e-screenshots branch
     steps:
@@ -228,9 +231,24 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" e2e-build/Bambino.app
 
+      # Other PRs' Convex staging runs deploy their branch to the same dev
+      # deployment, so deploy this commit's backend right before the flows and
+      # check it is still there before each one (#526).
+      - name: Deploy this commit's backend to Convex dev
+        if: needs.build.outputs.app == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "::error::CONVEX_DEPLOY_KEY_DEV isn't available to this run (it lives in the 'development' GitHub Environment)."
+            exit 1
+          fi
+          scripts/e2e-convex-dev.sh deploy
+
       - name: Run Maestro flows
         if: needs.build.outputs.app == 'true'
         env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
           # Maestro's XCTest driver sometimes never comes up on shared runners
           # (#444). Waiting longer doesn't help (5 minutes failed too), but an
           # immediate retry does, so wait 150s and retry instead.
@@ -249,11 +267,25 @@ jobs:
             # to twice); real test failures still fail the gate on the first
             # attempt.
             ok=false
-            for attempt in 1 2 3; do
+            backend_retried=false
+            attempt=0
+            while [ "$attempt" -lt 3 ]; do
+              attempt=$((attempt + 1))
+              scripts/e2e-convex-dev.sh ensure
               if maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
                 ok=true; break
               fi
-              grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log" || break
+              if ! grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log"; then
+                # A real failure, unless another branch deployed over this
+                # commit's backend mid-flow (#526): then run the flow once more.
+                if [ "$backend_retried" = false ] && ! scripts/e2e-convex-dev.sh check; then
+                  echo "::warning::Another branch deployed to Convex dev while $flow ran, so this run can't be trusted; running it again on this commit's backend."
+                  backend_retried=true
+                  attempt=$((attempt - 1))
+                  continue
+                fi
+                break
+              fi
               # Show why the driver didn't come up (#444): Maestro's own log
               # holds the xcodebuild/XCTest runner output.
               echo "::group::Maestro driver log (attempt $attempt)"

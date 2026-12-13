@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
-import { mutation } from './_generated/server';
+import { mutation, query } from './_generated/server';
+import { BUILD_ID } from './buildInfo';
 import { FREE_DAILY_SWIPE_ALLOWANCE } from './selections';
 
 // Test hooks for the Maestro E2E gate (#502). They only work on the shared dev
@@ -42,4 +43,15 @@ export const setSwipesRemaining = mutation({
     });
     return { day: user.swipeAllowanceDay };
   },
+});
+
+/**
+ * The commit the E2E workflow stamped into this deployment's backend (#526),
+ * or "unstamped" for any other deploy. The workflow checks it before each
+ * Maestro flow, because Convex staging runs from other PRs deploy their own
+ * branch to the same dev deployment.
+ */
+export const buildId = query({
+  args: {},
+  handler: async () => BUILD_ID,
 });
