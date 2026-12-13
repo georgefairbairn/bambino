@@ -45,6 +45,13 @@ describe('e2e.setSwipesRemaining', () => {
   });
 });
 
+describe('e2e.buildId', () => {
+  test('reports the unstamped build outside the E2E workflow', async () => {
+    const t = newTest();
+    expect(await t.query(api.e2e.buildId, {})).toBe('unstamped');
+  });
+});
+
 describe('e2e.seedStoreScreenshots', () => {
   test('refuses when the hooks are off', async () => {
     vi.stubEnv('CONVEX_CLOUD_URL', 'https://prod-example-123.convex.cloud');
