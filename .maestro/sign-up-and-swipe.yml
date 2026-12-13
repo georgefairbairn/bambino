@@ -29,7 +29,9 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 
-# Two likes (the left swipe is a pass) land in the Shortlist.
+# Two likes (the left swipe is a pass) land in the Shortlist. iOS's late
+# "Save Password?" alert can cover the tab bar here, so clear it first.
+- runFlow: subflows/dismiss-save-password.yml
 - tapOn: 'Shortlist'
 - extendedWaitUntil:
     visible: '2 names'
