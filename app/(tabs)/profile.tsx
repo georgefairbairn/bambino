@@ -819,7 +819,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   avatarUploadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(255,255,255,0.6)',
     borderRadius: 50,
     alignItems: 'center',

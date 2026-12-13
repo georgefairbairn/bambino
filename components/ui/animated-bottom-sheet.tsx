@@ -19,6 +19,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
+// Worklets 0.10+ can't copy React Native's Keyboard object into a worklet, so
+// gesture callbacks call this plain function instead of Keyboard.dismiss.
+function dismissKeyboard() {
+  Keyboard.dismiss();
+}
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const DURATION = 300;
 // Drag past this far, or flick faster than this, and the sheet dismisses
@@ -146,7 +151,7 @@ export function AnimatedBottomSheet({
   // sheet-wide pan would steal those gestures.
   const panGesture = Gesture.Pan()
     .onBegin(() => {
-      if (keyboardVisible) runOnJS(Keyboard.dismiss)();
+      if (keyboardVisible) runOnJS(dismissKeyboard)();
     })
     .onUpdate((e) => {
       // Downward only: dragging up shouldn't lift the sheet off its resting position.
@@ -223,7 +228,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   sheet: {
