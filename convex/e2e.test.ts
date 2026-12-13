@@ -93,3 +93,10 @@ describe('e2e.showNameFirst', () => {
     }
   });
 });
+
+describe('e2e.buildId', () => {
+  test('reports the unstamped build outside the E2E workflow', async () => {
+    const t = newTest();
+    expect(await t.query(api.e2e.buildId, {})).toBe('unstamped');
+  });
+});
