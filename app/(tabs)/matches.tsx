@@ -593,7 +593,7 @@ export default function Matches() {
           ListFooterComponent={
             matchAccess?.locked && matchAccess.locked > 0 ? (
               <LockedMatchRows count={matchAccess.locked} onPress={() => setShowPaywall(true)} />
-            ) : null
+            ) : undefined
           }
         />
 

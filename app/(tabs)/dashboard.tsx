@@ -830,7 +830,7 @@ export default function Dashboard() {
             <View style={styles.listFooterLoader}>
               <ActivityIndicator size="small" color={colors.primary} />
             </View>
-          ) : null
+          ) : undefined
         }
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
@@ -873,7 +873,7 @@ export default function Dashboard() {
           <View style={styles.listFooterLoader}>
             <ActivityIndicator size="small" color={colors.primary} />
           </View>
-        ) : null
+        ) : undefined
       }
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}

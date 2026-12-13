@@ -80,7 +80,6 @@ function TabsNavigator() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        freezeOnBlur: true,
         sceneStyle: { backgroundColor: gradients.screenBg[0] },
         tabBarActiveTintColor: colors.tabActive,
         tabBarInactiveTintColor: '#6B5B7B',
@@ -114,7 +113,11 @@ function TabsNavigator() {
           title: 'Explore',
           tabBarAccessibilityLabel: 'Explore names',
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'search' : 'search-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'search' : 'search-outline'}
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -124,7 +127,11 @@ function TabsNavigator() {
           title: 'Shortlist',
           tabBarAccessibilityLabel: 'Shortlist',
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'bookmark' : 'bookmark-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'bookmark' : 'bookmark-outline'}
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -134,7 +141,11 @@ function TabsNavigator() {
           title: 'Matches',
           tabBarAccessibilityLabel: 'Partner matches',
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'people' : 'people-outline'}
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -144,7 +155,11 @@ function TabsNavigator() {
           title: 'Settings',
           tabBarAccessibilityLabel: 'Settings',
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'settings' : 'settings-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'settings' : 'settings-outline'}
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
