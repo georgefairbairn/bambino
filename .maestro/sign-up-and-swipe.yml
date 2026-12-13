@@ -12,24 +12,31 @@ appId: xyz.bambinobaby.app
     visible: 'Pronounce name'
     timeout: 30000
 - takeScreenshot: explore
+# iOS's late "Save Password?" alert can land mid-swipes and swallow one, so
+# clear it before each swipe.
+- runFlow: subflows/dismiss-save-password.yml
 - swipe:
     direction: RIGHT
     duration: 400
 # Let the next card settle first: a swipe during the fly-out is dropped.
 - waitForAnimationToEnd:
     timeout: 3000
+- runFlow: subflows/dismiss-save-password.yml
 - swipe:
     direction: LEFT
     duration: 400
 - waitForAnimationToEnd:
     timeout: 3000
+- runFlow: subflows/dismiss-save-password.yml
 - swipe:
     direction: RIGHT
     duration: 400
 - waitForAnimationToEnd:
     timeout: 3000
 
-# Two likes (the left swipe is a pass) land in the Shortlist.
+# Two likes (the left swipe is a pass) land in the Shortlist. iOS's late
+# "Save Password?" alert can cover the tab bar here, so clear it first.
+- runFlow: subflows/dismiss-save-password.yml
 - tapOn: 'Shortlist'
 - extendedWaitUntil:
     visible: '2 names'

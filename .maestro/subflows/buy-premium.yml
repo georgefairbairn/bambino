@@ -2,7 +2,8 @@
 # cancels, sees a failed purchase, then buys Premium and the server confirms it.
 #
 # e2e builds use RevenueCat's Test Store, so instead of Apple's payment sheet
-# the SDK shows a "Test Purchase" alert with buttons for each outcome.
+# the SDK shows a "Test Purchase" alert (a "Test Store Purchase" sheet from
+# react-native-purchases 10) with buttons for each outcome.
 # The premium badge in Settings comes from Convex (syncPremium checks with
 # RevenueCat), so seeing it proves the whole path, not just the SDK.
 appId: xyz.bambinobaby.app
@@ -30,14 +31,14 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 # A tap can land while the alert is still animating in and do nothing, so
-# tap again while the Test Purchase alert is still up.
+# tap again while the Test Purchase alert or sheet is still up.
 - retry:
     maxRetries: 3
     commands:
       - runFlow: dismiss-save-password.yml
       - runFlow:
           when:
-            visible: 'Test Purchase'
+            visible: 'Test (Store )?Purchase'
           commands:
             - tapOn: 'Cancel'
       - extendedWaitUntil:
@@ -53,14 +54,14 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 # A tap can land while the alert is still animating in and do nothing, so
-# tap again while the Test Purchase alert is still up.
+# tap again while the Test Purchase alert or sheet is still up.
 - retry:
     maxRetries: 3
     commands:
       - runFlow: dismiss-save-password.yml
       - runFlow:
           when:
-            visible: 'Test Purchase'
+            visible: 'Test (Store )?Purchase'
           commands:
             - tapOn: 'Test failed purchase'
       - extendedWaitUntil:

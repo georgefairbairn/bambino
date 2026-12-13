@@ -12,15 +12,16 @@ appId: xyz.bambinobaby.app
     clearKeychain: true
 - runScript: ../scripts/new-account.js
 
-# The sign-in screen waits for Clerk to load over the network. A cold launch
-# on a shared runner has taken more than 30s (#463), so allow a minute.
+# First launch on a fresh install shows the welcome screen (#394). Pick the
+# "Start on my own" path, which leads to sign-up.
 - extendedWaitUntil:
-    visible: "Don't have an account?.*"
+    visible:
+      id: 'welcome-start'
+    # Cold launches on shared runners can be slow (#463), so allow a minute.
     timeout: 60000
-# The sign-in screen fades its rows in; tap the link once they settle, and
-# tap again if the first tap landed mid-animation.
 - waitForAnimationToEnd:
     timeout: 5000
+- takeScreenshot: welcome
 - retry:
     maxRetries: 3
     commands:
@@ -28,71 +29,16 @@ appId: xyz.bambinobaby.app
           when:
             notVisible: 'Create your account'
           commands:
-            - tapOn: 'Sign Up'
+            - tapOn:
+                id: 'welcome-start'
       - extendedWaitUntil:
           visible: 'Create your account'
           timeout: 8000
 
-# Let the keyboard finish coming up before typing: keys sent while it
-# animates in get dropped (runs have sent Clerk "ek_test@example.com" and
-# "ele.com"). Check the field holds the whole address, and clear and retype
-# it if keys went missing.
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn:
-          id: 'sign-up-email'
-      - waitForAnimationToEnd:
-          timeout: 3000
-      - eraseText: 80
-      - inputText: ${output.email}
-      - assertVisible:
-          id: 'sign-up-email'
-          text: ${output.emailPattern}
-# e2e builds switch off iOS's "Use Strong Password?" sheet on this field
-# (see IS_E2E_BUILD), since it sits outside the app where Maestro can't reach.
-- tapOn: 'Password'
-- inputText: ${output.password}
-# Maestro's hideKeyboard swipes on iOS, which can move this screen. Tap the
-# heading instead to drop the keyboard.
-- tapOn: 'Create your account'
-- tapOn:
-    text: 'Sign Up'
-    index: 0
-# Give iOS time to raise its "Save Password?" alert (a pause, not a check).
-- extendedWaitUntil:
-    visible: 'this text never appears'
-    timeout: 4000
-    optional: true
+- runFlow: sign-up-form.yml
 
-# iOS then asks "Save Password?" in a system alert over the app. Dismiss it
-# with Not Now until the verification screen is reachable.
-- retry:
-    maxRetries: 3
-    commands:
-      - runFlow:
-          when:
-            notVisible: 'Verify your email'
-          commands:
-            - tapOn:
-                text: 'Not Now'
-                optional: true
-            # Only tap blind when neither app screen is showing, i.e. the
-            # alert hides them; on the sign-up screen this point is Google.
-            - runFlow:
-                when:
-                  notVisible: 'Verify your email|Create your account'
-                commands:
-                  - tapOn:
-                      point: '32%,63%'
-      - extendedWaitUntil:
-          visible: 'Verify your email'
-          timeout: 10000
-- tapOn: '000000'
-- inputText: '424242'
-- tapOn: 'Verify Email'
-
-# Onboarding carousel: Next until the last screen, then Get Started.
+# Onboarding carousel: Next until the last screen ("works best with two"),
+# then skip the invite and the optional Premium offer.
 # iOS can raise "Save Password?" late, after verification, over the
 # carousel. That alert lives outside the app, so Maestro sees no text at
 # all while it is up (not even "Not Now"). When none of the app's own
@@ -100,11 +46,11 @@ appId: xyz.bambinobaby.app
 - repeat:
     times: 12
     while:
-      notVisible: 'Get Started'
+      notVisible: "I'll Do This Later"
     commands:
       - runFlow:
           when:
-            notVisible: 'Next|Get Started|Verify your email'
+            notVisible: "Next|I'll Do This Later|Verify your email"
           commands:
             - tapOn:
                 point: '32%,63%'
@@ -114,16 +60,51 @@ appId: xyz.bambinobaby.app
           commands:
             - tapOn: 'Next'
       - extendedWaitUntil:
-          visible: 'Next|Get Started'
+          visible: "Next|I'll Do This Later"
           timeout: 5000
           optional: true
-- retry:
-    maxRetries: 3
+- takeScreenshot: onboarding-better-with-two
+- tapOn: "I'll Do This Later"
+- extendedWaitUntil:
+    visible: 'Premium for both of you'
+    timeout: 10000
+- takeScreenshot: onboarding-premium-offer
+- tapOn: 'Continue With Free'
+# The late "Save Password?" alert (invisible to Maestro, empty hierarchy) can
+# land on top of the swipe screen or swallow the tap above. Clear it blind
+# and re-tap Continue With Free until the swipe screen shows.
+- extendedWaitUntil:
+    visible: 'Liked names'
+    timeout: 10000
+    optional: true
+- repeat:
+    times: 4
+    while:
+      notVisible: 'Liked names'
     commands:
       - runFlow:
           when:
-            notVisible: 'Get Started'
+            notVisible: 'Liked names|Continue With Free'
           commands:
             - tapOn:
                 point: '32%,63%'
-      - tapOn: 'Get Started'
+      - runFlow:
+          when:
+            visible: 'Continue With Free'
+          commands:
+            - tapOn: 'Continue With Free'
+      - extendedWaitUntil:
+          visible: 'Liked names'
+          timeout: 8000
+          optional: true
+
+# The Save Password? alert can also come up over the swipe screen where
+# Maestro does see it (seen on #504 with Xcode 26): dismiss it by name until
+# the swipe screen shows.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: dismiss-save-password.yml
+      - extendedWaitUntil:
+          visible: 'Liked names'
+          timeout: 15000

@@ -223,6 +223,8 @@ const config: ExpoConfig = {
       },
     ],
     // Lets e2e builds buy from RevenueCat's Test Store (#370).
+    // Xcode 27 won't build pods that target iOS < 15; see the plugin (#430).
+    './plugins/with-pod-deployment-target',
     ...(isE2E ? ['./plugins/with-e2e-test-store'] : []),
   ],
   experiments: {

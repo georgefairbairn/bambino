@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type RefObject } from 'react';
+import { useCallback, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { View, Text, Pressable, TextInput, StyleSheet, Keyboard, ScrollView } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,14 +28,14 @@ type FeedbackSectionProps = {
   // The profile screen's ScrollView + its live scroll offset, so the input and
   // submit button can be lifted above the keyboard on focus. The form sits near
   // the bottom of a long scroll view that doesn't auto-scroll to a focused field.
-  scrollRef?: RefObject<ScrollView | null>;
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
   scrollYRef?: RefObject<number>;
 };
 
 export function FeedbackSection({ scrollRef, scrollYRef }: FeedbackSectionProps) {
   const { colors } = useTheme();
   const submitFeedback = useAction(api.feedback.submitFeedback);
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ComponentRef<typeof View>>(null);
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [category, setCategory] = useState<Category | null>(null);
