@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
@@ -13,6 +14,7 @@ import { CelebrationModal } from '@/components/matches/celebration-modal';
 import { ReviewCarousel } from '@/components/ui/review-carousel';
 import { trackEvent, Events } from '@/lib/analytics';
 import { PlainButton } from '@/components/ui/plain-button';
+import { isChosenClerkPhoto } from '@/convex/validation';
 
 interface PaywallProps {
   visible: boolean;
@@ -25,14 +27,27 @@ function pluralName(n: number) {
 }
 
 /**
- * One half of the couple, as an initial on a themed gradient.
- *
- * Deliberately NOT the profile photo: most accounts carry Clerk's default
- * avatar rather than a real upload, so photos render as two identical purple
- * placeholders that clash with every candy theme. An initial is always legible,
- * always on-palette, and still unmistakably a person.
+ * One half of the couple: their photo when they chose one (an upload, or their
+ * Google/Apple picture), otherwise their initial on a themed gradient. Never
+ * Clerk's generated default avatar, which would show most couples as two
+ * identical grey circles.
  */
-function Avatar({ name, gradient }: { name?: string | null; gradient: [string, string] }) {
+function Avatar({
+  name,
+  imageUrl,
+  gradient,
+}: {
+  name?: string | null;
+  imageUrl?: string | null;
+  gradient: [string, string];
+}) {
+  if (imageUrl && isChosenClerkPhoto(imageUrl)) {
+    return (
+      <View style={styles.avatarRing}>
+        <Image source={{ uri: imageUrl }} style={styles.avatar} contentFit="cover" />
+      </View>
+    );
+  }
   // A partner who hasn't set a name yet gets a person glyph, not a "?" — the
   // question mark reads as an error rather than as someone.
   const initial = (name ?? '').trim().charAt(0).toUpperCase();
@@ -172,26 +187,18 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
           >
             <Ionicons name="close" size={24} color="#6B5B7B" />
           </Pressable>
-          <Pressable
-            style={styles.restoreButton}
-            onPress={handleRestore}
-            disabled={isPurchasing || isRestoring}
-            accessibilityLabel="Restore previous purchase"
-            accessibilityRole="button"
-          >
-            {isRestoring ? (
-              <ActivityIndicator size="small" color={colors.primary} />
-            ) : (
-              <Text style={styles.restoreButtonText}>Restore</Text>
-            )}
-          </Pressable>
         </View>
 
         <View style={styles.avatarPair}>
-          <Avatar name={currentUser?.name} gradient={gradients.buttonPrimary as [string, string]} />
+          <Avatar
+            name={currentUser?.name}
+            imageUrl={currentUser?.imageUrl}
+            gradient={gradients.buttonPrimary as [string, string]}
+          />
           <View style={styles.avatarOverlap}>
             <Avatar
               name={partnerInfo?.partner?.name}
+              imageUrl={partnerInfo?.partner?.imageUrl}
               // The partner gets the shared purple accent so the two people
               // read as two (the theme's own secondary is too close to primary).
               gradient={gradients.accent as unknown as [string, string]}
@@ -249,6 +256,21 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
           )}
         </View>
         <Text style={styles.oneTime}>One-time purchase. No subscription.</Text>
+        {/* A rare action, so a quiet text button at the bottom (#534). */}
+        <Pressable
+          style={styles.restoreButton}
+          onPress={handleRestore}
+          disabled={isPurchasing || isRestoring}
+          accessibilityLabel="Restore Purchase"
+          accessibilityRole="button"
+          hitSlop={8}
+        >
+          {isRestoring ? (
+            <ActivityIndicator size="small" color="#6B5B7B" />
+          ) : (
+            <Text style={styles.restoreButtonText}>Restore Purchase</Text>
+          )}
+        </Pressable>
       </AnimatedBottomSheet>
 
       <CelebrationModal
@@ -355,6 +377,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   restoreButton: {
+    alignSelf: 'center',
+    marginTop: 6,
     padding: 8,
   },
   restoreButtonText: {

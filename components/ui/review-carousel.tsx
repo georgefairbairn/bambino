@@ -60,7 +60,7 @@ export function ReviewCarousel({ dotColor }: { dotColor: string }) {
         </View>
         <Animated.View style={[styles.body, fadeStyle]}>
           <Text style={styles.quote}>“{review.text}”</Text>
-          <Text style={styles.source}>{review.author}, App Store review</Text>
+          <Text style={styles.source}>{review.author}</Text>
         </Animated.View>
         {count > 1 && (
           <View style={styles.dots}>
