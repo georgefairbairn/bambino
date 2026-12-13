@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import { mutation, query } from './_generated/server';
 import { BUILD_ID } from './buildInfo';
 import { FREE_DAILY_SWIPE_ALLOWANCE } from './selections';
+import { popularityCountryValidator } from './countries';
 
 // Test hooks for the Maestro E2E gate (#502). They only work on the shared dev
 // deployment the e2e-test profile uses (Convex sets CONVEX_CLOUD_URL for every
@@ -42,6 +43,28 @@ export const setSwipesRemaining = mutation({
       updatedAt: Date.now(),
     });
     return { day: user.swipeAllowanceDay };
+  },
+});
+
+/**
+ * Set a test account's popularity country (#534), for review shots of how a
+ * name reads in a country with no data for it, without the long scroll to
+ * the country picker in Filters.
+ */
+export const setPopularityCountry = mutation({
+  args: { email: v.string(), country: popularityCountryValidator },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user) throw new Error('No such user');
+    await ctx.db.patch(user._id, { popularityCountry: args.country, updatedAt: Date.now() });
+    return null;
   },
 });
 

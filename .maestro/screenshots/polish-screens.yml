@@ -1,8 +1,7 @@
 # Review-only (#534): the popularity sheet's country tabs and its "not
 # ranked here" state, and the Matches tab's invite buttons. Runs after
 # country-picker.yml and reuses the core journey's signed-in account.
-# Neythan ranks in the US but has no UK data, so the UK tab shows the
-# no-data state.
+# Neythan ranks in the US but has no UK data.
 appId: xyz.bambinobaby.app
 env:
   NAME: 'Neythan'
@@ -33,12 +32,31 @@ env:
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: popularity-tabs-us
-- tapOn:
-    id: 'popularity-country-tab-gb'
+# Like it, switch the account to the UK, and open it from the Shortlist:
+# Neythan has no UK data, so the sheet opens on "Not ranked in the UK".
+- tapOn: 'Close'
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    direction: RIGHT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: ../scripts/set-popularity-country.js
+    env:
+      EMAIL: ${maestro.copiedText}
+      COUNTRY: 'gb'
+- tapOn: 'Shortlist'
 - extendedWaitUntil:
-    visible:
-      id: 'popularity-no-data'
+    visible: ${NAME}
     timeout: 15000
+- tapOn: ${NAME}
+- scrollUntilVisible:
+    element:
+      id: 'popularity-no-data'
+    direction: DOWN
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: popularity-no-data

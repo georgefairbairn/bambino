@@ -140,7 +140,6 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
   const currentRank = popularitySummary?.currentRank ?? null;
   const tier = getPopularityTier(currentRank);
   const hasRank = currentRank != null;
-  const viewed = supportedCountry(viewCountry);
   const noDataHere = dataCountries !== undefined && !dataCountries.includes(viewCountry);
 
   return (
@@ -152,16 +151,7 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
       <CountryTabs selected={viewCountry} available={dataCountries} onSelect={setViewCountry} />
 
       {noDataHere ? (
-        <View
-          style={[swipeStyles.noDataCard, { backgroundColor: colors.surfaceSubtle }]}
-          testID="popularity-no-data"
-        >
-          <Text style={swipeStyles.noDataTitle}>Not ranked in {countryPhrase(viewed)}</Text>
-          <Text style={swipeStyles.noDataText}>
-            {countryPhrase(viewed, true)} lists don&apos;t include {name.name}.
-            {dataCountries.length > 0 ? ` It's ranked in ${listCountries(dataCountries)}.` : ''}
-          </Text>
-        </View>
+        <NoDataCard name={name.name} country={viewCountry} dataCountries={dataCountries} />
       ) : (
         <>
           {/* Headline card */}
@@ -236,6 +226,52 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
             country={viewCountry}
           />
         </>
+      )}
+    </>
+  );
+}
+
+// "Not ranked in the UK": the sheet's state when the country being looked at
+// has no data for this name, saying where it is ranked (#534).
+function NoDataCard({
+  name,
+  country,
+  dataCountries,
+}: {
+  name: string;
+  country: PopularityCountry;
+  dataCountries: PopularityCountry[];
+}) {
+  const { colors } = useTheme();
+  const viewed = supportedCountry(country);
+  return (
+    <View
+      style={[swipeStyles.noDataCard, { backgroundColor: colors.surfaceSubtle }]}
+      testID="popularity-no-data"
+    >
+      <Text style={swipeStyles.noDataTitle}>Not ranked in {countryPhrase(viewed)}</Text>
+      <Text style={swipeStyles.noDataText}>
+        {countryPhrase(viewed, true)} lists don&apos;t include {name}.
+        {dataCountries.length > 0 ? ` It's ranked in ${listCountries(dataCountries)}.` : ''}
+      </Text>
+    </View>
+  );
+}
+
+// Shortlist and Matches: the same country tabs above the chart as the swipe
+// sheet, so a name's popularity reads the same wherever it's opened.
+function ListPopularity({ name, gender }: { name: string; gender: 'male' | 'female' }) {
+  const userCountry = usePopularityCountry();
+  const [viewCountry, setViewCountry] = useState<PopularityCountry>(userCountry);
+  const dataCountries = useQuery(api.popularity.getNameDataCountries, { name, gender });
+  const noDataHere = dataCountries !== undefined && !dataCountries.includes(viewCountry);
+  return (
+    <>
+      <CountryTabs selected={viewCountry} available={dataCountries} onSelect={setViewCountry} />
+      {noDataHere ? (
+        <NoDataCard name={name} country={viewCountry} dataCountries={dataCountries} />
+      ) : (
+        <PopularityChart key={viewCountry} name={name} gender={gender} country={viewCountry} />
       )}
     </>
   );
@@ -380,8 +416,8 @@ export function NameDetailModal({
               <GenderPillToggle selected={listSelectedGender} onSelect={setListSelectedGender} />
             )}
 
-            {/* Popularity chart */}
-            <PopularityChart name={name.name} gender={listDisplayGender} />
+            {/* Popularity: country tabs and chart */}
+            <ListPopularity name={name.name} gender={listDisplayGender} />
 
             {/* Quick action buttons */}
             <QuickActionButtons
