@@ -5,7 +5,7 @@
 # the card stack loads the new queue.
 appId: xyz.bambinobaby.app
 env:
-  NAME: 'Isla'
+  NAME: 'Ivy'
 ---
 - launchApp
 - tapOn: 'Settings'
