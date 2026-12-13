@@ -30,13 +30,17 @@ appId: xyz.bambinobaby.app
     timeout: 15000
 - copyTextFrom: '.*clerk_test@example.com'
 - runScript: ../scripts/seed-store-screenshots.js
-# The tab bar redraws once the partner link lands, which can swallow the
-# first tap, so tap again until the seeded matches show.
+# Linking opens the "You're linked with Sam" notifications sheet (#487),
+# which can land a moment late, so clear it and retry the tab until the
+# seeded matches show.
 - retry:
     maxRetries: 3
     commands:
       - waitForAnimationToEnd:
           timeout: 3000
+      - tapOn:
+          text: 'Not Now'
+          optional: true
       - tapOn: 'Partner matches'
       - extendedWaitUntil:
           visible: 'Hazel'
