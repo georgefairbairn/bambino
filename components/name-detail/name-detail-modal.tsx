@@ -253,6 +253,20 @@ function listCountries(codes: PopularityCountry[]) {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
 }
 
+// names.currentRank is the US rank. For an Australian or UK user, show that
+// country's rank instead, from the same summary the trend and chart use, so
+// the badge never shows a US rank beside that country's chart.
+function CountryRankBadge({ name, gender }: { name: Doc<'names'>; gender: 'male' | 'female' }) {
+  const country = usePopularityCountry();
+  const summary = useQuery(
+    api.popularity.getNamePopularitySummary,
+    country === 'us' ? 'skip' : { name: name.name, gender },
+  );
+  if (country === 'us') return <RankBadge rank={name.currentRank} size="large" />;
+  if (summary === undefined) return null;
+  return <RankBadge rank={summary.currentRank} size="large" />;
+}
+
 export function NameDetailModal({
   visible,
   name,
@@ -311,7 +325,7 @@ export function NameDetailModal({
             {/* Badges */}
             <View style={styles.badgeContainer}>
               <GenderBadge gender={name.gender as 'boy' | 'girl' | 'unisex'} size="large" />
-              <RankBadge rank={name.currentRank} size="large" />
+              <CountryRankBadge name={name} gender={listDisplayGender} />
             </View>
 
             {/* Name */}
