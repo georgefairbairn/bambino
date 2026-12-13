@@ -155,6 +155,7 @@ jobs:
           # Newest iOS runtime with an iPhone (iOS 26.2 on macos-15).
           udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
           echo "Simulator: $udid"
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl list devices | grep "$udid" || true
           xcrun simctl list runtimes | grep -i ios || true
           xcrun simctl boot "$udid"
@@ -193,15 +194,26 @@ jobs:
               if [ -n "$dir" ]; then
                 ls -la "$dir"
                 grep -v "driver status check" "$dir/maestro.log" | grep -iE "xctest|xcodebuild|driver|runner|error|fail|exception|port" | tail -60 || true
-                for f in "$dir"/*.log "$HOME"/Library/Logs/maestro/xctest_runner_logs/*; do
-                  [ -f "$f" ] && [ "$(basename "$f")" != maestro.log ] && { echo "--- $f"; tail -60 "$f"; }
-                done
               fi
+              # xcodebuild's own output (the XCTest runner) goes to an
+              # xctest_runner_*.log in Maestro's debug output dir, which can be
+              # under ~/.maestro/tests or our --test-output-dir.
+              find "$HOME/.maestro/tests" e2e-artifacts -name 'xctest_runner_*.log' -mmin -10 2>/dev/null | while read -r f; do
+                echo "--- $f"; tail -80 "$f"
+              done
+              echo "--- simulator log (driver/testmanagerd, last 4 min)"
+              xcrun simctl spawn "$SIM_UDID" log show --last 4m --style compact \
+                --predicate 'process CONTAINS "maestro-driver" OR process == "testmanagerd" OR eventMessage CONTAINS "maestro-driver"' 2>/dev/null | tail -60 || true
               echo "::endgroup::"
               [ "$attempt" -lt 3 ] || break
               echo "::warning::Maestro driver didn't start; retrying $flow."
+              # Killing xcodebuild alone wasn't enough on some runners (all
+              # three attempts failed on #496), so also restart the simulator.
+              # The app stays installed.
               pkill -f xcodebuild || true
-              sleep 5
+              xcrun simctl shutdown "$SIM_UDID" || true
+              xcrun simctl boot "$SIM_UDID"
+              xcrun simctl bootstatus "$SIM_UDID" -b
             done
             if [ "$ok" != true ]; then
               echo "::endgroup::"
