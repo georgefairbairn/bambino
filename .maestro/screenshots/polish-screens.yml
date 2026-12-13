@@ -1,0 +1,54 @@
+# Review-only (#534): the popularity sheet's country tabs and its "not
+# ranked here" state, and the Matches tab's invite buttons. Runs after
+# country-picker.yml and reuses the core journey's signed-in account.
+# Neythan ranks in the US but has no UK data, so the UK tab shows the
+# no-data state.
+appId: xyz.bambinobaby.app
+env:
+  NAME: 'Neythan'
+---
+- launchApp
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 30000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/show-name-first.js
+    env:
+      EMAIL: ${maestro.copiedText}
+- stopApp
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: ${NAME}
+    timeout: 30000
+- tapOn: 'Popularity and ranking'
+- extendedWaitUntil:
+    visible:
+      id: 'popularity-country-tab-us'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: popularity-tabs-us
+- tapOn:
+    id: 'popularity-country-tab-gb'
+- extendedWaitUntil:
+    visible:
+      id: 'popularity-no-data'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: popularity-no-data
+- tapOn: 'Close'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Matches'
+- extendedWaitUntil:
+    visible: "Enter Partner's Code"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: matches-invite
