@@ -30,10 +30,17 @@ appId: xyz.bambinobaby.app
     timeout: 15000
 - copyTextFrom: '.*clerk_test@example.com'
 - runScript: ../scripts/seed-store-screenshots.js
-- tapOn: 'Partner matches'
-- extendedWaitUntil:
-    visible: 'Hazel'
-    timeout: 20000
+# The tab bar redraws once the partner link lands, which can swallow the
+# first tap, so tap again until the seeded matches show.
+- retry:
+    maxRetries: 3
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn: 'Partner matches'
+      - extendedWaitUntil:
+          visible: 'Hazel'
+          timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: store-matches
