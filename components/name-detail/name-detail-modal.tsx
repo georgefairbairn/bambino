@@ -15,6 +15,7 @@ import { QuickActionButtons } from './quick-action-buttons';
 import { RankBadge, PopularityChart } from '@/components/popularity';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { CountryChip } from '@/components/country/country-chip';
+import { usePopularityCountry } from '@/hooks/use-popularity-country';
 
 function ordinalSuffix(n: number): string {
   const mod100 = n % 100;
@@ -205,6 +206,20 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
   );
 }
 
+// names.currentRank is the US rank. For an Australian or UK user, show that
+// country's rank instead, from the same summary the trend and chart use, so
+// the badge never shows a US rank beside that country's chart.
+function CountryRankBadge({ name, gender }: { name: Doc<'names'>; gender: 'male' | 'female' }) {
+  const country = usePopularityCountry();
+  const summary = useQuery(
+    api.popularity.getNamePopularitySummary,
+    country === 'us' ? 'skip' : { name: name.name, gender },
+  );
+  if (country === 'us') return <RankBadge rank={name.currentRank} size="large" />;
+  if (summary === undefined) return null;
+  return <RankBadge rank={summary.currentRank} size="large" />;
+}
+
 export function NameDetailModal({
   visible,
   name,
@@ -263,7 +278,7 @@ export function NameDetailModal({
             {/* Badges */}
             <View style={styles.badgeContainer}>
               <GenderBadge gender={name.gender as 'boy' | 'girl' | 'unisex'} size="large" />
-              <RankBadge rank={name.currentRank} size="large" />
+              <CountryRankBadge name={name} gender={listDisplayGender} />
             </View>
 
             {/* Name */}
