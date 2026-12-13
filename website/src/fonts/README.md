@@ -1,0 +1,1 @@
+Alfa Slab One and Gabarito, self-hosted (latin and latin-ext subsets from Google Fonts) so pages don't wait on a third-party font server. Both are licensed under the SIL Open Font License 1.1. The @font-face rules are at the top of styles.css.
