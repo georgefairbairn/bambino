@@ -46,6 +46,11 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: country-request-sheet
+# Search narrows the list, as someone looking for their country would.
+- tapOn:
+    id: 'country-request-search'
+- inputText: 'New'
+- tapOn: 'Request a country'
 - tapOn:
     id: 'country-request-NZ'
 - extendedWaitUntil:
