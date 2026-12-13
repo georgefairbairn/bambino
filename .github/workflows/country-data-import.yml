@@ -1,0 +1,44 @@
+name: Country data import
+
+# Loads Australian and UK popularity (data/au, data/uk) into Convex production
+# and rebuilds the per-country swipe order and ranks (#449). On the PR, the
+# "Convex staging" job loads them into dev first. The import upserts, so
+# re-running only writes what changed.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "data/au/popularity.json"
+      - "data/uk/popularity.json"
+      - "scripts/import-country-data.ts"
+      - "convex/countries.ts"
+  workflow_dispatch: {}
+
+jobs:
+  prod:
+    name: Import into production
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: production
+    # Same group as convex-deploy.yml, so this never deploys alongside it.
+    concurrency:
+      group: convex-deploy-prod
+      cancel-in-progress: false
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      # master's head, not the triggering commit: if a later merge already
+      # deployed, redeploying an older commit would roll the backend back.
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy master's backend (so countries:* exists)
+        run: npx convex deploy
+      - name: Import
+        run: npx tsx scripts/import-country-data.ts

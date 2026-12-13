@@ -6,7 +6,8 @@ Queue layout (in the project files, not the repo):
     <queue>/<YYYY-MM-DD>-<slug>/caption.md       Instagram caption, a line '---', then the Facebook caption
 
 Posts dated today or earlier (America/Vancouver) are published, then moved to
-<posted>/ with the post ids in ids.txt. See .claude/skills/social-content.
+<posted>/ with the post ids, the UTC time it went out (posted_at) and its audience
+slot (uk-au for Sunday posts, na otherwise) in ids.txt. See .claude/skills/social-content.
 
 Usage: social-publish.py [--dry-run] [--queue DIR] [--posted DIR]
 Needs META_ADS_TOKEN (system user token with pages_manage_posts and
@@ -124,6 +125,11 @@ def publish(folder, token, page_token):
     return ids
 
 
+def slot_of(folder):
+    """Audience slot, from the folder date: Sunday posts aim at the UK and Australia, the rest at North America."""
+    return "uk-au" if dt.date.fromisoformat(folder.name[:10]).weekday() == 6 else "na"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -148,6 +154,8 @@ def main():
         a.posted.mkdir(parents=True, exist_ok=True)
         dest = a.posted / folder.name
         shutil.move(str(folder), dest)
+        ids["posted_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        ids["slot"] = slot_of(folder)
         (dest / "ids.txt").write_text(json.dumps(ids) + "\n")
         print(f"published {folder.name}: {ids}")
 

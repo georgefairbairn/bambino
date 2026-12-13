@@ -1,0 +1,96 @@
+# Review-only (#449): the "Popularity data" section in Filters, the country
+# sheet, "Request your country", and the country chip on the swipe card and
+# name detail. Runs after core-journey.yml and reuses its signed-in account
+# (no clearState), so it doesn't sign up again.
+appId: xyz.bambinobaby.app
+---
+- launchApp
+# The relaunch lands on the swipe screen (the tab's label is "Explore names").
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- tapOn: 'Filters.*'
+- extendedWaitUntil:
+    visible: 'Names available'
+    timeout: 15000
+# The section sits below the long Origin list (about six screens).
+- scrollUntilVisible:
+    element:
+      id: 'popularity-country-row'
+    direction: DOWN
+    speed: 90
+    visibilityPercentage: 50
+    timeout: 90000
+- scroll
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: country-filters-section
+- tapOn:
+    id: 'popularity-country-row'
+- extendedWaitUntil:
+    visible:
+      id: 'popularity-country-sheet'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: country-sheet
+- tapOn:
+    id: 'country-request-row'
+- extendedWaitUntil:
+    visible:
+      id: 'country-request-sheet'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: country-request-sheet
+# Search narrows the list, as someone looking for their country would.
+- tapOn:
+    id: 'country-request-search'
+- inputText: 'New'
+- tapOn: 'Request a country'
+- tapOn:
+    id: 'country-request-NZ'
+- extendedWaitUntil:
+    visible:
+      id: 'country-request-thanks'
+    timeout: 10000
+- takeScreenshot: country-request-sent
+- tapOn: 'Done'
+- waitForAnimationToEnd:
+    timeout: 3000
+# Switch to the UK and check the deck and ranks follow.
+- tapOn:
+    id: 'popularity-country-row'
+- extendedWaitUntil:
+    visible:
+      id: 'popularity-country-sheet'
+    timeout: 10000
+- tapOn:
+    id: 'country-option-gb'
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: 'Popularity data: United Kingdom.*'
+- takeScreenshot: country-filters-uk
+- tapOn:
+    id: 'filters-back'
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: 'country-chip'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: country-chip-card
+- tapOn: 'Popularity and ranking'
+- extendedWaitUntil:
+    visible:
+      id: 'name-detail-country-chip'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: country-chip-detail

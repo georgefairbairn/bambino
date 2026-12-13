@@ -46,7 +46,8 @@ export type ConvexErrorCode =
   | 'INVALID_DAY_KEY'
   // feedback.ts (also reuses UNAUTHENTICATED, USER_NOT_FOUND, RATE_LIMITED,
   // MESSAGE_TOO_LONG, NOTES_TOO_LONG, MATCH_NOT_FOUND, NOT_AUTHORIZED above)
-  | 'MESSAGE_EMPTY';
+  | 'MESSAGE_EMPTY'
+  | 'INVALID_COUNTRY';
 
 export interface ConvexErrorData {
   code: ConvexErrorCode;
