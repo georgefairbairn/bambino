@@ -9,10 +9,10 @@ Bambino is **warm, plain and classy**. It sounds like a thoughtful friend who lo
 
 ## Positioning
 
-George's agreed description of Bambino (2026-12-13). Use it word for word wherever the app is described: website, App Store, social, ads, press pitches, llms.txt.
+George's agreed description of Bambino (2026-12-13, line revised the same day). Use it word for word wherever the app is described: website, App Store, social, ads, press pitches, llms.txt.
 
-- **The line** (under a headline, in captions, anywhere short): "Swipe through baby names in your own time, and any name you and your partner both like is a match."
-- **The intro** (where Bambino needs introducing first: App Store opening, llms.txt, bios, pitches): "Bambino helps couples choose a baby name together. Swipe through baby names in your own time, and any name you and your partner both like is a match."
+- **The line** (under a headline, in captions, anywhere short): "Swipe through baby names and find matches with your partner."
+- **The intro** (where Bambino needs introducing first: App Store opening, llms.txt, bios, pitches): "Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner."
 - **The headline / tagline**: "Find a name you both love."
 - Don't describe the app through hardware ("on your own phone"). Say "in your own time" or "separately".
 - Make the payoff concrete: a name you both like is a match. Avoid vague lines like "see the names you both love".
