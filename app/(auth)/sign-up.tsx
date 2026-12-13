@@ -1,7 +1,7 @@
 import { useSignInWithApple, useSignUp, useSSO } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Keyboard, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 
@@ -16,6 +16,8 @@ import { getClerkErrorMessage, reportClerkError } from '@/lib/clerk-errors';
 import { IS_E2E_BUILD } from '@/lib/e2e';
 import { SSO_REDIRECT_URL } from '@/lib/sso';
 import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
+import { getPendingPartnerCode } from '@/lib/first-launch';
+import { Ionicons } from '@expo/vector-icons';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -36,6 +38,11 @@ export default function SignUp() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMethod, setLoadingMethod] = useState<'email' | 'google' | 'apple' | null>(null);
   const [error, setError] = useState('');
+  // Set when the user came through "My partner sent me a code" (#394).
+  const [partnerCode, setPartnerCode] = useState<string | null>(null);
+  useEffect(() => {
+    getPendingPartnerCode().then(setPartnerCode);
+  }, []);
 
   const handleSignUp = useCallback(async () => {
     if (!isLoaded) return;
@@ -244,10 +251,33 @@ export default function SignUp() {
         </Animated.Text>
         <Animated.Text
           entering={FadeInDown.delay(100).duration(400)}
-          className="mb-8 text-center text-base text-gray-500"
+          className={
+            partnerCode
+              ? 'mb-3 text-center text-base text-gray-500'
+              : 'mb-8 text-center text-base text-gray-500'
+          }
         >
           Create your account
         </Animated.Text>
+        {partnerCode ? (
+          <Animated.View
+            entering={FadeInDown.delay(150).duration(400)}
+            className="mb-8 items-center"
+          >
+            <View
+              className="mb-2 flex-row items-center rounded-full px-3 py-1.5"
+              style={{ backgroundColor: colors.primaryLight, gap: 6 }}
+            >
+              <Ionicons name="checkmark-circle" size={16} color={colors.tabActive} />
+              <Text style={{ fontFamily: Fonts?.sans, fontWeight: '600', color: colors.tabActive }}>
+                Partner code {partnerCode} saved
+              </Text>
+            </View>
+            <Text className="text-center text-gray-500">
+              We&apos;ll link you to your partner as soon as you&apos;re in.
+            </Text>
+          </Animated.View>
+        ) : null}
 
         {error ? <Text className="mb-4 text-center text-red-600">{error}</Text> : null}
 

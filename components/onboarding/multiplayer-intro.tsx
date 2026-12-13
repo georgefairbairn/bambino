@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { useA11yPreferences } from '@/hooks/use-a11y-preferences';
+import { LINK_BONUS_SWIPES } from '@/constants/purchases';
 
 const { width } = Dimensions.get('window');
 
@@ -113,8 +114,12 @@ export function MultiplayerIntro({ isActive }: { isActive: boolean }) {
   return (
     <View style={styles.container}>
       {/* Title */}
-      <Animated.Text entering={FadeIn.delay(200).duration(400)} style={styles.title}>
-        Matching takes two
+      <Animated.Text
+        entering={FadeIn.delay(200).duration(400)}
+        style={styles.title}
+        lineBreakStrategyIOS="push-out"
+      >
+        Bambino works best with two
       </Animated.Text>
 
       {/* Match animation area */}
@@ -156,41 +161,17 @@ export function MultiplayerIntro({ isActive }: { isActive: boolean }) {
         </Animated.View>
       </View>
 
-      {/* Three-step explainer */}
       <Animated.View entering={FadeIn.delay(500).duration(400)} style={styles.explainer}>
-        <View style={styles.step}>
-          <View style={[styles.stepNum, { backgroundColor: `${colors.primary}26` }]}>
-            <Text style={[styles.stepNumText, { color: colors.tabActive }]}>1</Text>
+        <Text style={styles.body}>
+          You and your partner swipe separately. When you both like a name, it&apos;s a match.
+        </Text>
+        <View style={[styles.bonus, { borderColor: colors.primaryLight }]}>
+          <View style={[styles.bonusIcon, { backgroundColor: colors.primaryLight }]}>
+            <Ionicons name="gift" size={22} color={colors.tabActive} />
           </View>
-          <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>You&apos;ll both need the app</Text>
-            <Text style={styles.stepDesc}>
-              Your partner downloads Bambino too, then links to you with a code.
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.stepDivider} />
-
-        <View style={styles.step}>
-          <View style={[styles.stepNum, { backgroundColor: `${colors.primary}26` }]}>
-            <Text style={[styles.stepNumText, { color: colors.tabActive }]}>2</Text>
-          </View>
-          <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>You each swipe</Text>
-            <Text style={styles.stepDesc}>On your own phones, in your own time.</Text>
-          </View>
-        </View>
-
-        <View style={styles.stepDivider} />
-
-        <View style={styles.step}>
-          <View style={[styles.stepNum, { backgroundColor: `${colors.primary}26` }]}>
-            <Text style={[styles.stepNumText, { color: colors.tabActive }]}>3</Text>
-          </View>
-          <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>When you both like a name, it&apos;s a match!</Text>
-            <Text style={styles.stepDesc}>Names you both swipe right on land in Matches.</Text>
+          <View style={styles.bonusText}>
+            <Text style={styles.bonusTitle}>{LINK_BONUS_SWIPES} extra swipes each</Text>
+            <Text style={styles.bonusDetail}>When you link with your partner</Text>
           </View>
         </View>
       </Animated.View>
@@ -206,10 +187,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
-    fontSize: 24,
+    fontSize: 28,
     color: '#2D1B4E',
     textAlign: 'center',
     marginTop: 76,
+    paddingHorizontal: 24,
   },
   // ── Match animation stage ──
   matchStage: {
@@ -298,51 +280,47 @@ const styles = StyleSheet.create({
     // color set dynamically via inline style
   },
 
-  // ── Three-step explainer ──
   explainer: {
     width: '100%',
     paddingHorizontal: 28,
-    marginTop: 24,
+    marginTop: 20,
+    gap: 18,
   },
-  step: {
+  body: {
+    fontFamily: Fonts?.sans,
+    fontSize: 17,
+    lineHeight: 24,
+    color: '#6B5B7B',
+    textAlign: 'center',
+  },
+  bonus: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    paddingVertical: 12,
+    alignItems: 'center',
+    gap: 14,
+    padding: 14,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    backgroundColor: '#fff',
   },
-  stepDivider: {
-    height: 1,
-    backgroundColor: 'rgba(45, 27, 78, 0.06)',
-  },
-  stepNum: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    // backgroundColor set dynamically via inline style
+  bonusIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 2,
   },
-  stepNumText: {
-    fontSize: 13,
-    fontWeight: '700',
-    // color set dynamically via inline style
-  },
-  stepContent: {
+  bonusText: {
     flex: 1,
   },
-  stepTitle: {
-    fontSize: 17,
+  bonusTitle: {
+    fontFamily: Fonts?.sans,
+    fontSize: 16,
     fontWeight: '700',
     color: '#2D1B4E',
-    lineHeight: 22,
   },
-  stepDesc: {
-    fontSize: 15,
-    fontWeight: '400',
-    color: '#6B5B7B',
-    lineHeight: 21,
-    marginTop: 3,
+  bonusDetail: {
     fontFamily: Fonts?.sans,
+    fontSize: 15,
+    color: '#6B5B7B',
   },
 });

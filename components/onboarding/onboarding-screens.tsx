@@ -7,22 +7,36 @@ import { Events, trackEvent } from '@/lib/analytics';
 import { WelcomeSplash } from './welcome-splash';
 import { SwipeDemo } from './swipe-demo';
 import { MultiplayerIntro } from './multiplayer-intro';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { PlainButton } from '@/components/ui/plain-button';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-const TOTAL_SCREENS = 3;
-
 interface OnboardingScreensProps {
   onComplete: () => void;
+  /**
+   * 'new': ends on "Bambino works best with two" with Invite / Later.
+   * 'joining': the partner who came with a code skips the invite slide (#394).
+   */
+  variant?: 'new' | 'joining';
+  /** Opens the share sheet for the user's code; resolves when it closes. */
+  onInvite?: () => Promise<void>;
 }
 
-const SCREENS = [
+const ALL_SCREENS = [
   { id: '1', component: WelcomeSplash },
   { id: '2', component: SwipeDemo },
   { id: '3', component: MultiplayerIntro },
 ];
 
-export function OnboardingScreens({ onComplete }: OnboardingScreensProps) {
+export function OnboardingScreens({
+  onComplete,
+  variant = 'new',
+  onInvite,
+}: OnboardingScreensProps) {
+  const SCREENS = variant === 'joining' ? ALL_SCREENS.slice(0, 2) : ALL_SCREENS;
+  const TOTAL_SCREENS = SCREENS.length;
+  const [isInviting, setIsInviting] = useState(false);
   const { gradients } = useTheme();
   const [currentIndex, setCurrentIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
@@ -42,7 +56,7 @@ export function OnboardingScreens({ onComplete }: OnboardingScreensProps) {
       trackEvent(Events.ONBOARDING_COMPLETED);
       onComplete();
     }
-  }, [currentIndex, onComplete]);
+  }, [currentIndex, onComplete, TOTAL_SCREENS]);
 
   const isLastScreen = currentIndex === TOTAL_SCREENS - 1;
 
@@ -100,17 +114,38 @@ export function OnboardingScreens({ onComplete }: OnboardingScreensProps) {
           ))}
         </View>
 
-        {/* Next / Get Started button */}
-        <Pressable onPress={handleNext}>
-          <LinearGradient
-            colors={[...gradients.buttonPrimary]}
-            style={styles.ctaButton}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          >
-            <Text style={styles.ctaText}>{isLastScreen ? 'Get Started' : 'Next'}</Text>
-          </LinearGradient>
-        </Pressable>
+        {isLastScreen && variant === 'new' ? (
+          <View style={styles.actionStack}>
+            <GradientButton
+              title="Invite Your Partner"
+              icon="share-social"
+              loading={isInviting}
+              onPress={async () => {
+                setIsInviting(true);
+                try {
+                  await onInvite?.();
+                } finally {
+                  setIsInviting(false);
+                }
+                handleNext();
+              }}
+            />
+            <PlainButton title="I'll Do This Later" onPress={handleNext} />
+          </View>
+        ) : (
+          <Pressable onPress={handleNext}>
+            <LinearGradient
+              colors={[...gradients.buttonPrimary]}
+              style={styles.ctaButton}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            >
+              <Text style={styles.ctaText}>
+                {!isLastScreen ? 'Next' : variant === 'joining' ? 'Continue' : 'Get Started'}
+              </Text>
+            </LinearGradient>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -149,6 +184,11 @@ const styles = StyleSheet.create({
   dotInactive: {
     width: 6,
     opacity: 0.25,
+  },
+  actionStack: {
+    alignSelf: 'stretch',
+    paddingHorizontal: 24,
+    gap: 10,
   },
   ctaButton: {
     paddingVertical: 14,

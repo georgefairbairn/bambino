@@ -8,6 +8,12 @@ appId: xyz.bambinobaby.app
 # A fresh +clerk_test address that has never signed up.
 - runScript: ../scripts/new-account.js
 
+# A fresh install opens on the welcome screen; take the Log In route.
+- extendedWaitUntil:
+    visible:
+      id: 'welcome-start'
+    timeout: 30000
+- tapOn: 'Log In'
 - extendedWaitUntil:
     visible: "Don't have an account?.*"
     timeout: 30000

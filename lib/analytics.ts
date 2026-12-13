@@ -98,6 +98,10 @@ export const Events = {
   // Daily swipe allowance (#394)
   SWIPE_ALLOWANCE_REACHED: 'swipe_allowance_reached',
   SWIPE_ALLOWANCE_ACTION: 'swipe_allowance_action',
+  WELCOME_PATH_CHOSEN: 'welcome_path_chosen',
+  PARTNER_CODE_SAVED: 'partner_code_saved',
+  AUTO_LINK_RESULT: 'auto_link_result',
+  ONBOARDING_OFFER_ACTION: 'onboarding_offer_action',
 
   // Notifications
   PUSH_PERMISSION_REQUESTED: 'push_permission_requested',
