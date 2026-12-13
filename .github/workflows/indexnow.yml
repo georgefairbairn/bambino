@@ -1,0 +1,73 @@
+name: IndexNow
+
+# Tells Bing (which feeds ChatGPT search and Copilot) and other IndexNow
+# engines which bambinobaby.xyz pages changed, instead of waiting for a crawl.
+# The key is public by design: search engines check it against
+# https://bambinobaby.xyz/<key>.txt (website/src/<key>.txt).
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'website/public/**'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Submit every page in the sitemap'
+        type: boolean
+        default: false
+
+env:
+  HOST: bambinobaby.xyz
+  KEY: 5b3e9cf1104d6bd6d67ff133c6129ad2
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: List changed pages
+        id: list
+        run: |
+          if [ "${{ inputs.all }}" = "true" ]; then
+            grep -o '<loc>[^<]*</loc>' website/public/sitemap.xml | sed 's/<[^>]*>//g' > urls.txt
+          else
+            git diff --name-only HEAD^ HEAD -- 'website/public/**index.html' \
+              | sed -e 's#^website/public/##' -e 's#index.html$##' \
+              | grep -v '^share/flyer/' \
+              | sed "s#^#https://${HOST}/#" > urls.txt || true
+          fi
+          echo "count=$(grep -c . urls.txt || true)" >> "$GITHUB_OUTPUT"
+          head -20 urls.txt
+
+      - name: Wait for the Netlify deploy
+        if: steps.list.outputs.count != '0'
+        run: |
+          # Netlify publishes master a minute or two after the push. Wait until
+          # the key file answers, then a little longer for the rest.
+          for i in $(seq 1 30); do
+            if curl -fsS "https://${HOST}/${KEY}.txt" | grep -q "${KEY}"; then break; fi
+            sleep 20
+          done
+          sleep 120
+
+      - name: Submit to IndexNow
+        if: steps.list.outputs.count != '0'
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          urls = [u.strip() for u in open('urls.txt') if u.strip()]
+          host, key = os.environ['HOST'], os.environ['KEY']
+          for i in range(0, len(urls), 10000):
+              body = json.dumps({'host': host, 'key': key,
+                                 'keyLocation': f'https://{host}/{key}.txt',
+                                 'urlList': urls[i:i + 10000]}).encode()
+              req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body,
+                                           headers={'Content-Type': 'application/json; charset=utf-8'})
+              with urllib.request.urlopen(req) as r:
+                  print(f'Submitted {len(urls[i:i + 10000])} URLs: HTTP {r.status}')
+          PY

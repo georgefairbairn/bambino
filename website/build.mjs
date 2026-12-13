@@ -8,7 +8,15 @@
  *
  * Usage: node website/build.mjs
  */
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeNames } from './names.mjs';
@@ -113,9 +121,7 @@ function layout({ title, description, path, body, structuredData }) {
   <meta property="og:url" content="${SITE_URL}${path}">
   <meta property="og:image" content="${SITE_URL}/icon.png">
   <meta name="twitter:card" content="summary">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
 ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
 <body>
@@ -135,6 +141,7 @@ ${body}
     <div class="wrap">
       <span>© ${new Date().getFullYear()} ${DEVELOPER}</span>
       <nav aria-label="Footer">
+        <a href="/names/">Baby names</a>
         <a href="${APP_STORE_URL}">App Store</a>
         <a href="${PRIVACY_URL}">Privacy Policy</a>
         <a href="${TERMS_URL}">Terms of Service</a>
@@ -160,8 +167,14 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
 for (const file of readdirSync(SRC)) {
-  if (!/\.(html|md)$/.test(file)) copyFileSync(join(SRC, file), join(OUT, file));
+  if (file !== 'fonts' && !/\.(html|md)$/.test(file))
+    copyFileSync(join(SRC, file), join(OUT, file));
 }
+// Self-hosted fonts (see src/fonts/README.md).
+cpSync(join(SRC, 'fonts'), join(OUT, 'fonts'), {
+  recursive: true,
+  filter: (path) => !path.endsWith('.md'),
+});
 
 const home = readFileSync(join(SRC, 'home.html'), 'utf8')
   .replaceAll('{{APP_STORE_BADGE}}', APP_STORE_BADGE)
