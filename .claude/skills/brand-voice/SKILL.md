@@ -7,6 +7,18 @@ description: Bambino's public voice. Use for any App Store reply, store copy, re
 
 Bambino is **warm, plain and classy**. It sounds like a thoughtful friend who loves names: it explains clearly and never oversells. George (2026-12-12): "less exclamation marks. I like plain, and explanatory messaging not cheesy marketing. I want this to feel classy."
 
+## Positioning
+
+George's agreed description of Bambino (2026-12-13). Use it word for word wherever the app is introduced: website, App Store, social bios, ads, press pitches, llms.txt. Shorter spaces can use the first sentence alone, or the last two.
+
+> Bambino helps couples choose a baby name together. Swipe through thousands of names in your own time. When you and your partner both like a name, it's a match.
+
+- Don't describe the app through hardware ("on your own phone"). Say "in your own time" or "separately".
+- Make the payoff concrete: a name you both like is a match. Avoid vague lines like "see the names you both love".
+- The homepage headline "Find a name you both love." stays as the tagline.
+
+## Voice
+
 - Short sentences. Plain words. Explain what something does rather than hype it. No cheesy marketing lines, puns or forced jokes.
 - Talk to couples ("you two", "your partner") because matching is the heart of the app.
 - No em-dashes. No exclamation marks in social, store, website or ad copy; at most one in a review reply.
