@@ -12,5 +12,8 @@ var response = http.post(CONVEX_URL + '/api/mutation', {
 });
 var result = json(response.body);
 if (result.status !== 'success') {
+  // "Could not find public function" means the shared dev deployment holds
+  // another branch's functions: Convex staging on a later push to another PR
+  // redeployed it after this PR's staging run.
   throw new Error('e2e:showNameFirst failed: ' + (result.errorMessage || response.body));
 }
