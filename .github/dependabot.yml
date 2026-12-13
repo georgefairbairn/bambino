@@ -40,5 +40,21 @@ updates:
       # SDK-locked: react-native is pinned by Expo SDK
       - dependency-name: "react-native"
         update-types: ["version-update:semver-major"]
-      # RevenueCat is parked until build 2 (Path A).
+      # RevenueCat 10 is in (Expo 58 upgrade). Its majors change native
+      # code and purchase behaviour, so they wait for a planned upgrade.
       - dependency-name: "react-native-purchases"
+        update-types: ["version-update:semver-major"]
+
+  # /ads (Remotion, outside the app's dependency tree): security fixes only,
+  # in one grouped PR so the lockfile is regenerated once. A limit of 0
+  # turns off routine version bumps but keeps security updates.
+  - package-ecosystem: npm
+    directory: "/ads"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      ads-security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
