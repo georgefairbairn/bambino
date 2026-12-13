@@ -28,6 +28,7 @@ const APP_ID = '6773164657';
 // can't drift back to an old host (these fields lock once a version is live).
 const PRIVACY_URL = 'https://bambinobaby.xyz/privacy/';
 const SUPPORT_URL = 'https://bambinobaby.xyz/support/';
+const MARKETING_URL = 'https://bambinobaby.xyz/';
 const BUILD_WAIT_MINUTES = 90;
 const env = process.env;
 
@@ -65,12 +66,35 @@ function compareVersions(a, b) {
   return 0;
 }
 
-/** "What's new" bullet list from the release file (the lines under its "## What's new" heading). */
-function whatsNew(file) {
+/** The text under a "## <heading>" in the release file, or '' if it has none. */
+function section(file, heading) {
   const text = fs.readFileSync(file, 'utf8');
-  const match = text.match(/^## What's new\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m);
+  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = text.match(new RegExp(`^## ${escaped}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
   return match ? match[1].trim() : '';
 }
+
+/** "What's new" bullet list from the release file (the lines under its "## What's new" heading). */
+const whatsNew = (file) => section(file, "What's new");
+
+/**
+ * Optional store listing changes in the release file, applied to every locale:
+ * "## Description" (up to 4,000 characters), "## Promotional text" (170) and
+ * "## Keywords" (100, comma-separated). A section left out keeps the text the
+ * new version copied from the live one.
+ */
+function listing(file) {
+  const out = {};
+  const description = section(file, 'Description');
+  const promo = section(file, 'Promotional text');
+  const keywords = section(file, 'Keywords').replace(/\s*,\s*/g, ',');
+  if (description) out.description = description;
+  if (promo) out.promotionalText = promo;
+  if (keywords) out.keywords = keywords;
+  return out;
+}
+
+const LISTING_LIMITS = { description: 4000, promotionalText: 170, keywords: 100 };
 
 async function liveVersion() {
   const res = await asc(
@@ -91,6 +115,13 @@ async function preflight(version, file) {
   if (notes.length > 4000)
     problems.push(`"What's new" is ${notes.length} characters (limit 4000).`);
   if (/—/.test(notes)) problems.push(`"What's new" uses an em-dash (brand voice says no).`);
+
+  for (const [field, value] of Object.entries(listing(file))) {
+    if (value.length > LISTING_LIMITS[field]) {
+      problems.push(`${field} is ${value.length} characters (limit ${LISTING_LIMITS[field]}).`);
+    }
+    if (/—/.test(value)) problems.push(`${field} uses an em-dash (brand voice says no).`);
+  }
 
   const reviewNotes = fs.readFileSync('docs/app-review-notes.md', 'utf8');
   if (!reviewNotes.includes('{{WHATS_NEW}}')) {
@@ -185,12 +216,17 @@ async function submit(version, file) {
       data: {
         type: 'appStoreVersionLocalizations',
         id: loc.id,
-        attributes: { whatsNew: notes, supportUrl: SUPPORT_URL },
+        attributes: {
+          whatsNew: notes,
+          supportUrl: SUPPORT_URL,
+          marketingUrl: MARKETING_URL,
+          ...listing(file),
+        },
       },
     });
   }
   console.log(
-    `Set "What's New" and support URL for ${locs.data.map((l) => l.attributes.locale).join(', ')}.`,
+    `Set "What's New", listing text and URLs for ${locs.data.map((l) => l.attributes.locale).join(', ')}.`,
   );
 
   // The privacy policy URL lives on the app info, which only has an editable
