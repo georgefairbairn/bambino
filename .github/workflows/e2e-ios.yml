@@ -148,6 +148,8 @@ jobs:
     # macos-26 ones didn't (see the top of this file).
     runs-on: macos-15
     timeout-minutes: 60
+    # For CONVEX_DEPLOY_KEY_DEV (deploying this commit's backend, below).
+    environment: development
     permissions:
       contents: write # publishes screenshots to the e2e-screenshots branch
     steps:
@@ -228,6 +230,21 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" e2e-build/Bambino.app
 
+      # The dev deployment is shared: every PR's Convex staging run deploys its
+      # branch there, so by now it may hold another PR's functions (a test
+      # hook this PR adds would be missing). Deploy this commit's backend just
+      # before the flows, and again before each flow (see below).
+      - name: Deploy this commit's backend to dev
+        if: needs.build.outputs.app == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "::warning::CONVEX_DEPLOY_KEY_DEV isn't available; running against dev as it stands."
+            exit 0
+          fi
+          npx convex deploy
+
       - name: Run Maestro flows
         if: needs.build.outputs.app == 'true'
         env:
@@ -235,6 +252,7 @@ jobs:
           # (#444). Waiting longer doesn't help (5 minutes failed too), but an
           # immediate retry does, so wait 150s and retry instead.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: '150000'
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: |
           mkdir -p e2e-artifacts
           # Gate flows, then any screenshot flows in .maestro/screenshots/
@@ -244,6 +262,11 @@ jobs:
           for flow in $flows; do
             name=$(basename "$flow" .yml)
             echo "::group::$flow"
+            # Redeploy this commit's backend in case another PR's staging run
+            # replaced it on the shared dev deployment during the last flow.
+            if [ -n "$CONVEX_DEPLOY_KEY" ]; then
+              npx convex deploy > "e2e-artifacts/convex-deploy-$name.log" 2>&1 || echo "::warning::Redeploying the backend before $flow failed."
+            fi
             # Maestro's XCTest driver sometimes fails to start on shared
             # runners before any step runs. Retry only that infra failure (up
             # to twice); real test failures still fail the gate on the first
