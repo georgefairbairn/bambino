@@ -47,10 +47,11 @@ export const setSwipesRemaining = mutation({
 
 /**
  * Put one name at the top of a test account's deck, for a review screenshot of
- * that exact swipe card (website share image, store shots). Filters the deck
- * to the name's gender with US data and hides every other top-tier name of
- * that gender, so the queue's first card is the named one whatever the random
- * seed. Hidden selections stay out of the account's like/reject/skip stats.
+ * that exact swipe card (website share image, store shots). Clears the
+ * account's filters (so the Filters button shows no badge), switches it to US
+ * data and hides every other top-tier name, so the queue's first card is the
+ * named one whatever the random seed. Hidden selections stay out of the
+ * account's like/reject/skip stats.
  */
 export const showNameFirst = mutation({
   args: { email: v.string(), name: v.string() },
@@ -74,7 +75,7 @@ export const showNameFirst = mutation({
 
     const now = Date.now();
     await ctx.db.patch(user._id, {
-      genderFilter: target.gender === 'male' ? 'boy' : 'girl',
+      genderFilter: 'both',
       originFilter: [],
       categoryFilter: [],
       originNone: false,
@@ -86,9 +87,7 @@ export const showNameFirst = mutation({
     let hidden = 0;
     const tier = ctx.db
       .query('names')
-      .withIndex('by_gender_tier_sort_key', (q) =>
-        q.eq('gender', target.gender).eq('popularityTier', 0),
-      );
+      .withIndex('by_tier_sort_key', (q) => q.eq('popularityTier', 0));
     for await (const name of tier) {
       const existing = await ctx.db
         .query('selections')

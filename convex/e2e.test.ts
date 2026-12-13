@@ -85,7 +85,7 @@ describe('e2e.showNameFirst', () => {
     });
 
     const result = await t.mutation(api.e2e.showNameFirst, { email, name: 'Isla' });
-    expect(result.hidden).toBe(2);
+    expect(result.hidden).toBe(3);
     const as = t.withIdentity({ subject: 'c1' });
     for (const randomSeed of [0, 0.3, 0.7]) {
       const queue = await as.query(api.selections.getSwipeQueue, { randomSeed });
