@@ -17,23 +17,35 @@ The Netlify project **bambino-dev** serves bambinobaby.xyz from `master`. `netli
 
 ## Media from the ads
 
-`app-store-badge.svg` is Apple's badge, copied from `ads/public`. The phone tour plays the ads' App Store preview in its web cut (`web: true`): no caption, since the page sets its own text under the phone, and the full screen as the app draws it, with the full-height card and tab bar. Each partner's phone is rendered on its own (`phone`), so the partner's can sit beside yours for the steps marked `data-duo`:
+`app-store-badge.svg` is Apple's badge, copied from `ads/public`.
+
+The homepage has two moving parts:
+
+- **Swipe decks** (`src/deck.js`, names in `src/deck-names.js`): the app's swipe screen built in HTML, with the app's swipe physics (copied from `ads/src/card-visuals.ts`, which mirrors `components/swipe/swipe-card.tsx`). `deck-names.js` holds real rows: name, gender, origin and meaning from `data/names.json`, and the 2025 rank and 2016-2025 trend from the SSA files in `data/`. The hero's deck is interactive: it nudges (half-swipes and springs back) until someone drags a card, and after three swipes with a like it plays the match moment and ends. The tour's first step is two decks that swipe by themselves through an endless stack, yours in mint and your partner's in blue.
+- **The tour** (`src/tour.js`): the phones pin while the section scrolls. Scrolling picks the step and crossfades to it; the clips for the other steps loop by themselves (a 0.9s hold on the last frame, which then dissolves into the restarted clip). The partner's phone slides out for the steps marked `data-duo`. Phones: phones above, caption below. 900px and wider: copy scrolls on the left, phones pinned on the right. Reduced motion: nothing moves by itself. Without JavaScript the tour's text is listed.
+
+The tour's clips are cut from the ads' App Store preview in its web cut (`web: true`): no caption, and the full screen as the app draws it. Each partner's phone is rendered on its own (`phone`):
 
 ```bash
 cd ads
 npx remotion render src/index.ts AppPreview out/web-mint.mp4 --props='{"web":true,"phone":"mint"}'
 npx remotion render src/index.ts AppPreview out/web-blue.mp4 --props='{"web":true,"phone":"blue"}'
 cd out
-# 600px wide, silent, streamable, a keyframe every 10 frames so scroll seeks land instantly
-ENC="-an -vf scale=600:-2 -c:v libx264 -crf 27 -preset veryslow -g 10 -keyint_min 10 -pix_fmt yuv420p -movflags +faststart"
-ffmpeg -i web-mint.mp4 $ENC ../../website/src/app-tour.mp4
-# the partner's phone only appears from 3s to 9s, so only that much is kept (data-offset="3")
-ffmpeg -ss 3 -t 6 -i web-blue.mp4 $ENC ../../website/src/app-tour-partner.mp4
-ffmpeg -ss 0 -i web-mint.mp4 -frames:v 1 -vf scale=600:-2 -q:v 4 ../../website/src/app-tour-poster.jpg
-ffmpeg -ss 3.2 -i web-blue.mp4 -frames:v 1 -vf scale=600:-2 -q:v 4 ../../website/src/app-tour-partner-poster.jpg
+# 600px wide, silent, streamable; each clip gets a poster of its first frame
+ENC="-an -vf scale=600:-2 -c:v libx264 -crf 26 -preset veryslow -pix_fmt yuv420p -movflags +faststart"
+cut() { # source, start, length, name
+  ffmpeg -ss $2 -t $3 -i $1 $ENC ../../website/src/$4.mp4
+  ffmpeg -ss $2 -i $1 -frames:v 1 -vf scale=600:-2 -q:v 5 ../../website/src/$4.jpg
+}
+cut web-mint.mp4 6.1 2.8 tour-match
+cut web-blue.mp4 6.1 2.8 tour-match-partner
+cut web-mint.mp4 9.45 2.25 tour-filter
+cut web-mint.mp4 11.85 3.95 tour-popularity
 ```
 
-Each tour step in `src/home.html` plays its own stretch of that video (`data-start`/`data-end`, in seconds). If the preview's timing changes, update those.
+If the preview's timing changes, update those cut points.
+
+Testing locally: serve `public/` with a server that supports Range requests (`npx http-server public`); Safari won't play video without them. Playwright's bundled Chromium can't play H.264, so swap in VP9 copies to check playback there.
 
 ## Share kit (/share/)
 
@@ -51,3 +63,13 @@ After changing the flyer or `kit/square.html`, re-render the PDFs and images (ne
 ```bash
 node website/build.mjs && node website/kit/render.mjs && node website/build.mjs
 ```
+
+## Baby name pages (/names/)
+
+`/names/<name>/` (one page per name), `/names/<list>/` (top 100s, vintage, rising, by origin) and the `/names/` hub are built by `names.mjs` from `data/names.json`. That file comes from the app's name and popularity data:
+
+```bash
+python3 scripts/website-names-data.py && node website/build.mjs
+```
+
+Rerun it after a yearly SSA, ONS or state registry refresh. Phase 1 (#492) publishes about 600 names: the US top 200, UK top 150 and Australian top 100 for each gender, plus the vintage, rising and gender-neutral lists. Raise the limits at the top of the script to publish more, but check Search Console first: Google is wary of new sites that publish thousands of templated pages at once. Ranks in the data are within Bambino's names. The pool holds every US and UK top-1000 name, so the pages show ranks up to 1000 (100 for Australia, whose state lists stop there) and say "below #1,000" otherwise.

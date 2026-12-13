@@ -11,7 +11,8 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: [.github/workflows/au-name-data.yml]
+    # Ranks are taken within Bambino's names, so a change to the pool rebuilds them.
+    paths: [.github/workflows/au-name-data.yml, scripts/process-au-data.py, data/names.json]
 permissions:
   contents: write
 jobs:
@@ -19,7 +20,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # A brand-new branch matches the paths filter whatever it changed, so
+      # only rebuild when this branch really differs from master in these files.
+      - name: Check for relevant changes
+        id: check
+        run: |
+          base=$(git merge-base HEAD origin/master)
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || ! git diff --quiet "$base" HEAD -- .github/workflows/au-name-data.yml scripts/process-au-data.py data/names.json; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing relevant differs from master; skipping."
+          fi
       - name: Download state lists
+        if: steps.check.outputs.run == 'true'
         run: |
           set -euo pipefail
           mkdir -p data/au-raw/nsw data/au-raw/vic data/au-raw/qld
@@ -48,14 +63,21 @@ jobs:
           done
           du -sh data/au-raw/*
       - name: Build popularity
+        if: steps.check.outputs.run == 'true'
         run: |
           pip install --quiet openpyxl
           python3 scripts/process-au-data.py --summary="$GITHUB_STEP_SUMMARY"
       - name: Commit
+        if: steps.check.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add data/au-raw data/au
           git diff --cached --quiet && { echo "No changes"; exit 0; }
           git commit -m "data: Australian state baby-name lists and popularity (#289)"
-          git push
+          # The other country's workflow may push to the same branch at the same time.
+          for i in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
+            sleep 5
+          done
+          exit 1

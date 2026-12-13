@@ -1,9 +1,19 @@
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useSharedValue,
+  useAnimatedStyle,
+  withDelay,
+  withRepeat,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { BUTTON_TEXT, Gradients as DefaultGradients } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
+import { useA11yPreferences } from '@/hooks/use-a11y-preferences';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
@@ -14,6 +24,56 @@ interface GradientButtonProps {
   loading?: boolean;
   disabled?: boolean;
   icon?: keyof typeof Ionicons.glyphMap;
+  /** A soft light sweep across the button every few seconds (purchase CTAs). */
+  shimmer?: boolean;
+}
+
+const SHIMMER_WIDTH = 90;
+
+/**
+ * A diagonal band of light that crosses the button, rests, and repeats. Kept
+ * subtle on purpose: it should draw the eye to a purchase button, not flash.
+ * Off under Reduce Motion.
+ */
+function Shimmer() {
+  const { reduceMotion } = useA11yPreferences();
+  const [width, setWidth] = useState(0);
+  const x = useSharedValue(-SHIMMER_WIDTH);
+
+  useEffect(() => {
+    if (reduceMotion || width === 0) return;
+    x.value = -SHIMMER_WIDTH;
+    x.value = withRepeat(
+      withDelay(
+        1400,
+        withTiming(width + SHIMMER_WIDTH, { duration: 1100, easing: Easing.inOut(Easing.quad) }),
+      ),
+      -1,
+      false,
+    );
+  }, [reduceMotion, width]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.value }, { skewX: '-20deg' }],
+  }));
+
+  if (reduceMotion) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, styles.shimmerClip]}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
+      <Animated.View style={[styles.shimmerBand, style]}>
+        <LinearGradient
+          colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
+    </View>
+  );
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -25,6 +85,7 @@ export function GradientButton({
   loading = false,
   disabled = false,
   icon,
+  shimmer = false,
 }: GradientButtonProps) {
   const scale = useSharedValue(1);
   const { colors, gradients } = useTheme();
@@ -81,6 +142,7 @@ export function GradientButton({
       disabled={disabled || loading}
     >
       <LinearGradient colors={[...gradientColors]} style={[styles.gradient, { shadowColor }]}>
+        {shimmer && !loading && !disabled && <Shimmer />}
         {loading ? (
           <ActivityIndicator size="small" color="#ffffff" />
         ) : (
@@ -125,5 +187,15 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.6,
+  },
+  shimmerClip: {
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
+  shimmerBand: {
+    position: 'absolute',
+    top: -10,
+    bottom: -10,
+    width: SHIMMER_WIDTH,
   },
 });

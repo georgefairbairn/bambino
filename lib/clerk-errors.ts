@@ -40,6 +40,11 @@ function firstClerkError(err: unknown): ClerkAPIError | undefined {
   return (err as ClerkErrorLike)?.errors?.[0];
 }
 
+/** Clerk's stable error code (e.g. `form_identifier_not_found`), if any. */
+export function getClerkErrorCode(err: unknown): string | undefined {
+  return firstClerkError(err)?.code;
+}
+
 /**
  * Extract a clean, user-presentable message from an unknown Clerk error,
  * falling back to `fallback` when the shape isn't recognized.
