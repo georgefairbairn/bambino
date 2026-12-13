@@ -72,7 +72,7 @@ appId: xyz.bambinobaby.app
     id: 'country-option-gb'
 - waitForAnimationToEnd:
     timeout: 3000
-- assertVisible: 'United Kingdom'
+- assertVisible: 'Popularity data: United Kingdom.*'
 - takeScreenshot: country-filters-uk
 - tapOn:
     id: 'filters-back'
