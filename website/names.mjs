@@ -340,7 +340,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         )
         .join('\n      ')}
       ${appCta({ title: 'Choosing a name together?', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
-      <div class="block"><h2>All names A to Z</h2>
+      <div class="block"><h2>Popular names A to Z</h2>
         ${Object.entries(byLetter)
           .map(([letter, items]) => `<h3 class="letter">${letter}</h3>${chips(items, 'small')}`)
           .join('\n        ')}
