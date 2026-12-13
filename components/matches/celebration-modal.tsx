@@ -7,6 +7,9 @@ import * as Haptics from 'expo-haptics';
 import * as Sentry from '@sentry/react-native';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
+import { PremiumBadge } from '@/components/ui/premium-badge';
+import { ShimmerText } from '@/components/ui/shimmer-text';
+import { useTheme } from '@/contexts/theme-context';
 
 interface CelebrationModalProps {
   visible: boolean;
@@ -25,6 +28,12 @@ interface CelebrationModalProps {
   secondaryButtonLabel?: string;
   /** Hide the share button styling/Share-sheet default, e.g. for the Premium celebration. */
   hideShare?: boolean;
+  /**
+   * 'premium' (#534): the purchase confirmation. A Premium badge with
+   * twinkling sparkles instead of confetti, a shimmering title, and only the
+   * primary button.
+   */
+  variant?: 'match' | 'premium';
 }
 
 export function CelebrationModal({
@@ -37,7 +46,10 @@ export function CelebrationModal({
   onPrimaryPress,
   secondaryButtonLabel = 'Done',
   hideShare = false,
+  variant = 'match',
 }: CelebrationModalProps) {
+  const { colors } = useTheme();
+  const isPremium = variant === 'premium';
   useEffect(() => {
     if (visible) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -66,12 +78,26 @@ export function CelebrationModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
-      <Confetti visible={visible} />
+      {!isPremium && <Confetti visible={visible} />}
       <View style={styles.overlay}>
         <Animated.View entering={FadeIn.duration(400)} style={styles.content}>
-          <Animated.Text entering={ZoomIn.delay(200).duration(500).springify()} style={styles.name}>
-            {headline}
-          </Animated.Text>
+          {isPremium ? (
+            <>
+              <PremiumBadge />
+              <Animated.View entering={FadeIn.delay(300).duration(500)} style={styles.titleWrap}>
+                <ShimmerText style={[styles.name, styles.nameInWrap]} shimmerColor={colors.primary}>
+                  {headline}
+                </ShimmerText>
+              </Animated.View>
+            </>
+          ) : (
+            <Animated.Text
+              entering={ZoomIn.delay(200).duration(500).springify()}
+              style={styles.name}
+            >
+              {headline}
+            </Animated.Text>
+          )}
 
           {subtitleText.length > 0 && (
             <Animated.Text entering={FadeIn.delay(500).duration(400)} style={styles.subtitle}>
@@ -81,7 +107,7 @@ export function CelebrationModal({
 
           <Animated.View entering={FadeIn.delay(800).duration(400)} style={styles.buttons}>
             <GradientButton title={resolvedPrimaryLabel} onPress={resolvedPrimaryPress} />
-            <PlainButton title={secondaryButtonLabel} onPress={onClose} />
+            {!isPremium && <PlainButton title={secondaryButtonLabel} onPress={onClose} />}
           </Animated.View>
         </Animated.View>
       </View>
@@ -107,6 +133,14 @@ const styles = StyleSheet.create({
     color: '#2D1B4E',
     textAlign: 'center',
     marginBottom: 16,
+  },
+  titleWrap: {
+    marginBottom: 16,
+  },
+  nameInWrap: {
+    marginBottom: 0,
+    fontSize: 46,
+    lineHeight: 50,
   },
   subtitle: {
     fontSize: 18,

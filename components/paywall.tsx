@@ -281,6 +281,7 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
         primaryButtonLabel="Start Exploring"
         onPrimaryPress={handleCelebrationClose}
         hideShare
+        variant="premium"
       />
     </>
   );
