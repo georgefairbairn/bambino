@@ -25,8 +25,10 @@ export default function ExploreView() {
   );
 
   // Remount the swipe stack only when the FILTERS change — gender/origin/category
-  // are the inputs to getSwipeQueue's result set, so a fresh seed/queue is only
-  // warranted then. Deliberately excludes user.updatedAt: it's bumped by
+  // and the popularity country are the inputs to getSwipeQueue's result set, so
+  // a fresh seed/queue is only warranted then. The stack keeps the cards it has
+  // already drawn, so without the country in the key a switch to the UK left
+  // those cards showing their US rank beside an empty UK trend. Deliberately excludes user.updatedAt: it's bumped by
   // every unrelated user-row write (push-token registration on tab mount,
   // onboarding completion, name confirmation, createOrUpdateUser), each of
   // which would otherwise remount the stack mid-session and flash the loading
@@ -37,7 +39,8 @@ export default function ExploreView() {
     const categoryKey = (user.categoryFilter ?? []).sort().join(',');
     // The *None flags (#422) change the result set without changing the arrays.
     const noneKey = `${user.originNone ? 1 : 0}${user.categoryNone ? 1 : 0}`;
-    return `${user.genderFilter ?? 'both'}-${originKey}-${categoryKey}-${noneKey}`;
+    const countryKey = user.popularityCountry ?? 'us';
+    return `${user.genderFilter ?? 'both'}-${originKey}-${categoryKey}-${noneKey}-${countryKey}`;
   }, [user]);
 
   const activeFilterCount = useMemo(() => {
