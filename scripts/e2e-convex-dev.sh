@@ -13,6 +13,10 @@ set -euo pipefail
 
 sha="${GITHUB_SHA:?}"
 
+# Dependabot runs have no deploy key; the workflow sets this and the flows use
+# whatever dev runs (see the deploy step in e2e-ios.yml).
+if [ "${E2E_SKIP_CONVEX_DEPLOY:-}" = 1 ]; then exit 0; fi
+
 deployed_id() {
   curl -sS -m 20 -X POST "$EXPO_PUBLIC_CONVEX_URL/api/query" \
     -H 'Content-Type: application/json' \
