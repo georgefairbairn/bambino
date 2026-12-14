@@ -31,6 +31,7 @@ import { ReportMessageSheet } from '@/components/matches/report-message-sheet';
 import { SearchInput } from '@/components/dashboard/search-input';
 import { NameDetailModal } from '@/components/name-detail/name-detail-modal';
 import { GradientBackground } from '@/components/ui/gradient-background';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { MatchAnimation } from '@/components/ui/match-animation';
 import { LoadingScreen, useGracefulLoading } from '@/components/ui/loading-screen';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
@@ -403,17 +404,14 @@ export default function Matches() {
                 <ShareCodeDisplay code={partnerInfo.shareCode} source="matches_empty" />
               </View>
             )}
-            <Pressable
-              style={[styles.ctaButton, { backgroundColor: colors.primary }]}
-              onPress={handleShareCode}
-            >
-              <Text style={styles.ctaButtonText}>Share Your Code</Text>
-            </Pressable>
-            <Pressable style={styles.secondaryCta} onPress={() => setShowPartnerModal(true)}>
-              <Text style={[styles.secondaryCtaText, { color: colors.primary }]}>
-                Enter Partner&apos;s Code
-              </Text>
-            </Pressable>
+            <View style={styles.ctaStack}>
+              <GradientButton title="Share Your Code" onPress={handleShareCode} />
+              <GradientButton
+                title="Enter Partner's Code"
+                variant="secondary"
+                onPress={() => setShowPartnerModal(true)}
+              />
+            </View>
           </View>
           <PartnerLinkModal visible={showPartnerModal} onClose={() => setShowPartnerModal(false)} />
           {/* Shown when a partner unlinks mid-session (#181) — this empty
@@ -488,12 +486,12 @@ export default function Matches() {
               )}
             </Text>
             {!isSearching && (
-              <Pressable
-                style={[styles.ctaButton, { backgroundColor: colors.primary }]}
-                onPress={() => router.push('/(tabs)/explore')}
-              >
-                <Text style={styles.ctaButtonText}>Start Swiping</Text>
-              </Pressable>
+              <View style={styles.ctaStack}>
+                <GradientButton
+                  title="Start Swiping"
+                  onPress={() => router.push('/(tabs)/explore')}
+                />
+              </View>
             )}
           </View>
         </SafeAreaView>
@@ -746,26 +744,10 @@ const styles = StyleSheet.create({
   emptyCodeWrap: {
     marginBottom: 20,
   },
-  secondaryCta: {
-    marginTop: 14,
-    paddingVertical: 8,
-  },
-  secondaryCtaText: {
-    ...BUTTON_TEXT.link,
-  },
-  ctaButton: {
-    paddingVertical: 15,
-    paddingHorizontal: 40,
-    borderRadius: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4,
+  // Library buttons (Primary, then Secondary) stacked at full width.
+  ctaStack: {
+    alignSelf: 'stretch',
+    gap: 12,
     zIndex: 10,
-  },
-  ctaButtonText: {
-    ...BUTTON_TEXT.cta,
-    color: '#fff',
   },
 });

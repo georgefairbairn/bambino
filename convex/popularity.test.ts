@@ -78,3 +78,41 @@ describe('getNamePopularity', () => {
     expect(res[res.length - 1]?.year).toBe(LATEST_SSA_YEAR);
   });
 });
+
+describe('country tabs on the popularity sheet (#534)', () => {
+  test('lists only the countries with data, and an explicit country overrides the setting', async () => {
+    const t = newTest();
+    await seedRecords(t, 'Neythan', 'M', [[LATEST_SSA_YEAR, 922]]);
+    await t.mutation(internal.countries.upsertCountryPopularity, {
+      country: 'gb',
+      records: [{ name: 'Ivy', gender: 'F', year: LATEST_SSA_YEAR, rank: 5, count: 900 }],
+    });
+    const asUser = t.withIdentity({ subject: 'clerk_user' });
+
+    expect(
+      await asUser.query(api.popularity.getNameDataCountries, { name: 'Neythan', gender: 'male' }),
+    ).toEqual(['us']);
+    expect(
+      await asUser.query(api.popularity.getNameDataCountries, { name: 'Ivy', gender: 'neutral' }),
+    ).toEqual(['gb']);
+
+    const us = await asUser.query(api.popularity.getNamePopularitySummary, {
+      name: 'Neythan',
+      gender: 'male',
+      country: 'us',
+    });
+    expect(us.currentRank).toBe(922);
+    const uk = await asUser.query(api.popularity.getNamePopularitySummary, {
+      name: 'Neythan',
+      gender: 'male',
+      country: 'gb',
+    });
+    expect(uk.currentRank).toBeNull();
+    const ukChart = await asUser.query(api.popularity.getNamePopularity, {
+      name: 'Ivy',
+      gender: 'female',
+      country: 'gb',
+    });
+    expect(ukChart).toEqual([{ year: LATEST_SSA_YEAR, rank: 5, count: 900 }]);
+  });
+});

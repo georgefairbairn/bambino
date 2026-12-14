@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/contexts/theme-context';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { PlainButton } from '@/components/ui/plain-button';
 import { StyledInput } from '@/components/ui/styled-input';
 import { Doc } from '@/convex/_generated/dataModel';
 
@@ -14,7 +15,6 @@ interface ProposeSheetProps {
 }
 
 export function ProposeSheet({ visible, name, onPropose, onClose }: ProposeSheetProps) {
-  const { colors } = useTheme();
   const [message, setMessage] = useState('');
   const [isProposing, setIsProposing] = useState(false);
 
@@ -54,20 +54,8 @@ export function ProposeSheet({ visible, name, onPropose, onClose }: ProposeSheet
         <Text style={styles.charCount}>{message.length}/200</Text>
 
         <View style={styles.buttons}>
-          <Pressable
-            style={[styles.proposeButton, { backgroundColor: colors.primary }]}
-            onPress={handlePropose}
-            disabled={isProposing}
-          >
-            {isProposing ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.proposeButtonText}>Propose</Text>
-            )}
-          </Pressable>
-          <Pressable style={styles.cancelButton} onPress={handleClose} disabled={isProposing}>
-            <Text style={[styles.cancelButtonText, { color: colors.primary }]}>Cancel</Text>
-          </Pressable>
+          <GradientButton title="Propose" onPress={handlePropose} loading={isProposing} />
+          <PlainButton title="Cancel" onPress={handleClose} disabled={isProposing} />
         </View>
       </View>
     </AnimatedBottomSheet>
@@ -116,27 +104,5 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: 24,
     gap: 12,
-  },
-  proposeButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    borderRadius: 12,
-  },
-  proposeButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  cancelButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-  },
-  cancelButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
   },
 });

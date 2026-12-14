@@ -15,3 +15,22 @@ export function sanitizeImageUrl(imageUrl: string | undefined): string | undefin
   if (!imageUrl) return undefined;
   return CLERK_IMAGE_URL_REGEX.test(imageUrl) ? imageUrl : undefined;
 }
+
+/**
+ * True when a Clerk image URL is a photo the person chose (an upload or their
+ * Google/Apple picture), false for Clerk's generated default avatar. Clerk's
+ * img.clerk.com paths are base64 JSON whose "type" is "default" for the
+ * generated one. Anything we can't read counts as not a photo, so the caller
+ * falls back to initials rather than showing a grey placeholder.
+ */
+export function isChosenClerkPhoto(imageUrl: string | undefined | null): boolean {
+  if (!imageUrl || !CLERK_IMAGE_URL_REGEX.test(imageUrl)) return false;
+  try {
+    const segment = new URL(imageUrl).pathname.split('/').filter(Boolean).pop() ?? '';
+    const b64 = segment.replace(/-/g, '+').replace(/_/g, '/');
+    const json = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
+    return typeof json?.type === 'string' && json.type !== 'default';
+  } catch {
+    return false;
+  }
+}

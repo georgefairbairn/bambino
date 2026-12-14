@@ -1,0 +1,68 @@
+name: E2E rerun on driver flake
+
+# Lets Claude's cloud sessions re-run an E2E (iOS) job that died on the
+# runner's "iOS driver not ready in time" flake (#444, #554). Their GitHub
+# token can't call the rerun API, but it can comment. A `/rerun-e2e` comment
+# on a PR from someone with write access re-runs the failed jobs of the PR
+# head's latest E2E run, only when that run's failed job log shows the driver
+# timeout and no Maestro step failed, so a real test failure can't be
+# re-rolled. At most 3 attempts.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  actions: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  rerun:
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/rerun-e2e') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: e2e-rerun-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Re-run E2E if it failed on the driver flake
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          say() { gh api "repos/$REPO/issues/$PR/comments" -f body="$1
+
+          ---
+          _Posted by the E2E rerun workflow (#554)._" >/dev/null; echo "$1"; }
+
+          sha=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          run=$(gh api "repos/$REPO/actions/workflows/e2e-ios.yml/runs?head_sha=$sha&event=pull_request&per_page=1" \
+            --jq '.workflow_runs[0] | [.id, .status, (.conclusion // ""), .run_attempt] | @tsv')
+          if [ -z "$run" ]; then say "No E2E (iOS) run found for $sha, so nothing to re-run."; exit 0; fi
+          read -r id status conclusion attempt <<<"$run"
+          if [ "$status" != completed ] || [ "$conclusion" != failure ]; then
+            say "E2E (iOS) run $id is $status${conclusion:+ ($conclusion)}, not failed, so nothing to re-run."; exit 0
+          fi
+          if [ "$attempt" -ge 3 ]; then
+            say "E2E (iOS) run $id has already run $attempt times; not re-running it again. Look at #444."; exit 0
+          fi
+          job=$(gh api "repos/$REPO/actions/runs/$id/attempts/$attempt/jobs" \
+            --jq '[.jobs[] | select(.conclusion == "failure")][0].id // empty')
+          if [ -z "$job" ]; then say "Couldn't find the failed job in E2E (iOS) run $id."; exit 0; fi
+          # Job logs hold terminal colour codes, which `gh api` refuses to write.
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/jobs/$job/logs" -o job.log
+          # A flake: the driver timed out and no Maestro step ever failed. A run
+          # where the driver came up on a retry and then a test failed has
+          # "... FAILED" step lines, so it isn't re-run.
+          if ! grep -q "iOS driver not ready in time" job.log || grep -qE '\.\.\. FAILED' job.log; then
+            say "E2E (iOS) run $id failed for a reason other than the Maestro driver flake, so it wasn't re-run. See https://github.com/$REPO/actions/runs/$id"
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/actions/runs/$id/rerun-failed-jobs" >/dev/null
+          say "E2E (iOS) run $id failed on the Maestro driver flake (#444), so its failed jobs are re-running (attempt $((attempt + 1)))."

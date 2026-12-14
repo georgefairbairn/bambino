@@ -89,7 +89,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Popularity and ranking'
 - extendedWaitUntil:
     visible:
-      id: 'name-detail-country-chip'
+      id: 'popularity-country-tab-gb'
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000

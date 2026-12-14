@@ -5,7 +5,7 @@ import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Doc } from '@/convex/_generated/dataModel';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BUTTON_TEXT, Fonts } from '@/constants/theme';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { getGenderEmoji } from '@/constants/skin-tone';
@@ -14,8 +14,10 @@ import { GenderBadge } from './gender-badge';
 import { QuickActionButtons } from './quick-action-buttons';
 import { RankBadge, PopularityChart } from '@/components/popularity';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
-import { CountryChip } from '@/components/country/country-chip';
 import { usePopularityCountry } from '@/hooks/use-popularity-country';
+import { CountryTabs } from '@/components/popularity/country-tabs';
+import { supportedCountry, type PopularityCountry } from '@/constants/countries';
+import { GradientButton } from '@/components/ui/gradient-button';
 
 function ordinalSuffix(n: number): string {
   const mod100 = n % 100;
@@ -113,9 +115,19 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
   const displayGender: 'male' | 'female' =
     name.gender === 'neutral' ? selectedGender : (name.gender as 'male' | 'female');
 
+  // Which country's numbers to show (#534). Starts on the user's setting;
+  // the tabs only change what this sheet shows, not the setting.
+  const userCountry = usePopularityCountry();
+  const [viewCountry, setViewCountry] = useState<PopularityCountry>(userCountry);
+  const dataCountries = useQuery(api.popularity.getNameDataCountries, {
+    name: name.name,
+    gender: displayGender,
+  });
+
   const rawPopularitySummary = useQuery(api.popularity.getNamePopularitySummary, {
     name: name.name,
     gender: displayGender,
+    country: viewCountry,
   });
 
   // Cache last valid summary to prevent flash of empty state during gender transitions
@@ -128,6 +140,7 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
   const currentRank = popularitySummary?.currentRank ?? null;
   const tier = getPopularityTier(currentRank);
   const hasRank = currentRank != null;
+  const noDataHere = dataCountries !== undefined && !dataCountries.includes(viewCountry);
 
   return (
     <>
@@ -135,75 +148,145 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
         <GenderPillToggle selected={selectedGender} onSelect={setSelectedGender} />
       )}
 
-      {/* Headline card */}
-      <View style={[swipeStyles.headlineCard, { backgroundColor: colors.surfaceSubtle }]}>
-        {/* Left: rank with context */}
-        <View style={swipeStyles.rankSection}>
-          <Text style={swipeStyles.rankSectionLabel}>RANK</Text>
-          <Text style={swipeStyles.rankNumber}>{hasRank ? `#${currentRank}` : '—'}</Text>
-        </View>
+      <CountryTabs selected={viewCountry} available={dataCountries} onSelect={setViewCountry} />
 
-        {/* Divider */}
-        <View style={swipeStyles.divider} />
+      {noDataHere ? (
+        <NoDataCard name={name.name} country={viewCountry} dataCountries={dataCountries} />
+      ) : (
+        <>
+          {/* Headline card */}
+          <View style={[swipeStyles.headlineCard, { backgroundColor: colors.surfaceSubtle }]}>
+            {/* Left: rank with context */}
+            <View style={swipeStyles.rankSection}>
+              <Text style={swipeStyles.rankSectionLabel}>RANK</Text>
+              <Text style={swipeStyles.rankNumber}>{hasRank ? `#${currentRank}` : '—'}</Text>
+            </View>
 
-        {/* Right: tier badge + description */}
-        <View style={swipeStyles.tierSection}>
-          <View style={swipeStyles.tierRow}>
-            <LinearGradient
-              colors={tier.gradientColors}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={swipeStyles.tierBadge}
-            >
-              <Text style={swipeStyles.tierLabel}>{tier.label}</Text>
-            </LinearGradient>
-            <CountryChip testID="name-detail-country-chip" />
+            {/* Divider */}
+            <View style={swipeStyles.divider} />
+
+            {/* Right: tier badge + description */}
+            <View style={swipeStyles.tierSection}>
+              <View style={swipeStyles.tierRow}>
+                <LinearGradient
+                  colors={tier.gradientColors}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={swipeStyles.tierBadge}
+                >
+                  <Text style={swipeStyles.tierLabel}>{tier.label}</Text>
+                </LinearGradient>
+              </View>
+              {hasRank && popularitySummary?.totalRankedNames ? (
+                <Text style={swipeStyles.tierDescription}>
+                  Ranked {currentRank}
+                  {ordinalSuffix(currentRank!)} out of{' '}
+                  {popularitySummary.totalRankedNames.toLocaleString()} names
+                </Text>
+              ) : null}
+            </View>
           </View>
-          {hasRank && popularitySummary?.totalRankedNames ? (
-            <Text style={swipeStyles.tierDescription}>
-              Ranked {currentRank}
-              {ordinalSuffix(currentRank!)} out of{' '}
-              {popularitySummary.totalRankedNames.toLocaleString()} names
-            </Text>
-          ) : null}
-        </View>
-      </View>
 
-      {/* Stat tiles */}
-      <View style={swipeStyles.statRow}>
-        <View style={[swipeStyles.statTile, { backgroundColor: colors.surfaceSubtle }]}>
-          <Text style={swipeStyles.statLabel}>PEAK YEAR</Text>
-          {popularitySummary?.peakYear ? (
-            <Text style={swipeStyles.statValue}>
-              {popularitySummary.peakYear}{' '}
-              <Text style={swipeStyles.statValueMuted}>(#{popularitySummary.peakRank})</Text>
-            </Text>
-          ) : (
-            <Text style={swipeStyles.statValueEmpty}>—</Text>
-          )}
-        </View>
-        <View style={[swipeStyles.statTile, { backgroundColor: colors.surfaceSubtle }]}>
-          <Text style={swipeStyles.statLabel}>5 YEAR TREND</Text>
-          {popularitySummary?.trend ? (
-            <Text
-              style={[
-                swipeStyles.statValue,
-                { color: TREND_CONFIG[popularitySummary.trend].color },
-              ]}
-            >
-              {TREND_CONFIG[popularitySummary.trend].label}{' '}
-              {TREND_CONFIG[popularitySummary.trend].arrow}
-            </Text>
-          ) : (
-            <Text style={swipeStyles.statValueEmpty}>—</Text>
-          )}
-        </View>
-      </View>
+          {/* Stat tiles */}
+          <View style={swipeStyles.statRow}>
+            <View style={[swipeStyles.statTile, { backgroundColor: colors.surfaceSubtle }]}>
+              <Text style={swipeStyles.statLabel}>PEAK YEAR</Text>
+              {popularitySummary?.peakYear ? (
+                <Text style={swipeStyles.statValue}>
+                  {popularitySummary.peakYear}{' '}
+                  <Text style={swipeStyles.statValueMuted}>(#{popularitySummary.peakRank})</Text>
+                </Text>
+              ) : (
+                <Text style={swipeStyles.statValueEmpty}>—</Text>
+              )}
+            </View>
+            <View style={[swipeStyles.statTile, { backgroundColor: colors.surfaceSubtle }]}>
+              <Text style={swipeStyles.statLabel}>5 YEAR TREND</Text>
+              {popularitySummary?.trend ? (
+                <Text
+                  style={[
+                    swipeStyles.statValue,
+                    { color: TREND_CONFIG[popularitySummary.trend].color },
+                  ]}
+                >
+                  {TREND_CONFIG[popularitySummary.trend].label}{' '}
+                  {TREND_CONFIG[popularitySummary.trend].arrow}
+                </Text>
+              ) : (
+                <Text style={swipeStyles.statValueEmpty}>—</Text>
+              )}
+            </View>
+          </View>
 
-      {/* Popularity chart */}
-      <PopularityChart name={name.name} gender={displayGender} />
+          {/* Popularity chart */}
+          <PopularityChart
+            key={viewCountry}
+            name={name.name}
+            gender={displayGender}
+            country={viewCountry}
+          />
+        </>
+      )}
     </>
   );
+}
+
+// "Not ranked in the UK": the sheet's state when the country being looked at
+// has no data for this name, saying where it is ranked (#534).
+function NoDataCard({
+  name,
+  country,
+  dataCountries,
+}: {
+  name: string;
+  country: PopularityCountry;
+  dataCountries: PopularityCountry[];
+}) {
+  const { colors } = useTheme();
+  const viewed = supportedCountry(country);
+  return (
+    <View
+      style={[swipeStyles.noDataCard, { backgroundColor: colors.surfaceSubtle }]}
+      testID="popularity-no-data"
+    >
+      <Text style={swipeStyles.noDataTitle}>Not ranked in {countryPhrase(viewed)}</Text>
+      <Text style={swipeStyles.noDataText}>
+        {countryPhrase(viewed, true)} lists don&apos;t include {name}.
+        {dataCountries.length > 0 ? ` It's ranked in ${listCountries(dataCountries)}.` : ''}
+      </Text>
+    </View>
+  );
+}
+
+// Shortlist and Matches: the same country tabs above the chart as the swipe
+// sheet, so a name's popularity reads the same wherever it's opened.
+function ListPopularity({ name, gender }: { name: string; gender: 'male' | 'female' }) {
+  const userCountry = usePopularityCountry();
+  const [viewCountry, setViewCountry] = useState<PopularityCountry>(userCountry);
+  const dataCountries = useQuery(api.popularity.getNameDataCountries, { name, gender });
+  const noDataHere = dataCountries !== undefined && !dataCountries.includes(viewCountry);
+  return (
+    <>
+      <CountryTabs selected={viewCountry} available={dataCountries} onSelect={setViewCountry} />
+      {noDataHere ? (
+        <NoDataCard name={name} country={viewCountry} dataCountries={dataCountries} />
+      ) : (
+        <PopularityChart key={viewCountry} name={name} gender={gender} country={viewCountry} />
+      )}
+    </>
+  );
+}
+
+// "the UK" / "the US" / "Australia", for sentences about a country.
+function countryPhrase(c: { code: PopularityCountry; name: string; short: string }, start = false) {
+  const phrase = c.code === 'au' ? 'Australia' : `the ${c.short}`;
+  if (!start) return phrase;
+  return c.code === 'au' ? 'The Australian' : `The ${c.short}`;
+}
+
+function listCountries(codes: PopularityCountry[]) {
+  const names = codes.map((code) => countryPhrase(supportedCountry(code)));
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
 }
 
 // names.currentRank is the US rank. For an Australian or UK user, show that
@@ -286,16 +369,9 @@ export function NameDetailModal({
 
             {/* Propose action (match context) */}
             {context === 'match' && onPropose && (
-              <Pressable
-                style={[styles.proposeButton, { backgroundColor: colors.primary }]}
-                onPress={onPropose}
-                accessibilityRole="button"
-                accessibilityLabel={proposeLabel ?? 'Propose'}
-              >
-                <Text style={[BUTTON_TEXT.cta, styles.proposeButtonText]}>
-                  {proposeLabel ?? 'Propose'}
-                </Text>
-              </Pressable>
+              <View style={styles.proposeButton}>
+                <GradientButton title={proposeLabel ?? 'Propose'} onPress={onPropose} />
+              </View>
             )}
 
             {/* Info cards */}
@@ -340,8 +416,8 @@ export function NameDetailModal({
               <GenderPillToggle selected={listSelectedGender} onSelect={setListSelectedGender} />
             )}
 
-            {/* Popularity chart */}
-            <PopularityChart name={name.name} gender={listDisplayGender} />
+            {/* Popularity: country tabs and chart */}
+            <ListPopularity name={name.name} gender={listDisplayGender} />
 
             {/* Quick action buttons */}
             <QuickActionButtons
@@ -394,14 +470,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   proposeButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: 12,
     marginBottom: 16,
-  },
-  proposeButtonText: {
-    color: '#fff',
   },
   infoCards: {
     gap: 12,
@@ -430,6 +499,27 @@ const styles = StyleSheet.create({
 });
 
 const swipeStyles = StyleSheet.create({
+  noDataCard: {
+    borderRadius: 16,
+    paddingVertical: 28,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  noDataTitle: {
+    fontSize: 16,
+    fontFamily: Fonts?.sans,
+    fontWeight: '700',
+    color: '#2D1B4E',
+    marginBottom: 6,
+  },
+  noDataText: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: Fonts?.sans,
+    color: '#6B5B7B',
+    textAlign: 'center',
+  },
   genderToggle: {
     flexDirection: 'row',
     gap: 8,

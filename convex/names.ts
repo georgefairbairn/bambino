@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import { internalMutation, query, QueryCtx } from './_generated/server';
+import { internalMutation, internalQuery, query, QueryCtx } from './_generated/server';
 import {
   CATEGORY_KEYS,
   deriveCategories,
@@ -49,13 +49,6 @@ export const seedNames = internalMutation({
     }
 
     return { inserted, skipped };
-  },
-});
-
-export const getNameById = query({
-  args: { id: v.id('names') },
-  handler: async (ctx, args) => {
-    return await ctx.db.get(args.id);
   },
 });
 
@@ -627,7 +620,9 @@ export const updateNameOrigin = internalMutation({
  * analyze-categories script loops pages and sums. Does NOT write. Use it on dev
  * to calibrate CATEGORY_THRESHOLDS before running computeDerivedCategories.
  */
-export const analyzeCategoryDistribution = query({
+// Internal: run it with `npx convex run` (scripts/analyze-categories.ts). As a
+// public query it let anyone page through every name without signing in.
+export const analyzeCategoryDistribution = internalQuery({
   args: { limit: v.optional(v.number()), cursor: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const pageSize = args.limit ?? 75;

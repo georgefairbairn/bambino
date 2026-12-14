@@ -12,9 +12,11 @@
  *   a demo account and a contact. The new version string has to match
  *   app.config.ts and be greater than the live one.
  * submit: once the build has finished processing, creates the App Store
- *   version, attaches the build, and sets "What's New" for every locale. It
- *   copies the review details with fresh notes, turns on the 7-day phased
- *   release, and submits for review (released automatically after approval).
+ *   version, attaches the build, and sets "What's New" for every locale. If
+ *   releases/store/<version>-screenshots/ exists, its PNGs replace the store
+ *   screenshots. It copies the review details with fresh notes, turns on the
+ *   7-day phased release only if the release file says "Phased release: on",
+ *   and submits for review (released automatically after approval).
  *
  * Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_PRIVATE_KEY_B64 (App Manager role).
  * Never print review details: they hold the demo account's password.
@@ -70,7 +72,9 @@ function compareVersions(a, b) {
 function section(file, heading) {
   const text = fs.readFileSync(file, 'utf8');
   const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = text.match(new RegExp(`^## ${escaped}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
+  const match = text.match(
+    new RegExp(`^## ${escaped}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'),
+  );
   return match ? match[1].trim() : '';
 }
 
@@ -181,6 +185,101 @@ async function waitForBuild(version) {
   }
 }
 
+// releases/store/<version>-screenshots/*.png, if present, replace the primary
+// locale's 6.7" iPhone screenshots (in file-name order). Other locales fall
+// back to the primary's. Uploads go to Apple's object storage, which only the
+// GitHub runner can reach, so this lives here rather than in a Claude session.
+const SCREENSHOT_TYPE = 'APP_IPHONE_67';
+async function uploadScreenshots(versionId, version) {
+  const dir = `releases/store/${version}-screenshots`;
+  if (!fs.existsSync(dir)) return;
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.png'))
+    .sort();
+  if (!files.length) return;
+  const app = (await asc(`/v1/apps/${APP_ID}`)).data;
+  const locs = await asc(`/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations`);
+  const loc =
+    locs.data.find((l) => l.attributes.locale === app.attributes.primaryLocale) ?? locs.data[0];
+  const sets = await asc(`/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets`);
+  let set = sets.data.find((s) => s.attributes.screenshotDisplayType === SCREENSHOT_TYPE);
+  if (!set) {
+    set = (
+      await asc('/v1/appScreenshotSets', {
+        method: 'POST',
+        data: {
+          type: 'appScreenshotSets',
+          attributes: { screenshotDisplayType: SCREENSHOT_TYPE },
+          relationships: {
+            appStoreVersionLocalization: rel('appStoreVersionLocalizations', loc.id),
+          },
+        },
+      })
+    ).data;
+  }
+  const old = await asc(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=50`);
+  for (const shot of old.data) await asc(`/v1/appScreenshots/${shot.id}`, { method: 'DELETE' });
+
+  const ids = [];
+  for (const name of files) {
+    const bytes = fs.readFileSync(`${dir}/${name}`);
+    const shot = (
+      await asc('/v1/appScreenshots', {
+        method: 'POST',
+        data: {
+          type: 'appScreenshots',
+          attributes: { fileName: name, fileSize: bytes.length },
+          relationships: { appScreenshotSet: rel('appScreenshotSets', set.id) },
+        },
+      })
+    ).data;
+    for (const op of shot.attributes.uploadOperations) {
+      const headers = Object.fromEntries(op.requestHeaders.map((h) => [h.name, h.value]));
+      const res = await fetch(op.url, {
+        method: op.method,
+        headers,
+        body: bytes.subarray(op.offset, op.offset + op.length),
+      });
+      if (!res.ok) throw new Error(`Uploading ${name} failed: ${res.status} ${await res.text()}`);
+    }
+    await asc(`/v1/appScreenshots/${shot.id}`, {
+      method: 'PATCH',
+      data: {
+        type: 'appScreenshots',
+        id: shot.id,
+        attributes: {
+          uploaded: true,
+          sourceFileChecksum: crypto.createHash('md5').update(bytes).digest('hex'),
+        },
+      },
+    });
+    ids.push(shot.id);
+  }
+  await asc(`/v1/appScreenshotSets/${set.id}/relationships/appScreenshots`, {
+    method: 'PATCH',
+    data: ids.map((id) => ({ type: 'appScreenshots', id })),
+  });
+
+  // Apple processes each image before the version can be submitted.
+  const deadline = Date.now() + 15 * 60_000;
+  for (;;) {
+    const shots = await asc(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=50`);
+    const states = shots.data.map((x) => x.attributes.assetDeliveryState?.state);
+    if (states.some((st) => st === 'FAILED')) {
+      throw new Error(
+        `Apple rejected a screenshot: ${JSON.stringify(shots.data.map((x) => x.attributes.assetDeliveryState))}`,
+      );
+    }
+    if (states.every((st) => st === 'COMPLETE')) break;
+    if (Date.now() > deadline) throw new Error('Screenshots still processing after 15 minutes.');
+    await new Promise((r) => setTimeout(r, 15_000));
+  }
+  console.log(
+    `Uploaded ${files.length} screenshots (${SCREENSHOT_TYPE}, ${loc.attributes.locale}).`,
+  );
+}
+
 async function submit(version, file) {
   const build = await waitForBuild(version);
   const live = await liveVersion();
@@ -228,6 +327,8 @@ async function submit(version, file) {
   console.log(
     `Set "What's New", listing text and URLs for ${locs.data.map((l) => l.attributes.locale).join(', ')}.`,
   );
+
+  await uploadScreenshots(versionId, version);
 
   // The privacy policy URL lives on the app info, which only has an editable
   // copy while a new version is being prepared.
@@ -295,14 +396,17 @@ async function submit(version, file) {
   }
   console.log('Set App Review details (demo account, contact, notes).');
 
-  // Phased release: 7 days, starting when Apple approves the version.
+  // Phased release is opt-in: a "Phased release: on" line in the release file
+  // turns on Apple's 7-day rollout of automatic updates. George (2026-12-14):
+  // go straight to 100% until Bambino has more users.
+  const phasedOn = /^phased release:\s*on\b/im.test(fs.readFileSync(file, 'utf8'));
   let phased;
   try {
     phased = (await asc(`/v1/appStoreVersions/${versionId}/appStoreVersionPhasedRelease`)).data;
   } catch {
     phased = null;
   }
-  if (!phased) {
+  if (phasedOn && !phased) {
     await asc('/v1/appStoreVersionPhasedReleases', {
       method: 'POST',
       data: {
@@ -311,8 +415,10 @@ async function submit(version, file) {
         relationships: { appStoreVersion: rel('appStoreVersions', versionId) },
       },
     });
+  } else if (!phasedOn && phased) {
+    await asc(`/v1/appStoreVersionPhasedReleases/${phased.id}`, { method: 'DELETE' });
   }
-  console.log('Phased release on.');
+  console.log(phasedOn ? 'Phased release on (7 days).' : 'No phased release: 100% on approval.');
 
   const submission = await asc('/v1/reviewSubmissions', {
     method: 'POST',

@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import { mutation, query } from './_generated/server';
 import { BUILD_ID } from './buildInfo';
 import { FREE_DAILY_SWIPE_ALLOWANCE } from './selections';
+import { popularityCountryValidator } from './countries';
 
 // Test hooks for the Maestro E2E gate (#502). They only work on the shared dev
 // deployment the e2e-test profile uses (Convex sets CONVEX_CLOUD_URL for every
@@ -46,11 +47,34 @@ export const setSwipesRemaining = mutation({
 });
 
 /**
+ * Set a test account's popularity country (#534), for review shots of how a
+ * name reads in a country with no data for it, without the long scroll to
+ * the country picker in Filters.
+ */
+export const setPopularityCountry = mutation({
+  args: { email: v.string(), country: popularityCountryValidator },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user) throw new Error('No such user');
+    await ctx.db.patch(user._id, { popularityCountry: args.country, updatedAt: Date.now() });
+    return null;
+  },
+});
+
+/**
  * Put one name at the top of a test account's deck, for a review screenshot of
- * that exact swipe card (website share image, store shots). Filters the deck
- * to the name's gender with US data and hides every other top-tier name of
- * that gender, so the queue's first card is the named one whatever the random
- * seed. Hidden selections stay out of the account's like/reject/skip stats.
+ * that exact swipe card (website share image, store shots). Clears the
+ * account's filters (so the Filters button shows no badge), switches it to US
+ * data and hides every other top-tier name, so the queue's first card is the
+ * named one whatever the random seed. Hidden selections stay out of the
+ * account's like/reject/skip stats.
  */
 export const showNameFirst = mutation({
   args: { email: v.string(), name: v.string() },
@@ -74,7 +98,7 @@ export const showNameFirst = mutation({
 
     const now = Date.now();
     await ctx.db.patch(user._id, {
-      genderFilter: target.gender === 'male' ? 'boy' : 'girl',
+      genderFilter: 'both',
       originFilter: [],
       categoryFilter: [],
       originNone: false,
@@ -86,9 +110,7 @@ export const showNameFirst = mutation({
     let hidden = 0;
     const tier = ctx.db
       .query('names')
-      .withIndex('by_gender_tier_sort_key', (q) =>
-        q.eq('gender', target.gender).eq('popularityTier', 0),
-      );
+      .withIndex('by_tier_sort_key', (q) => q.eq('popularityTier', 0));
     for await (const name of tier) {
       const existing = await ctx.db
         .query('selections')
@@ -142,7 +164,7 @@ export const STORE_MATCH_NAMES = [
 
 /**
  * Give a test account a linked partner ("Sam"), Premium and a list of
- * matches, so the App Store screenshot flow (.maestro/screenshots/app-store.yml, added with the 1.4.0 release)
+ * matches, so the App Store screenshot flow (.maestro/screenshots/app-store.yml)
  * can show a lived-in Matches tab without swiping through dozens of names.
  * Safe to run twice: the partner and matches are reused.
  */

@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { ActivityIndicator, View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BUTTON_TEXT, Fonts } from '@/constants/theme';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { PlainButton } from '@/components/ui/plain-button';
 
 export type PushPrimingReason = 'match' | 'invite' | 'linked';
 
@@ -70,20 +72,12 @@ export function PushPrimingSheet({
         <Text style={styles.subtitle}>{copy.subtitle}</Text>
 
         <View style={styles.buttons}>
-          <Pressable
-            style={[styles.allowButton, { backgroundColor: colors.primary }]}
+          <GradientButton
+            title="Allow Notifications"
             onPress={handleAllow}
-            disabled={isRequesting}
-          >
-            {isRequesting ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.allowButtonText}>Allow Notifications</Text>
-            )}
-          </Pressable>
-          <Pressable style={styles.dismissButton} onPress={onDismiss} disabled={isRequesting}>
-            <Text style={[styles.dismissButtonText, { color: colors.primary }]}>Not Now</Text>
-          </Pressable>
+            loading={isRequesting}
+          />
+          <PlainButton title="Not Now" onPress={onDismiss} disabled={isRequesting} />
         </View>
       </View>
     </AnimatedBottomSheet>
@@ -123,22 +117,6 @@ const styles = StyleSheet.create({
   buttons: {
     width: '100%',
     paddingHorizontal: 24,
-    gap: 4,
+    gap: 12,
   },
-  allowButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    borderRadius: 12,
-  },
-  allowButtonText: {
-    ...BUTTON_TEXT.cta,
-    color: '#fff',
-  },
-  dismissButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-  },
-  dismissButtonText: BUTTON_TEXT.cta,
 });

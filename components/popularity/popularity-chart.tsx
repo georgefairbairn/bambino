@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
+import type { PopularityCountry } from '@/constants/countries';
 import { YearRangeSelector, YearRange } from './year-range-selector';
 
 type Gender = 'male' | 'female' | 'neutral';
@@ -15,6 +16,8 @@ type Gender = 'male' | 'female' | 'neutral';
 interface PopularityChartProps {
   name: string;
   gender: Gender;
+  /** Look at this country's data (the sheet's country tabs). Default: the user's setting. */
+  country?: PopularityCountry;
 }
 
 const GENDER_COLORS: Record<Gender, { line: string; gradient: string }> = {
@@ -37,7 +40,7 @@ function getStartYear(range: YearRange): number | undefined {
   }
 }
 
-export function PopularityChart({ name, gender }: PopularityChartProps) {
+export function PopularityChart({ name, gender, country }: PopularityChartProps) {
   const { colors: themeColors } = useTheme();
   const [yearRange, setYearRange] = useState<YearRange>('50');
   const [tooltipData, setTooltipData] = useState<{ year: number; rank: number } | null>(null);
@@ -48,11 +51,18 @@ export function PopularityChart({ name, gender }: PopularityChartProps) {
   // narrower default returned no data. Prevents fighting the user if they
   // later choose a narrow range manually.
   const hasAutoExpanded = useRef(false);
+  // Set once 'all' comes back empty: the name has no data here at all, so the
+  // year buttons go away (#534). Switching years then could only flicker
+  // between a spinner and the same empty state.
+  const [noDataAtAll, setNoDataAtAll] = useState(false);
 
-  // Reset auto-expand state when the name changes
+  // Reset when the name or the country being looked at changes
   useEffect(() => {
     hasAutoExpanded.current = false;
-  }, [name]);
+    cachedData.current = [];
+    setNoDataAtAll(false);
+    setYearRange('50');
+  }, [name, gender, country]);
 
   const startYear = getStartYear(yearRange);
 
@@ -61,6 +71,7 @@ export function PopularityChart({ name, gender }: PopularityChartProps) {
     gender,
     startYear,
     endYear: END_YEAR,
+    ...(country ? { country } : {}),
   });
 
   // If the default narrow window returned nothing, auto-widen to 'all' once
@@ -74,6 +85,9 @@ export function PopularityChart({ name, gender }: PopularityChartProps) {
     ) {
       hasAutoExpanded.current = true;
       setYearRange('all');
+    }
+    if (popularityData !== undefined && popularityData.length === 0 && yearRange === 'all') {
+      setNoDataAtAll(true);
     }
   }, [popularityData, yearRange]);
 
@@ -123,8 +137,31 @@ export function PopularityChart({ name, gender }: PopularityChartProps) {
     return null;
   }
 
-  // Initial loading state (no data yet at all)
-  if (popularityData === undefined && isFirstLoad.current) {
+  // No data in this country for any year: one calm empty state, no buttons.
+  if (noDataAtAll) {
+    return (
+      <View style={[styles.container, { backgroundColor: themeColors.surfaceSubtle }]}>
+        <Text style={styles.title}>Popularity Over Time</Text>
+        <View style={styles.chartArea}>
+          <Ionicons name="analytics" size={32} color="#A89BB5" />
+          <Text style={styles.emptyText}>No historical data available</Text>
+        </View>
+      </View>
+    );
+  }
+
+  // Loading with nothing to show yet: the first load, or a range change
+  // before any data has arrived. Keep the box (never return null) so the
+  // sheet doesn't jump.
+  const aboutToWiden =
+    popularityData !== undefined &&
+    popularityData.length === 0 &&
+    !hasAutoExpanded.current &&
+    yearRange !== 'all';
+  if (
+    aboutToWiden ||
+    (popularityData === undefined && (isFirstLoad.current || cachedData.current.length === 0))
+  ) {
     return (
       <View style={[styles.container, { backgroundColor: themeColors.surfaceSubtle }]}>
         <Text style={styles.title}>Popularity Over Time</Text>
@@ -143,8 +180,8 @@ export function PopularityChart({ name, gender }: PopularityChartProps) {
         <Text style={styles.title}>Popularity Over Time</Text>
         <YearRangeSelector selected={yearRange} onSelect={setYearRange} />
         <View style={styles.chartArea}>
-          <Ionicons name="analytics-outline" size={32} color="#A89BB5" />
-          <Text style={styles.emptyText}>No historical data available</Text>
+          <Ionicons name="analytics" size={32} color="#A89BB5" />
+          <Text style={styles.emptyText}>No data for these years</Text>
         </View>
       </View>
     );

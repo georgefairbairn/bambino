@@ -1,0 +1,45 @@
+name: Name corrections import
+
+# Applies data/name-corrections/*.json (meaning and/or origin fixes for names
+# already in the pool) to Convex production via names:applyNameCorrections.
+# On the PR, the "Convex staging" job applies them to dev first. Corrections
+# whose values already match are no-ops, so re-running every file is safe.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "data/name-corrections/**"
+  workflow_dispatch: {}
+
+jobs:
+  prod:
+    name: Apply to production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    # Same group as convex-deploy.yml, so this never deploys alongside it.
+    concurrency:
+      group: convex-deploy-prod
+      cancel-in-progress: false
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      # master's head, not the triggering commit: if a later merge already
+      # deployed, redeploying an older commit would roll the backend back.
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy master's backend (so names:applyNameCorrections exists)
+        run: npx convex deploy
+      # The deploy key picks the deployment, so the script runs without --prod.
+      - name: Apply corrections
+        run: |
+          for f in data/name-corrections/*.json; do
+            npx tsx scripts/apply-name-corrections.ts "$f"
+          done
