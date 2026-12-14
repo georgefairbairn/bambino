@@ -55,9 +55,11 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: store-matches
+# The match card groups its children into one accessibility element, so
+# the Propose button has no label of its own here. Tap Hazel's button by
+# position (first card, right side).
 - tapOn:
-    text: 'Propose name'
-    index: 0
+    point: '80%,30%'
 - extendedWaitUntil:
     visible: 'Add a note for your partner'
     timeout: 10000
