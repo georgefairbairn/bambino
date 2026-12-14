@@ -22,6 +22,9 @@ const config: ExpoConfig = {
   icon: './assets/images/icon.png',
   scheme: 'bambino',
   userInterfaceStyle: 'automatic',
+  // Root view colour behind the JS app (expo-system-ui): Mint, not the
+  // system black, so nothing dark shows as the splash fades out.
+  backgroundColor: '#E5FBED',
   // Over-the-air JS updates (#371). The fingerprint runtime version changes
   // whenever native code does, so an update only reaches builds that can run
   // it; native changes still need a store build. Release charter has the
@@ -171,12 +174,17 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
+        // The "bambino" wordmark in the loader's font, size (36pt) and colour,
+        // on the Mint loading background, so launch hands straight over to the
+        // bouncing loader. The image used to be Expo's template grid on black
+        // in dark mode, which showed as a dark "blueprint" flash.
         image: './assets/images/splash-icon.png',
-        imageWidth: 200,
+        imageWidth: 168,
         resizeMode: 'contain',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#E5FBED',
         dark: {
-          backgroundColor: '#000000',
+          image: './assets/images/splash-icon.png',
+          backgroundColor: '#D4F8E3',
         },
       },
     ],
