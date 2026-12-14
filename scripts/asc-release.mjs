@@ -14,9 +14,9 @@
  * submit: once the build has finished processing, creates the App Store
  *   version, attaches the build, and sets "What's New" for every locale. If
  *   releases/store/<version>-screenshots/ exists, its PNGs replace the store
- *   screenshots. It
- *   copies the review details with fresh notes, turns on the 7-day phased
- *   release, and submits for review (released automatically after approval).
+ *   screenshots. It copies the review details with fresh notes, turns on the
+ *   7-day phased release only if the release file says "Phased release: on",
+ *   and submits for review (released automatically after approval).
  *
  * Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_PRIVATE_KEY_B64 (App Manager role).
  * Never print review details: they hold the demo account's password.
@@ -396,14 +396,17 @@ async function submit(version, file) {
   }
   console.log('Set App Review details (demo account, contact, notes).');
 
-  // Phased release: 7 days, starting when Apple approves the version.
+  // Phased release is opt-in: a "Phased release: on" line in the release file
+  // turns on Apple's 7-day rollout of automatic updates. George (2026-12-14):
+  // go straight to 100% until Bambino has more users.
+  const phasedOn = /^phased release:\s*on\b/im.test(fs.readFileSync(file, 'utf8'));
   let phased;
   try {
     phased = (await asc(`/v1/appStoreVersions/${versionId}/appStoreVersionPhasedRelease`)).data;
   } catch {
     phased = null;
   }
-  if (!phased) {
+  if (phasedOn && !phased) {
     await asc('/v1/appStoreVersionPhasedReleases', {
       method: 'POST',
       data: {
@@ -412,8 +415,10 @@ async function submit(version, file) {
         relationships: { appStoreVersion: rel('appStoreVersions', versionId) },
       },
     });
+  } else if (!phasedOn && phased) {
+    await asc(`/v1/appStoreVersionPhasedReleases/${phased.id}`, { method: 'DELETE' });
   }
-  console.log('Phased release on.');
+  console.log(phasedOn ? 'Phased release on (7 days).' : 'No phased release: 100% on approval.');
 
   const submission = await asc('/v1/reviewSubmissions', {
     method: 'POST',

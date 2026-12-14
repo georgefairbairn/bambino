@@ -3,8 +3,9 @@
 #
 # preflight (release docs and App Store Connect state) -> production build
 # and upload -> reset the App Review demo accounts -> create the version,
-# attach the build, set What's New and review notes, turn on phased release,
-# submit for review. The release watchdog then watches the phased release.
+# attach the build, set What's New and review notes, turn on phased release
+# if the release file asks for it ("Phased release: on"), submit for review.
+# The release watchdog watches a phased release when there is one.
 name: Store release
 
 on:
@@ -185,4 +186,4 @@ jobs:
         run: |
           node scripts/version-record.mjs "v${{ needs.preflight.outputs.version }}" --kind=store \
             --sha="${{ needs.build.outputs.sha }}" --notes="${{ needs.preflight.outputs.file }}" \
-            --extra="7-day phased release once Apple approves it."
+            --extra="Released once Apple approves it."
