@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { BackButton } from '@/components/ui/back-button';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
-import { Keyboard, Pressable, Text, View } from 'react-native';
+import { Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 
 import { GradientBackground } from '@/components/ui/gradient-background';
@@ -331,7 +331,11 @@ export default function SignUp() {
           <View className="h-px flex-1 bg-gray-300" />
         </Animated.View>
 
-        <Animated.View entering={FadeInUp.delay(500).duration(400).springify()} className="mb-4">
+        {/* Sign in with Apple is iOS-only, so on Android Google is the last button. */}
+        <Animated.View
+          entering={FadeInUp.delay(500).duration(400).springify()}
+          className={Platform.OS === 'ios' ? 'mb-4' : 'mb-6'}
+        >
           <GradientButton
             title="Continue with Google"
             onPress={handleGoogleSignUp}
@@ -342,16 +346,18 @@ export default function SignUp() {
           />
         </Animated.View>
 
-        <Animated.View entering={FadeInUp.delay(600).duration(400).springify()} className="mb-6">
-          <GradientButton
-            title="Continue with Apple"
-            onPress={handleAppleSignUp}
-            variant="secondary"
-            icon="logo-apple"
-            loading={loadingMethod === 'apple'}
-            disabled={isLoading}
-          />
-        </Animated.View>
+        {Platform.OS === 'ios' ? (
+          <Animated.View entering={FadeInUp.delay(600).duration(400).springify()} className="mb-6">
+            <GradientButton
+              title="Continue with Apple"
+              onPress={handleAppleSignUp}
+              variant="secondary"
+              icon="logo-apple"
+              loading={loadingMethod === 'apple'}
+              disabled={isLoading}
+            />
+          </Animated.View>
+        ) : null}
 
         <Animated.View
           entering={FadeInUp.delay(700).duration(400)}

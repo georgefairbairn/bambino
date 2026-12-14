@@ -7,7 +7,13 @@ import { api } from '@/convex/_generated/api';
 import { ENTITLEMENT_ID } from '@/constants/purchases';
 import { getMetaAnonymousID } from '@/lib/meta';
 
-const REVENUECAT_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY ?? '';
+// RevenueCat has one public key per store. The e2e Test Store key works on
+// both platforms, so the Android key falls back to it when unset.
+const IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY ?? '';
+const ANDROID_KEY =
+  process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY ??
+  (process.env.EXPO_PUBLIC_E2E === '1' ? IOS_KEY : '');
+const REVENUECAT_API_KEY = Platform.OS === 'android' ? ANDROID_KEY : IOS_KEY;
 
 let isConfigured = false;
 
@@ -18,7 +24,7 @@ let identified: Promise<void> = Promise.resolve();
 
 function configurePurchases(): boolean {
   if (isConfigured) return true;
-  if (!REVENUECAT_API_KEY || Platform.OS !== 'ios') return false;
+  if (!REVENUECAT_API_KEY || (Platform.OS !== 'ios' && Platform.OS !== 'android')) return false;
   if (__DEV__) {
     Purchases.setLogLevel(LOG_LEVEL.DEBUG);
   }
@@ -165,7 +171,7 @@ export function usePurchases() {
   };
 }
 
-/** The App Store storefront's country (ISO 3166-1 alpha-3, e.g. "AUS"), or null. */
+/** The App Store or Google Play storefront's country (ISO 3166-1 alpha-3, e.g. "AUS"), or null. */
 export async function getStorefrontCountry(): Promise<string | null> {
   if (!configurePurchases()) return null;
   try {
