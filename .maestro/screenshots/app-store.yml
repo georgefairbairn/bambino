@@ -60,12 +60,15 @@ appId: xyz.bambinobaby.app
 # position (first card, right side).
 - tapOn:
     point: '80%,30%'
+- waitForAnimationToEnd:
+    timeout: 3000
 - extendedWaitUntil:
     visible: 'Add a note for your partner'
     timeout: 10000
 - tapOn: 'Add a note for your partner'
 - inputText: 'I keep coming back to this one'
-- hideKeyboard
+# hideKeyboard swipes, which dismisses the sheet; tap its title instead.
+- tapOn: 'Propose This Name\?'
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: store-propose
