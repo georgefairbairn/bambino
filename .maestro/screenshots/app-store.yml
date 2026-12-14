@@ -19,6 +19,13 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: store-name-detail
+# The same name's UK chart, for the "US, UK and Australia" screenshot.
+- tapOn:
+    id: 'popularity-country-tab-gb'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-name-detail-uk
 - runFlow:
     when:
       visible: 'Close'
