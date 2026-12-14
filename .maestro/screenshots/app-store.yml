@@ -1,0 +1,123 @@
+# Review-only: raw screens for the App Store listing (store-*.png), framed
+# into the store screenshots by hand. Runs right after join-partner.yml (it
+# sorts first in this folder; sign-in-no-account.yml clears state) and reuses
+# its signed-in account (no clearState), which the e2e:seedStoreScreenshots
+# hook links to a Premium partner, "Sam", with ten matches.
+# The e2e:showNameFirst hook puts NAME (George's pick) at the top of the
+# deck, and the app is relaunched so the card stack loads it.
+appId: xyz.bambinobaby.app
+env:
+  NAME: 'Oliver'
+---
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 30000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/show-name-first.js
+    env:
+      EMAIL: ${maestro.copiedText}
+- stopApp
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: ${NAME}
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-explore
+- tapOn: 'Popularity and ranking'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: store-name-detail
+# The same name's UK chart, for the "US, UK and Australia" screenshot.
+- tapOn:
+    id: 'popularity-country-tab-gb'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-name-detail-uk
+- runFlow:
+    when:
+      visible: 'Close'
+    commands:
+      - tapOn: 'Close'
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*clerk_test@example.com'
+    timeout: 15000
+- copyTextFrom: '.*clerk_test@example.com'
+- runScript: ../scripts/seed-store-screenshots.js
+# Linking opens the "You're linked with Sam" notifications sheet (#487),
+# which can land a moment late, so clear it and retry the tab until the
+# seeded matches show.
+- retry:
+    maxRetries: 3
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: 'Not Now'
+          optional: true
+      - tapOn: 'Partner matches'
+      - extendedWaitUntil:
+          visible: '.*Hazel.*'
+          timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-matches
+# The match card groups its children into one accessibility element, so
+# the Propose button has no label of its own here. Tap Hazel's button by
+# position (first card, right side).
+- tapOn:
+    point: '80%,30%'
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: 'Add a note for your partner'
+    timeout: 10000
+- tapOn: 'Add a note for your partner'
+- inputText: 'I keep coming back to this one'
+# hideKeyboard swipes, which dismisses the sheet. A tap on the backdrop
+# above the sheet collapses the keyboard and keeps the sheet open.
+- tapOn:
+    point: '50%,8%'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-propose
+- tapOn: 'Cancel'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: '.*Hazel.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: store-match-detail
+- runFlow:
+    when:
+      visible: 'Close'
+    commands:
+      - tapOn: 'Close'
+- tapOn: 'Shortlist'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-shortlist
+- tapOn: 'Explore names'
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- tapOn: 'Filters.*'
+- extendedWaitUntil:
+    visible: 'Names available'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-filters
+- tapOn:
+    id: 'filters-back'

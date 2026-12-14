@@ -11,8 +11,9 @@ these PRs (see the `release-charter` skill).
 - `store/<x.y.z>.md`: an App Store release. It needs a `## What's new` section
   (the store's "What's New" text, in brand voice), and `app.config.ts` must
   already say version x.y.z. Merging it runs the "Store release" workflow:
-  docs preflight, demo account reset, production build, then submit for review
-  with a 7-day phased release.
+  docs preflight, demo account reset, production build, then submit for review.
+  It goes to everyone once Apple approves it; a `Phased release: on` line turns
+  on Apple's 7-day phased release (off by default, George 2026-12-14).
 
 ## What shipped in which version
 
