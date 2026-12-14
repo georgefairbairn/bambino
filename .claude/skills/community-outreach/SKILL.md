@@ -1,0 +1,66 @@
+---
+name: community-outreach
+description: Daily community outreach for Bambino. Use when finding prenatal and parent groups, emailing them a discount code, following up, or handling their replies.
+---
+
+# Community outreach
+
+Goal (George, 2026-12-14): keep finding small prenatal and parent groups and offer their families a half-price Premium code. "There must be hundreds of these groups." No paid placements, ever.
+
+Runs every weekday from the "Bambino Community outreach" scheduled task. Follow `brand-voice`. Read the project memory note `local-outreach.md` first.
+
+## Where things live
+
+- **Tracker:** Notion "Outreach tracker" under Bambino HQ (data source `collection://436d3b58-3082-81ad-8147-000b2d2f6337`). Every contact gets a row: Name, Status, Type, Region, Channel, Contact, Website, Code, Sent, Follow up, Who sends, Notes, Send here, Message, Subject.
+- **Codes:** `node scripts/asc-offer-codes.mjs list|create|deactivate`, on the half-price offer. Log each new code in project files `outreach/codes-README.md`.
+- **Email:** the Gmail connector for bambinobabynameapp@gmail.com, which sends as hello@bambinobaby.xyz. Always pass `includeSignature: true` and a plain-text body.
+- **Share kit:** bambinobaby.xyz/share (flyer, QR code, posts they can copy).
+
+## Each run, in order
+
+1. **Replies.** Search the mailbox for replies to outreach (`in:inbox newer_than:3d`). Update the row's Status (Replied, Sharing, Declined, Wants payment) and add a note. Answer a friendly reply briefly and plainly. If someone asks for payment, mark it Wants payment and don't reply. If a reply needs George (a partnership, an event, a call, press), tell him in the run's thread.
+2. **Follow-ups.** For rows with Status Sent and a Follow up date on or before today, send one short nudge in the same Gmail thread (`replyThreadId`). Then clear Follow up and add "nudged <date>" to Notes. Never nudge twice.
+3. **Code clean-up.** Switch off the code for any row that is still Sent or nudged 4 weeks after Sent. Set Status to "No reply".
+4. **Find new groups.** Aim for about 15 new rows a run. Rotate regions so every country gets covered: Canada outside Vancouver, the US, and Australia (UK only if George asks). Good targets:
+   - independent prenatal and childbirth classes
+   - doula collectives and solo doulas
+   - midwifery and birth centres with parent classes
+   - prenatal yoga studios
+   - mums' groups and parent hubs with a website or newsletter
+   - local parenting blogs and newsletters
+   - library and community-centre baby programmes run by a named person
+
+   Skip hospitals, big chains, national brands, anything that sells ad space or "sponsored posts", competitors, and Reddit. Before adding a group, check the tracker (search by name and website) so nobody is contacted twice.
+5. **Contact route.** Look properly on the contact, about and team pages, and in the footer, for an email address. George found emails on two pages that an earlier run had marked as form-only.
+   - **Email found:** Who sends = Claude. Create the code, send the pitch, and fill in the row (Status Sent, Sent today, Follow up in 14 days).
+   - **Only a form, Facebook or Instagram:** Who sends = George, Status To contact. Fill in Message (ready to paste, code included), Subject, and a direct link in Send here, so it shows in his "George to send" view. Create the code at the same time, so the message is complete.
+6. **Report.** Post one short summary in the run's thread: new rows, emails sent, replies, follow-ups, and how many rows are waiting for George. Only bring something to George when it needs him.
+
+## Limits
+
+- At most 15 cold emails a day. The mailbox is new, and a burst of cold mail can get it flagged as spam. Rows over the limit wait as To contact (Who sends Claude) for the next run.
+- One email per organisation. Never email personal addresses scraped from social media; only use addresses the group publishes for contact.
+- Never promise features or dates. Never offer money, ads or anything other than the code and the share kit.
+- If the mailbox shows bounces or a spam warning, stop sending and tell George.
+
+## Codes
+
+Name each code after the group: uppercase letters and digits, short and readable, such as `DOULASVAN` or `SHIREMUMS`. Each code allows 500 redemptions (Apple's minimum) and doesn't expire. A new code can take 2 to 3 days to start working, so create it when you send. Redeem link: `https://apps.apple.com/redeem?ctx=offercodes&id=6773164657&code=<CODE>`.
+
+## The pitch
+
+Write it as George, first person, plain and short. Personalise the first line to what the group does. Cover four things:
+- what Bambino does, using the positioning line from `brand-voice`
+- that we're not paying for advertising
+- the group's own half-price code
+- bambinobaby.xyz/share
+
+End with "If it isn't a fit, no problem at all." Subject: "A baby name app for your families" (or similar). Don't say "on your own phone" (George dislikes it; the first emails on 2026-12-14 still did). Template:
+
+> I'm George, and I make Bambino, a baby name app for couples, here in the Vancouver area. Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner. Every name comes with its meaning, origin and how popular it's been over the years.
+>
+> I'm not looking to pay for advertising, but I think it could be a nice extra for the couples you work with. Bambino is free to download, and I've set up a code just for your families that gives them Premium at half price: <CODE>.
+>
+> Everything you'd need to share it is at bambinobaby.xyz/share, including a printable flyer and a few short posts you can copy.
+
+For a group outside Vancouver, drop "here in the Vancouver area".

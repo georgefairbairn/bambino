@@ -162,6 +162,7 @@ Each department has a charter skill in `.claude/skills/`. Load it before doing t
 | Release | Weekly train | `release-charter` |
 | Growth | Weekly | `growth-charter` |
 | Finance | Weekly (Monday, before the brief) | `finance-charter` |
+| Community outreach (Growth) | Weekdays | `community-outreach` |
 | Chief of staff | Monday brief | `weekly-brief` |
 
 Anything public-facing (review replies, store copy, website, ads, social) follows `brand-voice`.
