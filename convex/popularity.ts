@@ -1,7 +1,13 @@
 import { v } from 'convex/values';
 import { internalMutation, query, QueryCtx, MutationCtx } from './_generated/server';
 import { LATEST_SSA_YEAR } from './nameData';
-import { countrySeries, dataCountryFor, type DataCountry } from './countries';
+import {
+  countrySeries,
+  dataCountryFor,
+  popularityCountryValidator,
+  type DataCountry,
+  type PopularityCountry,
+} from './countries';
 
 // #201: catalog data is public-domain SSA data (no PII), but these queries
 // were reachable by anyone with the deployment URL. Require auth to drop the
@@ -36,6 +42,17 @@ async function viewerCountry(ctx: QueryCtx): Promise<DataCountry | null> {
     .withIndex('by_clerk_id', (q) => q.eq('clerkId', identity.subject))
     .first();
   return dataCountryFor(user);
+}
+
+// The country a popularity query reads: the one the caller asked to look at
+// (#534: the sheet's country tabs, view-only), else the viewer's setting.
+async function queryCountry(
+  ctx: QueryCtx,
+  requested: PopularityCountry | undefined,
+): Promise<DataCountry | null> {
+  if (requested === 'us') return null;
+  if (requested === 'au' || requested === 'gb') return requested;
+  return viewerCountry(ctx);
 }
 
 // One name's series for one gender, from the US table or the viewer's country.
@@ -365,13 +382,14 @@ export const getNamePopularity = query({
     gender: v.string(),
     startYear: v.optional(v.number()),
     endYear: v.optional(v.number()),
+    country: v.optional(popularityCountryValidator),
   },
   handler: async (ctx, args) => {
     await requireAuth(ctx); // #201
     // Map app gender to SSA gender format
     const ssaGender = args.gender === 'male' ? 'M' : args.gender === 'female' ? 'F' : args.gender;
 
-    const country = await viewerCountry(ctx);
+    const country = await queryCountry(ctx, args.country);
     const records = await seriesFor(ctx, country, args.name, ssaGender);
 
     // Clients compile in LATEST_SSA_YEAR. One built before a data refresh asks
@@ -447,6 +465,7 @@ export const getNamePopularitySummary = query({
   args: {
     name: v.string(),
     gender: v.string(),
+    country: v.optional(popularityCountryValidator),
   },
   handler: async (ctx, args) => {
     await requireAuth(ctx); // #201
@@ -455,7 +474,7 @@ export const getNamePopularitySummary = query({
     // and pick the series whose most recent record is more recent — matches
     // the backfill logic so currentRank and the sparkline come from the
     // same gender that update-ranks chose.
-    const country = await viewerCountry(ctx);
+    const country = await queryCountry(ctx, args.country);
     const fetchByGender = (g: 'M' | 'F') => seriesFor(ctx, country, args.name, g);
 
     let records: Awaited<ReturnType<typeof fetchByGender>>;
@@ -548,5 +567,40 @@ export const getNamePopularitySummary = query({
       sparklinePoints,
       totalRankedNames,
     };
+  },
+});
+
+/**
+ * Which countries have any popularity data for a name (#534), so the
+ * popularity sheet can offer only those. Gender as in getNamePopularity:
+ * 'male'/'female', anything else checks both series.
+ */
+export const getNameDataCountries = query({
+  args: { name: v.string(), gender: v.string() },
+  handler: async (ctx, args): Promise<PopularityCountry[]> => {
+    await requireAuth(ctx);
+    const genders: ('M' | 'F')[] =
+      args.gender === 'male' ? ['M'] : args.gender === 'female' ? ['F'] : ['M', 'F'];
+    const out: PopularityCountry[] = [];
+    for (const country of [null, 'au', 'gb'] as const) {
+      for (const g of genders) {
+        const row = country
+          ? await ctx.db
+              .query('countryPopularity')
+              .withIndex('by_country_name_gender_year', (q) =>
+                q.eq('country', country).eq('name', args.name).eq('gender', g),
+              )
+              .first()
+          : await ctx.db
+              .query('namePopularity')
+              .withIndex('by_name_gender', (q) => q.eq('name', args.name).eq('gender', g))
+              .first();
+        if (row) {
+          out.push(country ?? 'us');
+          break;
+        }
+      }
+    }
+    return out;
   },
 });

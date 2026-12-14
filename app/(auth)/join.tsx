@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
+import { BackButton } from '@/components/ui/back-button';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -64,6 +65,7 @@ export default function Join() {
 
   return (
     <GradientBackground variant="auth">
+      <BackButton fallback="/(auth)/welcome" />
       <Pressable style={styles.container} onPress={Keyboard.dismiss} accessible={false}>
         <View style={styles.iconCircle}>
           <Ionicons name="people" size={34} color="#7C3AED" />

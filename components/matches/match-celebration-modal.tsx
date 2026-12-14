@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -14,6 +14,8 @@ import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { Confetti } from '@/components/ui/confetti';
 import * as Haptics from 'expo-haptics';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { PlainButton } from '@/components/ui/plain-button';
 
 interface MatchCelebrationModalProps {
   visible: boolean;
@@ -144,24 +146,14 @@ export function MatchCelebrationModal({
 
             {/* Buttons */}
             <Animated.View style={[styles.buttons, buttonsStyle]}>
-              <Pressable
-                style={[styles.primaryButton, { backgroundColor: colors.primary }]}
+              <GradientButton
+                title="View Matches"
                 onPress={() => {
                   onClose();
                   onViewMatches?.();
                 }}
-              >
-                <Text style={styles.primaryButtonText}>View Matches</Text>
-              </Pressable>
-
-              <Pressable
-                style={[styles.secondaryButton, { borderColor: colors.primary }]}
-                onPress={onClose}
-              >
-                <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>
-                  Keep Swiping
-                </Text>
-              </Pressable>
+              />
+              <PlainButton title="Keep Swiping" onPress={onClose} />
             </Animated.View>
           </View>
         </Animated.View>
@@ -228,30 +220,5 @@ const styles = StyleSheet.create({
   buttons: {
     width: '100%',
     gap: 12,
-  },
-  primaryButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    borderRadius: 12,
-  },
-  primaryButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  secondaryButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: 12,
-    borderWidth: 2,
-    backgroundColor: 'transparent',
-  },
-  secondaryButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
   },
 });

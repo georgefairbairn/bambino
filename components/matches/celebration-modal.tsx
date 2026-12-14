@@ -1,11 +1,15 @@
 import { useEffect } from 'react';
-import { View, Text, Pressable, StyleSheet, Modal, Share } from 'react-native';
+import { View, StyleSheet, Modal, Share } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/contexts/theme-context';
 import { Confetti } from '@/components/ui/confetti';
 import * as Haptics from 'expo-haptics';
 import * as Sentry from '@sentry/react-native';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { PlainButton } from '@/components/ui/plain-button';
+import { PremiumBadge } from '@/components/ui/premium-badge';
+import { ShimmerText } from '@/components/ui/shimmer-text';
+import { useTheme } from '@/contexts/theme-context';
 
 interface CelebrationModalProps {
   visible: boolean;
@@ -24,6 +28,12 @@ interface CelebrationModalProps {
   secondaryButtonLabel?: string;
   /** Hide the share button styling/Share-sheet default, e.g. for the Premium celebration. */
   hideShare?: boolean;
+  /**
+   * 'premium' (#534): the purchase confirmation. A Premium badge with
+   * twinkling sparkles instead of confetti, a shimmering title, and only the
+   * primary button.
+   */
+  variant?: 'match' | 'premium';
 }
 
 export function CelebrationModal({
@@ -36,9 +46,10 @@ export function CelebrationModal({
   onPrimaryPress,
   secondaryButtonLabel = 'Done',
   hideShare = false,
+  variant = 'match',
 }: CelebrationModalProps) {
   const { colors } = useTheme();
-
+  const isPremium = variant === 'premium';
   useEffect(() => {
     if (visible) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -67,12 +78,26 @@ export function CelebrationModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
-      <Confetti visible={visible} />
-      <View style={styles.overlay}>
+      {!isPremium && <Confetti visible={visible} />}
+      <View style={[styles.overlay, isPremium && styles.overlaySolid]}>
         <Animated.View entering={FadeIn.duration(400)} style={styles.content}>
-          <Animated.Text entering={ZoomIn.delay(200).duration(500).springify()} style={styles.name}>
-            {headline}
-          </Animated.Text>
+          {isPremium ? (
+            <>
+              <PremiumBadge />
+              <Animated.View entering={FadeIn.delay(300).duration(500)} style={styles.titleWrap}>
+                <ShimmerText style={[styles.name, styles.nameInWrap]} shimmerColor={colors.primary}>
+                  {headline}
+                </ShimmerText>
+              </Animated.View>
+            </>
+          ) : (
+            <Animated.Text
+              entering={ZoomIn.delay(200).duration(500).springify()}
+              style={styles.name}
+            >
+              {headline}
+            </Animated.Text>
+          )}
 
           {subtitleText.length > 0 && (
             <Animated.Text entering={FadeIn.delay(500).duration(400)} style={styles.subtitle}>
@@ -81,17 +106,8 @@ export function CelebrationModal({
           )}
 
           <Animated.View entering={FadeIn.delay(800).duration(400)} style={styles.buttons}>
-            <Pressable
-              style={[styles.shareButton, { backgroundColor: colors.primary }]}
-              onPress={resolvedPrimaryPress}
-            >
-              <Text style={styles.shareButtonText}>{resolvedPrimaryLabel}</Text>
-            </Pressable>
-            <Pressable style={styles.doneButton} onPress={onClose}>
-              <Text style={[styles.doneButtonText, { color: colors.primary }]}>
-                {secondaryButtonLabel}
-              </Text>
-            </Pressable>
+            <GradientButton title={resolvedPrimaryLabel} onPress={resolvedPrimaryPress} />
+            {!isPremium && <PlainButton title={secondaryButtonLabel} onPress={onClose} />}
           </Animated.View>
         </Animated.View>
       </View>
@@ -107,6 +123,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 32,
   },
+  // The purchase screen stands on its own, like the mockup: no app showing through.
+  overlaySolid: {
+    backgroundColor: '#fff',
+  },
   content: {
     alignItems: 'center',
     width: '100%',
@@ -118,6 +138,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 16,
   },
+  titleWrap: {
+    marginBottom: 16,
+  },
+  nameInWrap: {
+    marginBottom: 0,
+    fontSize: 46,
+    lineHeight: 50,
+  },
   subtitle: {
     fontSize: 18,
     fontFamily: Fonts?.sans,
@@ -128,27 +156,5 @@ const styles = StyleSheet.create({
   buttons: {
     width: '100%',
     gap: 12,
-  },
-  shareButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    borderRadius: 12,
-  },
-  shareButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  doneButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-  },
-  doneButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
   },
 });

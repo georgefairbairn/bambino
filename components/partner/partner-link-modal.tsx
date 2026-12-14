@@ -21,6 +21,8 @@ import { Events, trackEvent } from '@/lib/analytics';
 import { decodeConvexError } from '@/lib/convex-errors';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { NameConfirmationModal } from './name-confirmation-modal';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { PlainButton } from '@/components/ui/plain-button';
 
 interface PartnerLinkModalProps {
   visible: boolean;
@@ -242,24 +244,8 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
             {error && <Text style={styles.errorText}>{error}</Text>}
 
             <View style={styles.previewActions}>
-              <Pressable
-                style={[
-                  styles.primaryButton,
-                  { backgroundColor: colors.primary },
-                  isLinking && styles.buttonDisabled,
-                ]}
-                onPress={handleLink}
-                disabled={isLinking}
-              >
-                {isLinking ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text style={styles.primaryButtonText}>Link Partner</Text>
-                )}
-              </Pressable>
-              <Pressable style={styles.secondaryButton} onPress={handleBack} disabled={isLinking}>
-                <Text style={styles.secondaryButtonText}>Cancel</Text>
-              </Pressable>
+              <GradientButton title="Link Partner" onPress={handleLink} loading={isLinking} />
+              <PlainButton title="Cancel" onPress={handleBack} disabled={isLinking} />
             </View>
           </View>
         )}
@@ -378,14 +364,5 @@ const styles = StyleSheet.create({
   previewActions: {
     gap: 12,
     marginTop: 8,
-  },
-  secondaryButton: {
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  secondaryButtonText: {
-    ...BUTTON_TEXT.link,
-    color: '#6B5B7B',
   },
 });

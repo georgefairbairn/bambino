@@ -1,5 +1,6 @@
 import { useSignIn, useSignInWithApple, useSSO } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
+import { BackButton } from '@/components/ui/back-button';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
 import { Keyboard, Pressable, Text, View } from 'react-native';
@@ -229,6 +230,7 @@ export default function SignIn() {
 
   return (
     <GradientBackground variant="auth">
+      <BackButton fallback="/(auth)/welcome" />
       <Pressable
         className="flex-1 justify-center px-8"
         onPress={() => Keyboard.dismiss()}
