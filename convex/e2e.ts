@@ -164,7 +164,7 @@ export const STORE_MATCH_NAMES = [
 
 /**
  * Give a test account a linked partner ("Sam"), Premium and a list of
- * matches, so the App Store screenshot flow (.maestro/screenshots/app-store.yml, added with the 1.4.0 release)
+ * matches, so the App Store screenshot flow (.maestro/screenshots/app-store.yml)
  * can show a lived-in Matches tab without swiping through dozens of names.
  * Safe to run twice: the partner and matches are reused.
  */
