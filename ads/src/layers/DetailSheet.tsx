@@ -30,6 +30,77 @@ const ordinal = (n: number) => {
  * total and chart all come from the matched name, so a cast variant can't
  * show one name's rank beside another name's history.
  */
+const TABS = [
+  { flag: '\u{1F1FA}\u{1F1F8}', label: 'US', off: false },
+  { flag: '\u{1F1EC}\u{1F1E7}', label: 'UK', off: false },
+  // Esme has no Australian data, so the app greys the tab out.
+  { flag: '\u{1F1E6}\u{1F1FA}', label: 'AU', off: true },
+] as const;
+
+/**
+ * components/popularity/country-tabs.tsx: a segmented control, US / UK / AU,
+ * whose white pill slides from US to UK as `slide` goes 0 → 1.
+ */
+const CountryTabs: React.FC<{ slide: number; theme: AdTheme }> = ({ slide, theme }) => {
+  const inner = DEVICE_W - SHEET.paddingX * 2 - 8;
+  const w = inner / 3;
+  return (
+    <div
+      style={{
+        position: 'relative',
+        display: 'flex',
+        height: SHEET.tabs.h,
+        padding: 4,
+        borderRadius: 12,
+        backgroundColor: AD_THEMES[theme].surfaceSubtle,
+        boxSizing: 'border-box',
+      }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          top: 4,
+          left: 4 + slide * w,
+          width: w,
+          height: SHEET.tabs.h - 8,
+          borderRadius: 8,
+          backgroundColor: '#FFFFFF',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+        }}
+      />
+      {TABS.map((t, i) => {
+        const selected = Math.round(slide) === i;
+        return (
+          <div
+            key={t.label}
+            style={{
+              position: 'relative',
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 5,
+              opacity: t.off ? 0.35 : 1,
+            }}
+          >
+            <span style={{ fontSize: 15 }}>{t.flag}</span>
+            <span
+              style={{
+                fontFamily: SANS,
+                fontSize: 14,
+                fontWeight: 600,
+                color: selected ? TEXT.primary : TEXT.secondary,
+              }}
+            >
+              {t.label}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 export const DetailSheet: React.FC<{
   screen: Detail;
   name: MatchedName;
@@ -37,9 +108,10 @@ export const DetailSheet: React.FC<{
   progress: number;
 }> = ({ screen, name, theme, progress }) => {
   const colors = AD_THEMES[theme];
-  const peak = getPeak(name.history);
-  const tier = getTier(name.rank);
-  const trend = getTrend(name.tenYearRanks);
+  const data = screen.country === 'gb' ? name.uk : name;
+  const peak = getPeak(data.history);
+  const tier = getTier(data.rank);
+  const trend = getTrend(data.history.slice(-10).map(([, r]) => r));
   const top = SHEET.top + (1 - progress) * DEVICE_H;
 
   return (
@@ -82,9 +154,10 @@ export const DetailSheet: React.FC<{
             top: SHEET.contentTop - screen.scroll,
             display: 'flex',
             flexDirection: 'column',
-            gap: 16,
+            gap: 12,
           }}
         >
+          <CountryTabs slide={screen.tabSlide} theme={theme} />
           <div
             style={{
               display: 'flex',
@@ -98,7 +171,7 @@ export const DetailSheet: React.FC<{
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 80 }}>
               <span style={{ ...tileLabel, marginBottom: 2 }}>Rank</span>
               <span style={{ fontFamily: GABARITO, fontWeight: 800, fontSize: 36, lineHeight: '40px', color: TEXT.primary }}>
-                #{name.rank}
+                #{data.rank}
               </span>
             </div>
             <div style={{ width: 1, height: 48, alignSelf: 'center', backgroundColor: '#E0D8E8' }} />
@@ -120,7 +193,7 @@ export const DetailSheet: React.FC<{
                 {tier.label}
               </span>
               <span style={{ fontFamily: SANS, fontSize: 11, color: TEXT.secondary, textAlign: 'center' }}>
-                Ranked {ordinal(name.rank)} out of {name.rankedOutOf.toLocaleString('en-US')} names
+                Ranked {ordinal(data.rank)} out of {data.rankedOutOf.toLocaleString('en-US')} names
               </span>
             </div>
           </div>
@@ -144,7 +217,8 @@ export const DetailSheet: React.FC<{
           </div>
 
           <PopularityChart
-            series={name.history}
+            key={screen.country}
+            series={data.history}
             gender={name.gender}
             theme={theme}
             progress={screen.chart}

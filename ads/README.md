@@ -61,6 +61,17 @@ the partner's screen while they keep Wren. Timing lives in
 All of them are silent by design. Instagram's in-app music library is not
 licensed for paid ads, so any track has to come from a commercial library.
 
+## Rendering in a cloud session
+
+Render with `--concurrency=1` in Claude's cloud sandbox. At 4/3 scale with
+several tabs, Chrome there sometimes captures a frame before the front swipe
+card has painted, so the card flickers out for a frame and the swipes look
+glitchy. One tab renders every frame cleanly. Point Remotion at the
+preinstalled Chromium (`--browser-executable=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+--chrome-mode=chrome-for-testing`), which trusts the sandbox's proxy, and give
+`--scale` as `1.3333333333333333`, since a rounded value leaves a non-integer
+height that Remotion refuses.
+
 ## Output quality
 
 Measured by encoding frames 100–425 and comparing five decoded frames against

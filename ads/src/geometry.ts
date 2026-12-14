@@ -64,9 +64,11 @@ export const SHEET = {
   top: 70,
   paddingX: 24,
   contentTop: 56,
-  headlineCard: { y: 0, h: 84 },
-  stats: { y: 100, h: 52 },
-  chart: { y: 168 },
+  /** US / UK / AU tabs (components/popularity/country-tabs.tsx), 12pt below. */
+  tabs: { y: 0, h: 44 },
+  headlineCard: { y: 56, h: 84 },
+  stats: { y: 156, h: 52 },
+  chart: { y: 224 },
   /** From the chart container's top edge to the bottom of its year labels. */
   chartPlotBottom: 312,
 } as const;

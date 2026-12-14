@@ -23,6 +23,12 @@ export interface MatchedName extends AdName {
   history: readonly (readonly [number, number])[];
   /** Names ranked for this gender in the latest year (lowest rank in the data). */
   rankedOutOf: number;
+  /** The UK tab of the popularity sheet: rank, chart and ranked total. */
+  uk: {
+    rank: number;
+    history: readonly (readonly [number, number])[];
+    rankedOutOf: number;
+  };
 }
 
 /** The shape a variant must supply to swap the cast. `esme` is the match. */
@@ -35,8 +41,9 @@ export interface Cast {
 }
 
 /**
- * Real rows from production, read 2026-09-22. Do not invent names, ranks or
- * meanings; the cards are meant to be the app's cards.
+ * Real rows from production, read 2026-09-22; ranks and Esme's meaning updated
+ * to the 2025 SSA, ONS and plain-language data on 2026-12-14. Do not invent
+ * names, ranks or meanings; the cards are meant to be the app's cards.
  */
 export const CAST = {
   olivia: {
@@ -46,16 +53,16 @@ export const CAST = {
     rank: 1,
     meaning:
       "Derived from the Latin word 'oliva' meaning olive tree. The olive branch is a symbol of peace, giving this name connotations of harmony and beauty.",
-    tenYearRanks: [2, 2, 2, 2, 2, 1, 1, 1, 1, 1],
+    tenYearRanks: [2, 2, 2, 1, 1, 1, 1, 1, 1, 1],
   },
   otto: {
     name: 'Otto',
     gender: 'male',
     origin: 'Germanic',
-    rank: 282,
+    rank: 277,
     meaning:
       "A strong and classic name derived directly from the Old High German element 'aud' or 'od' meaning 'wealth,' 'fortune,' or 'prosperity.' It was a royal name of the highest order in medieval Germany.",
-    tenYearRanks: [630, 544, 526, 478, 431, 429, 389, 335, 311, 282],
+    tenYearRanks: [526, 478, 431, 429, 389, 335, 311, 282, 274, 277],
   },
   juniper: {
     name: 'Juniper',
@@ -79,18 +86,29 @@ export const CAST = {
     name: 'Esme',
     gender: 'female',
     origin: 'French',
-    rank: 325,
+    rank: 298,
     meaning:
-      "Esme comes from the Old French word 'esmé,' meaning 'esteemed' or 'beloved,' and was historically used in Scotland where it was brought by French courtiers. It gained literary fame through J.D. Salinger's story 'For Esmé — with Love and Squalor.'",
-    tenYearRanks: [812, 680, 682, 585, 548, 426, 396, 377, 303, 325],
+      "From the Old French 'esmé', meaning 'esteemed' or 'loved'. It came to Scotland with French courtiers. J.D. Salinger's story 'For Esmé, with Love and Squalor' made it known, and it has become more popular in recent years.",
+    tenYearRanks: [682, 585, 548, 426, 396, 377, 303, 325, 343, 298],
     history: [
-      [2004, 2294], [2005, 2485], [2006, 1921], [2007, 1943], [2008, 1512],
-      [2009, 1063], [2010, 927], [2011, 979], [2012, 975], [2013, 926],
-      [2014, 812], [2015, 680], [2016, 682], [2017, 585], [2018, 548],
-      [2019, 426], [2020, 396], [2021, 377], [2022, 303], [2023, 325],
+      [2006, 1921], [2007, 1943], [2008, 1512], [2009, 1063], [2010, 927],
+      [2011, 979], [2012, 975], [2013, 926], [2014, 812], [2015, 680],
+      [2016, 682], [2017, 585], [2018, 548], [2019, 426], [2020, 396],
+      [2021, 377], [2022, 303], [2023, 325], [2024, 343], [2025, 298],
     ],
-    /** 2023, female: the lowest rank in namePopularity. */
-    rankedOutOf: 5640,
+    /** 2025, female: the lowest rank in data/ssa/popularity-2025.json. */
+    rankedOutOf: 5471,
+    /** England and Wales (ONS), from data/uk/popularity.json. No Australian data. */
+    uk: {
+      rank: 45,
+      history: [
+        [2006, 131], [2007, 127], [2008, 105], [2009, 99], [2010, 80],
+        [2011, 77], [2012, 67], [2013, 57], [2014, 50], [2015, 38],
+        [2016, 37], [2017, 42], [2018, 40], [2019, 41], [2020, 42],
+        [2021, 45], [2022, 38], [2023, 43], [2024, 49], [2025, 45],
+      ],
+      rankedOutOf: 2875,
+    },
   },
 } as const satisfies Cast;
 
@@ -110,16 +128,16 @@ export const SITE_CAST = {
     rank: 6,
     meaning:
       'A Scandinavian diminutive of Maria, meaning beloved or wished-for child. Mia is short, sweet, and internationally recognized.',
-    tenYearRanks: [6, 6, 6, 6, 7, 8, 8, 8, 8, 6],
+    tenYearRanks: [6, 6, 7, 8, 8, 8, 8, 6, 5, 6],
   },
   wren: {
     name: 'Theodore',
     gender: 'male',
     origin: 'Greek',
-    rank: 7,
+    rank: 4,
     meaning:
       'From the Greek name Theodoros meaning gift of God. Theodore Roosevelt made this name synonymous with adventurous leadership.',
-    tenYearRanks: [126, 99, 83, 61, 44, 36, 23, 10, 10, 7],
+    tenYearRanks: [83, 61, 44, 36, 23, 10, 10, 7, 4, 4],
   },
 } as const satisfies Cast;
 
