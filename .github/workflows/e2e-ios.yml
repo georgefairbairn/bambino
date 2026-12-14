@@ -240,6 +240,13 @@ jobs:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: |
           if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            # Dependabot PRs can't read Environment secrets. They don't change
+            # convex/, so test against whatever dev runs, as before #526.
+            if [ "$GITHUB_ACTOR" = "dependabot[bot]" ]; then
+              echo "::warning::No Convex dev key for Dependabot runs; the flows use whatever backend dev currently runs."
+              echo "E2E_SKIP_CONVEX_DEPLOY=1" >> "$GITHUB_ENV"
+              exit 0
+            fi
             echo "::error::CONVEX_DEPLOY_KEY_DEV isn't available to this run (it lives in the 'development' GitHub Environment)."
             exit 1
           fi
@@ -249,6 +256,7 @@ jobs:
         if: needs.build.outputs.app == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           # Maestro's XCTest driver sometimes never comes up on shared runners
           # (#444). Waiting longer doesn't help (5 minutes failed too), but an
           # immediate retry does, so wait 150s and retry instead.
@@ -258,7 +266,12 @@ jobs:
           # Gate flows, then any screenshot flows in .maestro/screenshots/
           # (design review shots for UI PRs, in place of paid cloud simulators).
 
-          flows=".maestro/core-journey.yml .maestro/join-partner.yml $(ls .maestro/screenshots/*.yml 2>/dev/null | tr '\n' ' ')"
+          # Screenshot flows are for design review, so run only the ones this
+          # PR adds or changes: running every flow that had piled up on master
+          # cost each PR ~2-3 minutes per flow (#549).
+          shots=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- '.maestro/screenshots/*.yml' | tr '\n' ' ')
+          echo "Screenshot flows changed by this PR: ${shots:-none}"
+          flows=".maestro/core-journey.yml .maestro/join-partner.yml $shots"
           for flow in $flows; do
             name=$(basename "$flow" .yml)
             echo "::group::$flow"
