@@ -28,7 +28,7 @@ PR adds `releases/ota/<yyyy-mm-dd>-<slug>.md`. Its first line is the update mess
 
 ## Store release
 
-PR bumps `version` in `app.config.ts` (semver: patch for fixes, minor for features) and adds `releases/store/<version>.md` with a `## What's new` list. Merging it runs the "Store release" workflow:
+PR bumps `version` in `app.config.ts` (semver: patch for fixes, minor for features) and adds `releases/store/<version>.md` with a `## What's new` list. To change the store screenshots, add framed 1290x2796 PNGs in `releases/store/<version>-screenshots/` (sorted by file name); submit replaces the primary locale's 6.7" iPhone set with them. George OKs screenshots and listing copy before the release PR merges. Claude's sessions can't upload them directly (Apple's object storage is blocked), so they go through the workflow. Merging it runs the "Store release" workflow:
 
 1. **Preflight:** checks the version against `app.config.ts` and the live version, the What's New text (present, under 4,000 characters, no em-dash), and the review-notes template. It also checks that the live version's review details still have the demo account and contact, and that no other version is in review.
 2. **Build and upload:** builds the production profile on EAS (build number auto-increments) and uploads it with `eas submit`. If a finished production build of the same version already exists (one sent to TestFlight early so George could test it on a device), it ships that build instead of building again. To do that, bump the version on the release branch, add `releases/testflight/<version>.md` there (pushing it runs the "TestFlight build" workflow), and merge the release PR once it's tested.
