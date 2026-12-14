@@ -333,8 +333,13 @@ async function submit(version, file) {
   // The privacy policy URL lives on the app info, which only has an editable
   // copy while a new version is being prepared.
   const infos = await asc(`/v1/apps/${APP_ID}/appInfos`);
+  // The live app info reports state READY_FOR_DISTRIBUTION (appStoreState
+  // READY_FOR_SALE); only the one being prepared can be changed.
+  const LIVE_INFO_STATES = ['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION'];
   const editable = infos.data.find(
-    (info) => (info.attributes.state ?? info.attributes.appStoreState) !== 'READY_FOR_SALE',
+    (info) =>
+      !LIVE_INFO_STATES.includes(info.attributes.state) &&
+      !LIVE_INFO_STATES.includes(info.attributes.appStoreState),
   );
   if (editable) {
     const infoLocs = await asc(`/v1/appInfos/${editable.id}/appInfoLocalizations`);
