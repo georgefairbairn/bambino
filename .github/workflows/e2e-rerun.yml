@@ -54,7 +54,9 @@ jobs:
           job=$(gh api "repos/$REPO/actions/runs/$id/attempts/$attempt/jobs" \
             --jq '[.jobs[] | select(.conclusion == "failure")][0].id // empty')
           if [ -z "$job" ]; then say "Couldn't find the failed job in E2E (iOS) run $id."; exit 0; fi
-          gh api "repos/$REPO/actions/jobs/$job/logs" > job.log
+          # Job logs hold terminal colour codes, which `gh api` refuses to write.
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/jobs/$job/logs" -o job.log
           # A flake: the driver timed out and no Maestro step ever failed. A run
           # where the driver came up on a retry and then a test failed has
           # "... FAILED" step lines, so it isn't re-run.
