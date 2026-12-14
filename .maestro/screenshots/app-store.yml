@@ -50,7 +50,7 @@ appId: xyz.bambinobaby.app
           optional: true
       - tapOn: 'Partner matches'
       - extendedWaitUntil:
-          visible: 'Hazel'
+          visible: '.*Hazel.*'
           timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -70,7 +70,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Cancel'
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn: 'Hazel'
+- tapOn: '.*Hazel.*'
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: store-match-detail
