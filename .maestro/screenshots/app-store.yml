@@ -3,14 +3,32 @@
 # sorts first in this folder; sign-in-no-account.yml clears state) and reuses
 # its signed-in account (no clearState), which the e2e:seedStoreScreenshots
 # hook links to a Premium partner, "Sam", with ten matches.
+# The e2e:showNameFirst hook puts NAME (George's pick) at the top of the
+# deck, and the app is relaunched so the card stack loads it.
 appId: xyz.bambinobaby.app
+env:
+  NAME: 'Oliver'
 ---
 - launchApp
 - tapOn:
     text: 'Explore names'
     optional: true
+- tapOn: 'Settings'
 - extendedWaitUntil:
-    visible: 'Pronounce name'
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 30000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/show-name-first.js
+    env:
+      EMAIL: ${maestro.copiedText}
+- stopApp
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: ${NAME}
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -67,8 +85,10 @@ appId: xyz.bambinobaby.app
     timeout: 10000
 - tapOn: 'Add a note for your partner'
 - inputText: 'I keep coming back to this one'
-# hideKeyboard swipes, which dismisses the sheet; tap its title instead.
-- tapOn: 'Propose This Name\?'
+# hideKeyboard swipes, which dismisses the sheet. A tap on the backdrop
+# above the sheet collapses the keyboard and keeps the sheet open.
+- tapOn:
+    point: '50%,8%'
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: store-propose
