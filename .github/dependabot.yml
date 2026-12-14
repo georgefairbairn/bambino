@@ -16,10 +16,13 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+      # Majors come as their own PRs, so one breaking package can't sink
+      # the whole group (#542 mixed TypeScript 7, ESLint 10, Tailwind 4).
       dev-dependencies:
         dependency-type: development
-        patterns:
-          - "*"
+        update-types:
+          - minor
+          - patch
       prod-minor-and-patch:
         dependency-type: production
         update-types:
@@ -37,8 +40,28 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@expo/*"
         update-types: ["version-update:semver-major"]
-      # SDK-locked: react-native is pinned by Expo SDK
+      # SDK-locked: the Expo SDK pins these to exact versions
+      # (expo/bundledNativeModules.json). React must match the renderer
+      # react-native ships, and a react-native 0.x minor is a breaking
+      # release (#543 failed the native build on 0.89). They move only
+      # with an SDK upgrade (`npx expo install --fix`).
       - dependency-name: "react-native"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native-reanimated"
+      - dependency-name: "react-native-worklets"
+      - dependency-name: "react-native-svg"
+      - dependency-name: "@react-native-community/netinfo"
+      - dependency-name: "@react-native-async-storage/async-storage"
+      # SDK-locked with a ~ range: patches are fine, minors wait for the SDK.
+      - dependency-name: "react-native-gesture-handler"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-screens"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-safe-area-context"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # NativeWind 4 needs Tailwind CSS 3; Tailwind 4 waits for NativeWind 5.
+      - dependency-name: "tailwindcss"
         update-types: ["version-update:semver-major"]
       # RevenueCat 10 is in (Expo 58 upgrade). Its majors change native
       # code and purchase behaviour, so they wait for a planned upgrade.
