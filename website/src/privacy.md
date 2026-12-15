@@ -1,6 +1,6 @@
 # Privacy Policy
 
-*Last updated: 2026-09-23*
+*Last updated: 2026-12-15*
 
 ## Introduction
 
@@ -28,6 +28,7 @@ Contact: hello@bambinobaby.xyz
 
 - Crash reports, performance traces, and contextual breadcrumbs sent to our error-monitoring provider (Sentry) so we can fix bugs and improve reliability. These reports include your user ID so we can correlate errors with the affected user.
 - Product-interaction events sent to our analytics provider (PostHog) — for example: sign-in, name swiped, match found, theme changed. These events are linked to your user ID so we can build per-user usage funnels and understand how features are adopted.
+- Website visits: on bambinobaby.xyz we count page views and taps on App Store links with PostHog, so we can see which pages help people find the App. The website sets no cookies and stores nothing on your device, and these counts aren't linked to an App account. PostHog receives the page address, the site that linked you there, and your IP address (used to estimate your country). If your browser sends Do Not Track or Global Privacy Control, nothing is counted.
 - Install, app-open and sign-up events sent to Meta through its SDK, so we can measure our Instagram and Facebook ads. They carry a device identifier and basic device details (like model, OS version and IP address), not your name, email or activity in the App.
 
 **Customer support content**
@@ -55,7 +56,7 @@ Bambino is built on a small set of third-party providers. Your data is shared on
 - **Clerk** — handles sign-in, email verification, password reset, and Sign in with Apple / Google. Receives your email, password (hashed by Clerk), and display name.
 - **Convex** — our application database. Stores your account record, selections, matches, partner link, and preferences.
 - **Sentry** — error and performance monitoring. Receives crash reports, performance traces, and diagnostic breadcrumbs along with your user ID.
-- **PostHog** — product analytics. Receives interaction events along with your user ID, email, and name.
+- **PostHog** — product analytics. Receives interaction events along with your user ID, email, and name. It also receives the anonymous website visit counts described above.
 - **Apple Push Notification service** — delivers push notifications about activity from your partner. Receives a device push token only.
 - **RevenueCat** (when in-app purchases are enabled) — manages premium subscriptions/purchases. Receives your user ID for receipt validation.
 - **Meta** – ad measurement. Receives the install, app-open and sign-up events described above, and uses them under Meta's Business Tools Terms.
