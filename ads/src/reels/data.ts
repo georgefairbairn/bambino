@@ -523,11 +523,16 @@ export const OSCAR = {
 /** data/names.json phonetic. */
 export const PHONETIC = { Florence: 'FLOR-ents', Oscar: 'OS-kar' } as const;
 
-/**
- * US top 100 in 1920 and again in 2025, in swipe order. `kept` is whether the
- * reel's phone keeps or passes, for a mix that reads as a real person swiping.
- */
-export const COMEBACKS: readonly { name: AdName; in1920: number; kept: boolean }[] = [
+/** A Keep or pass? set: names in swipe order, each with the line shown above the phone. */
+export interface SwipeSet {
+  title: string;
+  subtitle: string;
+  /** `kept` is whether the phone keeps or passes: a mix reads as a real person swiping. */
+  items: readonly { name: AdName; note: string; kept: boolean }[];
+}
+
+/** US top 100 in 1920 and again in 2025. */
+const COMEBACK_ITEMS: readonly { name: AdName; in1920: number; kept: boolean }[] = [
   { name: {
     "name": "Eleanor",
     "gender": "female",
@@ -624,3 +629,13 @@ export const COMEBACKS: readonly { name: AdName; in1920: number; kept: boolean }
     ]
   } as AdName, in1920: 28, kept: false },
 ];
+
+export const COMEBACKS: SwipeSet = {
+  title: 'Popular in 1920, popular again now',
+  subtitle: `Five names in the US top 100 in 1920, and again in ${LATEST_YEAR}`,
+  items: COMEBACK_ITEMS.map(({ name, in1920, kept }) => ({
+    name,
+    kept,
+    note: `US rank: #${in1920} in 1920, #${name.rank} in ${LATEST_YEAR}`,
+  })),
+};
