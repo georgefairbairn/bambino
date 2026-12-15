@@ -23,8 +23,24 @@ export function buildInviteMessage(shareCode: string): string {
   );
 }
 
-/** Website home, linked from shared name lists so family and friends can find the app. */
-export const SHARE_LINK = 'bambinobaby.xyz';
+/**
+ * Share card links (#625). bambinobaby.xyz/c/<kind> is a page whose preview
+ * image is the couple's name card, so chats show the card and family can tap
+ * through to the site. The site only renders names from Bambino's pool.
+ *
+ *   name: the name they chose, and how many names they swiped (count)
+ *   pick: their top two or three, for family to vote on
+ *   list: their shortlist, up to five, and how many matches they have (count)
+ */
+export type ShareCardKind = 'name' | 'pick' | 'list';
 
-/** Closing line on every shared name list or chosen name (#594). */
-export const SHARE_SIGNOFF = `Bambino helps couples choose a baby name together: ${SHARE_LINK}`;
+export function shareCardUrl(kind: ShareCardKind, names: string[], count?: number): string {
+  const query = `n=${names.map(encodeURIComponent).join(',')}`;
+  const counted = count && count > 0 ? `&s=${Math.round(count)}` : '';
+  return `https://bambinobaby.xyz/c/${kind}?${query}${counted}`;
+}
+
+/** The text and link for sharing the name a couple chose. */
+export function buildChosenNameShare(name: string, swipeCount?: number): string {
+  return `We've found our name: ${name}.\n\n${shareCardUrl('name', [name], swipeCount)}`;
+}
