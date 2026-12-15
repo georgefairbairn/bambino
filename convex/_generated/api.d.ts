@@ -22,6 +22,8 @@ import type * as notifications from "../notifications.js";
 import type * as partners from "../partners.js";
 import type * as popularity from "../popularity.js";
 import type * as premium from "../premium.js";
+import type * as recommender from "../recommender.js";
+import type * as recommenderEval from "../recommenderEval.js";
 import type * as revenuecat from "../revenuecat.js";
 import type * as selections from "../selections.js";
 import type * as users from "../users.js";
@@ -48,6 +50,8 @@ declare const fullApi: ApiFromModules<{
   partners: typeof partners;
   popularity: typeof popularity;
   premium: typeof premium;
+  recommender: typeof recommender;
+  recommenderEval: typeof recommenderEval;
   revenuecat: typeof revenuecat;
   selections: typeof selections;
   users: typeof users;
