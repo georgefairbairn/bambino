@@ -72,8 +72,8 @@ export type Screen =
       kind: 'detail';
       chart: number;
       /** Which country's numbers the sheet shows; the UK tab is tapped mid-way. */
-      country: 'us' | 'gb';
-      /** 0 → 1 as the selected tab slides from US to UK. */
+      country: 'us' | 'gb' | 'au';
+      /** 0 → 1 → 2 as the selected tab slides from US to UK to AU. */
       tabSlide: number;
       /** Scroll offset of the sheet content, in points. */
       scroll: number;

@@ -3,6 +3,7 @@
 
 Queue layout (in the project files, not the repo):
     <queue>/<YYYY-MM-DD>-<slug>/post.png         single image, or 1.png, 2.png ... for a carousel
+    <queue>/<YYYY-MM-DD>-<slug>/reel.mp4         or a Reel (9:16 video), posted as a Reel on both
     <queue>/<YYYY-MM-DD>-<slug>/caption.md       Instagram caption, a line '---', then the Facebook caption
 
 Posts dated today or earlier (America/Vancouver) are published, then moved to
@@ -60,7 +61,61 @@ def call(method, path, token, fields=None, files=None):
         raise SystemExit(f"{method} {path} failed: {e.code} {e.read().decode()[:500]}")
 
 
+def rupload(url, token, data):
+    """Meta's direct video upload (rupload.facebook.com). Instagram can't fetch
+    a video from a Facebook CDN link, so Reels go up as bytes."""
+    req = urllib.request.Request(
+        url, data=data, method="POST",
+        headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data))},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            body = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"upload to {url} failed: {e.code} {e.read().decode()[:500]}")
+    if not body.get("success"):
+        raise SystemExit(f"upload to {url} failed: {body}")
+
+
+def wait_for(container, token):
+    for _ in range(60):
+        status = call("GET", container, token, {"fields": "status_code"}).get("status_code")
+        if status == "FINISHED":
+            return
+        if status == "ERROR":
+            raise SystemExit(f"Instagram container {container} failed")
+        time.sleep(5)
+    raise SystemExit(f"Instagram container {container} still processing after 5 minutes")
+
+
+def publish_reel(folder, video, token, page_token):
+    ig_cap, fb_cap = captions_of(folder)
+    check(ig_cap, fb_cap)
+    data = video.read_bytes()
+    ids = {}
+
+    ig = call(
+        "POST", f"{IG_ID}/media", token,
+        {"media_type": "REELS", "upload_type": "resumable", "caption": ig_cap, "share_to_feed": "true"},
+    )
+    rupload(ig["uri"], token, data)
+    wait_for(ig["id"], token)
+    ids["instagram"] = call("POST", f"{IG_ID}/media_publish", token, {"creation_id": ig["id"]})["id"]
+
+    fb = call("POST", f"{PAGE_ID}/video_reels", page_token, {"upload_phase": "start"})
+    rupload(fb["upload_url"], page_token, data)
+    call(
+        "POST", f"{PAGE_ID}/video_reels", page_token,
+        {"upload_phase": "finish", "video_id": fb["video_id"], "video_state": "PUBLISHED", "description": fb_cap},
+    )
+    ids["facebook"] = fb["video_id"]
+    ids["kind"] = "reel"
+    return ids
+
+
 def images_of(folder):
+    if (folder / "reel.mp4").exists():
+        return []
     single = folder / "post.png"
     if single.exists():
         return [single]
@@ -89,6 +144,8 @@ def check(ig, fb):
 
 
 def publish(folder, token, page_token):
+    if (folder / "reel.mp4").exists():
+        return publish_reel(folder, folder / "reel.mp4", token, page_token)
     imgs = images_of(folder)
     ig_cap, fb_cap = captions_of(folder)
     check(ig_cap, fb_cap)
@@ -110,13 +167,7 @@ def publish(folder, token, page_token):
             "POST", f"{IG_ID}/media", token,
             {"media_type": "CAROUSEL", "children": ",".join(children), "caption": ig_cap},
         )["id"]
-    for _ in range(30):
-        status = call("GET", container, token, {"fields": "status_code"}).get("status_code")
-        if status == "FINISHED":
-            break
-        if status == "ERROR":
-            raise SystemExit(f"Instagram container {container} failed")
-        time.sleep(5)
+    wait_for(container, token)
     ids["instagram"] = call("POST", f"{IG_ID}/media_publish", token, {"creation_id": container})["id"]
 
     # Facebook
@@ -148,7 +199,8 @@ def main():
         images_of(folder)
         check(*captions_of(folder))
         if a.dry_run:
-            print(f"would publish {folder.name}")
+            kind = "Reel" if (folder / "reel.mp4").exists() else "post"
+            print(f"would publish {kind} {folder.name}")
             continue
         ids = publish(folder, token, page_token)
         a.posted.mkdir(parents=True, exist_ok=True)
