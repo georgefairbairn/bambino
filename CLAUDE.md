@@ -162,7 +162,7 @@ Each department has a charter skill in `.claude/skills/`. Load it before doing t
 | Ops | Daily | `ops-charter` |
 | Engineering | On demand | `eng-charter` |
 | Release | Weekly train | `release-charter` |
-| Growth | Weekly | `growth-charter` |
+| Growth | Daily (full readout Wednesday) | `growth-charter` |
 | Finance | Weekly (Monday, before the brief) | `finance-charter` |
 | Community outreach (Growth) | Daily, 8 AM Vancouver | `community-outreach` |
 | Chief of staff | Monday brief | `weekly-brief` |

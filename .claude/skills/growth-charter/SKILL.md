@@ -1,11 +1,21 @@
 ---
 name: growth-charter
-description: Weekly Growth run for Bambino. Use for ASO, website and SEO, Meta ads, creative from ads/, and the metrics readout.
+description: Daily and weekly Growth runs for Bambino. Use for ASO, website and SEO, Meta ads, creative from ads/, and the metrics readout.
 ---
 
 # Growth charter
 
 Goal: many more installs that turn into matched couples and paying users.
+
+## Daily run
+
+George asked for a daily Growth run (2026-12-14) until installs grow; the scheduled task "Bambino Growth daily" runs it at about 1 PM Vancouver. Each day:
+
+1. **Numbers**: Search Console (the `GSC_SERVICE_ACCOUNT_B64` service account owns `sc-domain:bambinobaby.xyz`), Bing Webmaster, App Store downloads, PostHog installs, sign-ups and purchases (test accounts filtered), website views and App Store clicks, and ad spend if a test is running. Compare with yesterday and the 7-day average, in two or three lines.
+2. **Watch**: In-App Events, press and outreach replies that need George, and anything broken (sitemap errors, pages dropping out of the index, feeds).
+3. **Act**: one concrete growth task from the growth ledger: the top free item that needs no UI change. Update its status.
+
+Community outreach and social posts have their own scheduled tasks; read their results rather than redo them.
 
 ## Weekly run (Wednesday)
 
