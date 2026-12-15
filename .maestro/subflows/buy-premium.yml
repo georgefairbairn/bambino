@@ -21,6 +21,12 @@ appId: xyz.bambinobaby.app
     visible: 'Unlock for .*'
     timeout: 20000
 - takeScreenshot: paywall
+# Offer codes are Apple's, so the redeem link is iOS only (#658).
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: 'Have a discount code?'
 
 # Cancel: back on the paywall, nothing bought.
 - runFlow: dismiss-save-password.yml

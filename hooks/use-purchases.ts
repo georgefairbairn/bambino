@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import Purchases, { PurchasesPackage, CustomerInfo, LOG_LEVEL } from 'react-native-purchases';
 import { useAction } from 'convex/react';
 import * as Sentry from '@sentry/react-native';
@@ -16,6 +16,14 @@ const ANDROID_KEY =
 const REVENUECAT_API_KEY = Platform.OS === 'android' ? ANDROID_KEY : IOS_KEY;
 
 let isConfigured = false;
+
+/**
+ * Apple's offer-code redemption page for Bambino. RevenueCat's in-app sheet
+ * uses StoreKit 1's presentCodeRedemptionSheet, which Apple documents for
+ * subscription codes only, so codes for our one-time Premium purchase are
+ * redeemed in the App Store and picked up when the person comes back (#658).
+ */
+const OFFER_CODE_REDEEM_URL = 'https://apps.apple.com/redeem?ctx=offercodes&id=6773164657';
 
 const OFFERINGS_ATTEMPTS = 3;
 
@@ -162,12 +170,53 @@ export function usePurchases() {
     }
   }, [syncPremium]);
 
+  /** Opens the App Store's offer-code screen (iOS only). */
+  const redeemOfferCode = useCallback(async () => {
+    try {
+      await Linking.openURL(OFFER_CODE_REDEEM_URL);
+      return true;
+    } catch (error) {
+      Sentry.captureException(error);
+      return false;
+    }
+  }, []);
+
+  /**
+   * Checks for Premium again after a code was redeemed outside the app.
+   * The cached CustomerInfo predates the redemption, so it is refreshed, and
+   * the App Store receipt is synced if RevenueCat hasn't seen the purchase yet.
+   * Never prompts the person to sign in to the App Store.
+   */
+  const refreshPremium = useCallback(async () => {
+    if (!configurePurchases()) return false;
+    try {
+      await identified;
+      await Purchases.invalidateCustomerInfoCache();
+      let customerInfo = await Purchases.getCustomerInfo();
+      if (customerInfo.entitlements.active[ENTITLEMENT_ID] === undefined) {
+        await Purchases.syncPurchases();
+        customerInfo = await Purchases.getCustomerInfo();
+      }
+      const hasPremium = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
+      if (hasPremium) {
+        setIsPremium(true);
+        await syncPremium();
+      }
+      return hasPremium;
+    } catch (error) {
+      Sentry.captureException(error);
+      return false;
+    }
+  }, [syncPremium]);
+
   return {
     isPremium,
     packages,
     isLoading,
     purchasePremium,
     restorePurchases,
+    redeemOfferCode,
+    refreshPremium,
   };
 }
 
