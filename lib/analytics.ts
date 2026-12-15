@@ -1,3 +1,4 @@
+import { Platform, Settings } from 'react-native';
 import PostHog from 'posthog-react-native';
 
 let posthog: PostHog | null = null;
@@ -11,6 +12,26 @@ export async function initAnalytics() {
   posthog = new PostHog(POSTHOG_API_KEY, {
     host: POSTHOG_HOST,
   });
+
+  // Sent with every event so we can see how many users have their phone in
+  // another language (e.g. Spanish) before deciding to translate the app.
+  const language = deviceLanguage();
+  if (language) {
+    void posthog.register({ device_language: language.split('-')[0], device_language_tag: language });
+  }
+}
+
+/** The phone's preferred language as a BCP 47 tag, e.g. "es-US" or "en-AU". */
+export function deviceLanguage(): string | null {
+  try {
+    if (Platform.OS === 'ios') {
+      const languages = Settings.get('AppleLanguages');
+      if (Array.isArray(languages) && typeof languages[0] === 'string') return languages[0];
+    }
+    return Intl.DateTimeFormat().resolvedOptions().locale ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function identifyUser(
