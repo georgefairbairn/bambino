@@ -126,11 +126,76 @@ export const DECEMBER: NameList = {
   ],
 };
 
+/**
+ * Swipe study (convex/insights.ts, first run 2026-12-15): anonymous totals from
+ * swipes in the app. Figures must match website/data/swipe-study.json.
+ */
+const studyRow = (name: string, gender: Gender, pct: number, note: string): ListRow => ({
+  name,
+  gender,
+  stat: `${Math.round(pct)}%`,
+  note,
+});
+
+export const COUPLES_AGREE: NameList = {
+  title: 'Names couples agree on',
+  subtitle: 'Share of couples where both partners liked it',
+  rows: [
+    studyRow('Charlie', 'female', 27.3, 'liked by 22% of people'),
+    studyRow('Sawyer', 'male', 25, 'liked by 15% of people'),
+    studyRow('Miles', 'male', 22.2, 'liked by 23% of people'),
+    studyRow('Quinn', 'female', 22.2, 'liked by 26% of people'),
+    studyRow('Arlo', 'male', 20, 'liked by 20% of people'),
+    studyRow('Maeve', 'female', 20, 'liked by 24% of people'),
+    studyRow('Theodore', 'male', 20, 'liked by 22% of people'),
+    studyRow('Blaire', 'female', 18.8, 'liked by 17% of people'),
+    studyRow('Violet', 'female', 18.8, 'liked by 25% of people'),
+    studyRow('Rory', 'male', 18.2, 'liked by 18% of people'),
+  ],
+};
+
+export const COUPLES_SPLIT: NameList = {
+  title: 'Names that split couples',
+  subtitle: 'Share of couples where one liked it and one passed',
+  rows: [
+    studyRow('Sage', 'female', 60, 'liked by 21% of people'),
+    studyRow('Madison', 'female', 55.6, 'liked by 19% of people'),
+    studyRow('Norah', 'female', 50, 'liked by 19% of people'),
+    studyRow('Nora', 'female', 50, 'liked by 24% of people'),
+    studyRow('Frankie', 'female', 50, 'liked by 16% of people'),
+    studyRow('Harper', 'female', 46.7, 'liked by 20% of people'),
+    studyRow('Freya', 'female', 44.4, 'liked by 14% of people'),
+    studyRow('Riley', 'female', 44.4, 'liked by 12% of people'),
+    studyRow('Holly', 'female', 44.4, 'liked by 12% of people'),
+    studyRow('Quinn', 'female', 44.4, 'liked by 26% of people'),
+  ],
+};
+
+export const MOST_LIKED: NameList = {
+  title: 'The most liked names in Bambino',
+  subtitle: 'Share of people who liked the name when it came up',
+  rows: [
+    studyRow('Elliott', 'male', 31.6, 'Boy name'),
+    studyRow('Maisie', 'female', 28.6, 'Girl name'),
+    studyRow('Quinn', 'female', 25.8, 'Girl name'),
+    studyRow('Rowan', 'male', 25.8, 'Boy name'),
+    studyRow('Emerson', 'female', 25.5, 'Girl name'),
+    studyRow('Violet', 'female', 25.2, 'Girl name'),
+    studyRow('Noah', 'male', 25, 'Boy name'),
+    studyRow('Maeve', 'female', 24.2, 'Girl name'),
+    studyRow('Eleanor', 'female', 24.2, 'Girl name'),
+    studyRow('Nora', 'female', 24, 'Girl name'),
+  ],
+};
+
 export const LISTS = {
   'rising-girls': RISING_GIRLS,
   'rising-boys': RISING_BOYS,
   comebacks: COMEBACKS,
   december: DECEMBER,
+  'couples-agree': COUPLES_AGREE,
+  'couples-split': COUPLES_SPLIT,
+  'most-liked': MOST_LIKED,
 } as const;
 export type ListId = keyof typeof LISTS;
 
