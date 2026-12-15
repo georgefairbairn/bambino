@@ -1,9 +1,10 @@
 /**
- * Canonical App Store listing URL. When bambinobaby.xyz ships (separate plan),
- * this becomes a Universal Link that deep-links straight into the partner-link
- * flow with the code pre-filled.
+ * Where partner invites send people to get the app (#572). It's a redirect on
+ * bambinobaby.xyz (website/src/_redirects), so it can point Android phones at
+ * Google Play once that listing is live, without an app update. A partner may
+ * not have the same kind of phone as the person inviting them.
  */
-export const APP_STORE_URL = 'https://apps.apple.com/app/id6773164657';
+export const DOWNLOAD_URL = 'https://bambinobaby.xyz/app';
 
 /** Legal and support pages on bambinobaby.xyz (built from website/src/*.md). */
 export const PRIVACY_URL = 'https://bambinobaby.xyz/privacy/';
@@ -17,7 +18,7 @@ export const SUPPORT_URL = 'https://bambinobaby.xyz/support/';
  */
 export function buildInviteMessage(shareCode: string): string {
   return (
-    `I'm using Bambino to pick a baby name with you. Download it here: ${APP_STORE_URL}` +
+    `I'm using Bambino to pick a baby name with you. Download it here: ${DOWNLOAD_URL}` +
     `\n\nThen enter my code to link up: ${shareCode}`
   );
 }
