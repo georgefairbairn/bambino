@@ -280,6 +280,39 @@ for G in 'FM':
              f"Popular {w} names with four letters or fewer, ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
              ranked, G, 'best', 'By style')
 
+# Names by first letter, for "girl names starting with A" style searches. Only letters
+# with enough named pages to make a useful list.
+for G in 'FM':
+    w = GENDER_WORD[G]
+    want = 'female' if G == 'F' else 'male'
+    by_letter = defaultdict(list)
+    for n in chosen:
+        if n in NAMES and (NAMES[n]['gender'] == want or (NAMES[n]['gender'] == 'neutral' and best_gender(n) == G)):
+            by_letter[n[0].upper()].append(n)
+    for letter in sorted(by_letter):
+        ranked = [n for s, n in sorted((popularity_score(n), n) for n in by_letter[letter])][:40]
+        if len(ranked) < 12:
+            continue
+        add_list(f'{w}-names-starting-with-{letter.lower()}', f'{w.capitalize()} names starting with {letter}',
+                 f"Popular {w} names beginning with {letter}, ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
+                 ranked, G, 'best', 'By first letter')
+
+# Names that are popular in the UK or Australia but still rare in the US: a list only
+# Bambino's side-by-side data can make.
+for G in 'FM':
+    w = GENDER_WORD[G]
+    gems = []
+    for n in set(top('uk', G, UK_TOP)) | set(top('au', G, AU_TOP)):
+        best_abroad = min(r for r in (rank('uk', n, G), rank('au', n, G), 99999) if r)
+        us = rank('us', n, G) or 99999
+        if best_abroad <= 100 and us > 400:
+            gems.append((best_abroad, n))
+    gems = [n for _, n in sorted(gems)][:40]
+    chosen.update(gems)
+    add_list(f'british-and-australian-{w}-names', f'British and Australian {w} names Americans haven\'t found yet',
+             f"{w.capitalize()} names in the top 100 in the UK or Australia in {LATEST['uk']} that sit outside the US top 400. Ranked by their best position in the UK or Australia.",
+             gems, G, 'best', 'Trends')
+
 chosen = sorted(n for n in chosen if n in NAMES)
 chosen_set = set(chosen)
 
