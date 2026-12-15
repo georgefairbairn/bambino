@@ -110,6 +110,7 @@ function layout({ title, description, path, body, structuredData }) {
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="author" content="${DEVELOPER}">
   <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">
+  <meta name="p:domain_verify" content="3c39a785934a34ef832ab7e01a94d3bc">
   <meta name="theme-color" content="#34d399">
   <link rel="canonical" href="${SITE_URL}${path}">
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -126,6 +127,7 @@ function layout({ title, description, path, body, structuredData }) {
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <script src="/stats.js" defer></script>
 ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
 <body>
   <header class="site-header">
@@ -329,5 +331,18 @@ writeFileSync(
   join(OUT, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
 );
+
+// Pinterest pins (kit/pins): rendered only where website/package.json's
+// packages are installed (Netlify installs them). Never committed.
+try {
+  const { writePins } = await import('./kit/pins/pins.mjs');
+  await import('satori');
+  const data = JSON.parse(readFileSync(join(SITE_DIR, 'data', 'names.json'), 'utf8'));
+  const count = await writePins({ data, outDir: join(OUT, 'pins'), siteUrl: SITE_URL });
+  console.log(`  public/pins: ${count} pins`);
+} catch (err) {
+  if (err.code !== 'ERR_MODULE_NOT_FOUND') throw err;
+  console.log('  public/pins skipped (run npm install in website/ to render them)');
+}
 
 console.log('Built website/public');

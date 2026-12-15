@@ -1,0 +1,48 @@
+name: Swipe study
+
+# Aggregate swipe study for data-led PR, social posts and website pages
+# (growth). Runs insights:swipeStudy on production, a read-only internal
+# action that returns only aggregates (like rates per name, how often linked
+# couples split) with minimum sample sizes, so the log carries no user data.
+# Claude reads the JSON from this job's log. Runs when the study changes on
+# master and on the 2nd of each month.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "convex/insights.ts"
+      - ".github/workflows/swipe-study.yml"
+  schedule:
+    - cron: "23 14 2 * *"
+  workflow_dispatch: {}
+
+jobs:
+  study:
+    name: Run the swipe study on production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    # Same group as convex-deploy.yml, so this never runs alongside a deploy.
+    concurrency:
+      group: convex-deploy-prod
+      cancel-in-progress: false
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy master's backend (so insights:swipeStudy exists)
+        run: npx convex deploy
+      - name: Run the study
+        run: |
+          npx convex run insights:swipeStudy > study.json
+          echo "SWIPE_STUDY_BEGIN"
+          cat study.json
+          echo "SWIPE_STUDY_END"

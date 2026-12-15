@@ -202,12 +202,22 @@ describe('scene — filters', () => {
 
 describe('scene — popularity', () => {
   it('slides the detail sheet up and draws the chart', () => {
-    const early = phone(451, 'A')!.stack;
-    const late = phone(512, 'A')!.stack;
+    const early = phone(449, 'A')!.stack;
+    const late = phone(476, 'A')!.stack;
     expect(late.sheetProgress).toBe(1);
     if (early.sheet?.kind !== 'detail' || late.sheet?.kind !== 'detail') throw new Error();
     expect(early.sheet.chart).toBe(0);
     expect(late.sheet.chart).toBe(1);
+    expect(late.sheet.country).toBe('us');
+  });
+
+  it('taps the UK tab and redraws the chart before the end card', () => {
+    const uk = phone(508, 'A')!.stack;
+    if (uk.sheet?.kind !== 'detail') throw new Error();
+    expect(uk.sheet.country).toBe('gb');
+    expect(uk.sheet.tabSlide).toBe(1);
+    expect(uk.sheet.chart).toBe(1);
+    expect(phone(480, 'A')!.tap).not.toBeNull();
   });
 });
 

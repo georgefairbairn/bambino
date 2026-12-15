@@ -14,7 +14,7 @@ import { Events, trackEvent, trackScreen } from '@/lib/analytics';
 import { LockedMatchRows } from '@/components/matches/locked-match-rows';
 import { PartnerLinkModal } from '@/components/partner/partner-link-modal';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
-import { buildInviteMessage } from '@/constants/links';
+import { buildInviteMessage, SHARE_SIGNOFF } from '@/constants/links';
 import { alertMatchMutationError } from '@/components/matches/match-error-alert';
 import { Paywall } from '@/components/paywall';
 import {
@@ -331,14 +331,20 @@ export default function Matches() {
       return `${prefix}${m.name.name}`;
     });
 
-    const message = chosenName
+    const list = chosenName
       ? `We've chosen a name: ${chosenName.name?.name}.\n\nOther names we both liked:\n${names.join('\n')}`
       : `Baby names we both like:\n${names.join('\n')}`;
+    const message = `${list}\n\n${SHARE_SIGNOFF}`;
 
     try {
-      await Share.share({
+      const result = await Share.share({
         message,
         title: 'Our Baby Name Matches',
+      });
+      trackEvent(Events.NAMES_SHARED, {
+        source: 'match_list',
+        count: names.length,
+        completed: result.action === Share.sharedAction,
       });
     } catch (error) {
       Sentry.captureException(error);

@@ -21,3 +21,9 @@ export function buildInviteMessage(shareCode: string): string {
     `\n\nThen enter my code to link up: ${shareCode}`
   );
 }
+
+/** Website home, linked from shared name lists so family and friends can find the app. */
+export const SHARE_LINK = 'bambinobaby.xyz';
+
+/** Closing line on every shared name list or chosen name (#594). */
+export const SHARE_SIGNOFF = `Bambino helps couples choose a baby name together: ${SHARE_LINK}`;

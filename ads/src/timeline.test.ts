@@ -37,11 +37,11 @@ describe('timeline', () => {
 
   it('uses the approved headlines verbatim after the hook', () => {
     expect(HEADLINES.slice(1)).toEqual([
-      'Swipe through thousands of names',
+      'Swipe through baby names',
       'Link up with your partner',
-      'The names you both like become matches',
-      'Filter by style, origin or gender',
-      'See how popular it really is',
+      'Find matches with your partner',
+      'Filter by gender, origin and more',
+      'Popularity in the US, UK and Australia',
       'Filter names and see how popular they are',
     ]);
   });
@@ -65,15 +65,15 @@ describe('timeline', () => {
   });
 
   it('gives every section after the hook its own headline', () => {
-    expect(getHeadline(120)).toBe('Swipe through thousands of names');
-    expect(getHeadline(300)).toBe('The names you both like become matches');
-    expect(getHeadline(400)).toBe('Filter by style, origin or gender');
-    expect(getHeadline(480)).toBe('See how popular it really is');
+    expect(getHeadline(120)).toBe('Swipe through baby names');
+    expect(getHeadline(300)).toBe('Find matches with your partner');
+    expect(getHeadline(400)).toBe('Filter by gender, origin and more');
+    expect(getHeadline(480)).toBe('Popularity in the US, UK and Australia');
   });
 
   it('says you can link with your partner as their phone arrives, before the match line', () => {
     // George: specify that you link with your partner before
-    // "The names you both like become matches". Reuses the App Store headline.
+    // "Find matches with your partner". Reuses the App Store headline.
     expect(getHeadline(185)).toBe('Link up with your partner');
     expect(getHeadline(250)).toBe('Link up with your partner');
     expect(getHeadlineStart(250)).toBe(180);
@@ -81,7 +81,7 @@ describe('timeline', () => {
 
   it('lands the match line as both phones settle on the same name', () => {
     expect(getBeat(265).id).toBe('stillness');
-    expect(getHeadline(265)).toBe('The names you both like become matches');
+    expect(getHeadline(265)).toBe('Find matches with your partner');
   });
 
   it('clears the headline slot for the end card', () => {
