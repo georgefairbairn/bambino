@@ -10,7 +10,7 @@ details, never stored here: this repo is public).
 WHAT'S NEW IN {{VERSION}}
 {{WHATS_NEW}}
 
-Pricing: a one-time purchase, shared by linked partners, unlocks every match after the first and proposing a final name. There's no subscription. The shortlist and partner linking are free. Free users get 100 swipes a day. Linking a partner gives each of them 100 extra swipes once. After the daily swipes run out, a sheet offers to invite a partner or open the Premium page; Premium (the same one-time purchase, covering both partners) removes the daily limit.
+Pricing: a one-time purchase, shared by linked partners, unlocks every match after the first and proposing a final name. There's no subscription. The shortlist and partner linking are free. Free users get 100 swipes a day. Linking a partner gives each of them 100 extra swipes once. After the daily swipes run out, a sheet offers to invite a partner or open the Premium page; Premium (the same one-time purchase, covering both partners) removes the daily limit. The Premium page also has "Have a discount code?", which opens Apple's offer code redemption page.
 
 DEMO ACCOUNT (Guideline 2.1: the in-app purchase is testable here)
 
@@ -39,7 +39,7 @@ ACCOUNT DELETION
 Settings, then Delete Account, permanently removes the account and its data (Guideline 5.1.1(v)).
 
 USER-GENERATED CONTENT
-A note on matched names and an optional message on proposals, visible only to two partners linked by an 8-character share code. No public profiles, following, comments or messaging.
+A note on matched names and an optional message on proposals, visible only to two partners linked by an 8-character share code. No public profiles, following, comments or messaging. Share on Matches makes a link to a card on bambinobaby.xyz showing the couple's top names; it only shows names from Bambino's own list, never anything a user typed.
 
 PRIVACY
 Analytics, crash reporting, purchases through RevenueCat, and Meta's ad-measurement SDK, all in the privacy labels. No tracking, IDFA or in-app ads. Privacy policy and terms: linked from sign-up and Settings.
