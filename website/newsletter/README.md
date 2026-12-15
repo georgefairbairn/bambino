@@ -31,15 +31,14 @@ bump `WORDING` in `site.mjs`.
 
 ## Switching it on
 
-Done 2026-12-15 except the last step. Resend: domain news.bambinobaby.xyz
-(DNS at Namecheap; no MX on send.news, since Namecheap's Custom MX mode would
-break hello@ forwarding, so bounces use Resend's Forge return path), segment
-"Name ideas" and the consent properties. Netlify environment:
+Live since 2026-12-15. Resend: domain news.bambinobaby.xyz (DNS at
+Namecheap, which is in Custom MX mode: root MX goes to ImprovMX, which forwards
+hello@ to the Bambino Gmail, and send.news has the MX Resend needs for SPF to
+verify), segment "Name ideas" and the consent properties. Netlify environment:
 `RESEND_API_KEY`, `NEWSLETTER_SECRET`, `NEWSLETTER_POSTAL_ADDRESS` (kept out of
-this public repo).
-
-To go live, set in Netlify: `NEWSLETTER=on` (shows the form; redeploy) and
-`NEWSLETTER_SEND=on` (lets the Monday function send).
+this public repo), `NEWSLETTER=on` (shows the form; needs a redeploy when
+changed) and `NEWSLETTER_SEND=on` (lets the Monday function send). Set either
+to anything else to switch that part off.
 
 The Monday send is the Netlify scheduled function
 `website/netlify/functions/newsletter-weekly.mjs` (GitHub secrets can't be set
