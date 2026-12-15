@@ -65,8 +65,3 @@ data/names-to-enrich*.json
 # Playwright MCP browser session snapshots and logs
 .playwright-mcp/
 data/uk-raw/
-
-# Website: Pinterest pins are rendered at deploy time (website/kit/pins)
-website/public/pins/
-newsletter-preview/
-website/kit/card/names.json

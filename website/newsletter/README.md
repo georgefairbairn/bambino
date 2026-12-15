@@ -31,7 +31,8 @@ bump `WORDING` in `site.mjs`.
 
 ## Switching it on
 
-1. Resend: account, verify bambinobaby.xyz (DNS records at Namecheap), API key.
+1. Resend: account, verify news.bambinobaby.xyz (DNS at Namecheap; no MX on
+   send.news, since Namecheap's Custom MX mode would break hello@ forwarding), API key.
 2. Netlify environment: `RESEND_API_KEY`, `NEWSLETTER_SECRET` (any long random
    string), `NEWSLETTER_POSTAL_ADDRESS`, `NEWSLETTER=on`; redeploy.
 3. GitHub: secrets `RESEND_API_KEY`, `NEWSLETTER_POSTAL_ADDRESS`; run the

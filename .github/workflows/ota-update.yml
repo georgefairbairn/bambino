@@ -49,6 +49,10 @@ jobs:
       ACTION: ${{ inputs.action || 'publish' }}
       MESSAGE: ${{ inputs.message }}
       PERCENT: ${{ inputs.rollout_percentage || '10' }}
+      # The production build profile sets APP_ENV in eas.json, which `eas update`
+      # doesn't read. app.config.ts changes plugin options on it, so without it
+      # the update's runtime differs from the store build's (#644).
+      APP_ENV: production
     steps:
       - name: Check for EXPO_TOKEN
         run: |
@@ -87,6 +91,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # An update only reaches store builds with the same runtime (the native
+      # fingerprint). Refuse to publish one that no live build can run, e.g.
+      # after a native change or a root .gitignore edit (#639).
+      - name: Check the update matches the latest store build
+        if: env.ACTION == 'publish'
+        run: |
+          UPDATE_RT=$(eas env:exec production 'npx expo-updates runtimeversion:resolve --platform ios' --non-interactive \
+            | grep -o '"runtimeVersion":"[^"]*"' | head -1 | cut -d'"' -f4)
+          BUILD_RT=$(eas build:list --platform ios --build-profile production --status finished --limit 1 --json --non-interactive \
+            | node -e 'const b=JSON.parse(require("fs").readFileSync(0,"utf8"))[0]||{}; process.stdout.write(b.runtimeVersion||(b.runtime&&b.runtime.version)||"")')
+          echo "Update runtime: ${UPDATE_RT:-unknown}"
+          echo "Latest store build runtime: ${BUILD_RT:-unknown}"
+          if [ -z "$UPDATE_RT" ] || [ -z "$BUILD_RT" ]; then
+            echo "::error::Couldn't work out both runtime versions, so not publishing."
+            exit 1
+          fi
+          if [ "$UPDATE_RT" != "$BUILD_RT" ]; then
+            echo "::error::master's native fingerprint ($UPDATE_RT) doesn't match the latest store build ($BUILD_RT), so this update would reach no one. Ship a store release instead, or undo the native change (npx expo-updates fingerprint:generate shows the sources)."
+            exit 1
+          fi
+
       - name: Publish update
         if: env.ACTION == 'publish'
         run: |
@@ -105,6 +130,9 @@ jobs:
 
       - name: Upload source maps to Sentry
         if: env.ACTION == 'publish'
+        # The update is already live by now, so a failed upload mustn't stop
+        # the version record. It still shows red in the step list (#649).
+        continue-on-error: true
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: george-k5

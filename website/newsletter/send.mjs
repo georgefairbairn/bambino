@@ -4,7 +4,7 @@
  * segment. Run by .github/workflows/newsletter.yml every Monday.
  *
  *   node website/newsletter/send.mjs              send this week's issue
- *   node website/newsletter/send.mjs --dry-run    write it to newsletter-preview/ instead
+ *   node website/newsletter/send.mjs --dry-run    write it to website/newsletter/preview/ instead
  *   node website/newsletter/send.mjs --issue=3    a specific issue (with or without --dry-run)
  *   node website/newsletter/send.mjs --setup      create the segment and consent properties only
  *
@@ -28,9 +28,9 @@ const address =
 
 if (args['dry-run']) {
   const issue = buildIssue(n, { address });
-  mkdirSync('newsletter-preview', { recursive: true });
-  writeFileSync(`newsletter-preview/issue-${n}.html`, issue.html);
-  writeFileSync(`newsletter-preview/issue-${n}.txt`, `Subject: ${issue.subject}\n\n${issue.text}`);
+  mkdirSync('website/newsletter/preview', { recursive: true });
+  writeFileSync(`website/newsletter/preview/issue-${n}.html`, issue.html);
+  writeFileSync(`website/newsletter/preview/issue-${n}.txt`, `Subject: ${issue.subject}\n\n${issue.text}`);
   console.log(`Issue ${n}: ${issue.subject} (${issue.names.join(', ')})`);
   console.log(`\nSubject: ${issue.subject}\nPreview: ${issue.previewText}\n\n${issue.text}`);
   process.exit(0);
