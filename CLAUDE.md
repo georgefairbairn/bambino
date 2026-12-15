@@ -26,7 +26,7 @@ E2E tests are Maestro flows in `.maestro/` (shared steps in `.maestro/subflows/`
 
 The weekly name-ideas email (#612) lives in `website/newsletter/` (see its README): a website signup form (shown only when Netlify builds with `NEWSLETTER=on`), double opt-in through the Netlify function `website/netlify/functions/newsletter.mjs`, and `newsletter.yml` sending each Monday's issue through Resend (free tier, 1,000 contacts) once the repo variable `NEWSLETTER_SEND` is `on`. Every email needs a postal address and one-tap unsubscribe (CASL).
 
-The "Android build" check (`.github/workflows/android-build.yml`, #570) proves the app still compiles for Android: on PRs that touch the app it runs `expo prebuild --platform android` and a local Gradle release build (x86_64, debug-signed) on a free Ubuntu runner with the same `e2e-test` env, and uploads the APK as an artifact. No EAS. Google Play launch work is tracked in #412.
+The "Android build" check (`.github/workflows/android-build.yml`, #570) proves the app still compiles for Android: on PRs that touch the app it runs `expo prebuild --platform android` and a local Gradle release build (x86_64, debug-signed) on a free Ubuntu runner with the same `e2e-test` env, and uploads the APK as an artifact. No EAS. Its "E2E (Android)" job then runs `.maestro/core-journey.yml` on an API 34 emulator via `scripts/e2e-android-run.sh`, recording the screen; clips and screenshots go to `e2e-screenshots` under `pr-<n>-android/` (not a required check yet). The CI APK is marked debuggable, because RevenueCat closes non-debuggable apps that use a Test Store key. Maestro's blind taps for iOS's invisible Save Password alert are guarded with `platform: iOS`. Google Play launch work is tracked in #412.
 
 ## Architecture
 
