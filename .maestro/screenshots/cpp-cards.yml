@@ -1,0 +1,20 @@
+# Review-only: swipe cards for the first screenshot of the keyword custom
+# product pages on the App Store (girl names, gender-neutral names), #613.
+# Runs straight after core-journey.yml and reuses its signed-in account.
+appId: xyz.bambinobaby.app
+---
+- launchApp
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 30000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- evalScript: ${output.email = maestro.copiedText}
+- runFlow: { file: ../subflows/card-shot.yml, env: { EMAIL: '${output.email}', NAME: 'Hazel' } }
+- runFlow: { file: ../subflows/card-shot.yml, env: { EMAIL: '${output.email}', NAME: 'Isla' } }
+- runFlow: { file: ../subflows/card-shot.yml, env: { EMAIL: '${output.email}', NAME: 'Clara' } }
+- runFlow: { file: ../subflows/card-shot.yml, env: { EMAIL: '${output.email}', NAME: 'Iris' } }
+- runFlow: { file: ../subflows/card-shot.yml, env: { EMAIL: '${output.email}', NAME: 'Charlie' } }
+- runFlow: { file: ../subflows/card-shot.yml, env: { EMAIL: '${output.email}', NAME: 'Rowan' } }
+- runFlow: { file: ../subflows/card-shot.yml, env: { EMAIL: '${output.email}', NAME: 'Quinn' } }
+- runFlow: { file: ../subflows/card-shot.yml, env: { EMAIL: '${output.email}', NAME: 'Theodore' } }

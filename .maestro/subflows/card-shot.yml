@@ -1,0 +1,20 @@
+# Puts NAME at the top of the signed-in test account's deck and screenshots
+# its swipe card as card-<NAME>. Needs EMAIL (copied off Settings).
+appId: xyz.bambinobaby.app
+---
+- runScript:
+    file: ../scripts/show-name-first.js
+    env:
+      EMAIL: ${EMAIL}
+      NAME: ${NAME}
+- stopApp
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: ${NAME}
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: card-${NAME}
