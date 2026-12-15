@@ -12,13 +12,24 @@
  * (kit/card/names.json, written by build.mjs), so nobody can put their own
  * words on a card that carries our domain.
  */
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gloss, shortMeaning } from '../pins/pins.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+
+// A file by its path from website/. Locally that's two folders up from here;
+// in the Netlify function this module is bundled into the function file, and
+// netlify.toml's included_files sit under the task root (the working folder).
+function site(rel) {
+  const roots = [join(HERE, '..', '..'), process.env.LAMBDA_TASK_ROOT, process.cwd()].filter(
+    Boolean,
+  );
+  const hit = roots.map((r) => join(r, rel)).find((p) => existsSync(p));
+  if (!hit) throw new Error(`card: missing ${rel} (looked in ${roots.join(', ')})`);
+  return hit;
+}
 export const W = 1080;
 export const H = 1350;
 const PAD = 84;
@@ -47,7 +58,7 @@ const img = (src, style) => ({ type: 'img', props: { src, style } });
 let assets;
 function load() {
   if (assets) return assets;
-  const font = (f) => readFileSync(join(HERE, '..', 'pins', 'fonts', f));
+  const font = (f) => readFileSync(site(`kit/pins/fonts/${f}`));
   assets = {
     fonts: [
       { name: 'Inter', data: font('inter-regular.otf'), weight: 400 },
@@ -55,8 +66,8 @@ function load() {
       { name: 'Gabarito', data: font('gabarito-800.ttf'), weight: 800 },
       { name: 'Alfa', data: font('alfa-slab-one.ttf'), weight: 400 },
     ],
-    icon: `data:image/png;base64,${readFileSync(join(HERE, '..', '..', 'src', 'icon.png')).toString('base64')}`,
-    names: JSON.parse(readFileSync(join(HERE, 'names.json'), 'utf8')),
+    icon: `data:image/png;base64,${readFileSync(site('src/icon.png')).toString('base64')}`,
+    names: JSON.parse(readFileSync(site('kit/card/names.json'), 'utf8')),
   };
   return assets;
 }
@@ -321,9 +332,7 @@ let wasmReady;
 export async function renderPng(card) {
   const { default: satori } = await import('satori');
   const { Resvg, initWasm } = await import('@resvg/resvg-wasm');
-  wasmReady ??= initWasm(
-    readFileSync(createRequire(import.meta.url).resolve('@resvg/resvg-wasm/index_bg.wasm')),
-  );
+  wasmReady ??= initWasm(readFileSync(site('node_modules/@resvg/resvg-wasm/index_bg.wasm')));
   await wasmReady;
   const svg = await satori(tree(card), { width: W, height: H, fonts: load().fonts });
   return new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng();
