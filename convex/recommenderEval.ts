@@ -41,6 +41,7 @@ export type ReplayResult = {
   testLikePct: number;
   scorers: Record<string, ScorerResult>;
   blend: { weights: Record<string, number>; auc: number; topLikePct: number };
+  production: ScorerResult;
   partner: {
     linkedUsers: number;
     likePctPartnerLiked: number | null;
@@ -55,7 +56,80 @@ export const MIN_TEST_SWIPES = 20;
 // similar, so no similarity can be traced to one or two people.
 export const MIN_COLIKERS = 5;
 // Prior strength (in swipes) pulling each name's like rate to the average.
-const PRIOR_SWIPES = 20;
+export const PRIOR_SWIPES = 20;
+
+// ---- Shared with the live queue (selections.ts getSwipeQueue) ----------
+
+/** Rank stand-in for names with no current rank. */
+export const UNRANKED = 20000;
+
+/** Popularity signal: log scale, so rank 1 vs 50 matters more than 5000 vs 5050. */
+export function popScore(rank: number | null | undefined): number {
+  return -Math.log(Math.max(1, rank ?? UNRANKED));
+}
+
+/** Bambino-wide like rate, pulled towards the average p0 for rarely seen names. */
+export function smoothedLikeRate(likes: number, swipes: number, p0: number): number {
+  return (likes + PRIOR_SWIPES * p0) / (swipes + PRIOR_SWIPES);
+}
+
+/**
+ * Content features the live queue can read cheaply: origin and categories
+ * are denormalized onto every selection row, so a user's taste profile needs
+ * no name lookups.
+ */
+export function contentKeys(origin: string | undefined, categories: readonly string[]): string[] {
+  return [`o:${origin ?? ''}`, ...categories.map((c) => `c:${c}`)];
+}
+
+export type FeatureCounts = Map<string, { like: number; seen: number }>;
+
+/**
+ * Per-user content taste: for each feature, how much more (or less) this
+ * user likes it than everyone does, in smoothed log-odds, summed.
+ */
+export function contentScore(
+  keys: readonly string[],
+  user: FeatureCounts,
+  globalRate: (key: string) => number,
+): number {
+  const logit = (p: number) => {
+    const q = Math.min(0.99, Math.max(0.001, p));
+    return Math.log(q / (1 - q));
+  };
+  let score = 0;
+  for (const k of keys) {
+    const e = user.get(k);
+    if (!e) continue;
+    const g = globalRate(k);
+    const u = (e.like + 10 * g) / (e.seen + 10);
+    score += logit(u) - logit(g);
+  }
+  return score;
+}
+
+/** z-score each signal across the candidates, then take the weighted sum. */
+export function zBlend(
+  signals: Record<string, number[]>,
+  weights: Record<string, number>,
+): number[] {
+  const keys = Object.keys(weights).filter((k) => weights[k] && signals[k]);
+  const n = keys.length ? signals[keys[0]!]!.length : 0;
+  const out = new Array<number>(n).fill(0);
+  for (const k of keys) {
+    const xs = signals[k]!;
+    const m = xs.reduce((a, b) => a + b, 0) / (xs.length || 1);
+    const sd = Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / (xs.length || 1));
+    if (!sd) continue;
+    for (let i = 0; i < n; i++) out[i]! += (weights[k]! * (xs[i]! - m)) / sd;
+  }
+  return out;
+}
+
+/** Weights the live queue uses (from the 15 Dec 2026 replay's tuned blend). */
+export const QUEUE_WEIGHTS = { pop: 1, glob: 1, content: 1 } as const;
+
+// ---------------------------------------------------------------------------
 
 export function auc(scores: number[], labels: number[]): number | null {
   const pos: number[] = [];
@@ -66,7 +140,7 @@ export function auc(scores: number[], labels: number[]): number | null {
   const all = scores.map((s, i) => ({ s, l: labels[i] })).sort((a, b) => a.s - b.s);
   let rankSumPos = 0;
   for (let i = 0; i < all.length; ) {
-    let j = i;
+    let j = i + 1;
     while (j < all.length && all[j]!.s === all[i]!.s) j++;
     const avgRank = (i + 1 + j) / 2;
     for (let k = i; k < j; k++) if (all[k]!.l) rankSumPos += avgRank;
@@ -195,11 +269,21 @@ export function runReplay(input: ReplayInput): ReplayResult {
       for (const s of byUser.get(partner)!) if (s.like) partnerLikedBefore.set(s.n, s.t);
     }
 
-    const row: Row = { label: [], pop: [], glob: [], taste: [], content: [], partner: [] } as Row;
+    const row: Row = {
+      label: [],
+      pop: [],
+      popLog: [],
+      glob: [],
+      taste: [],
+      content: [],
+      contentLite: [],
+      partner: [],
+    } as Row;
     for (const s of te) {
       const f = names[s.n]!;
       row.label.push(s.like);
       row.pop!.push(f.rank === null ? -1e6 : -f.rank);
+      row.popLog!.push(popScore(f.rank));
       row.glob!.push(smoothedRate(s.n));
 
       // Item similarity: cosine over co-likers, pairs with MIN_COLIKERS+ only.
@@ -226,6 +310,11 @@ export function runReplay(input: ReplayInput): ReplayResult {
           logit(Math.min(0.99, Math.max(0.001, up))) - logit(Math.min(0.99, Math.max(0.001, fp)));
       }
       row.content!.push(content);
+      row.contentLite!.push(
+        contentScore(contentKeys(f.origin, f.categories), uf, (k) =>
+          smoothedLikeRate(featLikes.get(k) ?? 0, featSeen.get(k) ?? 0, p0),
+        ),
+      );
 
       const pt = partnerLikedBefore.get(s.n);
       const pl = pt !== undefined && pt < s.t ? 1 : 0;
@@ -243,7 +332,7 @@ export function runReplay(input: ReplayInput): ReplayResult {
     rows.set(u, row);
   }
 
-  const SCORERS = ['pop', 'glob', 'taste', 'content', 'partner'] as const;
+  const SCORERS = ['pop', 'popLog', 'glob', 'taste', 'content', 'contentLite', 'partner'] as const;
 
   const evaluate = (users: number[], score: (r: Row, i: number) => number): ScorerResult => {
     let aucSum = 0;
@@ -299,6 +388,16 @@ export function runReplay(input: ReplayInput): ReplayResult {
             if (res.auc > best.auc) best = { w, auc: res.auc };
           }
   const blendResult = evaluate(reportUsers, blendScore(z, best.w));
+  // The live queue's exact signals and weights, on every user.
+  const prodScores = new Map<Row, number[]>();
+  const production = evaluate(allUsers, (r, i) => {
+    let sc = prodScores.get(r);
+    if (!sc) {
+      sc = zBlend({ pop: r.popLog!, glob: r.glob!, content: r.contentLite! }, QUEUE_WEIGHTS);
+      prodScores.set(r, sc);
+    }
+    return sc[i]!;
+  });
 
   let testSwipes = 0;
   let testLikes = 0;
@@ -313,6 +412,7 @@ export function runReplay(input: ReplayInput): ReplayResult {
     testLikePct: testSwipes ? round((100 * testLikes) / testSwipes, 1) : 0,
     scorers,
     blend: { weights: best.w, ...blendResult },
+    production,
     partner: {
       linkedUsers: linkedUsers.size,
       likePctPartnerLiked:
