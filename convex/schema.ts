@@ -238,6 +238,26 @@ export default defineSchema({
     lockedUntil: v.optional(v.number()),
   }).index('by_user', ['userId']),
 
+  // Smarter swipe queue (#145): Bambino-wide likes and swipes per name, from
+  // real users only. Rebuilt weekly by recommender:rebuildModel (crons.ts);
+  // getSwipeQueue reads it for each candidate's smoothed like rate.
+  nameStats: defineTable({
+    nameId: v.id('names'),
+    likes: v.number(),
+    swipes: v.number(),
+  }).index('by_name', ['nameId']),
+
+  // One row (key 'current'): the average like rate and like counts per
+  // content feature (origin, category), the prior for each user's taste.
+  // Rebuilt with nameStats.
+  queueModel: defineTable({
+    key: v.string(),
+    p0: v.number(),
+    features: v.array(v.object({ key: v.string(), likes: v.number(), swipes: v.number() })),
+    users: v.number(),
+    builtAt: v.number(),
+  }).index('by_key', ['key']),
+
   // Per-user throttle for submitFeedback (#171). One row per user, holding the
   // timestamp of their last successful submission. Enforces a minimum gap
   // between feedback messages so a user can't flood the Slack channel.

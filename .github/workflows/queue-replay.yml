@@ -6,7 +6,8 @@ name: Swipe queue replay
 # aggregates only (per-user AUC and like rates over hundreds of users, no
 # user or name rows), so the log carries no user data. Claude reads the JSON
 # between QUEUE_REPLAY_BEGIN/END in this job's log. Runs when the replay
-# changes on master, and on demand.
+# changes on master, and on demand. Then refreshes nameStats/queueModel,
+# which crons.ts also rebuilds weekly.
 
 on:
   push:
@@ -14,6 +15,7 @@ on:
     paths:
       - "convex/recommender.ts"
       - "convex/recommenderEval.ts"
+      - "convex/crons.ts"
       - ".github/workflows/queue-replay.yml"
   workflow_dispatch: {}
 
@@ -46,3 +48,5 @@ jobs:
           echo "QUEUE_REPLAY_BEGIN"
           cat replay.json
           echo "QUEUE_REPLAY_END"
+      - name: Refresh the live queue's name stats
+        run: npx convex run recommender:rebuildModel
