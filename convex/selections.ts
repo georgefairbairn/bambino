@@ -6,6 +6,17 @@ import { internal } from './_generated/api';
 import { convexError } from './errors';
 import { getEffectivePremiumStatusHelper } from './premium';
 import { dataCountryFor } from './countries';
+import { CATEGORY_BIT, CATEGORY_KEYS } from './categories';
+import {
+  contentKeys,
+  contentScore,
+  mixQueue,
+  popScore,
+  QUEUE_WEIGHTS,
+  smoothedLikeRate,
+  zBlend,
+  type FeatureCounts,
+} from './recommenderEval';
 
 // Cap on selectionIds accepted by the bulk mutations (#203). The dashboard's
 // "select all" only ever covers the loaded list, so 200 is generous while
@@ -520,6 +531,15 @@ export const recordSelection = mutation({
 // (unranked) are deprioritized to the very end.
 const TIER_ORDER = [0, 1, 2] as const;
 
+// #615: how many of the partner's newest likes to scan for partner cards,
+// and how many of the user's newest swipes shape their taste profile.
+const PARTNER_LIKES_SCAN = 300;
+const TASTE_SELECTIONS = 200;
+
+function categoriesFromMask(mask: number): string[] {
+  return CATEGORY_KEYS.filter((k) => mask & CATEGORY_BIT[k]);
+}
+
 // How many per-name "already swiped?" lookups getSwipeQueue makes before
 // switching to a single bulk read of the user's selections.
 const PER_NAME_LOOKUP_BUDGET = 500;
@@ -534,6 +554,10 @@ export const getSwipeQueue = query({
     if (!user) return [];
 
     const limit = args.limit ?? 50;
+    // #615: gather a pool twice the size in today's popularity-walk order,
+    // then rank it (recommenderEval scorer) and interleave explore and
+    // partner cards.
+    const poolLimit = limit * 2;
 
     // #422: every origin or every category switched off means no name can
     // match, so show the empty deck instead of falling back to "all".
@@ -596,7 +620,7 @@ export const getSwipeQueue = query({
     const seen = new Set<string>();
 
     async function tryAccept(name: Doc<'names'>): Promise<boolean> {
-      if (results.length >= limit) return false;
+      if (results.length >= poolLimit) return false;
       if (seen.has(name._id)) return false;
       if (originSet && !originSet.has(name.origin)) return false;
       if (categorySet && !(name.categories ?? []).some((c) => categorySet.has(c))) return false;
@@ -634,16 +658,16 @@ export const getSwipeQueue = query({
         if (name) await tryAccept(name);
       };
       for (const tier of [0, 1]) {
-        if (results.length >= limit) break;
+        if (results.length >= poolLimit) break;
         for await (const row of buildCountryQuery(tier, args.randomSeed)) {
           await acceptRow(row);
-          if (results.length >= limit) break;
+          if (results.length >= poolLimit) break;
         }
-        if (results.length >= limit) break;
+        if (results.length >= poolLimit) break;
         for await (const row of buildCountryQuery(tier, 0)) {
           if (row.sortKey >= args.randomSeed) break;
           await acceptRow(row);
-          if (results.length >= limit) break;
+          if (results.length >= poolLimit) break;
         }
       }
     }
@@ -651,38 +675,130 @@ export const getSwipeQueue = query({
     // Walk each tier in order. Within a tier, scan from randomSeed forward
     // then wrap around to 0..randomSeed. Stop as soon as we hit `limit`.
     for (const tier of TIER_ORDER) {
-      if (results.length >= limit) break;
+      if (results.length >= poolLimit) break;
 
       // First pass: randomSeed → end of tier
       for await (const name of buildTierQuery(tier, args.randomSeed)) {
         await tryAccept(name);
-        if (results.length >= limit) break;
+        if (results.length >= poolLimit) break;
       }
-      if (results.length >= limit) break;
+      if (results.length >= poolLimit) break;
 
       // Wrap: 0 → randomSeed
       for await (const name of buildTierQuery(tier, 0)) {
         if (name.sortKey >= args.randomSeed) break;
         await tryAccept(name);
-        if (results.length >= limit) break;
+        if (results.length >= poolLimit) break;
       }
     }
 
-    if (!country) return results;
-    // Show the country's rank on each card, not the US one. Names that came
-    // from the US tiers may still rank in the country, so look those up.
-    return await Promise.all(
-      results.map(async (name) => {
-        let rank = countryRanks.get(name._id);
-        if (!countryRanks.has(name._id)) {
-          const row = await ctx.db
-            .query('nameCountryRanks')
-            .withIndex('by_country_name', (q) => q.eq('country', country).eq('nameId', name._id))
-            .first();
-          rank = row?.currentRank;
+    // Country users see the country's rank on each card, not the US one.
+    // Names that came from the US tiers may still rank there, so look those up.
+    const rankOf = async (name: Doc<'names'>): Promise<number | undefined> => {
+      if (!country) return name.currentRank;
+      if (!countryRanks.has(name._id)) {
+        const row = await ctx.db
+          .query('nameCountryRanks')
+          .withIndex('by_country_name', (q) => q.eq('country', country).eq('nameId', name._id))
+          .first();
+        countryRanks.set(name._id, row?.currentRank);
+      }
+      return countryRanks.get(name._id);
+    };
+
+    // Partner cards: names the partner liked that this user hasn't swiped
+    // and that pass this user's filters. Newest likes first.
+    const partnerNames: Doc<'names'>[] = [];
+    const partnerCap = Math.ceil(limit / 5);
+    if (user.partnerId) {
+      const partnerLikes = await ctx.db
+        .query('selections')
+        .withIndex('by_user_type', (q) =>
+          q.eq('userId', user.partnerId!).eq('selectionType', 'like'),
+        )
+        .order('desc')
+        .take(PARTNER_LIKES_SCAN);
+      for (const sel of partnerLikes) {
+        if (partnerNames.length >= partnerCap) break;
+        if (seen.has(sel.nameId)) {
+          // Already in the pool: still give it a partner slot.
+          const inPool = results.find((n) => n._id === sel.nameId);
+          if (inPool && !partnerNames.includes(inPool)) partnerNames.push(inPool);
+          continue;
         }
-        return { ...name, currentRank: rank };
+        if (genderValue !== null && sel.gender !== undefined && sel.gender !== genderValue)
+          continue;
+        if (originSet && sel.origin !== undefined && !originSet.has(sel.origin)) continue;
+        const name = await ctx.db.get(sel.nameId);
+        if (!name) continue;
+        if (genderValue !== null && name.gender !== genderValue) continue;
+        if (originSet && !originSet.has(name.origin)) continue;
+        if (categorySet && !(name.categories ?? []).some((c) => categorySet.has(c))) continue;
+        if (await isAlreadySwiped(name._id)) continue;
+        seen.add(name._id);
+        partnerNames.push(name);
+      }
+    }
+
+    // Score the pool: popularity + Bambino-wide like rate + this user's
+    // origin/category taste, z-scored and blended (QUEUE_WEIGHTS). Ties keep
+    // the walk order (stable sort), so with no signal the queue is today's.
+    const model = await ctx.db
+      .query('queueModel')
+      .withIndex('by_key', (q) => q.eq('key', 'current'))
+      .first();
+    const p0 = model?.p0 ?? 0.04;
+    const featureRate = new Map<string, number>();
+    for (const f of model?.features ?? []) {
+      featureRate.set(f.key, smoothedLikeRate(f.likes, f.swipes, p0));
+    }
+    const recent = await ctx.db
+      .query('selections')
+      .withIndex('by_user_updatedAt', (q) => q.eq('userId', user._id))
+      .order('desc')
+      .take(TASTE_SELECTIONS);
+    const taste: FeatureCounts = new Map();
+    for (const sel of recent) {
+      if (sel.selectionType !== 'like' && sel.selectionType !== 'reject') continue;
+      for (const k of contentKeys(sel.origin, categoriesFromMask(sel.categoryMask ?? 0))) {
+        const e = taste.get(k) ?? { like: 0, seen: 0 };
+        e.seen++;
+        if (sel.selectionType === 'like') e.like++;
+        taste.set(k, e);
+      }
+    }
+    const pool = await Promise.all(
+      results.map(async (name) => {
+        const stats = await ctx.db
+          .query('nameStats')
+          .withIndex('by_name', (q) => q.eq('nameId', name._id))
+          .first();
+        return { name, rank: await rankOf(name), stats };
       }),
+    );
+    const scores = zBlend(
+      {
+        pop: pool.map((c) => popScore(c.rank)),
+        glob: pool.map((c) => smoothedLikeRate(c.stats?.likes ?? 0, c.stats?.swipes ?? 0, p0)),
+        content: pool.map((c) =>
+          contentScore(
+            contentKeys(c.name.origin, c.name.categories ?? []),
+            taste,
+            (k) => featureRate.get(k) ?? p0,
+          ),
+        ),
+      },
+      QUEUE_WEIGHTS,
+    );
+    const ranked = pool
+      .map((c, i) => ({ c, s: scores[i]!, i }))
+      .sort((x, y) => y.s - x.s || x.i - y.i)
+      .map(({ c }) => c.name);
+
+    const mixed = mixQueue(ranked, results, partnerNames, limit);
+    if (!country) return mixed;
+    return await Promise.all(
+      mixed.map(async (name) => ({ ...name, currentRank: await rankOf(name) })),
     );
   },
 });

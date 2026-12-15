@@ -44,6 +44,7 @@ Contact: hello@bambinobaby.xyz
 ## How we use your information
 
 - To provide the App: matching with your partner, syncing your selections across devices, sending push notifications about activity from your partner.
+- To suggest names: we order the names you swipe through using your own likes and passes, names your partner has liked, and how Bambino users as a whole have swiped each name. This runs in our own database; no outside service sees your swipes.
 - To authenticate you and recover your account if you forget your password.
 - To improve the App: understand which features are used, identify and fix bugs and crashes, and prioritize improvements.
 - To measure our ads: counting the installs and sign-ups they bring in.
