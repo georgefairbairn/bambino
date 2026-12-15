@@ -18,9 +18,9 @@ const esc = (s) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-function html(card, query) {
+function html(card, query, origin) {
   const t = title(card);
-  const image = `${SITE}/c/${card.kind}.png?${query}`;
+  const image = `${origin}/c/${card.kind}.png?${query}`;
   const names = card.names
     .map((n) =>
       n.page
@@ -43,7 +43,7 @@ function html(card, query) {
   <meta property="og:site_name" content="Bambino">
   <meta property="og:title" content="${esc(t)}">
   <meta property="og:description" content="Find a name you both love.">
-  <meta property="og:url" content="${esc(`${SITE}/c/${card.kind}?${query}`)}">
+  <meta property="og:url" content="${esc(`${origin}/c/${card.kind}?${query}`)}">
   <meta property="og:image" content="${esc(image)}">
   <meta property="og:image:width" content="1080">
   <meta property="og:image:height" content="1350">
@@ -97,7 +97,7 @@ export default async (req) => {
       headers: { 'Content-Type': 'image/png', ...cache },
     });
   }
-  return new Response(html(card, query.toString().replace(/%2C/g, ',')), {
+  return new Response(html(card, query.toString().replace(/%2C/g, ','), url.origin), {
     headers: { 'Content-Type': 'text/html; charset=utf-8', ...cache },
   });
 };
