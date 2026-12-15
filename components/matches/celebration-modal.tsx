@@ -10,6 +10,8 @@ import { PlainButton } from '@/components/ui/plain-button';
 import { PremiumBadge } from '@/components/ui/premium-badge';
 import { ShimmerText } from '@/components/ui/shimmer-text';
 import { useTheme } from '@/contexts/theme-context';
+import { SHARE_SIGNOFF } from '@/constants/links';
+import { Events, trackEvent } from '@/lib/analytics';
 
 interface CelebrationModalProps {
   visible: boolean;
@@ -59,9 +61,14 @@ export function CelebrationModal({
   const handleShare = async () => {
     if (!nameName) return;
     try {
-      await Share.share({
-        message: `We've chosen a name: ${nameName}.\n\nWe found it together on Bambino.`,
+      const result = await Share.share({
+        message: `We've chosen a name: ${nameName}.\n\n${SHARE_SIGNOFF}`,
         title: "We've chosen a name",
+      });
+      trackEvent(Events.NAMES_SHARED, {
+        source: 'chosen_name',
+        count: 1,
+        completed: result.action === Share.sharedAction,
       });
     } catch (err: unknown) {
       // RN Share resolves (not throws) on user cancel — any throw here is a
