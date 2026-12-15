@@ -215,7 +215,11 @@ jobs:
           cp e2e-artifacts/android/* "shots/pr-$PR-android/"
           cd shots
           git add -A
-          git -c user.name="e2e-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Android clips for #$PR at ${SHA:0:7}" || exit 0
+          # Set in the repo, not with -c: the retry loop's pull --rebase also
+          # commits and fails with "empty ident name" otherwise.
+          git config user.name "e2e-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Android clips for #$PR at ${SHA:0:7}" || exit 0
           for i in 1 2 3 4; do git push -q origin HEAD:e2e-screenshots && break; sleep $((i * 3)); git pull -q --rebase origin e2e-screenshots; done
           {
             echo "### Android clips and screenshots (${SHA:0:7})"
