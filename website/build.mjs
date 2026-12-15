@@ -355,6 +355,21 @@ writeFileSync(
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
 );
 
+// Share cards (kit/card, #625): the function at /c/ looks names up in this
+// file, built from the app's full name pool. Never committed.
+{
+  const pool = join(SITE_DIR, '..', 'data', 'names.json');
+  const pages = JSON.parse(readFileSync(join(SITE_DIR, 'data', 'names.json'), 'utf8')).names;
+  const lite = {};
+  for (const n of JSON.parse(readFileSync(pool, 'utf8'))) {
+    const key = n.name.toLowerCase();
+    if (!lite[key])
+      lite[key] = [n.name, n.origin, n.phonetic ?? '', n.meaning ?? '', pages[key] ? 1 : 0];
+  }
+  writeFileSync(join(SITE_DIR, 'kit', 'card', 'names.json'), JSON.stringify(lite));
+  console.log(`  kit/card/names.json: ${Object.keys(lite).length} names`);
+}
+
 // Pinterest pins (kit/pins): rendered only where website/package.json's
 // packages are installed (Netlify installs them). Never committed.
 try {

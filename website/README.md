@@ -79,3 +79,11 @@ Rerun it after a yearly SSA, ONS or state registry refresh. Phase 1 (#492) publi
 `kit/pins/pins.mjs` renders a 1000x1500 pin for every list page (A) and name page (B), plus one app pin (C), with satori and resvg (George picked the designs on 2026-12-15; mockups in project files `designs/pinterest/`). `build.mjs` renders them into `public/pins/` with a `manifest.json` only when `npm install` has run in `website/` (Netlify does this), so they are never committed. Arabic-origin names and the Arabic lists get no pins (George, 2026-12-13: no Arabic names in marketing visuals).
 
 `netlify/edge-functions/pins-feed.js` serves `/pins.xml`, the RSS feed Pinterest auto-publishes from (Settings > Bulk create Pins). It releases 20 pins a day from 2026-12-15 in manifest order (names by best 2025 rank, a list pin every ~17 names) and repeats the app pin weekly.
+
+## Share cards (/c/)
+
+The app's Share buttons on Matches and the chosen-name celebration send links like `/c/pick?n=Miles,Arthur,Charlie` or `/c/name?n=Theodore&s=1240` (#625; George picked the designs and copy on 2026-12-15, mockups in project files `designs/share-card/`). `netlify/functions/card.mjs` serves each one as a small `noindex` page whose Open Graph image is the same path with `.png`, so chats show the card. `kit/card/card.mjs` draws the three cards (`name`, `pick`, `list`) with satori and renders them with `@resvg/resvg-wasm`.
+
+Only names in Bambino's pool are drawn; anything else redirects home, so nobody can put their own words on a card carrying our domain. `build.mjs` writes the lookup, `kit/card/names.json`, from the repo's `data/names.json` at deploy time (gitignored). The fonts, icon, lookup and wasm reach the function through `included_files` in the root `netlify.toml`.
+
+Try one locally after `node website/build.mjs` (with `npm install` run in `website/`) by importing the function and calling it with a `Request`.

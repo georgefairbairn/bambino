@@ -11,3 +11,12 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Share cards (#625): the /c/ function reads these at run time.
+[functions.card]
+  included_files = [
+    "kit/card/names.json",
+    "kit/pins/fonts/*",
+    "src/icon.png",
+    "node_modules/@resvg/resvg-wasm/index_bg.wasm",
+  ]

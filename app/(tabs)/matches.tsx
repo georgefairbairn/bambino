@@ -14,7 +14,7 @@ import { Events, trackEvent, trackScreen } from '@/lib/analytics';
 import { LockedMatchRows } from '@/components/matches/locked-match-rows';
 import { PartnerLinkModal } from '@/components/partner/partner-link-modal';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
-import { buildInviteMessage, SHARE_SIGNOFF } from '@/constants/links';
+import { buildChosenNameShare, buildInviteMessage, shareCardUrl } from '@/constants/links';
 import { alertMatchMutationError } from '@/components/matches/match-error-alert';
 import { Paywall } from '@/components/paywall';
 import {
@@ -138,6 +138,8 @@ export default function Matches() {
   });
   const chosenName = useQuery(api.matches.getChosenName);
   const currentUser = useQuery(api.users.getCurrentUser);
+  // Names swiped, for the chosen-name share card ("Out of 1,240 names...").
+  const swipeCount = (currentUser?.likedCount ?? 0) + (currentUser?.rejectedCount ?? 0);
   const pendingProposal = useQuery(api.matches.getPendingProposal);
   const declinedNote = useQuery(api.matches.getLatestDeclinedProposal);
 
@@ -325,16 +327,24 @@ export default function Matches() {
 
     const favoriteMatches = matches.filter((m) => m.isFavorite);
     const listToShare = favoriteMatches.length > 0 ? favoriteMatches : matches;
+    const names = listToShare.map((m) => m.name.name);
 
-    const names = listToShare.map((m, i) => {
-      const prefix = m.isChosen ? '* ' : m.rank ? `${m.rank}. ` : `${i + 1}. `;
-      return `${prefix}${m.name.name}`;
-    });
-
-    const list = chosenName
-      ? `We've chosen a name: ${chosenName.name?.name}.\n\nOther names we both liked:\n${names.join('\n')}`
-      : `Baby names we both like:\n${names.join('\n')}`;
-    const message = `${list}\n\n${SHARE_SIGNOFF}`;
+    // Share card links (#625): the chosen name, or the top three for family
+    // to vote on (or the one match, if that's all there is so far).
+    let message: string;
+    let card: 'name' | 'pick' | 'list';
+    if (chosenName?.name?.name) {
+      card = 'name';
+      message = buildChosenNameShare(chosenName.name.name, swipeCount);
+    } else if (names.length >= 2) {
+      card = 'pick';
+      const top = names.slice(0, 3);
+      const asList = `${top.slice(0, -1).join(', ')} or ${top[top.length - 1]}`;
+      message = `Which would you pick? ${asList}.\n\n${shareCardUrl('pick', top)}`;
+    } else {
+      card = 'list';
+      message = `Baby names we both like: ${names[0]}.\n\n${shareCardUrl('list', names, names.length)}`;
+    }
 
     try {
       const result = await Share.share({
@@ -343,13 +353,14 @@ export default function Matches() {
       });
       trackEvent(Events.NAMES_SHARED, {
         source: 'match_list',
+        card,
         count: names.length,
         completed: result.action === Share.sharedAction,
       });
     } catch (error) {
       Sentry.captureException(error);
     }
-  }, [matches, chosenName]);
+  }, [matches, chosenName, swipeCount]);
 
   const renderItem = useCallback(
     ({ item, index }: { item: MatchWithName; index: number }) => (
@@ -667,6 +678,7 @@ export default function Matches() {
         <CelebrationModal
           visible={showCelebration}
           nameName={celebrationName}
+          swipeCount={swipeCount}
           onClose={() => setShowCelebration(false)}
         />
 

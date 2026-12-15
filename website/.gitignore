@@ -2,3 +2,5 @@
 public/pins/
 # Newsletter dry-run output (send.mjs --dry-run)
 newsletter/preview/
+# Share card name lookup, written by build.mjs at deploy time (kit/card)
+kit/card/names.json
