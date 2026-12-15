@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { signupForm } from './newsletter/site.mjs';
 
 const DATA = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'names.json'), 'utf8'),
@@ -263,7 +264,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         ${chart(n, esc)}
         <p class="source">${SOURCES}</p>
       </div>
-      ${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} and find matches with your partner.`, badge, esc })}
+      ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} and find matches with your partner.`, badge, esc })}
       <div class="block"><h2>Names with a similar story</h2><p class="muted">Names whose popularity has followed the same path as ${esc(n.name)}.</p>
         ${chips(n.similar.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
       </div>
@@ -301,7 +302,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       <h1 class="list-title">${esc(list.title)}</h1>
       <p class="lede">${esc(list.intro)}</p>
       <ol class="rows">${list.rows.map((row) => listRow(list, row, esc)).join('')}</ol>
-      ${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${signupForm({ variant: 'card', source: `list:${list.slug}`, esc })}${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
       <div class="block"><h2>More lists</h2>${chips(more, 'plain')}</div>
       <p class="source">${SOURCES}</p>
     </article>`;

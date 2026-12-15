@@ -68,3 +68,4 @@ data/uk-raw/
 
 # Website: Pinterest pins are rendered at deploy time (website/kit/pins)
 website/public/pins/
+newsletter-preview/

@@ -31,6 +31,10 @@ Contact: hello@bambinobaby.xyz
 - Website visits: on bambinobaby.xyz we count page views and taps on App Store links with PostHog, so we can see which pages help people find the App. The website sets no cookies and stores nothing on your device, and these counts aren't linked to an App account. PostHog receives the page address, the site that linked you there, and your IP address (used to estimate your country). If your browser sends Do Not Track or Global Privacy Control, nothing is counted.
 - Install, app-open and sign-up events sent to Meta through its SDK, so we can measure our Instagram and Facebook ads. They carry a device identifier and basic device details (like model, OS version and IP address), not your name, email or activity in the App.
 
+**Name ideas email**
+
+- If you sign up for our weekly name ideas email on bambinobaby.xyz, we keep your email address and a record of your consent: when you signed up, the page you signed up on, and when you confirmed through the link we emailed you. We use it only to send that email. Every email has a link to unsubscribe in one tap.
+
 **Customer support content**
 
 - If you submit feedback through the in-app form, we receive your message along with your name and email so we can respond.
@@ -60,6 +64,7 @@ Bambino is built on a small set of third-party providers. Your data is shared on
 - **Apple Push Notification service** — delivers push notifications about activity from your partner. Receives a device push token only.
 - **RevenueCat** (when in-app purchases are enabled) — manages premium subscriptions/purchases. Receives your user ID for receipt validation.
 - **Meta** – ad measurement. Receives the install, app-open and sign-up events described above, and uses them under Meta's Business Tools Terms.
+- **Resend** — sends the weekly name ideas email. Receives your email address and consent record if you sign up for it.
 - **Slack (internal)** — when you submit feedback through the in-app form, the message, your name, and your email are posted to our internal Slack workspace so we can respond.
 
 We don't sell your personal information or share it with data brokers.
@@ -69,6 +74,7 @@ We don't sell your personal information or share it with data brokers.
 - Your account and all associated data (selections, matches, partner link, preferences) are kept until you delete the account.
 - Diagnostic events (Sentry) are retained for 90 days.
 - Analytics events (PostHog) are retained for 12 months.
+- Name ideas email: your email address and consent record are kept while you're subscribed. If you unsubscribe we keep a note that you did, so we don't email you again; ask us and we'll delete it.
 
 ## Your rights
 

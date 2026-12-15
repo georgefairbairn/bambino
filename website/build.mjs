@@ -19,6 +19,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { signupForm, writeNewsletterPages } from './newsletter/site.mjs';
 import { writeNames, writeStudy } from './names.mjs';
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
@@ -100,7 +101,7 @@ const SITEMAP = [];
 const jsonLd = (data) =>
   `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
-function layout({ title, description, path, body, structuredData }) {
+function layout({ title, description, path, body, structuredData, noindex = false }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -108,7 +109,7 @@ function layout({ title, description, path, body, structuredData }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
-  <meta name="author" content="${DEVELOPER}">
+  <meta name="author" content="${DEVELOPER}">${noindex ? '\n  <meta name="robots" content="noindex">' : ''}
   <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">
   <meta name="p:domain_verify" content="3c39a785934a34ef832ab7e01a94d3bc">
   <meta name="theme-color" content="#34d399">
@@ -185,7 +186,8 @@ const home = readFileSync(join(SRC, 'home.html'), 'utf8')
   .replaceAll('{{APP_STORE_BADGE}}', APP_STORE_BADGE)
   .replaceAll('{{EMAIL}}', EMAIL)
   .replaceAll('{{REVIEWS}}', REVIEW_LIST)
-  .replaceAll('{{APP_STORE_URL}}', APP_STORE_URL);
+  .replaceAll('{{APP_STORE_URL}}', APP_STORE_URL)
+  .replaceAll('{{NEWSLETTER}}', signupForm({ variant: 'home', source: 'home', esc: escapeHtml }));
 
 write(
   '',
@@ -235,6 +237,9 @@ write('share/flyer', readFileSync(join(SRC, 'flyer.html'), 'utf8'), { sitemap: f
 // Baby name pages and lists (/names/), from website/data/names.json.
 writeNames({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
 writeStudy({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
+
+// Weekly name-ideas email: confirm and thank-you pages (only with NEWSLETTER=on).
+writeNewsletterPages({ layout, write });
 
 // Just enough Markdown for the legal and support pages: headings, paragraphs,
 // bullet lists, **bold**, *italic*, [links](url), and bare email addresses.
