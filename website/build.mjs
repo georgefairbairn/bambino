@@ -98,8 +98,15 @@ const APP_STORE_BADGE = `<a class="app-store-badge" href="${APP_STORE_URL}">
 const SITEMAP = [];
 
 // schema.org data for search engines and AI assistants, as a JSON-LD script tag.
+// An array gives one script tag per item.
 const jsonLd = (data) =>
-  `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+  [data]
+    .flat()
+    .map(
+      (item) =>
+        `<script type="application/ld+json">${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`,
+    )
+    .join('\n  ');
 
 function layout({ title, description, path, body, structuredData, noindex = false }) {
   return `<!doctype html>
