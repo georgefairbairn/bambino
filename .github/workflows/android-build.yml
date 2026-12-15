@@ -1,0 +1,108 @@
+name: Android build
+
+# Proves the app still compiles for Android (#570, part of #412), on GitHub's
+# free Ubuntu runners, which come with the Android SDK. No EAS: prebuild, then
+# a local Gradle release build signed with the debug key, using the same
+# e2e-test env as the iOS simulator build (Clerk dev, Convex dev, RevenueCat
+# Test Store). Only x86_64 is built, which is what an emulator runs; the APK
+# is kept as an artifact so an Android e2e job can reuse it later.
+#
+# PRs that don't touch the app pass straight through; the job always reports,
+# so it can be a required check.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: android-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect app changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No app changes; skipping the Android build."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Free disk space
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          # The runner starts with ~20 GB free; a React Native build with
+          # Gradle caches needs more.
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Setup Java
+        if: steps.changes.outputs.app == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: Setup Gradle
+        if: steps.changes.outputs.app == 'true'
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          # PRs read master's cache; only master writes it.
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+
+      - name: Setup Node
+        if: steps.changes.outputs.app == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.changes.outputs.app == 'true'
+        run: npm ci
+
+      - name: Load the e2e-test profile env
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          node -e "const e=require('./eas.json').build['e2e-test'].env; for (const [k,v] of Object.entries(e)) console.log(k+'='+v)" >> "$GITHUB_ENV"
+          echo "SENTRY_DISABLE_AUTO_UPLOAD=true" >> "$GITHUB_ENV"
+
+      - name: Prebuild
+        if: steps.changes.outputs.app == 'true'
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Build the release APK
+        if: steps.changes.outputs.app == 'true'
+        working-directory: android
+        run: |
+          ./gradlew assembleRelease \
+            -PreactNativeArchitectures=x86_64 \
+            --no-daemon --stacktrace
+          mkdir -p ../android-build
+          cp app/build/outputs/apk/release/app-release.apk ../android-build/Bambino.apk
+          ls -lh ../android-build
+
+      - name: Upload the APK
+        if: steps.changes.outputs.app == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bambino-android-x86_64
+          path: android-build/Bambino.apk
+          retention-days: 7
