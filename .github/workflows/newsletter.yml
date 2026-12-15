@@ -68,7 +68,7 @@ jobs:
         if: steps.mode.outputs.mode == 'preview'
         with:
           name: newsletter-preview
-          path: newsletter-preview/
+          path: website/newsletter/preview/
       - name: Set up or send
         if: steps.mode.outputs.mode == 'setup' || steps.mode.outputs.mode == 'send'
         env:
