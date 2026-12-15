@@ -5,7 +5,9 @@
  */
 
 export const SEGMENT_NAME = 'Name ideas';
-export const FROM = 'Bambino <hello@bambinobaby.xyz>';
+// Sent from the news. subdomain so bulk mail can't hurt hello@'s reputation;
+// replies still go to hello@.
+export const FROM = 'Bambino <hello@news.bambinobaby.xyz>';
 export const REPLY_TO = 'hello@bambinobaby.xyz';
 
 // Consent record kept on each contact (CASL: we must be able to show how and
