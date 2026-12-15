@@ -78,4 +78,4 @@ Rerun it after a yearly SSA, ONS or state registry refresh. Phase 1 (#492) publi
 
 `kit/pins/pins.mjs` renders a 1000x1500 pin for every list page (A) and name page (B), plus one app pin (C), with satori and resvg (George picked the designs on 2026-12-15; mockups in project files `designs/pinterest/`). `build.mjs` renders them into `public/pins/` with a `manifest.json` only when `npm install` has run in `website/` (Netlify does this), so they are never committed. Arabic-origin names and the Arabic lists get no pins (George, 2026-12-13: no Arabic names in marketing visuals).
 
-`netlify/edge-functions/pins-feed.js` serves `/pins.xml`, the RSS feed Pinterest auto-publishes from (Settings > Bulk create Pins). It releases 20 pins a day from 2026-12-16 in manifest order (names by best 2025 rank, a list pin every ~17 names) and repeats the app pin weekly.
+`netlify/edge-functions/pins-feed.js` serves `/pins.xml`, the RSS feed Pinterest auto-publishes from (Settings > Bulk create Pins). It releases 20 pins a day from 2026-12-15 in manifest order (names by best 2025 rank, a list pin every ~17 names) and repeats the app pin weekly.

@@ -3,7 +3,7 @@
 // Pinterest gets a steady trickle instead of 600 pins at once, and repeats the
 // app pin once a week. See website/kit/pins/pins.mjs.
 
-const START = Date.UTC(2026, 11, 16); // 2026-12-16
+const START = Date.UTC(2026, 11, 15); // 2026-12-15
 const PER_DAY = 20;
 const FEED_SIZE = 60;
 const DAY = 86400000;
