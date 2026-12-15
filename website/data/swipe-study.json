@@ -1,0 +1,425 @@
+{
+ "generatedAt": "2026-12-15T05:52:06.437Z",
+ "totals": {
+  "couplePairsCompared": 34000,
+  "likePct": 3.8,
+  "namesReported": 1919,
+  "namesReportedForCouples": 1751,
+  "partnerAlsoLikedPct": 13.3,
+  "swipesRounded": 272000
+ },
+ "thresholds": {
+  "minCouples": 8,
+  "minUsers": 25
+ },
+ "agree": [
+  {
+   "name": "Charlie",
+   "gender": "female",
+   "likePct": 22.4,
+   "bothLikePct": 27.3,
+   "splitPct": 9.1,
+   "usRank": 133
+  },
+  {
+   "name": "Sawyer",
+   "gender": "male",
+   "likePct": 15.4,
+   "bothLikePct": 25,
+   "splitPct": 25,
+   "usRank": 122
+  },
+  {
+   "name": "Miles",
+   "gender": "male",
+   "likePct": 23.4,
+   "bothLikePct": 22.2,
+   "splitPct": 27.8,
+   "usRank": 44
+  },
+  {
+   "name": "Quinn",
+   "gender": "female",
+   "likePct": 25.8,
+   "bothLikePct": 22.2,
+   "splitPct": 44.4,
+   "usRank": 97
+  },
+  {
+   "name": "Arlo",
+   "gender": "male",
+   "likePct": 19.7,
+   "bothLikePct": 20,
+   "splitPct": 10,
+   "usRank": 148
+  },
+  {
+   "name": "Maeve",
+   "gender": "female",
+   "likePct": 24.2,
+   "bothLikePct": 20,
+   "splitPct": 26.7,
+   "usRank": 76
+  },
+  {
+   "name": "Theodore",
+   "gender": "male",
+   "likePct": 21.9,
+   "bothLikePct": 20,
+   "splitPct": 20,
+   "usRank": 4
+  },
+  {
+   "name": "Blaire",
+   "gender": "female",
+   "likePct": 17.1,
+   "bothLikePct": 18.8,
+   "splitPct": 6.3,
+   "usRank": 384
+  },
+  {
+   "name": "Violet",
+   "gender": "female",
+   "likePct": 25.2,
+   "bothLikePct": 18.8,
+   "splitPct": 25,
+   "usRank": 13
+  },
+  {
+   "name": "Rory",
+   "gender": "male",
+   "likePct": 17.9,
+   "bothLikePct": 18.2,
+   "splitPct": 18.2,
+   "usRank": 199
+  }
+ ],
+ "girls": [
+  {
+   "name": "Maisie",
+   "gender": "female",
+   "likePct": 28.6,
+   "bothLikePct": 16.7,
+   "splitPct": 33.3,
+   "usRank": 233
+  },
+  {
+   "name": "Quinn",
+   "gender": "female",
+   "likePct": 25.8,
+   "bothLikePct": 22.2,
+   "splitPct": 44.4,
+   "usRank": 97
+  },
+  {
+   "name": "Emerson",
+   "gender": "female",
+   "likePct": 25.5,
+   "bothLikePct": 16.7,
+   "splitPct": 16.7,
+   "usRank": 122
+  },
+  {
+   "name": "Violet",
+   "gender": "female",
+   "likePct": 25.2,
+   "bothLikePct": 18.8,
+   "splitPct": 25,
+   "usRank": 13
+  },
+  {
+   "name": "Maeve",
+   "gender": "female",
+   "likePct": 24.2,
+   "bothLikePct": 20,
+   "splitPct": 26.7,
+   "usRank": 76
+  },
+  {
+   "name": "Eleanor",
+   "gender": "female",
+   "likePct": 24.2,
+   "bothLikePct": 16.7,
+   "splitPct": 16.7,
+   "usRank": 12
+  },
+  {
+   "name": "Nora",
+   "gender": "female",
+   "likePct": 24,
+   "bothLikePct": 0,
+   "splitPct": 50,
+   "usRank": 20
+  },
+  {
+   "name": "Evie",
+   "gender": "female",
+   "likePct": 23.3,
+   "bothLikePct": 7.1,
+   "splitPct": 35.7,
+   "usRank": 270
+  },
+  {
+   "name": "Ellie",
+   "gender": "female",
+   "likePct": 23,
+   "bothLikePct": 0,
+   "splitPct": 30,
+   "usRank": 24
+  },
+  {
+   "name": "Noa",
+   "gender": "female",
+   "likePct": 22.4,
+   "bothLikePct": 0,
+   "splitPct": 0,
+   "usRank": 226
+  }
+ ],
+ "boys": [
+  {
+   "name": "Elliott",
+   "gender": "male",
+   "likePct": 31.6,
+   "bothLikePct": 12.5,
+   "splitPct": 25,
+   "usRank": 160
+  },
+  {
+   "name": "Elliot",
+   "gender": "male",
+   "likePct": 26.9,
+   "bothLikePct": 0,
+   "splitPct": 25,
+   "usRank": 151
+  },
+  {
+   "name": "Rowan",
+   "gender": "male",
+   "likePct": 25.8,
+   "bothLikePct": 0,
+   "splitPct": 33.3,
+   "usRank": 59
+  },
+  {
+   "name": "Noah",
+   "gender": "male",
+   "likePct": 25,
+   "bothLikePct": 5,
+   "splitPct": 20,
+   "usRank": 2
+  },
+  {
+   "name": "Miles",
+   "gender": "male",
+   "likePct": 23.4,
+   "bothLikePct": 22.2,
+   "splitPct": 27.8,
+   "usRank": 44
+  },
+  {
+   "name": "Arthur",
+   "gender": "male",
+   "likePct": 22.8,
+   "bothLikePct": 14.3,
+   "splitPct": 35.7,
+   "usRank": 87
+  },
+  {
+   "name": "Henry",
+   "gender": "male",
+   "likePct": 22.2,
+   "bothLikePct": 4.2,
+   "splitPct": 33.3,
+   "usRank": 5
+  },
+  {
+   "name": "Oliver",
+   "gender": "male",
+   "likePct": 21.9,
+   "bothLikePct": 15,
+   "splitPct": 10,
+   "usRank": 3
+  },
+  {
+   "name": "Theodore",
+   "gender": "male",
+   "likePct": 21.9,
+   "bothLikePct": 20,
+   "splitPct": 20,
+   "usRank": 4
+  },
+  {
+   "name": "Leo",
+   "gender": "male",
+   "likePct": 21.4,
+   "bothLikePct": 5.9,
+   "splitPct": 17.6,
+   "usRank": 19
+  }
+ ],
+ "divisive": [
+  {
+   "name": "Sage",
+   "gender": "female",
+   "likePct": 20.6,
+   "bothLikePct": 0,
+   "splitPct": 60,
+   "usRank": 160
+  },
+  {
+   "name": "Madison",
+   "gender": "female",
+   "likePct": 19.4,
+   "bothLikePct": 11.1,
+   "splitPct": 55.6,
+   "usRank": 40
+  },
+  {
+   "name": "Norah",
+   "gender": "female",
+   "likePct": 19,
+   "bothLikePct": 5.6,
+   "splitPct": 50,
+   "usRank": 262
+  },
+  {
+   "name": "Nora",
+   "gender": "female",
+   "likePct": 24,
+   "bothLikePct": 0,
+   "splitPct": 50,
+   "usRank": 20
+  },
+  {
+   "name": "Frankie",
+   "gender": "female",
+   "likePct": 16.1,
+   "bothLikePct": 0,
+   "splitPct": 50,
+   "usRank": 552
+  },
+  {
+   "name": "Harper",
+   "gender": "female",
+   "likePct": 19.8,
+   "bothLikePct": 13.3,
+   "splitPct": 46.7,
+   "usRank": 16
+  },
+  {
+   "name": "Freya",
+   "gender": "female",
+   "likePct": 14,
+   "bothLikePct": 0,
+   "splitPct": 44.4,
+   "usRank": 176
+  },
+  {
+   "name": "Riley",
+   "gender": "female",
+   "likePct": 11.7,
+   "bothLikePct": 0,
+   "splitPct": 44.4,
+   "usRank": 48
+  },
+  {
+   "name": "Holly",
+   "gender": "female",
+   "likePct": 12.1,
+   "bothLikePct": 0,
+   "splitPct": 44.4,
+   "usRank": 416
+  },
+  {
+   "name": "Quinn",
+   "gender": "female",
+   "likePct": 25.8,
+   "bothLikePct": 22.2,
+   "splitPct": 44.4,
+   "usRank": 97
+  }
+ ],
+ "underrated": [
+  {
+   "name": "Mae",
+   "gender": "female",
+   "likePct": 22,
+   "bothLikePct": 13.6,
+   "splitPct": 22.7,
+   "usRank": 501
+  },
+  {
+   "name": "Indie",
+   "gender": "female",
+   "likePct": 20.6,
+   "bothLikePct": 10.5,
+   "splitPct": 26.3,
+   "usRank": 634
+  },
+  {
+   "name": "Archie",
+   "gender": "male",
+   "likePct": 20.4,
+   "bothLikePct": 11.1,
+   "splitPct": 14.8,
+   "usRank": 301
+  },
+  {
+   "name": "Finley",
+   "gender": "male",
+   "likePct": 20.3,
+   "bothLikePct": 9.1,
+   "splitPct": 9.1,
+   "usRank": 333
+  },
+  {
+   "name": "Billie",
+   "gender": "female",
+   "likePct": 20.3,
+   "bothLikePct": 0,
+   "splitPct": 27.3,
+   "usRank": 691
+  },
+  {
+   "name": "Elle",
+   "gender": "female",
+   "likePct": 20.2,
+   "bothLikePct": 0,
+   "splitPct": 40,
+   "usRank": 461
+  },
+  {
+   "name": "Rowen",
+   "gender": "male",
+   "likePct": 20,
+   "bothLikePct": 0,
+   "splitPct": 37.5,
+   "usRank": 488
+  },
+  {
+   "name": "Scarlet",
+   "gender": "female",
+   "likePct": 19.8,
+   "bothLikePct": 18.2,
+   "splitPct": 27.3,
+   "usRank": 510
+  },
+  {
+   "name": "Remy",
+   "gender": "male",
+   "likePct": 19.4,
+   "bothLikePct": 0,
+   "splitPct": 20,
+   "usRank": 408
+  },
+  {
+   "name": "Elodie",
+   "gender": "female",
+   "likePct": 18.5,
+   "bothLikePct": 5,
+   "splitPct": 15,
+   "usRank": 310
+  }
+ ]
+}
