@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Sends this week's name-ideas email to everyone in the Resend "Name ideas"
- * segment. Run by .github/workflows/newsletter.yml every Monday.
+ * Command-line tool for the name-ideas email: preview an issue, or send one by
+ * hand. The Monday send itself is the Netlify scheduled function
+ * website/netlify/functions/newsletter-weekly.mjs.
  *
  *   node website/newsletter/send.mjs              send this week's issue
  *   node website/newsletter/send.mjs --dry-run    write it to website/newsletter/preview/ instead
@@ -14,7 +15,8 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { buildIssue, issueNumber } from './emails.mjs';
-import { FROM, REPLY_TO, resend } from './resend.mjs';
+import { resend } from './resend.mjs';
+import { sendIssue } from './weekly.mjs';
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
@@ -30,7 +32,10 @@ if (args['dry-run']) {
   const issue = buildIssue(n, { address });
   mkdirSync('website/newsletter/preview', { recursive: true });
   writeFileSync(`website/newsletter/preview/issue-${n}.html`, issue.html);
-  writeFileSync(`website/newsletter/preview/issue-${n}.txt`, `Subject: ${issue.subject}\n\n${issue.text}`);
+  writeFileSync(
+    `website/newsletter/preview/issue-${n}.txt`,
+    `Subject: ${issue.subject}\n\n${issue.text}`,
+  );
   console.log(`Issue ${n}: ${issue.subject} (${issue.names.join(', ')})`);
   console.log(`\nSubject: ${issue.subject}\nPreview: ${issue.previewText}\n\n${issue.text}`);
   process.exit(0);
@@ -49,22 +54,4 @@ if (args.setup) {
   process.exit(0);
 }
 
-const name = `name-ideas-${n}`;
-const existing = await api.broadcasts();
-if ((existing.data ?? []).some((b) => b.name === name)) {
-  console.log(`Issue ${n} (${name}) was already sent. Nothing to do.`);
-  process.exit(0);
-}
-
-const issue = buildIssue(n, { address });
-const sent = await api.createBroadcast({
-  name,
-  segment_id: segmentId,
-  from: FROM,
-  reply_to: REPLY_TO,
-  subject: issue.subject,
-  html: issue.html,
-  text: issue.text,
-  send: true,
-});
-console.log(`Sent issue ${n}: ${issue.subject} (${issue.names.join(', ')}), broadcast ${sent.id}.`);
+console.log(await sendIssue({ key, address, issue: n }));
