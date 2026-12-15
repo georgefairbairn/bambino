@@ -53,6 +53,7 @@ for path in sorted(glob.glob(os.path.join(DATA, 'ssa', 'popularity-*.json'))):
         us_rows += json.load(f)
 POP = {'us': series(us_rows), 'uk': series(read('uk/popularity.json')), 'au': series(read('au/popularity.json'))}
 LATEST = {k: max(y for s in v.values() for y in s) for k, v in POP.items()}
+FIRST = {k: min(y for s in v.values() for y in s) for k, v in POP.items()}
 
 NAMES = {n['name']: n for n in read('names.json')}
 
@@ -147,6 +148,53 @@ for G in 'FM':
     add_list(f'rising-{w}-names-uk', f'Fastest-rising {w} names in the UK',
              f"The {RISING} {w} names that climbed furthest up the UK rankings between {LATEST['uk'] - 5} and {LATEST['uk']}, among names now in the top 500.",
              uk_up, G, 'uk', 'Trends')
+
+# Names for the year ahead: the fastest climbers in the US, UK and Australia, for the
+# "baby names <next year>" searches that spike around New Year. Built from real rising
+# data, so the intros say where the names come from rather than predicting anything.
+NEXT_YEAR = max(LATEST.values()) + 2
+DEPTH = {c: defaultdict(int) for c in POP}
+for c in POP:
+    for s_ in POP[c].values():
+        for y, (r, _) in s_.items():
+            DEPTH[c][y] = max(DEPTH[c][y], r)
+
+
+def climbers(gender, n):
+    best = {}
+    for c in ('us', 'uk', 'au'):
+        year = LATEST[c]
+        if FIRST[c] > year - 5:  # too few years of data to measure a climb
+            continue
+        for (nm, g), s in POP[c].items():
+            if g != gender or nm not in NAMES or year not in s or s[year][0] > 200:
+                continue
+            # A name missing from the earlier year was below that year's published list, so
+            # count it as just past the list's end rather than at an arbitrary rank.
+            # Capped at 1000 so a jump from obscurity doesn't outrank a broad, steady climb.
+            before = min(s.get(year - 5, (DEPTH[c][year - 5] + 1, 0))[0], 1000)
+            score = math.log(before / s[year][0])
+            best[nm] = max(best.get(nm, 0), score)
+    return [nm for nm, _ in sorted(best.items(), key=lambda kv: -kv[1])[:n]]
+
+
+SOURCE_YEARS = f"between {LATEST['us'] - 5} and {LATEST['us']}"
+ahead = {G: climbers(G, 40) for G in 'FM'}
+chosen.update(ahead['F'], ahead['M'])
+mixed = [n for pair in zip(ahead['F'][:25], ahead['M'][:25]) for n in pair]
+next_year_lists = [
+    (f'baby-names-{NEXT_YEAR}', f'Baby names for {NEXT_YEAR}: the names on the rise', mixed, None,
+     f"Thinking ahead to {NEXT_YEAR}? These girl and boy names climbed furthest up the official rankings in the US, UK or Australia {SOURCE_YEARS}, among names now in the top 200 in at least one of them. They're the names you're likely to hear more of."),
+    (f'girl-names-{NEXT_YEAR}', f'Baby girl names for {NEXT_YEAR}', ahead['F'], 'F',
+     f"The 40 girl names that climbed furthest up the official rankings in the US, UK or Australia {SOURCE_YEARS}, among names now in the top 200 in at least one of them."),
+    (f'boy-names-{NEXT_YEAR}', f'Baby boy names for {NEXT_YEAR}', ahead['M'], 'M',
+     f"The 40 boy names that climbed furthest up the official rankings in the US, UK or Australia {SOURCE_YEARS}, among names now in the top 200 in at least one of them."),
+]
+lists[0:0] = [
+    {'slug': slug, 'title': title, 'intro': intro, 'names': names_, 'gender': g, 'country': 'best',
+     'group': f'For {NEXT_YEAR}'}
+    for slug, title, names_, g, intro in next_year_lists
+]
 
 # Gender-neutral names that are popular in the US.
 neutral = sorted(
