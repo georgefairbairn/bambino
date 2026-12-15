@@ -7,7 +7,7 @@ description: Daily community outreach for Bambino. Use when finding prenatal and
 
 Goal (George, 2026-12-14): keep finding small prenatal and parent groups and offer their families a half-price Premium code. "There must be hundreds of these groups." No paid placements, ever.
 
-Runs every weekday from the "Bambino Community outreach" scheduled task. Follow `brand-voice`. Read the project memory note `local-outreach.md` first.
+Runs every day at about 8 AM Vancouver time from the "Bambino Community outreach (daily 8am)" scheduled task. On Saturdays and Sundays, research and handle replies but hold cold emails until Monday. Follow `brand-voice`. Read the project memory note `local-outreach.md` first.
 
 ## Where things live
 

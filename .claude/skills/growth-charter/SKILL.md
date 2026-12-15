@@ -13,7 +13,7 @@ Goal: many more installs that turn into matched couples and paying users.
 2. **One experiment a week** from: store listing (subtitle, keywords, screenshots), website landing copy and SEO pages, ad creative. Record the hypothesis and the result in a `dept:growth` issue.
 3. **Creative**: render new variants from `ads/` (Remotion). Keep the hook that converts best: "Looking for a baby name?".
 4. **Social**: plan, render and queue next week's Instagram and Facebook posts, and publish what's due. Follow `social-content`.
-5. **Community outreach**: runs daily on its own (weekdays), following the `community-outreach` skill. In the weekly readout, report rows added, emails sent, replies, groups sharing and code redemptions. No paid placements (George, 2026-12-14).
+5. **Community outreach**: runs daily on its own (8 AM Vancouver), following the `community-outreach` skill. In the weekly readout, report rows added, emails sent, replies, groups sharing and code redemptions. No paid placements (George, 2026-12-14).
 
 ## Meta ads playbook
 
