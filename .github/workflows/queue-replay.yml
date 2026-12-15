@@ -1,0 +1,48 @@
+name: Swipe queue replay
+
+# Offline replay for the smarter swipe queue (#145). Runs
+# recommender:replay on production, a read-only internal action that scores
+# users' real past swipes with each candidate ranking signal and returns
+# aggregates only (per-user AUC and like rates over hundreds of users, no
+# user or name rows), so the log carries no user data. Claude reads the JSON
+# between QUEUE_REPLAY_BEGIN/END in this job's log. Runs when the replay
+# changes on master, and on demand.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "convex/recommender.ts"
+      - "convex/recommenderEval.ts"
+      - ".github/workflows/queue-replay.yml"
+  workflow_dispatch: {}
+
+jobs:
+  replay:
+    name: Run the queue replay on production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    # Same group as convex-deploy.yml, so this never runs alongside a deploy.
+    concurrency:
+      group: convex-deploy-prod
+      cancel-in-progress: false
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy master's backend (so recommender:replay exists)
+        run: npx convex deploy
+      - name: Run the replay
+        run: |
+          npx convex run recommender:replay > replay.json
+          echo "QUEUE_REPLAY_BEGIN"
+          cat replay.json
+          echo "QUEUE_REPLAY_END"
