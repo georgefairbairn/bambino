@@ -18,7 +18,7 @@ import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { Animated } from 'react-native';
+import { Animated, Platform } from 'react-native';
 import { cssInterop } from 'react-native-css-interop';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, useTheme } from '@/contexts/theme-context';
@@ -38,7 +38,10 @@ import { convexErrorTags } from '@/lib/convex-errors';
 // "Resolved in next release" actually distinguish between builds and
 // catch regressions that come back in a later build.
 const sentryVersion = Constants.expoConfig?.version ?? '1.0.0';
-const sentryBuildNumber = Constants.expoConfig?.ios?.buildNumber;
+const sentryBuildNumber =
+  Platform.OS === 'android'
+    ? Constants.expoConfig?.android?.versionCode?.toString()
+    : Constants.expoConfig?.ios?.buildNumber;
 const sentryRelease = sentryBuildNumber ? `${sentryVersion}+${sentryBuildNumber}` : sentryVersion;
 
 Sentry.init({
