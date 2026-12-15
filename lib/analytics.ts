@@ -17,7 +17,7 @@ export async function initAnalytics() {
   // another language (e.g. Spanish) before deciding to translate the app.
   const language = deviceLanguage();
   if (language) {
-    void posthog.register({ device_language: language.split('-')[0], device_language_tag: language });
+    void posthog.register({ device_language: language.split('-')[0] ?? language, device_language_tag: language });
   }
 }
 
