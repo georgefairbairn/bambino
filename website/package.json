@@ -1,0 +1,10 @@
+{
+  "name": "bambino-website",
+  "private": true,
+  "type": "module",
+  "description": "bambinobaby.xyz build. Only the Pinterest pin images need these packages (website/kit/pins).",
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "satori": "0.65.0"
+  }
+}
