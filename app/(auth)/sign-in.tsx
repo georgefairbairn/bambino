@@ -1,4 +1,4 @@
-import { useSignIn, useSignInWithApple, useSSO } from '@clerk/clerk-expo';
+import { useClerk, useSignIn, useSignInWithApple, useSSO } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import { BackButton } from '@/components/ui/back-button';
 import * as WebBrowser from 'expo-web-browser';
@@ -14,6 +14,7 @@ import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
 import {
   type AuthMethod,
+  authMethodFromClerkStrategy,
   getLastAuthMethod,
   rememberAuthMethod,
   setSignUpHandoff,
@@ -27,6 +28,7 @@ export default function SignIn() {
   const { signIn, setActive, isLoaded } = useSignIn();
   const { startSSOFlow } = useSSO();
   const { startAppleAuthenticationFlow } = useSignInWithApple();
+  const { client } = useClerk();
   const router = useRouter();
 
   const { colors } = useTheme();
@@ -42,9 +44,14 @@ export default function SignIn() {
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
+  // Prefer what this app saved at the last sign-in; fall back to Clerk's record
+  // for people who last signed in before the app saved it (pre-1.4.0).
+  const clerkLastStrategy = client?.lastAuthenticationStrategy;
   useEffect(() => {
-    getLastAuthMethod().then(setLastMethod);
-  }, []);
+    getLastAuthMethod().then((saved) =>
+      setLastMethod(saved ?? authMethodFromClerkStrategy(clerkLastStrategy)),
+    );
+  }, [clerkLastStrategy]);
 
   const handleEmailChange = useCallback((value: string) => {
     setEmail(value);
