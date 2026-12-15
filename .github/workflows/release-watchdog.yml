@@ -8,6 +8,11 @@ name: Release watchdog
 on:
   schedule:
     - cron: '17 */3 * * *'
+  # GitHub often delays or drops scheduled runs, so every push to master
+  # also runs a check (#663). Runs are idempotent and queue on the
+  # concurrency group below.
+  push:
+    branches: [master]
   workflow_dispatch:
     inputs:
       dry_run:
