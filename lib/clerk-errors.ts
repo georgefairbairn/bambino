@@ -36,6 +36,18 @@ const EXPECTED_CLERK_ERROR_CODES = new Set<string>([
   'session_exists', // already signed in
 ]);
 
+/**
+ * Native sign-in errors (expo-apple-authentication codes) that come from the
+ * person's device, not from a bug: Apple's ERR_REQUEST_UNKNOWN ("The
+ * authorization attempt failed for an unknown reason") is what iOS returns
+ * when the phone isn't signed in to iCloud or has no Apple ID set up. The
+ * sign-in screen already tells them what to do, and PostHog's sign-in-failed
+ * events still count them, so a spike (say, a broken Apple entitlement in a
+ * build) shows up there. Seen once on Apple's review device for 1.4.0
+ * (BAMBINO-G).
+ */
+const EXPECTED_NATIVE_ERROR_CODES = new Set<string>(['ERR_REQUEST_UNKNOWN']);
+
 function firstClerkError(err: unknown): ClerkAPIError | undefined {
   return (err as ClerkErrorLike)?.errors?.[0];
 }
@@ -59,6 +71,8 @@ export function getClerkErrorMessage(err: unknown, fallback: string): string {
  * `EXPECTED_CLERK_ERROR_CODES`) — i.e. UX feedback, not something to report.
  */
 export function isExpectedClerkError(err: unknown): boolean {
+  const nativeCode = (err as { code?: unknown })?.code;
+  if (typeof nativeCode === 'string' && EXPECTED_NATIVE_ERROR_CODES.has(nativeCode)) return true;
   const code = firstClerkError(err)?.code;
   return code ? EXPECTED_CLERK_ERROR_CODES.has(code) : false;
 }

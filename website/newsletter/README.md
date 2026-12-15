@@ -14,7 +14,7 @@ Issue #612. Five baby names every Monday, from bambinobaby.xyz, sent with
   nothing is stored until they confirm on `/newsletter/confirm/`. Confirming
   adds them to the Resend segment "Name ideas" with their consent record
   (`consent_at`, `confirmed_at`, `consent_source`, `consent_wording`).
-- **Weekly send** (`send.mjs`, `emails.mjs`, `.github/workflows/newsletter.yml`):
+- **Weekly send** (`weekly.mjs`, `emails.mjs`, `../netlify/functions/newsletter-weekly.mjs`):
   Mondays 15:00 UTC. Each issue takes one website list as its theme (the
   `THEMES` order in `emails.mjs`) and five of its names, skipping Arabic-origin
   names, Wren\*, spelling variants, names outside every top 300, and names sent
@@ -31,10 +31,19 @@ bump `WORDING` in `site.mjs`.
 
 ## Switching it on
 
-1. Resend: account, verify bambinobaby.xyz (DNS records at Namecheap), API key.
-2. Netlify environment: `RESEND_API_KEY`, `NEWSLETTER_SECRET` (any long random
-   string), `NEWSLETTER_POSTAL_ADDRESS`, `NEWSLETTER=on`; redeploy.
-3. GitHub: secrets `RESEND_API_KEY`, `NEWSLETTER_POSTAL_ADDRESS`; run the
-   workflow once with mode `setup`; then set the variable `NEWSLETTER_SEND=on`.
+Done 2026-12-15 except the last step. Resend: domain news.bambinobaby.xyz
+(DNS at Namecheap; no MX on send.news, since Namecheap's Custom MX mode would
+break hello@ forwarding, so bounces use Resend's Forge return path), segment
+"Name ideas" and the consent properties. Netlify environment:
+`RESEND_API_KEY`, `NEWSLETTER_SECRET`, `NEWSLETTER_POSTAL_ADDRESS` (kept out of
+this public repo).
+
+To go live, set in Netlify: `NEWSLETTER=on` (shows the form; redeploy) and
+`NEWSLETTER_SEND=on` (lets the Monday function send).
+
+The Monday send is the Netlify scheduled function
+`website/netlify/functions/newsletter-weekly.mjs` (GitHub secrets can't be set
+from Claude's sandbox, so the keys live only in Netlify). The
+`newsletter.yml` workflow only previews issues.
 
 Preview any issue: `node website/newsletter/send.mjs --dry-run --issue=3`.
