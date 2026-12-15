@@ -33,7 +33,7 @@ describe('getHeadlineWordProgress', () => {
   });
 
   it('finishes the longest headline within about a second', () => {
-    const words = 'The names you both like become matches'.split(' ').length;
+    const words = 'Find matches with your partner'.split(' ').length;
     const p = getHeadlineWordProgress(265 + 40, FPS, words);
     expect(p.every((v) => v === 1)).toBe(true);
   });

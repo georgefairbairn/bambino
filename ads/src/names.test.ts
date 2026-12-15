@@ -9,7 +9,7 @@ describe('name cast', () => {
 
   it('matches on Esme, the hero card on the App Store listing', () => {
     expect(CAST.esme.origin).toBe('French');
-    expect(CAST.esme.rank).toBe(325);
+    expect(CAST.esme.rank).toBe(298);
   });
 
   it('carries ten years of real ranks ending on the current rank', () => {
@@ -30,13 +30,21 @@ describe('name cast', () => {
   it('gives the matched name twenty contiguous years to chart, ending on its rank', () => {
     const { history, rank } = CAST.esme;
     expect(history).toHaveLength(20);
-    expect(history[0]).toEqual([2004, 2294]);
-    expect(history[19]).toEqual([2023, rank]);
+    expect(history[0]).toEqual([2006, 1921]);
+    expect(history[19]).toEqual([2025, rank]);
     for (let i = 1; i < history.length; i++) expect(history[i]![0]).toBe(history[i - 1]![0] + 1);
   });
 
   it('carries the ranked total the sheet quotes, from production', () => {
-    expect(CAST.esme.rankedOutOf).toBe(5640);
+    expect(CAST.esme.rankedOutOf).toBe(5471);
+  });
+
+  it("gives the UK tab twenty contiguous years ending on Esme's UK rank", () => {
+    const { history, rank, rankedOutOf } = CAST.esme.uk;
+    expect(history).toHaveLength(20);
+    expect(history[19]).toEqual([2025, rank]);
+    expect(rank).toBe(45);
+    expect(rankedOutOf).toBe(2875);
   });
 
   it('uses the verified filter counts', () => {
@@ -86,7 +94,7 @@ describe('getTier — mirrors constants/popularity.ts', () => {
 
 describe('getPeak', () => {
   it("finds the best-ranked year in the matched name's history", () => {
-    expect(getPeak(CAST.esme.history)).toEqual([2022, 303]);
+    expect(getPeak(CAST.esme.history)).toEqual([2025, 298]);
   });
 });
 

@@ -52,17 +52,17 @@ export const HOOK_IDS = Object.keys(HOOKS) as HookId[];
 export const DEFAULT_HOOK: HookId = 'looking';
 
 /**
- * Approved copy, used verbatim, after the hook. "Swipe through thousands of
- * names" is George's own wording; "Link up with your partner" and the match
- * line are the existing App Store headlines. No trailing full stops, matching
- * the published screenshots.
+ * Copy after the hook, matching the 1.4.0 App Store screenshot captions
+ * (2026-12-14) and the positioning line "Swipe through baby names and find
+ * matches with your partner". "Link up with your partner" is the existing
+ * App Store headline. No trailing full stops.
  */
 const SECTION_HEADLINES = [
-  'Swipe through thousands of names',
+  'Swipe through baby names',
   'Link up with your partner',
-  'The names you both like become matches',
-  'Filter by style, origin or gender',
-  'See how popular it really is',
+  'Find matches with your partner',
+  'Filter by gender, origin and more',
+  'Popularity in the US, UK and Australia',
   // The 15s cut's side-by-side beat, over both features (George, 2026-09-25).
   'Filter names and see how popular they are',
 ] as const;

@@ -210,7 +210,27 @@ export const NameCard: React.FC<{
             </span>
           </div>
           <div style={{ flex: 2, borderRadius: 10, padding: '10px 12px', backgroundColor: colors.surfaceSubtle }}>
-            <span style={statLabel}>10 Year Trend</span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={statLabel}>10 Year Trend</span>
+              {/* components/country/country-chip.tsx, on US data. */}
+              <span
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '3px 8px',
+                  borderRadius: 999,
+                  border: '1px solid #E4DDEC',
+                  backgroundColor: '#FFFFFF',
+                  fontFamily: SANS,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: '#2D1B4E',
+                }}
+              >
+                <span>{'\u{1F1FA}\u{1F1F8}'}</span>US
+              </span>
+            </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
               <div style={{ flex: 1, height: 28 }}>
                 <Sparkline ranks={name.tenYearRanks} color={underline} />
