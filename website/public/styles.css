@@ -2131,3 +2131,159 @@ section {
     width: auto;
   }
 }
+
+/* Weekly name-ideas email signup (website/newsletter/site.mjs, issue #612) */
+
+.nl-card {
+  margin-top: 40px;
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+}
+
+.nl-card h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 21px;
+}
+
+.nl-text {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.nl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nl-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nl-row {
+  display: flex;
+  gap: 8px;
+}
+
+.nl-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+
+.nl-input:focus-visible,
+.nl-button:focus-visible {
+  outline: 3px solid var(--glow);
+  outline-offset: 2px;
+}
+
+.nl-button {
+  height: 48px;
+  padding: 0 22px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.nl-button:disabled {
+  opacity: 0.6;
+}
+
+.nl-small {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.nl-small a {
+  color: inherit;
+}
+
+.nl-done {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.nl-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.nl-home {
+  text-align: center;
+}
+
+.nl-home .wrap {
+  max-width: 560px;
+}
+
+.nl-eyebrow {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mint-deep);
+}
+
+.nl-home .section-title {
+  margin-bottom: 12px;
+}
+
+.nl-home .nl-text {
+  margin-bottom: 20px;
+}
+
+.nl-home .nl-form {
+  text-align: left;
+}
+
+.nl-home .nl-row {
+  flex-direction: column;
+}
+
+.nl-home .nl-button {
+  color: #1a3d2f;
+  background: var(--mint);
+  font-weight: 800;
+}
+
+.nl-page {
+  max-width: 640px;
+  padding-top: 48px;
+  padding-bottom: 72px;
+}
+
+.nl-page h1 {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(34px, 6vw, 48px);
+  margin: 0 0 12px;
+}
+
+@media (max-width: 480px) {
+  .nl-card .nl-row {
+    flex-direction: column;
+  }
+}

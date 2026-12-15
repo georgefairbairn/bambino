@@ -1,0 +1,84 @@
+# Weekly name-ideas email (issue #612). Every Monday at 15:00 UTC (7 AM
+# Vancouver) it sends this week's issue to the Resend "Name ideas" segment.
+# See website/newsletter/README.md.
+#
+# Sending needs the repository variable NEWSLETTER_SEND = on, plus the secrets
+# RESEND_API_KEY and NEWSLETTER_POSTAL_ADDRESS. Until then the Monday run only
+# previews the issue. On pull requests that touch the newsletter it previews
+# the next issue in the job log and summary.
+name: Name-ideas email
+
+on:
+  schedule:
+    - cron: '0 15 * * 1'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'preview, setup (create segment and properties) or send'
+        default: preview
+      issue:
+        description: 'Issue number (blank = this week)'
+        required: false
+  pull_request:
+    paths:
+      - 'website/newsletter/**'
+      - 'website/data/names.json'
+      - 'website/data/swipe-study.json'
+      - '.github/workflows/newsletter.yml'
+
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pick mode
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          SEND_ON: ${{ vars.NEWSLETTER_SEND }}
+        run: |
+          if [ "$EVENT" = schedule ]; then
+            if [ "$SEND_ON" = on ]; then echo "mode=send" >> "$GITHUB_OUTPUT"; else echo "mode=preview" >> "$GITHUB_OUTPUT"; echo "::notice::NEWSLETTER_SEND is not on, so this run only previews."; fi
+          elif [ "$EVENT" = workflow_dispatch ]; then
+            echo "mode=${INPUT_MODE:-preview}" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=preview" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Preview
+        if: steps.mode.outputs.mode == 'preview'
+        env:
+          ISSUE: ${{ inputs.issue }}
+          NEWSLETTER_POSTAL_ADDRESS: ${{ secrets.NEWSLETTER_POSTAL_ADDRESS }}
+        run: |
+          node website/newsletter/send.mjs --dry-run ${ISSUE:+--issue=$ISSUE} | tee preview.txt
+          { echo '```'; cat preview.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.mode.outputs.mode == 'preview'
+        with:
+          name: newsletter-preview
+          path: newsletter-preview/
+      - name: Set up or send
+        if: steps.mode.outputs.mode == 'setup' || steps.mode.outputs.mode == 'send'
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          ISSUE: ${{ inputs.issue }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NEWSLETTER_POSTAL_ADDRESS: ${{ secrets.NEWSLETTER_POSTAL_ADDRESS }}
+        run: |
+          if [ "$MODE" = setup ]; then
+            node website/newsletter/send.mjs --setup
+          else
+            node website/newsletter/send.mjs ${ISSUE:+--issue=$ISSUE}
+          fi
