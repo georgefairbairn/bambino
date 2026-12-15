@@ -4,11 +4,13 @@
  */
 import { getSwipeX } from './card-visuals';
 import { DURATION_IN_FRAMES, type Pace, SPLIT_START } from './compositions';
+import { DEVICE_W } from './device';
 import { END_CARD_START } from './end-card';
 import {
   CELEBRITY_INDEX,
   FILTERS,
   FILTERS_PILL,
+  SHEET,
   categoryRowY,
   filtersScrollFor,
   sheetScrollFor,
@@ -69,6 +71,10 @@ export type Screen =
   | {
       kind: 'detail';
       chart: number;
+      /** Which country's numbers the sheet shows; the UK tab is tapped mid-way. */
+      country: 'us' | 'gb';
+      /** 0 → 1 as the selected tab slides from US to UK. */
+      tabSlide: number;
       /** Scroll offset of the sheet content, in points. */
       scroll: number;
     };
@@ -181,6 +187,14 @@ const tapAt = (frame: number, start: number, x: number, y: number): Tap | null =
  * while blue's popularity sheet comes up. It starts from every switch off, so
  * one tap tells the story. The cut then skips to 518, where both phones exit.
  */
+/**
+ * The solo cut's popularity sheet opens on the US numbers, then taps the UK tab
+ * (the middle of three) and redraws, for "Popularity in the US, UK and
+ * Australia". The phones leave from 518.
+ */
+const UK_TAB = { tap: 478, switch: 484, x: DEVICE_W / 2 } as const;
+const ukTabY = (scroll: number) => SHEET.top + SHEET.contentTop - scroll + SHEET.tabs.y + SHEET.tabs.h / 2;
+
 const SPLIT = {
   settled: SPLIT_START + 13,
   pillTap: 358,
@@ -258,7 +272,8 @@ export const getScene = (
   const tapA =
     tapAt(frame, 352, FILTERS_PILL.x + FILTERS_PILL.w / 2, FILTERS_PILL.y + FILTERS_PILL.h / 2) ??
     tapAt(frame, 384, allCentre.x, listTop + allCentre.y) ??
-    tapAt(frame, 398, celebrityCentre.x, listTop + celebrityCentre.y);
+    tapAt(frame, 398, celebrityCentre.x, listTop + celebrityCentre.y) ??
+    tapAt(frame, UK_TAB.tap, UK_TAB.x, ukTabY(sheetScrollFor(visiblePoints)));
 
   const scaleA = keyframes(
     [
@@ -309,10 +324,27 @@ export const getScene = (
         frame >= 435
           ? {
               kind: 'detail',
-              chart: keyframes(
+              chart:
+                frame < UK_TAB.switch
+                  ? keyframes(
+                      [
+                        [450, 0],
+                        [474, 1, easeInOutCubic],
+                      ],
+                      frame,
+                    )
+                  : keyframes(
+                      [
+                        [UK_TAB.switch, 0],
+                        [UK_TAB.switch + 20, 1, easeInOutCubic],
+                      ],
+                      frame,
+                    ),
+              country: frame < UK_TAB.switch ? 'us' : 'gb',
+              tabSlide: keyframes(
                 [
-                  [452, 0],
-                  [490, 1, easeInOutCubic],
+                  [UK_TAB.tap + 3, 0],
+                  [UK_TAB.switch + 4, 1, easeOutCubic],
                 ],
                 frame,
               ),
@@ -494,6 +526,8 @@ const getSplitScene = (frame: number, layout: AdLayout, cast: Cast, swayFrame: n
                 ],
                 frame,
               ),
+              country: 'us',
+              tabSlide: 0,
               scroll: sheetScrollFor(visiblePoints),
             }
           : null,

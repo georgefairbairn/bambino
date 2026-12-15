@@ -31,14 +31,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build simulator app
-    runs-on: macos-26
-    timeout-minutes: 60
+  changes:
+    # Works out whether the PR touches the app on a Linux runner, which starts
+    # in seconds. The free macOS runners are few and often busy, and PRs that
+    # only change ads/, website/ or docs used to queue for one just to skip
+    # (#581).
+    name: Detect app changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       app: ${{ steps.changes.outputs.app }}
-      hash: ${{ steps.fingerprint.outputs.hash }}
-      built: ${{ steps.cache.outputs.cache-hit != 'true' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -64,8 +66,23 @@ jobs:
             echo "app=false" >> "$GITHUB_OUTPUT"
           fi
 
+  build:
+    name: Build simulator app
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+    outputs:
+      hash: ${{ steps.fingerprint.outputs.hash }}
+      built: ${{ steps.cache.outputs.cache-hit != 'true' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
       - name: Select Xcode 26
-        if: steps.changes.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         run: |
           # Newest Xcode 26 on the image (SDK 58 needs 26.4 or later).
           xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
@@ -74,18 +91,18 @@ jobs:
           xcodebuild -version
 
       - name: Setup Node
-        if: steps.changes.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
-        if: steps.changes.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         run: npm ci
 
       - name: Load the e2e-test profile env
-        if: steps.changes.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         run: |
           # Same env as the e2e-test profile in eas.json, so the app talks to
           # Clerk dev, Convex dev and the RevenueCat Test Store.
@@ -93,7 +110,7 @@ jobs:
           echo "SENTRY_DISABLE_AUTO_UPLOAD=true" >> "$GITHUB_ENV"
 
       - name: Compute the iOS fingerprint
-        if: steps.changes.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         id: fingerprint
         run: |
           fp=$(npx expo-updates runtimeversion:resolve --platform ios | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).runtimeVersion))")
@@ -101,7 +118,7 @@ jobs:
           echo "hash=$fp" >> "$GITHUB_OUTPUT"
 
       - name: Restore the cached simulator app
-        if: steps.changes.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         id: cache
         uses: actions/cache/restore@v4
         with:
@@ -111,7 +128,7 @@ jobs:
           lookup-only: true
 
       - name: Build the simulator app
-        if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
         run: |
           set -o pipefail
           npx expo prebuild --platform ios --clean
@@ -132,7 +149,7 @@ jobs:
           codesign -d --entitlements - e2e-build/Bambino.app 2>&1 | head -40 || true
 
       - name: Save the simulator app to the cache
-        if: steps.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.app == 'true' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: e2e-build/Bambino.app
@@ -141,12 +158,13 @@ jobs:
 
   e2e:
     name: E2E (iOS)
-    needs: build
+    needs: [changes, build]
     # always(): a failed build must fail this required check, not skip it.
     if: always() && github.event_name == 'pull_request'
     # macos-15 simulators (iOS 26.2) reach Clerk, RevenueCat and Facebook;
     # macos-26 ones didn't (see the top of this file).
-    runs-on: macos-15
+    # No app change: nothing to run, so pass on Linux instead of waiting for a Mac.
+    runs-on: ${{ needs.changes.outputs.app == 'true' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 60
     # For CONVEX_DEPLOY_KEY_DEV: the job deploys its own backend to the shared
     # dev deployment before the flows run (#526).
@@ -155,19 +173,19 @@ jobs:
       contents: write # publishes screenshots to the e2e-screenshots branch
     steps:
       - name: Check the build
-        if: needs.build.result != 'success'
+        if: needs.changes.result != 'success' || (needs.changes.outputs.app == 'true' && needs.build.result != 'success')
         run: |
           echo "::error::The simulator app build failed (${{ needs.build.result }}); see the Build simulator app job."
           exit 1
 
       - name: Checkout repository
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Select Xcode 26
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         run: |
           # macos-15 defaults to Xcode 16.4; its newest Xcode 26 has the
           # iOS 26 simulators.
@@ -177,24 +195,24 @@ jobs:
           xcodebuild -version
 
       - name: Setup Node
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         run: npm ci
 
       - name: Load the e2e-test profile env
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         run: |
           node -e "const e=require('./eas.json').build['e2e-test'].env; for (const [k,v] of Object.entries(e)) console.log(k+'='+v)" >> "$GITHUB_ENV"
           echo "SENTRY_DISABLE_AUTO_UPLOAD=true" >> "$GITHUB_ENV"
 
       - name: Restore the simulator app
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         uses: actions/cache/restore@v4
         with:
           path: e2e-build/Bambino.app
@@ -202,14 +220,14 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Repack the cached app with this commit's JS
-        if: needs.build.outputs.app == 'true' && needs.build.outputs.built != 'true'
+        if: needs.changes.outputs.app == 'true' && needs.build.outputs.built != 'true'
         run: |
           npx -y @expo/repack-app --platform ios --source-app e2e-build/Bambino.app --output e2e-build/Repacked.app
           rm -rf e2e-build/Bambino.app
           mv e2e-build/Repacked.app e2e-build/Bambino.app
 
       - name: Install Maestro
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
@@ -217,7 +235,7 @@ jobs:
           xcodebuild -version
 
       - name: Boot a simulator and install the app
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         run: |
           # Booting earlier, alongside the build, starved the 3-CPU runner and
           # doubled the Xcode build (#488), so boot here.
@@ -235,7 +253,7 @@ jobs:
       # deployment, so deploy this commit's backend right before the flows and
       # check it is still there before each one (#526).
       - name: Deploy this commit's backend to Convex dev
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: |
@@ -253,7 +271,7 @@ jobs:
           scripts/e2e-convex-dev.sh deploy
 
       - name: Run Maestro flows
-        if: needs.build.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -358,7 +376,7 @@ jobs:
           done
 
       - name: Collect screenshots
-        if: always() && needs.build.outputs.app == 'true'
+        if: always() && needs.changes.outputs.app == 'true'
         run: |
           mkdir -p e2e-artifacts/screenshots
           # takeScreenshot writes next to where maestro ran; gather every PNG.
@@ -370,7 +388,7 @@ jobs:
       # to the e2e-screenshots branch, where raw.githubusercontent.com serves
       # them (for design review in PRs and for debugging failures).
       - name: Publish screenshots
-        if: always() && needs.build.outputs.app == 'true'
+        if: always() && needs.changes.outputs.app == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -398,7 +416,7 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Maestro results
-        if: failure() && needs.build.outputs.app == 'true'
+        if: failure() && needs.changes.outputs.app == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: maestro-results
