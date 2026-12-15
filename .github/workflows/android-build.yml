@@ -9,7 +9,7 @@ name: Android build
 #
 # The "E2E (Android)" job then runs the Maestro core journey on an emulator
 # (KVM on the same free runners) and records the screen, publishing the clip
-# and screenshots to the e2e-screenshots branch under pr-<n>/android/. It is
+# and screenshots to the e2e-screenshots branch under pr-<n>-android/ (e2e-ios.yml replaces pr-<n>/ wholesale). It is
 # not a required check yet, while the Android flows settle in.
 #
 # PRs that don't touch the app pass straight through; the job always reports,
@@ -211,15 +211,15 @@ jobs:
           if ! git clone -q --depth 1 --branch e2e-screenshots "$url" shots; then
             git init -q shots && git -C shots checkout -q --orphan e2e-screenshots && git -C shots remote add origin "$url"
           fi
-          rm -rf "shots/pr-$PR/android" && mkdir -p "shots/pr-$PR/android"
-          cp e2e-artifacts/android/* "shots/pr-$PR/android/"
+          rm -rf "shots/pr-$PR-android" && mkdir -p "shots/pr-$PR-android"
+          cp e2e-artifacts/android/* "shots/pr-$PR-android/"
           cd shots
           git add -A
           git -c user.name="e2e-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Android clips for #$PR at ${SHA:0:7}" || exit 0
           for i in 1 2 3 4; do git push -q origin HEAD:e2e-screenshots && break; sleep $((i * 3)); git pull -q --rebase origin e2e-screenshots; done
           {
             echo "### Android clips and screenshots (${SHA:0:7})"
-            for f in "pr-$PR"/android/*; do
+            for f in "pr-$PR-android"/*; do
               echo "- https://raw.githubusercontent.com/${REPO}/e2e-screenshots/$f"
             done
           } | tee -a "$GITHUB_STEP_SUMMARY"
