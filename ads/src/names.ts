@@ -29,6 +29,12 @@ export interface MatchedName extends AdName {
     history: readonly (readonly [number, number])[];
     rankedOutOf: number;
   };
+  /** The AU tab, when the name has Australian data; the tab is greyed out without it. */
+  au?: {
+    rank: number;
+    history: readonly (readonly [number, number])[];
+    rankedOutOf: number;
+  };
 }
 
 /** The shape a variant must supply to swap the cast. `esme` is the match. */

@@ -31,17 +31,20 @@ const ordinal = (n: number) => {
  * show one name's rank beside another name's history.
  */
 const TABS = [
-  { flag: '\u{1F1FA}\u{1F1F8}', label: 'US', off: false },
-  { flag: '\u{1F1EC}\u{1F1E7}', label: 'UK', off: false },
-  // Esme has no Australian data, so the app greys the tab out.
-  { flag: '\u{1F1E6}\u{1F1FA}', label: 'AU', off: true },
+  { flag: '\u{1F1FA}\u{1F1F8}', label: 'US' },
+  { flag: '\u{1F1EC}\u{1F1E7}', label: 'UK' },
+  { flag: '\u{1F1E6}\u{1F1FA}', label: 'AU' },
 ] as const;
 
 /**
  * components/popularity/country-tabs.tsx: a segmented control, US / UK / AU,
  * whose white pill slides from US to UK as `slide` goes 0 → 1.
  */
-const CountryTabs: React.FC<{ slide: number; theme: AdTheme }> = ({ slide, theme }) => {
+const CountryTabs: React.FC<{ slide: number; theme: AdTheme; hasAu: boolean }> = ({
+  slide,
+  theme,
+  hasAu,
+}) => {
   const inner = DEVICE_W - SHEET.paddingX * 2 - 8;
   const w = inner / 3;
   return (
@@ -70,6 +73,8 @@ const CountryTabs: React.FC<{ slide: number; theme: AdTheme }> = ({ slide, theme
       />
       {TABS.map((t, i) => {
         const selected = Math.round(slide) === i;
+        // A name with no Australian data (Esme) gets the AU tab greyed out, as in the app.
+        const off = t.label === 'AU' && !hasAu;
         return (
           <div
             key={t.label}
@@ -80,7 +85,7 @@ const CountryTabs: React.FC<{ slide: number; theme: AdTheme }> = ({ slide, theme
               alignItems: 'center',
               justifyContent: 'center',
               gap: 5,
-              opacity: t.off ? 0.35 : 1,
+              opacity: off ? 0.35 : 1,
             }}
           >
             <span style={{ fontSize: 15 }}>{t.flag}</span>
@@ -108,7 +113,7 @@ export const DetailSheet: React.FC<{
   progress: number;
 }> = ({ screen, name, theme, progress }) => {
   const colors = AD_THEMES[theme];
-  const data = screen.country === 'gb' ? name.uk : name;
+  const data = screen.country === 'gb' ? name.uk : screen.country === 'au' && name.au ? name.au : name;
   const peak = getPeak(data.history);
   const tier = getTier(data.rank);
   const trend = getTrend(data.history.slice(-10).map(([, r]) => r));
@@ -157,7 +162,7 @@ export const DetailSheet: React.FC<{
             gap: 12,
           }}
         >
-          <CountryTabs slide={screen.tabSlide} theme={theme} />
+          <CountryTabs slide={screen.tabSlide} theme={theme} hasAu={Boolean(name.au)} />
           <div
             style={{
               display: 'flex',
