@@ -20,7 +20,7 @@ import {
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signupForm, writeNewsletterPages } from './newsletter/site.mjs';
-import { writeNames, writeStudy } from './names.mjs';
+import { llmsGuides, writeNames, writeStudy } from './names.mjs';
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const SRC = join(SITE_DIR, 'src');
@@ -323,6 +323,12 @@ for (const page of pages) {
     }),
   );
 }
+
+// llms.txt: the hand-written summary in src, plus the name guides built from data.
+writeFileSync(
+  join(OUT, 'llms.txt'),
+  `${readFileSync(join(SRC, 'llms.txt'), 'utf8').trimEnd()}\n\n${llmsGuides(SITE_URL)}`,
+);
 
 // Crawlers, AI assistants included, may read everything; the sitemap lists the pages.
 writeFileSync(
