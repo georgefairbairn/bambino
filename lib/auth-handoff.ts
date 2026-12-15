@@ -41,3 +41,19 @@ export async function getLastAuthMethod(): Promise<AuthMethod | null> {
     return null;
   }
 }
+
+/**
+ * Map Clerk's client.lastAuthenticationStrategy to our sign-in methods. Clerk
+ * keeps it on the device's client, which outlives an expired session, so it
+ * covers people who last signed in before we started remembering the method
+ * ourselves.
+ */
+export function authMethodFromClerkStrategy(
+  strategy: string | null | undefined,
+): AuthMethod | null {
+  if (!strategy) return null;
+  if (strategy.endsWith('_google')) return 'google';
+  if (strategy.endsWith('_apple')) return 'apple';
+  if (strategy === 'password' || strategy.startsWith('email_')) return 'email';
+  return null;
+}

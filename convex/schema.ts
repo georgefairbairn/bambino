@@ -185,6 +185,15 @@ export default defineSchema({
     // so getFilteredNameCount can subtract actioned names per category without
     // fetching each name doc.
     categoryMask: v.optional(v.number()),
+    // #291: ms from the card reaching the top of the stack to the swipe, from
+    // the swipe screen only (capped at MAX_DECISION_MS). A weak interest
+    // signal for the queue ranking; compare within a user, never across users.
+    decisionMs: v.optional(v.number()),
+    // #615: which part of the smarter queue the card came from, so the
+    // ranked vs explore vs partner readout can be run in Convex.
+    queueSource: v.optional(
+      v.union(v.literal('ranked'), v.literal('explore'), v.literal('partner')),
+    ),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

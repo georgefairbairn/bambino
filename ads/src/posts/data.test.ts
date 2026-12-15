@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FPS } from '../compositions';
 import { getEndCardPhases } from '../end-card';
@@ -7,15 +9,34 @@ import { getScene } from '../scene';
 import { getBeat, getHeadlines } from '../timeline';
 import {
   COMEBACKS,
+  COUPLES_AGREE,
+  COUPLES_SPLIT,
   DECEMBER,
   GRID,
   LISTS,
+  MOST_LIKED,
   RISING_BOYS,
   RISING_GIRLS,
   SPOTLIGHTS,
   TIPS,
+  TOP_GIRLS_2025,
+  VERSUS,
   type NameList,
 } from './data';
+
+/** US ranks from the app's own data files, keyed name|F/M|year. */
+const US = new Map<string, number>();
+for (const file of [
+  'popularity.json',
+  'popularity-new.json',
+  'ssa/popularity-2024.json',
+  'ssa/popularity-2025.json',
+]) {
+  const rows: { name: string; gender: string; year: number; rank: number }[] = JSON.parse(
+    readFileSync(join(__dirname, '../../../data', file), 'utf8'),
+  );
+  for (const r of rows) US.set(`${r.name}|${r.gender}|${r.year}`, r.rank);
+}
 
 const ranks = (s: string) =>
   [...s.matchAll(/#([\d,]+)/g)].map((m) => Number(m[1]!.replace(/,/g, '')));
@@ -94,10 +115,10 @@ describe('name lists', () => {
     expect(now).toEqual([...now].sort((a, b) => a - b));
   });
 
-  it('never claims more recent data than the app has (2023)', () => {
+  it('never claims more recent data than the app has (2025)', () => {
     each((list) => {
       for (const text of [list.subtitle, ...list.rows.flatMap((r) => [r.stat, r.note])]) {
-        expect(text).not.toMatch(/today|20(2[4-9])/);
+        expect(text).not.toMatch(/today|20(2[6-9])/);
       }
     });
   });
@@ -109,11 +130,22 @@ describe('social batch data', () => {
     expect(r).toEqual([...r].sort((a, b) => a - b));
   });
 
-  it('lists spotlight ranks oldest first, ending on 2023', () => {
+  it('lists spotlight ranks oldest first, ending on 2023 or later', () => {
     for (const s of Object.values(SPOTLIGHTS)) {
       const years = s.ranks.map((r) => r.year);
       expect(years).toEqual([...years].sort((a, b) => a - b));
-      expect(years.at(-1)).toBe(2023);
+      expect(years.at(-1)).toBeGreaterThanOrEqual(2023);
+    }
+  });
+
+  it('takes every 2025-era figure from the app data', () => {
+    for (const [i, row] of TOP_GIRLS_2025.rows.entries()) {
+      expect(US.get(`${row.name}|F|2025`)).toBe(i + 1);
+      expect(row.stat).toBe(`#${i + 1}`);
+    }
+    for (const r of SPOTLIGHTS.silas.ranks) expect(US.get(`Silas|M|${r.year}`)).toBe(r.rank);
+    for (const side of [VERSUS['henry-theodore'].a, VERSUS['henry-theodore'].b]) {
+      expect(US.get(`${side.name}|M|${side.year}`)).toBe(side.rank);
     }
   });
 
@@ -122,5 +154,22 @@ describe('social batch data', () => {
       expect(t.items.length).toBeLessThanOrEqual(5);
       for (const i of t.items) expect(i.body.length).toBeLessThanOrEqual(60);
     }
+  });
+});
+
+describe('swipe study lists', () => {
+  const study = JSON.parse(
+    readFileSync(join(__dirname, '../../../website/data/swipe-study.json'), 'utf8'),
+  );
+  const all = [...study.agree, ...study.divisive, ...study.girls, ...study.boys];
+  it('matches the published study figures', () => {
+    const check = (list: NameList, key: string) =>
+      list.rows.forEach((r) => {
+        const row = all.find((s: { name: string }) => s.name === r.name);
+        expect(r.stat).toBe(`${Math.round(row[key])}%`);
+      });
+    check(COUPLES_AGREE, 'bothLikePct');
+    check(COUPLES_SPLIT, 'splitPct');
+    check(MOST_LIKED, 'likePct');
   });
 });

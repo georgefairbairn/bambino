@@ -44,8 +44,12 @@ function log(msg) {
   console.log(msg);
 }
 
+// update:view has no --non-interactive flag and fails if given one (#665).
+const NO_NON_INTERACTIVE = new Set(['update:view']);
+
 function eas(args) {
-  return execFileSync('eas', [...args, '--json', '--non-interactive'], {
+  const flags = NO_NON_INTERACTIVE.has(args[0]) ? ['--json'] : ['--json', '--non-interactive'];
+  return execFileSync('eas', [...args, ...flags], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
   });

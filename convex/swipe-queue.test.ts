@@ -258,3 +258,35 @@ describe('getSwipeQueue ranking', () => {
     expect(queue).toHaveLength(5);
   });
 });
+
+// #291 / #615: passive signals stored with each swipe.
+describe('recordSelection swipe signals', () => {
+  test('stores decision time and queue source, drops out-of-range times', async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t, 'clerk_signals');
+    const [a, b, c] = await seedTierZeroNames(t, 3);
+    const as = t.withIdentity({ subject: 'clerk_signals' });
+    await as.mutation(api.selections.recordSelection, {
+      nameId: a!,
+      selectionType: 'like',
+      decisionMs: 1234.4,
+      queueSource: 'partner',
+    });
+    await as.mutation(api.selections.recordSelection, {
+      nameId: b!,
+      selectionType: 'reject',
+      decisionMs: 600_000,
+    });
+    await as.mutation(api.selections.recordSelection, { nameId: c!, selectionType: 'reject' });
+    const rows = await t.run((ctx) =>
+      ctx.db
+        .query('selections')
+        .withIndex('by_user', (q) => q.eq('userId', userId))
+        .collect(),
+    );
+    const byName = new Map(rows.map((r) => [r.nameId, r]));
+    expect(byName.get(a!)).toMatchObject({ decisionMs: 1234, queueSource: 'partner' });
+    expect(byName.get(b!)?.decisionMs).toBeUndefined();
+    expect(byName.get(c!)?.queueSource).toBeUndefined();
+  });
+});

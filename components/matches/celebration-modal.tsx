@@ -10,7 +10,7 @@ import { PlainButton } from '@/components/ui/plain-button';
 import { PremiumBadge } from '@/components/ui/premium-badge';
 import { ShimmerText } from '@/components/ui/shimmer-text';
 import { useTheme } from '@/contexts/theme-context';
-import { SHARE_SIGNOFF } from '@/constants/links';
+import { buildChosenNameShare } from '@/constants/links';
 import { Events, trackEvent } from '@/lib/analytics';
 
 interface CelebrationModalProps {
@@ -18,6 +18,8 @@ interface CelebrationModalProps {
   onClose: () => void;
   /** Match-acceptance API: when set (and `title` is not), the headline shows the name and subtitle defaults to "You both chose {nameName}". */
   nameName?: string;
+  /** Names the user has swiped, shown on the chosen-name share card (#625). */
+  swipeCount?: number;
   /** Generalized headline. Falls back to `nameName` for the match-acceptance flow. */
   title?: string;
   /** Generalized subtitle. Falls back to `You both chose ${nameName}`. */
@@ -42,6 +44,7 @@ export function CelebrationModal({
   visible,
   onClose,
   nameName,
+  swipeCount,
   title,
   subtitle,
   primaryButtonLabel,
@@ -62,11 +65,12 @@ export function CelebrationModal({
     if (!nameName) return;
     try {
       const result = await Share.share({
-        message: `We've chosen a name: ${nameName}.\n\n${SHARE_SIGNOFF}`,
+        message: buildChosenNameShare(nameName, swipeCount),
         title: "We've chosen a name",
       });
       trackEvent(Events.NAMES_SHARED, {
         source: 'chosen_name',
+        card: 'name',
         count: 1,
         completed: result.action === Share.sharedAction,
       });

@@ -1,25 +1,57 @@
-name: E2E rerun on driver flake
+name: E2E rerun on runner flake
 
-# Lets Claude's cloud sessions re-run an E2E (iOS) job that died on the
-# runner's "iOS driver not ready in time" flake (#444, #554). Their GitHub
-# token can't call the rerun API, but it can comment. A `/rerun-e2e` comment
-# on a PR from someone with write access re-runs the failed jobs of the PR
-# head's latest E2E run, only when that run's failed job log shows the driver
-# timeout and no Maestro step failed, so a real test failure can't be
-# re-rolled. At most 3 attempts.
+# Re-runs E2E (iOS) and Android build runs that failed on a known runner
+# flake, so nobody has to ask for a re-run (#444, #554). Claude's cloud
+# sessions can't call the rerun API, but this workflow's GITHUB_TOKEN can.
+#
+# - Automatically: when either workflow finishes as failed, it is re-run
+#   (at most twice, three attempts in all; a re-run started with GITHUB_TOKEN
+#   may not fire workflow_run again, so in practice often once) only if every
+#   failed job died on a flake: a job GitHub never gave a runner, Maestro's "iOS driver not ready
+#   in time" with no failed step, or a system app ANR ("Pixel Launcher isn't
+#   responding") on the Android emulator. Real test failures are never re-run.
+# - By hand: a `/rerun-e2e` comment on a PR from someone with write access
+#   runs the same check on the PR head's latest runs (attempts capped at 3).
+#
+# The checks live in scripts/e2e-flake-rerun.sh. A workflow_run workflow runs
+# from master's copy of this file, so changes here take effect once merged.
 
 on:
+  workflow_run:
+    workflows: ["E2E (iOS)", "Android build"]
+    types: [completed]
   issue_comment:
     types: [created]
 
 permissions:
   actions: write
+  checks: read
   pull-requests: write
+  issues: write
   contents: read
 
 jobs:
-  rerun:
+  auto:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: e2e-rerun-run-${{ github.event.workflow_run.id }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/e2e-flake-rerun.sh
+          sparse-checkout-cone-mode: false
+      - name: Re-run if it failed on a runner flake
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAX_ATTEMPTS: 3
+        run: scripts/e2e-flake-rerun.sh "${{ github.event.workflow_run.id }}"
+
+  comment:
     if: >-
+      github.event_name == 'issue_comment' &&
       github.event.issue.pull_request &&
       startsWith(github.event.comment.body, '/rerun-e2e') &&
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
@@ -28,41 +60,23 @@ jobs:
       group: e2e-rerun-${{ github.event.issue.number }}
       cancel-in-progress: false
     steps:
-      - name: Re-run E2E if it failed on the driver flake
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/e2e-flake-rerun.sh
+          sparse-checkout-cone-mode: false
+      - name: Re-run the PR's E2E runs if they failed on a runner flake
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.issue.number }}
+          COMMENT_PR: ${{ github.event.issue.number }}
+          MAX_ATTEMPTS: 3
+          ANNOUNCE_SKIP: "1"
         run: |
           set -euo pipefail
-          say() { gh api "repos/$REPO/issues/$PR/comments" -f body="$1
-
-          ---
-          _Posted by the E2E rerun workflow (#554)._" >/dev/null; echo "$1"; }
-
           sha=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
-          run=$(gh api "repos/$REPO/actions/workflows/e2e-ios.yml/runs?head_sha=$sha&event=pull_request&per_page=1" \
-            --jq '.workflow_runs[0] | [.id, .status, (.conclusion // ""), .run_attempt] | @tsv')
-          if [ -z "$run" ]; then say "No E2E (iOS) run found for $sha, so nothing to re-run."; exit 0; fi
-          read -r id status conclusion attempt <<<"$run"
-          if [ "$status" != completed ] || [ "$conclusion" != failure ]; then
-            say "E2E (iOS) run $id is $status${conclusion:+ ($conclusion)}, not failed, so nothing to re-run."; exit 0
-          fi
-          if [ "$attempt" -ge 3 ]; then
-            say "E2E (iOS) run $id has already run $attempt times; not re-running it again. Look at #444."; exit 0
-          fi
-          job=$(gh api "repos/$REPO/actions/runs/$id/attempts/$attempt/jobs" \
-            --jq '[.jobs[] | select(.conclusion == "failure")][0].id // empty')
-          if [ -z "$job" ]; then say "Couldn't find the failed job in E2E (iOS) run $id."; exit 0; fi
-          # Job logs hold terminal colour codes, which `gh api` refuses to write.
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$REPO/actions/jobs/$job/logs" -o job.log
-          # A flake: the driver timed out and no Maestro step ever failed. A run
-          # where the driver came up on a retry and then a test failed has
-          # "... FAILED" step lines, so it isn't re-run.
-          if ! grep -q "iOS driver not ready in time" job.log || grep -qE '\.\.\. FAILED' job.log; then
-            say "E2E (iOS) run $id failed for a reason other than the Maestro driver flake, so it wasn't re-run. See https://github.com/$REPO/actions/runs/$id"
-            exit 0
-          fi
-          gh api -X POST "repos/$REPO/actions/runs/$id/rerun-failed-jobs" >/dev/null
-          say "E2E (iOS) run $id failed on the Maestro driver flake (#444), so its failed jobs are re-running (attempt $((attempt + 1)))."
+          for wf in e2e-ios.yml android-build.yml; do
+            id=$(gh api "repos/$REPO/actions/workflows/$wf/runs?head_sha=$sha&event=pull_request&per_page=1" --jq '.workflow_runs[0].id // empty')
+            if [ -z "$id" ]; then echo "No $wf run for $sha."; continue; fi
+            scripts/e2e-flake-rerun.sh "$id"
+          done

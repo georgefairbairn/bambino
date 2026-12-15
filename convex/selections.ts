@@ -341,6 +341,23 @@ export const getSwipeAllowance = query({
   },
 });
 
+// #291: dwell longer than this (app backgrounded, phone put down) says
+// nothing about interest, so it isn't stored.
+export const MAX_DECISION_MS = 60_000;
+
+function swipeSignals(args: {
+  decisionMs?: number;
+  queueSource?: 'ranked' | 'explore' | 'partner';
+}): { decisionMs?: number; queueSource?: 'ranked' | 'explore' | 'partner' } {
+  const out: { decisionMs?: number; queueSource?: 'ranked' | 'explore' | 'partner' } = {};
+  const ms = args.decisionMs;
+  if (ms !== undefined && Number.isFinite(ms) && ms >= 0 && ms <= MAX_DECISION_MS) {
+    out.decisionMs = Math.round(ms);
+  }
+  if (args.queueSource) out.queueSource = args.queueSource;
+  return out;
+}
+
 export const recordSelection = mutation({
   args: {
     nameId: v.id('names'),
@@ -349,9 +366,15 @@ export const recordSelection = mutation({
     // client in to the daily swipe allowance (#394); builds that predate it
     // don't send it and stay unlimited, since they can't show the limit sheet.
     dayKey: v.optional(v.string()),
+    // #291 / #615: passive ranking signals from the swipe screen.
+    decisionMs: v.optional(v.number()),
+    queueSource: v.optional(
+      v.union(v.literal('ranked'), v.literal('explore'), v.literal('partner')),
+    ),
   },
   handler: async (ctx, args) => {
     let user = await getCurrentUserOrThrow(ctx);
+    const signals = swipeSignals(args);
     if (args.dayKey !== undefined && !DAY_KEY_PATTERN.test(args.dayKey)) {
       throw convexError('INVALID_DAY_KEY', 'dayKey must be YYYY-MM-DD');
     }
@@ -406,9 +429,12 @@ export const recordSelection = mutation({
         origin?: string;
         gender?: string;
         categoryMask?: number;
+        decisionMs?: number;
+        queueSource?: 'ranked' | 'explore' | 'partner';
       } = {
         selectionType: args.selectionType,
         updatedAt: now,
+        ...signals,
       };
       if (
         !existingSelection.origin ||
@@ -474,6 +500,7 @@ export const recordSelection = mutation({
       origin: nameDoc?.origin,
       gender: nameDoc?.gender,
       categoryMask: nameDoc?.categoryMask,
+      ...signals,
       createdAt: now,
       updatedAt: now,
     });

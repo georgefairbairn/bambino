@@ -8,6 +8,7 @@ import { trackEvent, Events } from '@/lib/analytics';
 import { decodeConvexError } from '@/lib/convex-errors';
 import { api } from '@/convex/_generated/api';
 import { Doc, Id } from '@/convex/_generated/dataModel';
+import type { QueueSource } from '@/convex/recommenderEval';
 import { SwipeCard } from './swipe-card';
 import { SwipeActionButtons, SWIPE_ACTION_BUTTONS_HEIGHT } from './swipe-action-buttons';
 import { EmptyState } from './empty-state';
@@ -143,6 +144,15 @@ export function SwipeCardStack({
   // swipes and it becomes top — no flash of an empty sparkline tile.
   const topName = localQueue[0];
   const nextName = localQueue[1];
+
+  // #291: when did the current top card reach the top? Keyed on the id
+  // string (a primitive) and writing only a ref, so it can't feed back into
+  // the queue query or re-render anything.
+  const topNameId = topName?._id;
+  const shownAtRef = useRef<{ id: string; at: number } | null>(null);
+  useEffect(() => {
+    shownAtRef.current = topNameId ? { id: topNameId, at: Date.now() } : null;
+  }, [topNameId]);
   const topSummary = useQuery(
     api.popularity.getNamePopularitySummary,
     topName ? { name: topName.name, gender: topName.gender } : 'skip',
@@ -216,6 +226,15 @@ export function SwipeCardStack({
       const currentName = queue[0];
       if (!currentName) return;
 
+      // #615: which part of the smarter queue the card came from (ranked,
+      // explore or partner), for the like-rate and match readouts. Older
+      // backends send no source.
+      const source = (currentName as { queueSource?: QueueSource }).queueSource;
+      // #291: how long this card sat on top before the swipe. The server
+      // drops values over MAX_DECISION_MS (app backgrounded, phone down).
+      const shown = shownAtRef.current;
+      const decisionMs = shown && shown.id === currentName._id ? Date.now() - shown.at : undefined;
+
       // Optimistic match: if the partner already liked this name, a right
       // swipe is a guaranteed match — surface the banner immediately instead
       // of waiting for the recordSelection round-trip. The server still runs
@@ -226,7 +245,7 @@ export function SwipeCardStack({
       if (optimisticMatch) {
         setMatchToastName(currentName.name);
         setShowMatchToast(true);
-        trackEvent(Events.MATCH_FOUND);
+        trackEvent(Events.MATCH_FOUND, source ? { source } : undefined);
         void queueMatchReview();
       }
 
@@ -239,12 +258,10 @@ export function SwipeCardStack({
           nameId: currentName._id,
           selectionType,
           dayKey: localDayKey(),
+          ...(decisionMs !== undefined ? { decisionMs } : {}),
+          ...(source ? { queueSource: source } : {}),
         });
 
-        // #615: which part of the smarter queue the card came from (ranked,
-        // explore or partner), for the within-user like-rate readout. Older
-        // backends send no source.
-        const source = (currentName as { queueSource?: string }).queueSource;
         trackEvent(Events.NAME_SWIPED, { direction: selectionType, ...(source ? { source } : {}) });
         onSwipeResult?.(selectionType);
 
@@ -256,7 +273,7 @@ export function SwipeCardStack({
             const matchName = result.match.name as Doc<'names'>;
             setMatchToastName(matchName.name);
             setShowMatchToast(true);
-            trackEvent(Events.MATCH_FOUND);
+            trackEvent(Events.MATCH_FOUND, source ? { source } : undefined);
             void queueMatchReview();
           }
         } else if (optimisticMatch) {

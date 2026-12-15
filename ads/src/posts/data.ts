@@ -126,11 +126,95 @@ export const DECEMBER: NameList = {
   ],
 };
 
+/**
+ * Swipe study (convex/insights.ts, first run 2026-12-15): anonymous totals from
+ * swipes in the app. Figures must match website/data/swipe-study.json.
+ */
+const studyRow = (name: string, gender: Gender, pct: number, note: string): ListRow => ({
+  name,
+  gender,
+  stat: `${Math.round(pct)}%`,
+  note,
+});
+
+export const COUPLES_AGREE: NameList = {
+  title: 'Names couples agree on',
+  subtitle: 'Share of couples where both partners liked it',
+  rows: [
+    studyRow('Charlie', 'female', 27.3, 'liked by 22% of people'),
+    studyRow('Sawyer', 'male', 25, 'liked by 15% of people'),
+    studyRow('Miles', 'male', 22.2, 'liked by 23% of people'),
+    studyRow('Quinn', 'female', 22.2, 'liked by 26% of people'),
+    studyRow('Arlo', 'male', 20, 'liked by 20% of people'),
+    studyRow('Maeve', 'female', 20, 'liked by 24% of people'),
+    studyRow('Theodore', 'male', 20, 'liked by 22% of people'),
+    studyRow('Blaire', 'female', 18.8, 'liked by 17% of people'),
+    studyRow('Violet', 'female', 18.8, 'liked by 25% of people'),
+    studyRow('Rory', 'male', 18.2, 'liked by 18% of people'),
+  ],
+};
+
+export const COUPLES_SPLIT: NameList = {
+  title: 'Names that split couples',
+  subtitle: 'Share of couples where one liked it and one passed',
+  rows: [
+    studyRow('Sage', 'female', 60, 'liked by 21% of people'),
+    studyRow('Madison', 'female', 55.6, 'liked by 19% of people'),
+    studyRow('Norah', 'female', 50, 'liked by 19% of people'),
+    studyRow('Nora', 'female', 50, 'liked by 24% of people'),
+    studyRow('Frankie', 'female', 50, 'liked by 16% of people'),
+    studyRow('Harper', 'female', 46.7, 'liked by 20% of people'),
+    studyRow('Freya', 'female', 44.4, 'liked by 14% of people'),
+    studyRow('Riley', 'female', 44.4, 'liked by 12% of people'),
+    studyRow('Holly', 'female', 44.4, 'liked by 12% of people'),
+    studyRow('Quinn', 'female', 44.4, 'liked by 26% of people'),
+  ],
+};
+
+export const MOST_LIKED: NameList = {
+  title: 'The most liked names in Bambino',
+  subtitle: 'Share of people who liked the name when it came up',
+  rows: [
+    studyRow('Elliott', 'male', 31.6, 'Boy name'),
+    studyRow('Maisie', 'female', 28.6, 'Girl name'),
+    studyRow('Quinn', 'female', 25.8, 'Girl name'),
+    studyRow('Rowan', 'male', 25.8, 'Boy name'),
+    studyRow('Emerson', 'female', 25.5, 'Girl name'),
+    studyRow('Violet', 'female', 25.2, 'Girl name'),
+    studyRow('Noah', 'male', 25, 'Boy name'),
+    studyRow('Maeve', 'female', 24.2, 'Girl name'),
+    studyRow('Eleanor', 'female', 24.2, 'Girl name'),
+    studyRow('Nora', 'female', 24, 'Girl name'),
+  ],
+};
+
+/** The newest SSA year in the app (data/ssa/popularity-2025.json). */
+export const TOP_GIRLS_2025: NameList = {
+  title: 'The top 10 girl names',
+  subtitle: 'US, 2025, the newest Social Security data',
+  rows: [
+    rankRow('Olivia', 'female', 1, 'Latin, “olive tree”'),
+    rankRow('Charlotte', 'female', 2, 'French, “free man”'),
+    rankRow('Emma', 'female', 3, 'Germanic, “whole”'),
+    rankRow('Amelia', 'female', 4, 'Germanic, “work”'),
+    rankRow('Sophia', 'female', 5, 'Greek, “wisdom”'),
+    rankRow('Mia', 'female', 6, 'Scandinavian, “beloved”'),
+    rankRow('Isabella', 'female', 7, 'Italian, a form of Elizabeth'),
+    rankRow('Evelyn', 'female', 8, 'English, from Aveline'),
+    rankRow('Sofia', 'female', 9, 'Greek, “wisdom”'),
+    rankRow('Eliana', 'female', 10, 'Hebrew, “my God has answered”'),
+  ],
+};
+
 export const LISTS = {
   'rising-girls': RISING_GIRLS,
   'rising-boys': RISING_BOYS,
   comebacks: COMEBACKS,
   december: DECEMBER,
+  'couples-agree': COUPLES_AGREE,
+  'couples-split': COUPLES_SPLIT,
+  'most-liked': MOST_LIKED,
+  'top-girls-2025': TOP_GIRLS_2025,
 } as const;
 export type ListId = keyof typeof LISTS;
 
@@ -204,6 +288,19 @@ export const SPOTLIGHTS = {
       { year: 2023, rank: 113 },
     ],
   },
+  silas: {
+    name: 'Silas',
+    gender: 'male',
+    phonetic: 'SY-lus',
+    origin: 'Latin',
+    meaning:
+      'Often traced to Silvanus, the Roman god of forests, so “of the forest”. Warm, earthy and short.',
+    ranks: [
+      { year: 1990, rank: 962 },
+      { year: 2010, rank: 219 },
+      { year: 2025, rank: 71 },
+    ],
+  },
 } as const satisfies Record<string, Spotlight>;
 export type SpotlightId = keyof typeof SPOTLIGHTS;
 
@@ -224,6 +321,16 @@ export const TIPS = {
       { head: 'Meet the nickname', body: 'Picture the one it will get anyway. Still happy?' },
     ],
   },
+  'agree-together': {
+    eyebrow: 'Choosing together',
+    title: 'How to agree on a name',
+    items: [
+      { head: 'Start apart', body: 'Make your own lists before you compare them.' },
+      { head: 'Vetoes are free', body: 'Either of you can rule a name out, no reason needed.' },
+      { head: 'Look for patterns', body: 'Both like Hazel and Ivy? Try more nature names.' },
+      { head: 'Live with it', body: 'Use your front-runner for a week before you decide.' },
+    ],
+  },
 } as const satisfies Record<string, Tips>;
 export type TipsId = keyof typeof TIPS;
 
@@ -232,6 +339,8 @@ export interface VersusSide {
   gender: Gender;
   rank: number;
   meaning: string;
+  /** The year of `rank` (US). Defaults to 2023. */
+  year?: number;
 }
 
 export interface Versus {
@@ -245,6 +354,11 @@ export const VERSUS = {
     title: 'Which one would you pick?',
     a: { name: 'Hazel', gender: 'female', rank: 18, meaning: 'The hazel tree' },
     b: { name: 'Ivy', gender: 'female', rank: 38, meaning: 'The evergreen climber' },
+  },
+  'henry-theodore': {
+    title: 'Which one would you pick?',
+    a: { name: 'Henry', gender: 'male', rank: 5, year: 2025, meaning: 'Ruler of the home' },
+    b: { name: 'Theodore', gender: 'male', rank: 4, year: 2025, meaning: 'Gift of God' },
   },
 } as const satisfies Record<string, Versus>;
 export type VersusId = keyof typeof VERSUS;
