@@ -237,6 +237,23 @@ function breadcrumbs(siteUrl, trail) {
   };
 }
 
+// schema.org ItemList of a list page's names, in page order, so search
+// engines read the page as a ranked list of name pages.
+function itemList(siteUrl, list) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: list.title,
+    numberOfItems: list.rows.length,
+    itemListElement: list.rows.map((row, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: row.name,
+      url: `${siteUrl}/names/${row.slug}/`,
+    })),
+  };
+}
+
 /** Writes /names/, every list page and every name page. */
 export function writeNames({ layout, write, esc, badge, siteUrl }) {
   for (const [slug, n] of Object.entries(NAMES)) {
@@ -313,10 +330,13 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         description: list.intro,
         path,
         body,
-        structuredData: breadcrumbs(siteUrl, [
-          ['Baby names', '/names/'],
-          [list.title, path],
-        ]),
+        structuredData: [
+          breadcrumbs(siteUrl, [
+            ['Baby names', '/names/'],
+            [list.title, path],
+          ]),
+          itemList(siteUrl, list),
+        ],
       }),
     );
   }
@@ -404,10 +424,30 @@ export function writeStudy({ layout, write, esc, badge, siteUrl }) {
       description: `Which baby names do both partners like? From about ${swipes} swipes in Bambino: the names couples agree on most, the most liked girl and boy names, and the names that split couples.`,
       path,
       body,
-      structuredData: breadcrumbs(siteUrl, [
-        ['Baby names', '/names/'],
-        ['The names couples agree on', path],
-      ]),
+      structuredData: [
+        breadcrumbs(siteUrl, [
+          ['Baby names', '/names/'],
+          ['The names couples agree on', path],
+        ]),
+        // Original data, so describe it as a Dataset (Google Dataset Search,
+        // and a clear source for AI assistants and press to cite).
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Dataset',
+          name: 'Baby names couples agree on: Bambino swipe study',
+          description: `Anonymous totals from about ${swipes} swipes on baby names in the Bambino app: how often names get a like, how often both partners in a couple like the same name, the most liked girl and boy names, and the names that split couples. Names are included once at least ${STUDY.thresholds.minUsers} people have swiped on them; couple figures need at least ${STUDY.thresholds.minCouples} couples. Test accounts are left out. The figures describe Bambino users, not all parents.`,
+          url: `${siteUrl}${path}`,
+          keywords: ['baby names', 'couples', 'name popularity', 'baby name survey'],
+          creator: { '@type': 'Organization', name: 'Bambino', url: siteUrl },
+          dateModified: STUDY.generatedAt.slice(0, 10),
+          isAccessibleForFree: true,
+          variableMeasured: [
+            'Share of people who liked a name when shown it',
+            'Share of couples where both partners liked a name',
+            'Share of couples where one partner liked a name and the other passed',
+          ],
+        },
+      ],
     }),
   );
 }

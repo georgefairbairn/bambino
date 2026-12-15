@@ -37,7 +37,7 @@ const Side: React.FC<{ side: VersusSide; tilt: number }> = ({ side, tilt }) => (
       #{side.rank}
     </div>
     <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 24, color: TEXT.muted }}>
-      US rank, 2023
+      US rank, {side.year ?? 2023}
     </div>
   </div>
 );

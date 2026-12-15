@@ -10,11 +10,10 @@
  * Every email carries what Canada's anti-spam law (CASL) asks for: who it's
  * from, a postal address, and an unsubscribe link that works in one tap.
  */
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Imported (not read from disk) so the Netlify function bundle carries them.
+import NAMES_DATA from '../data/names.json' with { type: 'json' };
+import STUDY_DATA from '../data/swipe-study.json' with { type: 'json' };
 
-const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'data');
 const SITE = 'https://bambinobaby.xyz';
 const APP_LINK = `${SITE}/app`;
 const INTRO =
@@ -95,8 +94,8 @@ const esc = (s) =>
 let cache;
 function data() {
   cache ??= {
-    names: JSON.parse(readFileSync(join(DATA_DIR, 'names.json'), 'utf8')),
-    study: JSON.parse(readFileSync(join(DATA_DIR, 'swipe-study.json'), 'utf8')),
+    names: NAMES_DATA,
+    study: STUDY_DATA,
   };
   return cache;
 }

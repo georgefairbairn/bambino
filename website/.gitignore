@@ -1,0 +1,4 @@
+# Pinterest pins are rendered at deploy time (website/kit/pins)
+public/pins/
+# Newsletter dry-run output (send.mjs --dry-run)
+newsletter/preview/

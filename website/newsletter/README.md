@@ -14,7 +14,7 @@ Issue #612. Five baby names every Monday, from bambinobaby.xyz, sent with
   nothing is stored until they confirm on `/newsletter/confirm/`. Confirming
   adds them to the Resend segment "Name ideas" with their consent record
   (`consent_at`, `confirmed_at`, `consent_source`, `consent_wording`).
-- **Weekly send** (`send.mjs`, `emails.mjs`, `.github/workflows/newsletter.yml`):
+- **Weekly send** (`weekly.mjs`, `emails.mjs`, `../netlify/functions/newsletter-weekly.mjs`):
   Mondays 15:00 UTC. Each issue takes one website list as its theme (the
   `THEMES` order in `emails.mjs`) and five of its names, skipping Arabic-origin
   names, Wren\*, spelling variants, names outside every top 300, and names sent
@@ -31,10 +31,18 @@ bump `WORDING` in `site.mjs`.
 
 ## Switching it on
 
-1. Resend: account, verify bambinobaby.xyz (DNS records at Namecheap), API key.
-2. Netlify environment: `RESEND_API_KEY`, `NEWSLETTER_SECRET` (any long random
-   string), `NEWSLETTER_POSTAL_ADDRESS`, `NEWSLETTER=on`; redeploy.
-3. GitHub: secrets `RESEND_API_KEY`, `NEWSLETTER_POSTAL_ADDRESS`; run the
-   workflow once with mode `setup`; then set the variable `NEWSLETTER_SEND=on`.
+Live since 2026-12-15. Resend: domain news.bambinobaby.xyz (DNS at
+Namecheap, which is in Custom MX mode: root MX goes to ImprovMX, which forwards
+hello@ to the Bambino Gmail, and send.news has the MX Resend needs for SPF to
+verify), segment "Name ideas" and the consent properties. Netlify environment:
+`RESEND_API_KEY`, `NEWSLETTER_SECRET`, `NEWSLETTER_POSTAL_ADDRESS` (kept out of
+this public repo), `NEWSLETTER=on` (shows the form; needs a redeploy when
+changed) and `NEWSLETTER_SEND=on` (lets the Monday function send). Set either
+to anything else to switch that part off.
+
+The Monday send is the Netlify scheduled function
+`website/netlify/functions/newsletter-weekly.mjs` (GitHub secrets can't be set
+from Claude's sandbox, so the keys live only in Netlify). The
+`newsletter.yml` workflow only previews issues.
 
 Preview any issue: `node website/newsletter/send.mjs --dry-run --issue=3`.

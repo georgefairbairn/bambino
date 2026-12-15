@@ -11,6 +11,14 @@ mkdir -p "$out" e2e-artifacts/logs
 
 adb wait-for-device
 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+# On the slow swiftshader emulator the launcher is often still busy after
+# boot, and its "Pixel Launcher isn't responding" dialog then sits on top of
+# the app and fails the first step (#651). Hide system error dialogs, close
+# any already showing, and give the launcher a moment to settle.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+sleep 20
+adb shell input keyevent KEYCODE_HOME || true
 adb install -r android-build/Bambino.apk
 # Big log buffers, so a crash minutes before a failure is still there.
 adb logcat -G 16M || true

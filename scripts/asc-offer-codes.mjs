@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Per-group custom codes on the App Store half-price Premium offer (community outreach).
 // Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY_B64 in the environment.
-//   node scripts/asc-offer-codes.mjs list
+//   node scripts/asc-offer-codes.mjs list            (prints each code's one-tap redeem link)
 //   node scripts/asc-offer-codes.mjs create CODE [CODE...]
 //   node scripts/asc-offer-codes.mjs deactivate CODE [CODE...]
 // Apple's minimum (and our limit) is 500 redemptions per code. Codes can take 2-3 days to start working.
@@ -9,6 +9,9 @@ import crypto from 'node:crypto';
 
 const OFFER = '028d19ae-73d6-47bf-9ccb-ba78d18c8bd3'; // Premium, half price, never purchased
 const API = 'https://api.appstoreconnect.apple.com/v1';
+const APP_ID = '6773164657'; // Bambino's Apple app id
+// One-tap redemption: opens the App Store with the code filled in (installs the app if needed).
+const redeemLink = (code) => `https://apps.apple.com/redeem?ctx=offercodes&id=${APP_ID}&code=${encodeURIComponent(code)}`;
 
 function token() {
   const key = Buffer.from(process.env.ASC_PRIVATE_KEY_B64 ?? '', 'base64').toString();
@@ -37,7 +40,7 @@ async function list() {
 
 const [cmd, ...codes] = process.argv.slice(2);
 if (cmd === 'list') {
-  for (const c of await list()) console.log(c.attributes.customCode, c.attributes.active ? 'active' : 'off', c.id);
+  for (const c of await list()) console.log(c.attributes.customCode, c.attributes.active ? 'active' : 'off', c.id, redeemLink(c.attributes.customCode));
 } else if (cmd === 'create') {
   const existing = new Set((await list()).map((c) => c.attributes.customCode));
   for (const raw of codes) {
@@ -48,7 +51,7 @@ if (cmd === 'list') {
       relationships: { offerCode: { data: { type: 'inAppPurchaseOfferCodes', id: OFFER } } } } };
     const r = await fetch(`${API}/inAppPurchaseOfferCodeCustomCodes`, { method: 'POST', headers: H, body: JSON.stringify(body) });
     const j = await r.json();
-    console.log(code, r.status, r.ok ? 'created' : JSON.stringify(j.errors));
+    console.log(code, r.status, r.ok ? `created ${redeemLink(code)}` : JSON.stringify(j.errors));
   }
 } else if (cmd === 'deactivate') {
   const byCode = new Map((await list()).map((c) => [c.attributes.customCode, c.id]));
