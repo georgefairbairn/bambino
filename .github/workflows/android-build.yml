@@ -95,6 +95,20 @@ jobs:
         if: steps.changes.outputs.app == 'true'
         run: npx expo prebuild --platform android --clean --no-install
 
+      - name: Mark the CI build debuggable
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          # RevenueCat closes any non-debuggable app that uses a Test Store
+          # key ("Wrong API Key"), and the E2E journey buys through the Test
+          # Store. This APK only ever runs on the CI emulator; store builds
+          # come from EAS and never see this step.
+          node -e "
+            const fs=require('fs');const p='android/app/build.gradle';let s=fs.readFileSync(p,'utf8');
+            const re=/(buildTypes\s*\{[\s\S]*?\n\s*release\s*\{)/;
+            if(!re.test(s)){console.error('release buildType not found');process.exit(1)}
+            s=s.replace(re,'\$1\n            debuggable true');fs.writeFileSync(p,s);"
+          grep -n -A3 "release {" android/app/build.gradle
+
       - name: Build the release APK
         if: steps.changes.outputs.app == 'true'
         working-directory: android

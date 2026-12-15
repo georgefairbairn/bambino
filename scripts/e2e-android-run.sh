@@ -55,14 +55,15 @@ mkdir -p /tmp/segs
 for seg in $(adb shell ls /sdcard/ | tr -d '\r' | grep '^seg-.*\.mp4$' | sort); do
   adb pull "/sdcard/$seg" "/tmp/segs/$seg" >/dev/null
 done
-if ls /tmp/segs/*.mp4 >/dev/null 2>&1; then
-  for f in /tmp/segs/*.mp4; do echo "file '$f'"; done >/tmp/segs/list.txt
-  # One clip, scaled down and compressed so it plays straight from GitHub.
-  ffmpeg -loglevel error -y -f concat -safe 0 -i /tmp/segs/list.txt \
-    -vf "scale=540:-2" -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -movflags +faststart \
-    "$out/core-journey.mp4" || echo "::warning::Couldn't encode the screen recording."
-  ls -lh "$out"
-fi
+# Each segment is up to 3 minutes; publish them as they are (no ffmpeg on
+# the runner), numbered in order.
+n=0
+for f in /tmp/segs/*.mp4; do
+  [ -f "$f" ] || continue
+  n=$((n + 1))
+  cp "$f" "$out/core-journey-part$n.mp4"
+done
+ls -lh "$out" || true
 
 # takeScreenshot writes PNGs where maestro ran.
 find . -maxdepth 1 -name '*.png' -newer package.json -exec cp {} "$out/" \; || true
