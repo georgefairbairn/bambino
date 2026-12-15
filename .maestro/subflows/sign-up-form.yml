@@ -52,6 +52,8 @@ appId: xyz.bambinobaby.app
             - runFlow:
                 when:
                   notVisible: 'Verify your email|Create your account'
+                  # iOS's Save Password? alert only; never tap blind on Android.
+                  platform: iOS
                 commands:
                   - tapOn:
                       point: '32%,63%'

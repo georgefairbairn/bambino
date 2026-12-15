@@ -131,10 +131,11 @@ describe('getSwipeQueue with a country', () => {
 
     await as(t).mutation(api.countries.setPopularityCountry, { country: 'au' });
     const au = await as(t).query(api.selections.getSwipeQueue, { randomSeed: 0 });
-    // Tier 0 in AU (Olivia, Isla by sortKey), AU tier 1 (Matilda), then US (Amelia).
-    expect(au.map((n) => n.name)).toEqual(['Olivia', 'Isla', 'Matilda', 'Amelia']);
-    expect(au.map((n) => n.currentRank)).toEqual([7, 2, undefined, undefined]);
-    expect(au[0]?._id).toBe(ids.Olivia);
+    // AU-ranked names first, most popular there first (#615 ranks the pool
+    // by popularity: Isla #2, Olivia #7), then AU tier 1 (Matilda), then US.
+    expect(au.map((n) => n.name)).toEqual(['Isla', 'Olivia', 'Matilda', 'Amelia']);
+    expect(au.map((n) => n.currentRank)).toEqual([2, 7, undefined, undefined]);
+    expect(au[0]?._id).toBe(ids.Isla);
   });
 
   test('charts and summary follow the country', async () => {

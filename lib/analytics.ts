@@ -60,6 +60,8 @@ export const Events = {
   PROPOSAL_ACCEPTED: 'proposal_accepted',
   PROPOSAL_DECLINED: 'proposal_declined',
   PROPOSAL_WITHDRAWN: 'proposal_withdrawn',
+  // Shared a chosen name or the match list outside the app (#594).
+  NAMES_SHARED: 'names_shared',
 
   // Partner
   PARTNER_CODE_COPIED: 'partner_code_copied',

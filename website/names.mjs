@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { signupForm } from './newsletter/site.mjs';
 
 const DATA = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'names.json'), 'utf8'),
@@ -263,7 +264,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         ${chart(n, esc)}
         <p class="source">${SOURCES}</p>
       </div>
-      ${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} and find matches with your partner.`, badge, esc })}
+      ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} and find matches with your partner.`, badge, esc })}
       <div class="block"><h2>Names with a similar story</h2><p class="muted">Names whose popularity has followed the same path as ${esc(n.name)}.</p>
         ${chips(n.similar.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
       </div>
@@ -301,7 +302,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       <h1 class="list-title">${esc(list.title)}</h1>
       <p class="lede">${esc(list.intro)}</p>
       <ol class="rows">${list.rows.map((row) => listRow(list, row, esc)).join('')}</ol>
-      ${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${signupForm({ variant: 'card', source: `list:${list.slug}`, esc })}${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
       <div class="block"><h2>More lists</h2>${chips(more, 'plain')}</div>
       <p class="source">${SOURCES}</p>
     </article>`;
@@ -339,6 +340,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
             )}</div>`,
         )
         .join('\n      ')}
+      <div class="block"><h2>From Bambino</h2>${chips([['/names/couples-agree/', 'The names couples agree on']], 'plain')}</div>
       ${appCta({ title: 'Choosing a name together?', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
       <div class="block"><h2>Popular names A to Z</h2>
         ${Object.entries(byLetter)
@@ -354,6 +356,58 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         'Meanings, origins, pronunciation and popularity in the US, UK and Australia for the most popular baby names, from official birth records.',
       path: '/names/',
       body,
+    }),
+  );
+}
+
+const STUDY = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'swipe-study.json'), 'utf8'),
+);
+const pct = (n) => `${Math.round(n)}%`;
+
+function studyRow(row, [main, note], esc) {
+  const slug = row.name.toLowerCase();
+  const n = NAMES[slug];
+  const who = { female: 'Girl name', male: 'Boy name' }[row.gender] ?? '';
+  const inner = `<div class="row-main"><h3>${esc(row.name)}</h3><p>${esc(who)}${row.usRank ? ` · #${row.usRank} in the US` : ''}</p></div><div class="row-rank"><strong>${main}</strong><span>${esc(note)}</span></div>`;
+  return `<li>${n ? `<a href="/names/${slug}/" class="row">${inner}</a>` : `<div class="row">${inner}</div>`}</li>`;
+}
+
+/** Writes /names/couples-agree/ from website/data/swipe-study.json. */
+export function writeStudy({ layout, write, esc, badge, siteUrl }) {
+  const path = '/names/couples-agree/';
+  const t = STUDY.totals;
+  const swipes = `${Math.round(t.swipesRounded / 1000)},000`;
+  const section = (title, intro, rows, stat) =>
+    `<div class="block"><h2>${esc(title)}</h2><p class="muted">${esc(intro)}</p><ol class="rows">${rows.map((r) => studyRow(r, stat(r), esc)).join('')}</ol></div>`;
+  const body = `    <article class="wrap names-page">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › The names couples agree on</nav>
+      <h1 class="list-title">The baby names couples agree on</h1>
+      <p class="lede">What happens when expecting parents each swipe through baby names on their own, then compare? We looked at about ${swipes} swipes made in Bambino to see which names both partners like, and which ones split them.</p>
+      <div class="block stats">
+        <div class="stat"><strong>${swipes}</strong><span>swipes on baby names</span></div>
+        <div class="stat"><strong>${pct(t.likePct)}</strong><span>of names shown get a like</span></div>
+        <div class="stat"><strong>${pct(t.partnerAlsoLikedPct)}</strong><span>of the time, the partner likes it too</span></div>
+      </div>
+      ${section('Names couples agree on most', 'Of the couples who both saw the name, the share where both partners liked it.', STUDY.agree, (r) => [pct(r.bothLikePct), 'of couples both liked it'])}
+      ${section('Most liked girl names', 'The share of people who liked the name when it came up.', STUDY.girls, (r) => [pct(r.likePct), 'liked it'])}
+      ${section('Most liked boy names', 'The share of people who liked the name when it came up.', STUDY.boys, (r) => [pct(r.likePct), 'liked it'])}
+      ${section('Names that split couples', 'Of the couples who both saw the name, the share where one partner liked it and the other passed.', STUDY.divisive, (r) => [pct(r.splitPct), 'of couples split'])}
+      ${section('Well liked, still uncommon', 'Names our users like often that rank outside the US top 300.', STUDY.underrated, (r) => [pct(r.likePct), 'liked it'])}
+      ${appCta({ title: 'See which names you and your partner agree on.', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
+      <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${STUDY.generatedAt.slice(0, 10)}. A name is included only once at least ${STUDY.thresholds.minUsers} people have swiped on it, and couple figures need at least ${STUDY.thresholds.minCouples} couples. Test accounts are left out. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration.</p>
+    </article>`;
+  write(
+    'names/couples-agree',
+    layout({
+      title: 'The baby names couples agree on | Bambino',
+      description: `Which baby names do both partners like? From about ${swipes} swipes in Bambino: the names couples agree on most, the most liked girl and boy names, and the names that split couples.`,
+      path,
+      body,
+      structuredData: breadcrumbs(siteUrl, [
+        ['Baby names', '/names/'],
+        ['The names couples agree on', path],
+      ]),
     }),
   );
 }

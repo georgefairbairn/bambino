@@ -18,6 +18,7 @@ import {
   Share,
   ActivityIndicator,
   Linking,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
@@ -223,6 +224,15 @@ export default function Profile() {
 
   const handleRateApp = useCallback(() => {
     trackEvent(Events.RATE_APP_TAPPED);
+    if (Platform.OS === 'android') {
+      // Play Store app's listing for Bambino, or the web listing without it.
+      Linking.openURL('market://details?id=xyz.bambinobaby.app').catch(() =>
+        Linking.openURL('https://play.google.com/store/apps/details?id=xyz.bambinobaby.app').catch(
+          (err) => Sentry.captureException(err, { tags: { phase: 'rate_app' } }),
+        ),
+      );
+      return;
+    }
     // Opens the App Store straight to Bambino's rating screen (stars only, no
     // writing required). Deep link rather than SKStoreReviewController: a
     // settings-row tap must always land on the review UI, and Apple rate-limits
@@ -484,7 +494,9 @@ export default function Profile() {
                   } else {
                     Alert.alert(
                       'No purchase found',
-                      "We couldn't find a Premium purchase on this Apple ID.",
+                      Platform.OS === 'android'
+                        ? "We couldn't find a Premium purchase on this Google account."
+                        : "We couldn't find a Premium purchase on this Apple ID.",
                     );
                   }
                 } finally {

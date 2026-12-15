@@ -131,3 +131,130 @@ describe('filters with nothing selected', () => {
     expect(await as(t).query(api.selections.getSwipeQueue, { randomSeed: 0 })).toHaveLength(5);
   });
 });
+
+// #615: the smarter queue ranks a pool by popularity, Bambino-wide like rate
+// and the user's taste, keeps explore cards in walk order, and gives linked
+// users some of their partner's likes.
+describe('getSwipeQueue ranking', () => {
+  async function seedRanked(t: ReturnType<typeof convexTest>, ranks: (number | undefined)[]) {
+    const now = Date.now();
+    return await t.run(async (ctx) => {
+      const ids: Id<'names'>[] = [];
+      for (let i = 0; i < ranks.length; i++) {
+        ids.push(
+          await ctx.db.insert('names', {
+            name: `R${i}`,
+            gender: 'female',
+            origin: i % 2 ? 'Irish' : 'Latin',
+            meaning: 'test fixture',
+            phonetic: `r${i}`,
+            length: 2,
+            firstLetter: 'R',
+            popularityTier: 0,
+            currentRank: ranks[i],
+            sortKey: i / ranks.length,
+            createdAt: now,
+          }),
+        );
+      }
+      return ids;
+    });
+  }
+
+  test('ranks by popularity and tags every card with its source', async () => {
+    const t = convexTest(schema, modules);
+    await seedUser(t, 'clerk_rank');
+    // Walk order is R0..R7; popularity is the reverse.
+    const ids = await seedRanked(t, [800, 700, 600, 500, 400, 300, 200, 100]);
+    const queue = await t
+      .withIdentity({ subject: 'clerk_rank' })
+      .query(api.selections.getSwipeQueue, { limit: 8, randomSeed: 0 });
+    expect(queue).toHaveLength(8);
+    expect(new Set(queue.map((n) => n._id))).toEqual(new Set(ids));
+    // Most popular first; position 3 is an explore card in walk order.
+    expect(queue[0]?._id).toBe(ids[7]);
+    expect(queue[1]?._id).toBe(ids[6]);
+    expect(queue[3]).toMatchObject({ _id: ids[0], queueSource: 'explore' });
+    expect(queue.filter((n) => n.queueSource === 'ranked').length).toBeGreaterThan(4);
+  });
+
+  test('Bambino-wide like rate lifts a name among equally popular ones', async () => {
+    const t = convexTest(schema, modules);
+    await seedUser(t, 'clerk_glob');
+    const ids = await seedRanked(t, [10, 10, 10, 10]);
+    await t.run(async (ctx) => {
+      await ctx.db.insert('nameStats', { nameId: ids[3]!, likes: 400, swipes: 1000 });
+      for (const id of ids.slice(0, 3)) {
+        await ctx.db.insert('nameStats', { nameId: id, likes: 10, swipes: 1000 });
+      }
+      await ctx.db.insert('queueModel', {
+        key: 'current',
+        p0: 0.04,
+        features: [],
+        users: 100,
+        builtAt: 0,
+      });
+    });
+    const queue = await t
+      .withIdentity({ subject: 'clerk_glob' })
+      .query(api.selections.getSwipeQueue, { limit: 4, randomSeed: 0 });
+    expect(queue[0]?._id).toBe(ids[3]);
+  });
+
+  test("a linked user gets the partner's likes in partner slots", async () => {
+    const t = convexTest(schema, modules);
+    const me = await seedUser(t, 'clerk_me');
+    const partner = await seedUser(t, 'clerk_partner');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(me, { partnerId: partner });
+      await ctx.db.patch(partner, { partnerId: me });
+    });
+    // 30 names; the partner liked the least popular one, far down the walk.
+    const ranks = Array.from({ length: 30 }, (_, i) => i + 1);
+    const ids = await seedRanked(t, ranks);
+    const now = Date.now();
+    await t.run(async (ctx) => {
+      await ctx.db.insert('selections', {
+        userId: partner,
+        nameId: ids[29]!,
+        selectionType: 'like',
+        gender: 'female',
+        origin: 'Irish',
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+    const queue = await t
+      .withIdentity({ subject: 'clerk_me' })
+      .query(api.selections.getSwipeQueue, { limit: 10, randomSeed: 0 });
+    expect(queue[2]).toMatchObject({ _id: ids[29], queueSource: 'partner' });
+    expect(queue.filter((n) => n.queueSource === 'partner')).toHaveLength(1);
+  });
+
+  test("never offers a partner's like the user already swiped", async () => {
+    const t = convexTest(schema, modules);
+    const me = await seedUser(t, 'clerk_me2');
+    const partner = await seedUser(t, 'clerk_partner2');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(me, { partnerId: partner });
+      await ctx.db.patch(partner, { partnerId: me });
+    });
+    const ids = await seedRanked(t, [1, 2, 3, 4, 5, 6]);
+    await seedRejections(t, me, [ids[5]!]);
+    const now = Date.now();
+    await t.run(async (ctx) => {
+      await ctx.db.insert('selections', {
+        userId: partner,
+        nameId: ids[5]!,
+        selectionType: 'like',
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+    const queue = await t
+      .withIdentity({ subject: 'clerk_me2' })
+      .query(api.selections.getSwipeQueue, { limit: 10, randomSeed: 0 });
+    expect(queue.map((n) => n._id)).not.toContain(ids[5]);
+    expect(queue).toHaveLength(5);
+  });
+});

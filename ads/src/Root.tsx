@@ -17,6 +17,9 @@ import { ListPost } from './posts/ListPost';
 import { SpotlightPost } from './posts/SpotlightPost';
 import { TipPost } from './posts/TipPost';
 import { VersusPost } from './posts/VersusPost';
+import { COUNTRIES_FRAMES, CountriesReel } from './reels/CountriesReel';
+import { KEEP_OR_PASS_FRAMES, KeepOrPassReel } from './reels/KeepOrPassReel';
+import { NAME_OF_WEEK_FRAMES, NameOfWeekReel } from './reels/NameOfWeekReel';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -73,5 +76,9 @@ export const RemotionRoot: React.FC = () => (
       height={1350}
       defaultProps={{ id: 'hazel-ivy' as const }}
     />
+    {/* Organic Instagram and Facebook Reels, 9:16. See src/reels/data.ts. */}
+    <Composition id="Reel-Countries" component={CountriesReel} durationInFrames={COUNTRIES_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="Reel-NameOfWeek" component={NameOfWeekReel} durationInFrames={NAME_OF_WEEK_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="Reel-KeepOrPass" component={KeepOrPassReel} durationInFrames={KEEP_OR_PASS_FRAMES} fps={FPS} width={1080} height={1920} />
   </>
 );

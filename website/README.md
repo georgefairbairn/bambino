@@ -73,3 +73,9 @@ python3 scripts/website-names-data.py && node website/build.mjs
 ```
 
 Rerun it after a yearly SSA, ONS or state registry refresh. Phase 1 (#492) publishes about 600 names: the US top 200, UK top 150 and Australian top 100 for each gender, plus the vintage, rising and gender-neutral lists. Raise the limits at the top of the script to publish more, but check Search Console first: Google is wary of new sites that publish thousands of templated pages at once. Ranks in the data are within Bambino's names. The pool holds every US and UK top-1000 name, so the pages show ranks up to 1000 (100 for Australia, whose state lists stop there) and say "below #1,000" otherwise.
+
+## Pinterest pins
+
+`kit/pins/pins.mjs` renders a 1000x1500 pin for every list page (A) and name page (B), plus one app pin (C), with satori and resvg (George picked the designs on 2026-12-15; mockups in project files `designs/pinterest/`). `build.mjs` renders them into `public/pins/` with a `manifest.json` only when `npm install` has run in `website/` (Netlify does this), so they are never committed. Arabic-origin names and the Arabic lists get no pins (George, 2026-12-13: no Arabic names in marketing visuals).
+
+`netlify/edge-functions/pins-feed.js` serves `/pins.xml`, the RSS feed Pinterest auto-publishes from (Settings > Bulk create Pins). It releases 20 pins a day from 2026-12-15 in manifest order (names by best 2025 rank, a list pin every ~17 names) and repeats the app pin weekly.

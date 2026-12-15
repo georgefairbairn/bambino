@@ -13,15 +13,17 @@ Goal: a steady, trustworthy presence on Instagram (@bambino_baby_names) and the 
   - **Sunday ~8 PM UK time** (about 7 AM Monday in Sydney): aimed at UK and Australian parents. A names, fun or tips post, not product. Where it uses figures, prefer UK or Australian ones from `data/uk/popularity.json` / `data/au/popularity.json` and name the country and year (for example "England and Wales, 2023"); a US figure must say "US".
   - **Mon and Wed ~10:47 AM Pacific**: aimed at North America. One product post and one names, fun or tips post.
 - The scheduled task "Bambino Social posts" runs Sun 8:13 PM London and Mon/Wed/Fri 10:47 AM Vancouver. The Friday run publishes nothing new by default; it handles comments and queues the next Sun / Mon / Wed.
-- About one post in three is about the app. A Reel every few weeks, cut from the ad compositions in `ads/`.
+- About one post in three is about the app.
+- **One Reel a week** (George, 2026-12-15), in the Wednesday North America slot, rotating the three templates in this order: A `Reel-Countries` (one name's rank in the US, UK and Australia, then the app's country tabs), B `Reel-NameOfWeek` (title card, a like on the swipe card, meaning, three ranks), C `Reel-KeepOrPass` (five themed names swiped in the app, ending on "Which would you keep?"). Check `/mnt/project-files/social/posted/` for the last Reel's template and take the next. From early January, compare reach of Reels against stills and between templates.
 
 ## Weekly run (part of the Growth run)
 
 1. **What shipped**: read the release train's App Store "What's New" notes for versions now live. A feature gets a post only once real users have it. Never post about merged-but-unreleased work, and never "coming soon" or dates.
 2. **Plan the next Sun / Mon / Wed posts** and write them to `/mnt/project-files/social/queue/<YYYY-MM-DD>-<slug>/` as `post.png` (or `1.png`, `2.png` for a carousel) plus `caption.md` (Instagram caption first, then a `---` line, then the Facebook caption, which carries the App Store link https://apps.apple.com/app/id6773164657 instead of "link in bio").
-3. **Render** from `ads/`: lists, spotlights, tips and this-or-that are `Post-List`, `Post-Spotlight`, `Post-Tips`, `Post-Versus` (data in `ads/src/posts/data.ts`); product posts are stills of `MatchStory-Feed` (any frame, `pace` full or short). Add new data to `data.ts` in a PR.
-4. **Check** every figure against `data/popularity.json` and `data/names.json` before it goes in the queue, and say which year it is from.
-5. **Publish** what is due (see below), then reply to comments.
+3. **Reels**: put the week's name (A, B) or five-name set (C) in `ads/src/reels/data.ts` in a PR, using only names with UK and AU data for A and B (AU ranks are only reliable in about the top 50) and no name already used in a Reel. `src/reels/data.test.ts` checks every figure against `data/`. Render with `npx remotion render src/index.ts Reel-<Template> out/reels/<slug>.mp4 --props='{...}' --concurrency=1 --codec=h264 --crf=18 --browser-executable=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome --chrome-mode=chrome-for-testing` (about a minute), look at a contact sheet of frames (`ffmpeg -i x.mp4 -vf "fps=1.2,scale=216:384,tile=10x2"`), and queue it as `reel.mp4` beside `caption.md`. Reels are silent: Instagram's music can't be added through the API.
+4. **Render** stills from `ads/`: lists, spotlights, tips and this-or-that are `Post-List`, `Post-Spotlight`, `Post-Tips`, `Post-Versus` (data in `ads/src/posts/data.ts`); product posts are stills of `MatchStory-Feed` (any frame, `pace` full or short). Add new data to `data.ts` in a PR.
+5. **Check** every figure against `data/popularity.json` and `data/names.json` before it goes in the queue, and say which year it is from.
+6. **Publish** what is due (see below), then reply to comments.
 
 ## Look
 
@@ -41,6 +43,8 @@ The App Store screenshot style: pale mint backdrop, Poppins 600 headlines in #05
 Run `python3 scripts/social-publish.py` (add `--dry-run` first). It publishes every queued folder dated today or earlier (Vancouver time) to Instagram (@bambino_baby_names, id 17841425149285947) and the Facebook Page, then moves it to `/mnt/project-files/social/posted/` with the post ids, `posted_at` (UTC) and `slot` (`uk-au` for Sunday folders, `na` otherwise) in `ids.txt`. A Sunday folder is still Sunday in Vancouver at 8 PM London, so the folder date works for both slots. It refuses captions with em-dashes or exclamation marks.
 
 Token: META_ADS_TOKEN, a never-expiring system-user token that since 2026-12-12 also has `pages_manage_posts`, `pages_manage_engagement`, `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`. Instagram allows 50 API posts a day.
+
+A folder with `reel.mp4` is posted as a Reel on both: Instagram and the Page's `video_reels` both take the bytes through Meta's direct upload host `rupload.facebook.com` (allowed in the environment 2026-12-15). Instagram can't fetch a video from a Facebook CDN link (error 2207076), so don't try that route.
 
 How it works: images go to the Page unpublished, Facebook posts them with `attached_media`, and Instagram gets their CDN URLs for its media container (`CAROUSEL` for several).
 

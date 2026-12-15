@@ -24,6 +24,10 @@ Australian and UK popularity (issue #289) live in `data/au/popularity.json` and 
 
 E2E tests are Maestro flows in `.maestro/` (shared steps in `.maestro/subflows/`). The "E2E (iOS)" check runs them on PRs via `.github/workflows/e2e-ios.yml` on GitHub's free macOS runners (no EAS spend): a simulator build with the `e2e-test` profile env (Clerk dev + Convex dev, purchases going to RevenueCat's Test Store product `bambino_premium_test`, attached to the `premium` entitlement and the default offering). The built app is cached by fingerprint and repacked with new JS when native code is unchanged. Each flow signs up a fresh account and costs minutes on the runner, so gate checks extend the single journey in `.maestro/core-journey.yml` (sign-up, swipe, Shortlist, purchase) or start from its end; only add a separate flow (and a line in that workflow's flow list) when it truly needs a fresh account. To put an account in a state that would take many slow steps (each Maestro swipe costs ~18s on the runners), call a dev-only test hook in `convex/e2e.ts` from a Maestro script (see `.maestro/scripts/set-swipes-remaining.js`); hooks refuse any deployment but the e2e dev one and any account that isn't a `+clerk_test` one. Flows run in Maestro's single-flow mode, so the job log shows each step live. If E2E dies on the Maestro driver flake ("iOS driver not ready in time" with no failed step, #444), comment `/rerun-e2e` on the PR: `e2e-rerun.yml` re-runs the failed jobs (cloud sessions can't call the rerun API), refusing real test failures and runs already tried 3 times. Never move this gate back onto EAS builds without George's OK (cost). Design screenshots for UI PRs come from the same run: `takeScreenshot` steps (put review-only flows in `.maestro/screenshots/`; a PR runs only the screenshot flows it adds or changes, so touch a flow to get fresh shots of its screens) are published to the `e2e-screenshots` branch under `pr-<number>/` (links in the run's summary and log; fetch them from raw.githubusercontent.com, since Actions artifacts can't be downloaded from Claude's sandbox). Don't use Expo cloud simulators or EAS builds for checks or screenshots (George, 2026-12-12: they cost money).
 
+The weekly name-ideas email (#612) lives in `website/newsletter/` (see its README): a website signup form (shown only when Netlify builds with `NEWSLETTER=on`), double opt-in through the Netlify function `website/netlify/functions/newsletter.mjs`, and `newsletter.yml` sending each Monday's issue through Resend (free tier, 1,000 contacts) once the repo variable `NEWSLETTER_SEND` is `on`. Every email needs a postal address and one-tap unsubscribe (CASL).
+
+The "Android build" check (`.github/workflows/android-build.yml`, #570) proves the app still compiles for Android: on PRs that touch the app it runs `expo prebuild --platform android` and a local Gradle release build (x86_64, debug-signed) on a free Ubuntu runner with the same `e2e-test` env, and uploads the APK as an artifact. No EAS. Its "E2E (Android)" job then runs `.maestro/core-journey.yml` on an API 34 emulator via `scripts/e2e-android-run.sh`, recording the screen; clips and screenshots go to `e2e-screenshots` under `pr-<n>-android/` (not a required check yet). The CI APK is marked debuggable, because RevenueCat closes non-debuggable apps that use a Test Store key. Maestro's blind taps for iOS's invisible Save Password alert are guarded with `platform: iOS`. Google Play launch work is tracked in #412.
+
 ## Architecture
 
 **Bambino** is an Expo React Native app for baby name discovery. Partners swipe on names (Tinder-style), and mutual likes become matches.
@@ -160,8 +164,9 @@ Each department has a charter skill in `.claude/skills/`. Load it before doing t
 | Ops | Daily | `ops-charter` |
 | Engineering | On demand | `eng-charter` |
 | Release | Weekly train | `release-charter` |
-| Growth | Weekly | `growth-charter` |
+| Growth | Daily (full readout Wednesday) | `growth-charter` |
 | Finance | Weekly (Monday, before the brief) | `finance-charter` |
+| Community outreach (Growth) | Daily, 8 AM Vancouver | `community-outreach` |
 | Chief of staff | Monday brief | `weekly-brief` |
 
 Anything public-facing (review replies, store copy, website, ads, social) follows `brand-voice`.

@@ -14,6 +14,9 @@ these PRs (see the `release-charter` skill).
   docs preflight, demo account reset, production build, then submit for review.
   It goes to everyone once Apple approves it; a `Phased release: on` line turns
   on Apple's 7-day phased release (off by default, George 2026-12-14).
+  `store-locales.json` lists extra listing languages (es-MX, fr-CA) that exist
+  only for their keyword slots; each release creates or updates them with the
+  primary listing's text and their own keywords.
 
 ## What shipped in which version
 

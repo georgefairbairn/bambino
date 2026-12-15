@@ -48,7 +48,8 @@ export const PopularityChart: React.FC<{
   const interval = Math.max(1, Math.floor((series.length - 1) / 4));
   const xLabels = series
     .map(([year], i) => ({ year, i }))
-    .filter(({ i }) => i % interval === 0 || i === series.length - 1);
+    // A regular label one year before the last would print over it ("20242025").
+    .filter(({ i }) => i === series.length - 1 || (i % interval === 0 && series.length - 1 - i >= 2));
 
   return (
     <div

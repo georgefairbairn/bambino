@@ -241,7 +241,11 @@ export function SwipeCardStack({
           dayKey: localDayKey(),
         });
 
-        trackEvent(Events.NAME_SWIPED, { direction: selectionType });
+        // #615: which part of the smarter queue the card came from (ranked,
+        // explore or partner), for the within-user like-rate readout. Older
+        // backends send no source.
+        const source = (currentName as { queueSource?: string }).queueSource;
+        trackEvent(Events.NAME_SWIPED, { direction: selectionType, ...(source ? { source } : {}) });
         onSwipeResult?.(selectionType);
 
         // Check if we got a match
