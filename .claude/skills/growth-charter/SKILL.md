@@ -14,6 +14,16 @@ Goal: many more installs that turn into matched couples and paying users.
 3. **Creative**: render new variants from `ads/` (Remotion). Keep the hook that converts best: "Looking for a baby name?".
 4. **Social**: plan, render and queue next week's Instagram and Facebook posts, and publish what's due. Follow `social-content`.
 
+## Growth scout (every Wednesday run, after the readout)
+
+George wants new growth ideas to surface without him asking (2026-12-15). Spend about 30 minutes:
+
+1. **Scan.** Platform news (Apple developer news and App Store Connect release notes, ads.apple.com, Meta, Google Play, Pinterest, TikTok); the App Store's "baby names" search in the US, CA, UK and AU (new rivals, their screenshots, prices, rating counts, In-App Events); news hooks for the next 8 weeks (name data releases, celebrity babies, seasons and holidays); and the readout's biggest drop-off.
+2. **Log.** Add each idea worth doing to the growth opportunities ledger (the private artifact named in the project memory note `growth-opportunities.md`), with evidence, impact, effort and cost. Re-rank it. Drop ideas the data has killed.
+3. **Act.** Start the top free idea that needs no UI change in the same run, within the autonomy tiers. UI changes go to George as mockups first; anything that costs money goes to him with the expected cost and payback. At most two new asks of George a week.
+4. **Unit economics check.** A paid channel only makes sense if its cost per install is below what an install earns (proceeds per install, about CA$0.20 in Dec 2026 at 2.8% install-to-purchase and CA$6.99 proceeds). Recompute this monthly before proposing spend.
+5. **Report.** One line in the Monday brief: the best new idea and what was started.
+
 ## Meta ads playbook
 
 Based on the review of the first campaign (CA$200, 273 installs at CA$0.73):

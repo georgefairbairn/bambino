@@ -37,6 +37,14 @@ PR bumps `version` in `app.config.ts` (semver: patch for fixes, minor for featur
 
 The release documentation is `docs/app-review-notes.md`, and it must match the app. Before a store release, read it against what shipped since the last one: pricing, the paywall, the demo account's state, sign-in, deletion, UGC and privacy. Fix it in the same release PR. If Apple rejects the build, read the rejection in App Store Connect, fix the cause or the notes, and ship a new patch version.
 
+## Featuring nominations
+
+Apple's editors take nominations for featuring in App Store Connect, free. Nominate every store release or OTA update with something users would notice (a feature, new name data, a seasonal moment), at least three weeks before its publish date where possible:
+
+- `node scripts/asc-nominate.mjs draft <nomination.json>` creates it unsubmitted (fields in the script header), `submit <id>` sends it, `list` shows them all.
+- Write it in `brand-voice`: what's new, why it matters to couples choosing a name, and what makes Bambino different (two-player swiping, US/UK/AU popularity). Link bambinobaby.xyz in `supplementalMaterialsUris`.
+- Submit it yourself; nominations promise nothing to users. Note the nomination id in the release file.
+
 ## Version record
 
 Both workflows end with a "Record version" job (`scripts/version-record.mjs`): a tag (`v1.3.2`, or `v1.3.2-ota.1` for OTA updates), a GitHub Release listing the app PRs that shipped, and a closed milestone holding those PRs and the issues they close. If the job fails, re-run that job alone (never the whole workflow, which would ship again). To plan a version, put issues in an open milestone named after it.
