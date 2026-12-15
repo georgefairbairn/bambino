@@ -130,6 +130,9 @@ jobs:
 
       - name: Upload source maps to Sentry
         if: env.ACTION == 'publish'
+        # The update is already live by now, so a failed upload mustn't stop
+        # the version record. It still shows red in the step list (#649).
+        continue-on-error: true
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: george-k5
