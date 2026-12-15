@@ -110,6 +110,7 @@ function layout({ title, description, path, body, structuredData }) {
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="author" content="${DEVELOPER}">
   <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">
+  <meta name="p:domain_verify" content="3c39a785934a34ef832ab7e01a94d3bc">
   <meta name="theme-color" content="#34d399">
   <link rel="canonical" href="${SITE_URL}${path}">
   <link rel="icon" type="image/png" href="/favicon.png">
