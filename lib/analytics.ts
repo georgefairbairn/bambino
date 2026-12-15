@@ -95,6 +95,8 @@ export const Events = {
   PURCHASE_COMPLETED: 'purchase_completed',
   PURCHASE_FAILED: 'purchase_failed',
   PURCHASE_RESTORED: 'purchase_restored',
+  OFFER_CODE_TAPPED: 'offer_code_tapped',
+  OFFER_CODE_REDEEMED: 'offer_code_redeemed',
 
   // Match paywall
   MATCH_WALL_SHOWN: 'match_wall_shown',

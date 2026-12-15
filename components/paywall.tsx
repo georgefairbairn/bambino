@@ -1,5 +1,14 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, View, Text, Pressable, StyleSheet, Alert } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  AppState,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -97,10 +106,20 @@ function Benefit({
 
 export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallProps) {
   const { colors, gradients } = useTheme();
-  const { packages, purchasePremium, restorePurchases, isLoading } = usePurchases();
+  const {
+    packages,
+    purchasePremium,
+    restorePurchases,
+    redeemOfferCode,
+    refreshPremium,
+    isLoading,
+  } = usePurchases();
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
+  const [isCheckingCode, setIsCheckingCode] = useState(false);
+  // Set while the person is in the App Store redeeming a code (#658).
+  const awaitingCode = useRef(false);
 
   const matchAccess = useQuery(api.matches.getMatchAccess);
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
@@ -167,6 +186,29 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
       setIsRestoring(false);
     }
   };
+
+  const handleRedeemCode = async () => {
+    trackEvent(Events.OFFER_CODE_TAPPED, { trigger });
+    awaitingCode.current = await redeemOfferCode();
+  };
+
+  // Back from the App Store: if the code went through, Premium is on.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', async (state) => {
+      if (state !== 'active' || !awaitingCode.current) return;
+      awaitingCode.current = false;
+      setIsCheckingCode(true);
+      try {
+        if (await refreshPremium()) {
+          trackEvent(Events.OFFER_CODE_REDEEMED, { trigger });
+          setShowCelebration(true);
+        }
+      } finally {
+        setIsCheckingCode(false);
+      }
+    });
+    return () => subscription.remove();
+  }, [refreshPremium, trigger]);
 
   const iconColor = colors.tabActive;
   const iconBackground = colors.primaryLight;
@@ -256,21 +298,45 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
           )}
         </View>
         <Text style={styles.oneTime}>One-time purchase. No subscription.</Text>
-        {/* A rare action, so a quiet text button at the bottom (#534). */}
-        <Pressable
-          style={styles.restoreButton}
-          onPress={handleRestore}
-          disabled={isPurchasing || isRestoring}
-          accessibilityLabel="Restore Purchase"
-          accessibilityRole="button"
-          hitSlop={8}
-        >
-          {isRestoring ? (
-            <ActivityIndicator size="small" color="#6B5B7B" />
-          ) : (
-            <Text style={styles.restoreButtonText}>Restore Purchase</Text>
+        {/* Rare actions, so quiet text buttons on one row at the bottom (#534, #658). */}
+        <View style={styles.linkRow}>
+          <Pressable
+            style={styles.linkButton}
+            onPress={handleRestore}
+            disabled={isPurchasing || isRestoring || isCheckingCode}
+            accessibilityLabel="Restore Purchase"
+            accessibilityRole="button"
+            hitSlop={8}
+          >
+            {isRestoring ? (
+              <ActivityIndicator size="small" color="#6B5B7B" />
+            ) : (
+              <Text style={styles.restoreButtonText}>Restore Purchase</Text>
+            )}
+          </Pressable>
+          {/* Apple offer codes; Google Play has its own promo codes, so iOS only. */}
+          {Platform.OS === 'ios' && (
+            <>
+              <Text style={styles.linkSeparator}>·</Text>
+              <Pressable
+                style={styles.linkButton}
+                onPress={handleRedeemCode}
+                disabled={isPurchasing || isRestoring || isCheckingCode}
+                accessibilityLabel="Have a discount code?"
+                accessibilityRole="link"
+                hitSlop={8}
+              >
+                {isCheckingCode ? (
+                  <ActivityIndicator size="small" color={colors.tabActive} />
+                ) : (
+                  <Text style={[styles.restoreButtonText, { color: colors.tabActive }]}>
+                    Have a discount code?
+                  </Text>
+                )}
+              </Pressable>
+            </>
           )}
-        </Pressable>
+        </View>
       </AnimatedBottomSheet>
 
       <CelebrationModal
@@ -377,10 +443,19 @@ const styles = StyleSheet.create({
     color: '#6B5B7B',
     textAlign: 'center',
   },
-  restoreButton: {
-    alignSelf: 'center',
+  linkRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 6,
+  },
+  linkButton: {
     padding: 8,
+  },
+  linkSeparator: {
+    fontFamily: Fonts?.sans,
+    fontSize: 14,
+    color: '#B8AEC4',
   },
   restoreButtonText: {
     ...BUTTON_TEXT.link,
