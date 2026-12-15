@@ -7,6 +7,11 @@ name: Android build
 # Test Store). Only x86_64 is built, which is what an emulator runs; the APK
 # is kept as an artifact so an Android e2e job can reuse it later.
 #
+# The "E2E (Android)" job then runs the Maestro core journey on an emulator
+# (KVM on the same free runners) and records the screen, publishing the clip
+# and screenshots to the e2e-screenshots branch under pr-<n>-android/ (e2e-ios.yml replaces pr-<n>/ wholesale). It is
+# not a required check yet, while the Android flows settle in.
+#
 # PRs that don't touch the app pass straight through; the job always reports,
 # so it can be a required check.
 
@@ -24,6 +29,8 @@ jobs:
     name: Android build
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      app: ${{ steps.changes.outputs.app }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -38,7 +45,7 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
+          elif git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|scripts/e2e-android-run\.sh$|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the Android build."
@@ -88,6 +95,20 @@ jobs:
         if: steps.changes.outputs.app == 'true'
         run: npx expo prebuild --platform android --clean --no-install
 
+      - name: Mark the CI build debuggable
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          # RevenueCat closes any non-debuggable app that uses a Test Store
+          # key ("Wrong API Key"), and the E2E journey buys through the Test
+          # Store. This APK only ever runs on the CI emulator; store builds
+          # come from EAS and never see this step.
+          node -e "
+            const fs=require('fs');const p='android/app/build.gradle';let s=fs.readFileSync(p,'utf8');
+            const re=/(buildTypes\s*\{[\s\S]*?\n\s*release\s*\{)/;
+            if(!re.test(s)){console.error('release buildType not found');process.exit(1)}
+            s=s.replace(re,'\$1\n            debuggable true');fs.writeFileSync(p,s);"
+          grep -n -A3 "release {" android/app/build.gradle
+
       - name: Build the release APK
         if: steps.changes.outputs.app == 'true'
         working-directory: android
@@ -106,3 +127,99 @@ jobs:
           name: bambino-android-x86_64
           path: android-build/Bambino.apk
           retention-days: 7
+
+  e2e:
+    name: E2E (Android)
+    needs: build
+    if: github.event_name == 'pull_request' && needs.build.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # For CONVEX_DEPLOY_KEY_DEV, as in e2e-ios.yml (#526).
+    environment: development
+    permissions:
+      contents: write # publishes clips and screenshots to e2e-screenshots
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Load the e2e-test profile env
+        run: |
+          node -e "const e=require('./eas.json').build['e2e-test'].env; for (const [k,v] of Object.entries(e)) console.log(k+'='+v)" >> "$GITHUB_ENV"
+
+      - name: Download the APK
+        uses: actions/download-artifact@v4
+        with:
+          name: bambino-android-x86_64
+          path: android-build
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Deploy this commit's backend to Convex dev
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "::warning::No Convex dev key for this run; the flows use whatever backend dev currently runs."
+            echo "E2E_SKIP_CONVEX_DEPLOY=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          scripts/e2e-convex-dev.sh deploy
+
+      - name: Run Maestro flows on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash scripts/e2e-android-run.sh
+
+      - name: Publish clips and screenshots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          ls e2e-artifacts/android/* >/dev/null 2>&1 || { echo "Nothing to publish."; exit 0; }
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if ! git clone -q --depth 1 --branch e2e-screenshots "$url" shots; then
+            git init -q shots && git -C shots checkout -q --orphan e2e-screenshots && git -C shots remote add origin "$url"
+          fi
+          rm -rf "shots/pr-$PR-android" && mkdir -p "shots/pr-$PR-android"
+          cp e2e-artifacts/android/* "shots/pr-$PR-android/"
+          cd shots
+          git add -A
+          git -c user.name="e2e-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Android clips for #$PR at ${SHA:0:7}" || exit 0
+          for i in 1 2 3 4; do git push -q origin HEAD:e2e-screenshots && break; sleep $((i * 3)); git pull -q --rebase origin e2e-screenshots; done
+          {
+            echo "### Android clips and screenshots (${SHA:0:7})"
+            for f in "pr-$PR-android"/*; do
+              echo "- https://raw.githubusercontent.com/${REPO}/e2e-screenshots/$f"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"

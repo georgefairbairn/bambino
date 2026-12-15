@@ -51,6 +51,8 @@ appId: xyz.bambinobaby.app
       - runFlow:
           when:
             notVisible: "Next|I'll Do This Later|Verify your email"
+            # iOS's Save Password? alert only; never tap blind on Android.
+            platform: iOS
           commands:
             - tapOn:
                 point: '32%,63%'
@@ -85,6 +87,8 @@ appId: xyz.bambinobaby.app
       - runFlow:
           when:
             notVisible: 'Liked names|Continue With Free'
+            # iOS's Save Password? alert only; never tap blind on Android.
+            platform: iOS
           commands:
             - tapOn:
                 point: '32%,63%'
