@@ -29,6 +29,10 @@ const OUT = join(SITE_DIR, 'public');
 // Keep in sync with constants/links.ts.
 const APP_STORE_ID = '6773164657';
 const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+// App Store Connect campaign link (Analytics > Acquisition > Campaigns): pt is
+// the provider token, ct names the source. Links on the site count as "website".
+const APP_STORE_PT = '128900222';
+const APP_STORE_LINK = `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APP_STORE_PT}&ct=website&mt=8`;
 const EMAIL = 'hello@bambinobaby.xyz';
 const DEVELOPER = 'George Fairbairn';
 const SITE_URL = 'https://bambinobaby.xyz';
@@ -90,7 +94,7 @@ const REVIEW_LIST = REVIEWS.map(
 ).join('\n        ');
 
 // Apple's official badge artwork, shared with the ads (ads/public/app-store-badge.svg).
-const APP_STORE_BADGE = `<a class="app-store-badge" href="${APP_STORE_URL}">
+const APP_STORE_BADGE = `<a class="app-store-badge" href="${APP_STORE_LINK}">
         <img src="/app-store-badge.svg" alt="Download on the App Store" width="180" height="60">
       </a>`;
 
@@ -143,7 +147,7 @@ ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
       <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">bambino</a>
       <nav class="site-nav" aria-label="Main">
         <a href="/names/">Baby names</a>
-        <a class="nav-cta" href="${APP_STORE_URL}">Get the app</a>
+        <a class="nav-cta" href="${APP_STORE_LINK}">Get the app</a>
       </nav>
     </div>
   </header>
@@ -155,7 +159,7 @@ ${body}
       <span>© ${new Date().getFullYear()} ${DEVELOPER}</span>
       <nav aria-label="Footer">
         <a href="/names/">Baby names</a>
-        <a href="${APP_STORE_URL}">App Store</a>
+        <a href="${APP_STORE_LINK}">App Store</a>
         <a href="${PRIVACY_URL}">Privacy Policy</a>
         <a href="${TERMS_URL}">Terms of Service</a>
         <a href="${SUPPORT_URL}">Support</a>
@@ -193,7 +197,7 @@ const home = readFileSync(join(SRC, 'home.html'), 'utf8')
   .replaceAll('{{APP_STORE_BADGE}}', APP_STORE_BADGE)
   .replaceAll('{{EMAIL}}', EMAIL)
   .replaceAll('{{REVIEWS}}', REVIEW_LIST)
-  .replaceAll('{{APP_STORE_URL}}', APP_STORE_URL)
+  .replaceAll('{{APP_STORE_URL}}', APP_STORE_LINK)
   .replaceAll('{{NEWSLETTER}}', signupForm({ variant: 'home', source: 'home', esc: escapeHtml }));
 
 write(
