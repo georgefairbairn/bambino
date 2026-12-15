@@ -137,6 +137,9 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: george-k5
           SENTRY_PROJECT: bambino
+          # The org lives in Sentry's US region; without this sentry-cli
+          # defaults to sentry.io and the upload was refused with a 403 (#649).
+          SENTRY_URL: https://us.sentry.io/
         run: |
           if [ -z "$SENTRY_AUTH_TOKEN" ]; then
             echo "::warning::SENTRY_AUTH_TOKEN is not set, so this update's stack traces stay minified in Sentry."
