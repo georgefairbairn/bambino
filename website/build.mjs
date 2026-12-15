@@ -126,6 +126,7 @@ function layout({ title, description, path, body, structuredData }) {
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <script src="/stats.js" defer></script>
 ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
 <body>
   <header class="site-header">
