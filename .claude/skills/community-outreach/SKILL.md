@@ -18,7 +18,7 @@ Runs every day at about 8 AM Vancouver time from the "Bambino Community outreach
 
 ## Each run, in order
 
-1. **Replies.** Search the mailbox for replies to outreach (`in:inbox newer_than:3d`). Update the row's Status (Replied, Sharing, Declined, Wants payment) and add a note. Answer a friendly reply briefly and plainly. If someone asks for payment, mark it Wants payment and don't reply. If a reply needs George (a partnership, an event, a call, press), tell him in the run's thread.
+1. **Replies.** Search the mailbox for replies to outreach (`in:inbox newer_than:3d`). Update the row's Status (Replied, Sharing, Declined, Wants payment) and add a note. Answer a friendly reply briefly and plainly. If they ask how to use the code, or say it didn't work, send the group's redeem link (see Codes) and mention that a new code can take a couple of days to start working. If someone asks for payment, mark it Wants payment and don't reply. If a reply needs George (a partnership, an event, a call, press), tell him in the run's thread.
 2. **Follow-ups.** For rows with Status Sent and a Follow up date on or before today, send one short nudge in the same Gmail thread (`replyThreadId`). Then clear Follow up and add "nudged <date>" to Notes. Never nudge twice.
 3. **Code clean-up.** Switch off the code for any row that is still Sent or nudged 4 weeks after Sent. Set Status to "No reply".
 4. **Find new groups.** Aim for about 15 new rows a run. Rotate regions so every country gets covered: Canada outside Vancouver, the US, and Australia (UK only if George asks). Good targets:
@@ -33,7 +33,7 @@ Runs every day at about 8 AM Vancouver time from the "Bambino Community outreach
    Skip hospitals, big chains, national brands, anything that sells ad space or "sponsored posts", competitors, and Reddit. Before adding a group, check the tracker (search by name and website) so nobody is contacted twice.
 5. **Contact route.** Look properly on the contact, about and team pages, and in the footer, for an email address. George found emails on two pages that an earlier run had marked as form-only.
    - **Email found:** Who sends = Claude. Create the code, send the pitch, and fill in the row (Status Sent, Sent today, Follow up in 14 days).
-   - **Only a form, Facebook or Instagram:** Who sends = George, Status To contact. Fill in Message (ready to paste, code included), Subject, and a direct link in Send here, so it shows in his "George to send" view. Create the code at the same time, so the message is complete.
+   - **Only a form, Facebook or Instagram:** Who sends = George, Status To contact. Fill in Message (ready to paste, code and redeem link included), Subject, and a direct link in Send here, so it shows in his "George to send" view. Create the code at the same time, so the message is complete.
 6. **Report.** Post one short summary in the run's thread: new rows, emails sent, replies, follow-ups, and how many rows are waiting for George. Only bring something to George when it needs him.
 
 ## Limits
@@ -45,21 +45,27 @@ Runs every day at about 8 AM Vancouver time from the "Bambino Community outreach
 
 ## Codes
 
-Name each code after the group: uppercase letters and digits, short and readable, such as `DOULASVAN` or `SHIREMUMS`. Each code allows 500 redemptions (Apple's minimum) and doesn't expire. A new code can take 2 to 3 days to start working, so create it when you send. Redeem link: `https://apps.apple.com/redeem?ctx=offercodes&id=6773164657&code=<CODE>`.
+Name each code after the group: uppercase letters and digits, short and readable, such as `DOULASVAN` or `SHIREMUMS`. Each code allows 500 redemptions (Apple's minimum) and doesn't expire. A new code can take 2 to 3 days to start working, so create it when you send. **Redeem link:** every email or message that hands out a code also carries its one-tap link, so nobody has to find the code screen in the App Store:
+
+`https://apps.apple.com/redeem?ctx=offercodes&id=6773164657&code=<CODE>`
+
+`6773164657` is Bambino's Apple app id. On an iPhone the link opens the App Store with the code filled in, offers to install Bambino if needed, and unlocks Premium at the offer price. `node scripts/asc-offer-codes.mjs create` and `list` print it for each code. Put the link on its own line, and keep the bare code in the sentence too, since some people will type it in. The same link works for the free Premium codes in `outreach/free-premium-press-codes.csv`.
 
 ## The pitch
 
 Write it as George, first person, plain and short. Personalise the first line to what the group does. Cover four things:
 - what Bambino does, using the positioning line from `brand-voice`
 - that we're not paying for advertising
-- the group's own half-price code
+- the group's own half-price code and its one-tap redeem link
 - bambinobaby.xyz/share
 
 End with "If it isn't a fit, no problem at all." Subject: "A baby name app for your families" (or similar). Don't say "on your own phone" (George dislikes it; the first emails on 2026-12-14 still did). Template:
 
 > I'm George, and I make Bambino, a baby name app for couples, here in the Vancouver area. Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner. Every name comes with its meaning, origin and how popular it's been over the years.
 >
-> I'm not looking to pay for advertising, but I think it could be a nice extra for the couples you work with. Bambino is free to download, and I've set up a code just for your families that gives them Premium at half price: <CODE>.
+> I'm not looking to pay for advertising, but I think it could be a nice extra for the couples you work with. Bambino is free to download, and I've set up a code just for your families that gives them Premium at half price: <CODE>. On an iPhone, this link opens the App Store with the code already filled in:
+>
+> https://apps.apple.com/redeem?ctx=offercodes&id=6773164657&code=<CODE>
 >
 > Everything you'd need to share it is at bambinobaby.xyz/share, including a printable flyer and a few short posts you can copy.
 
