@@ -19,7 +19,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writeNames } from './names.mjs';
+import { writeNames, writeStudy } from './names.mjs';
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const SRC = join(SITE_DIR, 'src');
@@ -234,6 +234,7 @@ write('share/flyer', readFileSync(join(SRC, 'flyer.html'), 'utf8'), { sitemap: f
 
 // Baby name pages and lists (/names/), from website/data/names.json.
 writeNames({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
+writeStudy({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
 
 // Just enough Markdown for the legal and support pages: headings, paragraphs,
 // bullet lists, **bold**, *italic*, [links](url), and bare email addresses.
