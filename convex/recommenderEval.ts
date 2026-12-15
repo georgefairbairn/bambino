@@ -448,3 +448,42 @@ function round(x: number, dp: number): number {
 function roundTo(x: number, step: number): number {
   return Math.round(x / step) * step;
 }
+
+export type QueueSource = 'ranked' | 'explore' | 'partner';
+
+/**
+ * Interleave the live queue: about 1 card in 4 comes from `explore` (today's
+ * popularity-walk order, so the queue never narrows into one style and the
+ * ranked cards have a within-user baseline), up to 1 in 5 from `partner`
+ * (names the partner liked; George's pick, 15 Dec 2026), the rest from
+ * `ranked`. A name appears once, tagged with the list it came from. When a
+ * list runs out, the others fill in.
+ */
+export function mixQueue<T extends { _id: string }>(
+  ranked: readonly T[],
+  explore: readonly T[],
+  partner: readonly T[],
+  limit: number,
+): (T & { queueSource: QueueSource })[] {
+  const out: (T & { queueSource: QueueSource })[] = [];
+  const used = new Set<string>();
+  const lists: Record<QueueSource, readonly T[]> = { ranked, explore, partner };
+  const next: Record<QueueSource, number> = { ranked: 0, explore: 0, partner: 0 };
+  const take = (src: QueueSource): boolean => {
+    const list = lists[src];
+    while (next[src] < list.length) {
+      const item = list[next[src]++]!;
+      if (used.has(item._id)) continue;
+      used.add(item._id);
+      out.push({ ...item, queueSource: src });
+      return true;
+    }
+    return false;
+  };
+  for (let pos = 0; out.length < limit; pos++) {
+    const first: QueueSource = pos % 5 === 2 ? 'partner' : pos % 4 === 3 ? 'explore' : 'ranked';
+    const order: QueueSource[] = [first, 'ranked', 'explore', 'partner'];
+    if (!order.some((src) => take(src))) break;
+  }
+  return out;
+}
