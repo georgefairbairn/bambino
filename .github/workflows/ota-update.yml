@@ -49,6 +49,10 @@ jobs:
       ACTION: ${{ inputs.action || 'publish' }}
       MESSAGE: ${{ inputs.message }}
       PERCENT: ${{ inputs.rollout_percentage || '10' }}
+      # The production build profile sets APP_ENV in eas.json, which `eas update`
+      # doesn't read. app.config.ts changes plugin options on it, so without it
+      # the update's runtime differs from the store build's (#644).
+      APP_ENV: production
     steps:
       - name: Check for EXPO_TOKEN
         run: |
@@ -96,7 +100,7 @@ jobs:
           UPDATE_RT=$(eas env:exec production 'npx expo-updates runtimeversion:resolve --platform ios' --non-interactive \
             | grep -o '"runtimeVersion":"[^"]*"' | head -1 | cut -d'"' -f4)
           BUILD_RT=$(eas build:list --platform ios --build-profile production --status finished --limit 1 --json --non-interactive \
-            | node -e 'const b=JSON.parse(require("fs").readFileSync(0,"utf8"))[0]||{}; process.stdout.write(b.runtimeVersion||"")')
+            | node -e 'const b=JSON.parse(require("fs").readFileSync(0,"utf8"))[0]||{}; process.stdout.write(b.runtimeVersion||(b.runtime&&b.runtime.version)||"")')
           echo "Update runtime: ${UPDATE_RT:-unknown}"
           echo "Latest store build runtime: ${BUILD_RT:-unknown}"
           if [ -z "$UPDATE_RT" ] || [ -z "$BUILD_RT" ]; then
