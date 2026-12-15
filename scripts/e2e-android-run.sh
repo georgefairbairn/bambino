@@ -12,6 +12,9 @@ mkdir -p "$out" e2e-artifacts/logs
 adb wait-for-device
 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb install -r android-build/Bambino.apk
+# Big log buffers, so a crash minutes before a failure is still there.
+adb logcat -G 16M || true
+adb logcat -c || true
 
 # screenrecord stops after 3 minutes, so record back-to-back segments until
 # the flows finish.
@@ -38,8 +41,11 @@ for flow in .maestro/core-journey.yml; do
   if [ "$status" != 0 ]; then
     echo "::error::$flow failed on Android. Screen at the point of failure:"
     maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\n'))})" || true
-    echo "::group::App log (errors and RevenueCat/Clerk lines)"
-    adb logcat -d -t 2000 | grep -iE "ReactNativeJS|revenuecat|purchases|clerk|AndroidRuntime|FATAL" | tail -200 || true
+    echo "::group::Crash buffer (native crashes)"
+    adb logcat -d -b crash | tail -150 || true
+    echo "::endgroup::"
+    echo "::group::App log (JS errors, RevenueCat, Clerk, fatal lines)"
+    adb logcat -d -b main,system | grep -iE "ReactNativeJS|ReactNative|revenuecat|purchases|clerk|FATAL|xyz.bambinobaby|hermes|SoLoader" | tail -250 || true
     echo "::endgroup::"
     break
   fi
