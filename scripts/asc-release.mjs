@@ -100,6 +100,82 @@ function listing(file) {
 
 const LISTING_LIMITS = { description: 4000, promotionalText: 170, keywords: 100 };
 
+/**
+ * Extra listing languages from releases/store-locales.json, kept only for their
+ * keyword slots (the US store also searches es-MX keywords, Canada fr-CA).
+ * Each copies the primary listing's text so shoppers see the same English page.
+ * Failures are warnings: a missing extra locale never blocks a release.
+ */
+async function ensureExtraLocales(versionId, file) {
+  let extra;
+  try {
+    extra = JSON.parse(fs.readFileSync('releases/store-locales.json', 'utf8')).extraLocales ?? {};
+  } catch {
+    return;
+  }
+  try {
+    const app = (await asc(`/v1/apps/${APP_ID}`)).data;
+    const primary = app.attributes.primaryLocale;
+    const LIVE = ['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION'];
+    const infos = await asc(`/v1/apps/${APP_ID}/appInfos`);
+    const info = infos.data.find(
+      (i) => !LIVE.includes(i.attributes.state) && !LIVE.includes(i.attributes.appStoreState),
+    );
+    if (info) {
+      const infoLocs = (await asc(`/v1/appInfos/${info.id}/appInfoLocalizations`)).data;
+      const base = infoLocs.find((l) => l.attributes.locale === primary)?.attributes ?? {};
+      for (const locale of Object.keys(extra)) {
+        if (infoLocs.some((l) => l.attributes.locale === locale)) continue;
+        await asc('/v1/appInfoLocalizations', {
+          method: 'POST',
+          data: {
+            type: 'appInfoLocalizations',
+            attributes: {
+              locale,
+              name: base.name,
+              subtitle: base.subtitle,
+              privacyPolicyUrl: PRIVACY_URL,
+            },
+            relationships: { appInfo: rel('appInfos', info.id) },
+          },
+        });
+        console.log(`Added app info for ${locale}.`);
+      }
+    }
+    const locs = (await asc(`/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations`)).data;
+    const base = locs.find((l) => l.attributes.locale === primary)?.attributes ?? {};
+    for (const [locale, cfg] of Object.entries(extra)) {
+      const attributes = {
+        description: base.description,
+        promotionalText: base.promotionalText,
+        keywords: cfg.keywords,
+        whatsNew: whatsNew(file),
+        supportUrl: SUPPORT_URL,
+        marketingUrl: MARKETING_URL,
+      };
+      const existing = locs.find((l) => l.attributes.locale === locale);
+      if (existing) {
+        await asc(`/v1/appStoreVersionLocalizations/${existing.id}`, {
+          method: 'PATCH',
+          data: { type: 'appStoreVersionLocalizations', id: existing.id, attributes },
+        });
+      } else {
+        await asc('/v1/appStoreVersionLocalizations', {
+          method: 'POST',
+          data: {
+            type: 'appStoreVersionLocalizations',
+            attributes: { locale, ...attributes },
+            relationships: { appStoreVersion: rel('appStoreVersions', versionId) },
+          },
+        });
+      }
+      console.log(`Set ${locale} listing (keywords: ${cfg.keywords.length} characters).`);
+    }
+  } catch (e) {
+    console.log(`::warning::Extra listing languages not set: ${e.message}`);
+  }
+}
+
 async function liveVersion() {
   const res = await asc(
     `/v1/apps/${APP_ID}/appStoreVersions?filter[platform]=IOS&filter[appStoreState]=READY_FOR_SALE&limit=1`,
@@ -125,6 +201,17 @@ async function preflight(version, file) {
       problems.push(`${field} is ${value.length} characters (limit ${LISTING_LIMITS[field]}).`);
     }
     if (/—/.test(value)) problems.push(`${field} uses an em-dash (brand voice says no).`);
+  }
+
+  try {
+    const extra =
+      JSON.parse(fs.readFileSync('releases/store-locales.json', 'utf8')).extraLocales ?? {};
+    for (const [locale, cfg] of Object.entries(extra)) {
+      if ((cfg.keywords ?? '').length > 100)
+        problems.push(`${locale} keywords are ${cfg.keywords.length} characters (limit 100).`);
+    }
+  } catch (e) {
+    problems.push(`releases/store-locales.json could not be read: ${e.message}`);
   }
 
   const reviewNotes = fs.readFileSync('docs/app-review-notes.md', 'utf8');
@@ -327,6 +414,8 @@ async function submit(version, file) {
   console.log(
     `Set "What's New", listing text and URLs for ${locs.data.map((l) => l.attributes.locale).join(', ')}.`,
   );
+
+  await ensureExtraLocales(versionId, file);
 
   await uploadScreenshots(versionId, version);
 
