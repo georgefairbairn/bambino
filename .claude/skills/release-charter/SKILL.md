@@ -21,7 +21,7 @@ Releases run without George (his call, 2026-12-11), because the gates below do t
 
 PR adds `releases/ota/<yyyy-mm-dd>-<slug>.md`. Its first line is the update message, followed by the notes. Merging it runs the "OTA update" workflow, which publishes master to 10% of users. After that, the watchdog handles the rollout (see below).
 
-- An update only reaches store builds with the same native fingerprint (`runtimeVersion` policy `fingerprint`). If master has native changes since the last store build, ship a store release instead.
+- An update only reaches store builds with the same native fingerprint (`runtimeVersion` policy `fingerprint`). If master has native changes since the last store build, ship a store release instead. The root `.gitignore` is a fingerprint source too, so put new ignore rules in a nested `.gitignore` (e.g. `website/.gitignore`), not the root one (#639). The OTA workflow refuses to publish when master's runtime doesn't match the latest store build.
 - The first OTA-capable binary is the first store build after #371. Builds before that never receive updates.
 - George, or anyone with Actions access, can run the workflow by hand: `revert` undoes a rollout, `rollback` sends everyone back to the JS embedded in their build, and `progress` sets the rollout percentage.
 - Sentry events carry `expo-update-id` and `expo-is-embedded-update` tags, so you can tell a bad update from a bad build.
