@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FPS } from '../compositions';
 import { getEndCardPhases } from '../end-card';
@@ -7,9 +9,12 @@ import { getScene } from '../scene';
 import { getBeat, getHeadlines } from '../timeline';
 import {
   COMEBACKS,
+  COUPLES_AGREE,
+  COUPLES_SPLIT,
   DECEMBER,
   GRID,
   LISTS,
+  MOST_LIKED,
   RISING_BOYS,
   RISING_GIRLS,
   SPOTLIGHTS,
@@ -122,5 +127,22 @@ describe('social batch data', () => {
       expect(t.items.length).toBeLessThanOrEqual(5);
       for (const i of t.items) expect(i.body.length).toBeLessThanOrEqual(60);
     }
+  });
+});
+
+describe('swipe study lists', () => {
+  const study = JSON.parse(
+    readFileSync(join(__dirname, '../../../website/data/swipe-study.json'), 'utf8'),
+  );
+  const all = [...study.agree, ...study.divisive, ...study.girls, ...study.boys];
+  it('matches the published study figures', () => {
+    const check = (list: NameList, key: string) =>
+      list.rows.forEach((r) => {
+        const row = all.find((s: { name: string }) => s.name === r.name);
+        expect(r.stat).toBe(`${Math.round(row[key])}%`);
+      });
+    check(COUPLES_AGREE, 'bothLikePct');
+    check(COUPLES_SPLIT, 'splitPct');
+    check(MOST_LIKED, 'likePct');
   });
 });

@@ -411,3 +411,25 @@ export function writeStudy({ layout, write, esc, badge, siteUrl }) {
     }),
   );
 }
+
+// The "Baby name guides" section of /llms.txt, so AI assistants can find the
+// name pages and the swipe study. Built from the same data as the pages.
+export function llmsGuides(siteUrl) {
+  const t = STUDY.totals;
+  const swipes = `${Math.round(t.swipesRounded / 1000)},000`;
+  const groups = [...new Set(LISTS.map((l) => l.group))];
+  const lines = [
+    '## Baby name guides',
+    '',
+    `Free pages on ${siteUrl.replace('https://', '')} with popularity in the US, the UK and Australia side by side. ${SOURCES}`,
+    '',
+    `- [Baby names A to Z](${siteUrl}/names/): ${Object.keys(NAMES).length} popular names, each with meaning, origin, pronunciation and rank history`,
+    `- [The baby names couples agree on](${siteUrl}/names/couples-agree/): about ${swipes} swipes in Bambino. ${t.likePct}% of names shown get a like, and when one partner likes a name, the other likes it too ${t.partnerAlsoLikedPct}% of the time. These figures describe Bambino users, not all parents`,
+  ];
+  for (const group of groups) {
+    lines.push('', `### ${group}`, '');
+    for (const l of LISTS.filter((x) => x.group === group))
+      lines.push(`- [${l.title}](${siteUrl}/names/${l.slug}/)`);
+  }
+  return `${lines.join('\n')}\n`;
+}
