@@ -182,6 +182,56 @@ for origin, by_gender in sorted(origins.items(), key=lambda kv: -sum(len(x) for 
                  f"Popular {w} names of {origin} origin, ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
                  ranked, G, 'best', 'By origin')
 
+# Names by meaning. Picked by hand from the meanings of names that have a page, so each
+# list only holds names whose meaning really is the theme (not "bright fame" for light).
+MEANING_LISTS = [
+    ('names-that-mean-light', 'Names that mean light',
+     'light, bright, sun or dawn',
+     ['Alba', 'Albert', 'Alina', 'Asa', 'Ayla', 'Aylani', 'Clara', 'Elena', 'Elio', 'Eliora', 'Ellie',
+      'Helena', 'Inara', 'Kiara', 'Lainey', 'Lena', 'Luca', 'Lucia', 'Lucille', 'Lucy', 'Nellie',
+      'Phoebe', 'Solana', 'Zahra', 'Zara', 'Zaviyar']),
+    ('names-that-mean-strong', 'Names that mean strong or brave',
+     'strength, bravery or a warrior',
+     ['Amari', 'Andres', 'Angus', 'Archie', 'Arlo', 'Aziel', 'Brielle', 'Callan', 'Eithan', 'Ezekiel',
+      'Finley', 'Hamza', 'Kennedy', 'Koa', 'Lenny', 'Leonardo', 'Louie', 'Louis', 'Luis', 'Madison',
+      'Matilda', 'Millie', 'Murphy', 'Ozzy', 'Ryder', 'Ryker', 'Sloane', 'Valentina', 'Valeria',
+      'Valerie']),
+    ('names-that-mean-flower', 'Names that mean flower',
+     'a flower, a blossom or a bloom',
+     ['Alani', 'Alyana', 'Hana', 'Leilani', 'Liliana', 'Lillian', 'Rosa', 'Rosalie', 'Zahra', 'Zainab',
+      'Zara']),
+    ('names-that-mean-star-moon-sky', 'Names that mean star, moon or sky',
+     'a star, the moon, the sky or heaven',
+     ['Ayla', 'Aylani', 'Celeste', 'Esther', 'Kaylani', 'Kehlani', 'Leilani', 'Luna', 'Nevaeh',
+      'Stella']),
+    ('nature-names-trees-meadows', 'Nature names: trees, woods and meadows',
+     'a tree, a wood or a meadow',
+     ['Alani', 'Ashley', 'Ashton', 'Ayla', 'Blakely', 'Daphne', 'Elowyn', 'Everly', 'Hadley', 'Hailey',
+      'Hallie', 'Lennox', 'Oakley', 'Oaklynn', 'Olive', 'Ollie', 'Renley', 'Rylee', 'Silas',
+      'Stanley', 'Sylvie', 'Wesley', 'Wrenlee', 'Wrenley']),
+    ('names-that-mean-king-queen-noble', 'Names that mean king, queen or noble',
+     'a king, queen, prince, princess, ruler or noble',
+     ['Adelaide', 'Albert', 'Ali', 'Alice', 'Allison', 'Amir', 'Amira', 'Ariana', 'Arya', 'Aubrey',
+      'Ayra', 'Etta', 'Freddie', 'Frederick', 'Grady', 'Hallie', 'Harriet', 'Harrison', 'Harry',
+      'Hattie', 'Heidi', 'Kaylani', 'Khadija', 'Kinsley', 'Nolan', 'Orhan', 'Reggie', 'Ronnie',
+      'Rory', 'Sadie', 'Sara', 'Sarah']),
+]
+for slug, title, theme, pool in MEANING_LISTS:
+    pool = [n for n in pool if n in chosen and n in NAMES]
+    ranked = [n for s, n in sorted((popularity_score(n), n) for n in pool)]
+    add_list(slug, title,
+             f"Popular names whose meaning is {theme}, for girls and boys. Ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
+             ranked, None, 'best', 'By meaning')
+
+# Short names: four letters or fewer.
+for G in 'FM':
+    w = GENDER_WORD[G]
+    pool = [n for n in chosen if n in NAMES and len(n) <= 4 and NAMES[n]['gender'] == ('female' if G == 'F' else 'male')]
+    ranked = [n for s, n in sorted((popularity_score(n), n) for n in pool)][:40]
+    add_list(f'short-{w}-names', f'Short {w} names',
+             f"Popular {w} names with four letters or fewer, ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
+             ranked, G, 'best', 'By style')
+
 chosen = sorted(n for n in chosen if n in NAMES)
 chosen_set = set(chosen)
 
