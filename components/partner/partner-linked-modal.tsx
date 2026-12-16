@@ -11,13 +11,13 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { ShimmerText } from '@/components/ui/shimmer-text';
 import { Sparkle, SPARKLES } from '@/components/ui/premium-badge';
-import { MatchCard } from '@/components/matches/match-card';
 import { ProposalBanner } from '@/components/matches/proposal-banner';
-import { LockedMatchRows } from '@/components/matches/locked-match-rows';
+import { ChoiceRow } from '@/components/ui/choice-row';
+import { BlurView } from 'expo-blur';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
 import { Paywall } from '@/components/paywall';
-import type { Doc, Id } from '@/convex/_generated/dataModel';
 import { Events, trackEvent } from '@/lib/analytics';
+import { useA11yPreferences } from '@/hooks/use-a11y-preferences';
 
 export type LinkedModalAction = 'tour_done' | 'tour_skipped' | 'start_swiping';
 
@@ -89,47 +89,109 @@ function BenefitRow({
   );
 }
 
-// Sample rows for the tour. Cast: MatchCard only reads these fields.
-const now = Date.now();
-function sampleMatch(i: number, name: string, gender: 'boy' | 'girl', origin: string) {
-  return {
-    _id: `tour-${i}` as Id<'matches'>,
-    nameId: `tour-name-${i}` as Id<'names'>,
-    matchedAt: now,
-    name: { _id: `tour-name-${i}`, name, gender, origin } as unknown as Doc<'names'>,
-  };
-}
 const SAMPLE_MATCHES = [
-  sampleMatch(0, 'Hazel', 'girl', 'English'),
-  sampleMatch(1, 'Theodore', 'boy', 'Greek'),
-  sampleMatch(2, 'Juniper', 'girl', 'Latin'),
+  { name: 'Hazel', origin: 'English' },
+  { name: 'Theodore', origin: 'Greek' },
 ];
 const noop = () => {};
 
-/** Free couples see what they'll really see: one match, then a locked row. */
-function MatchesIllustration({ isPremium }: { isPremium: boolean }) {
-  const shown = isPremium ? SAMPLE_MATCHES : SAMPLE_MATCHES.slice(0, 1);
+/** One row of the sample match list; `locked` blurs it, as on the Matches tab. */
+function SampleMatchRow({
+  name,
+  origin,
+  locked,
+  first,
+}: {
+  name: string;
+  origin: string;
+  locked?: boolean;
+  first?: boolean;
+}) {
+  const { colors } = useTheme();
   return (
-    <View pointerEvents="none">
-      {shown.map((m) => (
-        <MatchCard key={m._id} match={m} onPress={noop} onPropose={noop} />
-      ))}
-      {!isPremium && <LockedMatchRows count={1} onPress={noop} />}
+    <View style={[styles.sampleRow, !first && styles.sampleDivider]}>
+      <View style={styles.sampleText}>
+        <Text style={styles.sampleName}>{name}</Text>
+        <View style={styles.sampleMeta}>
+          <View style={[styles.sampleChip, { backgroundColor: colors.primaryLight }]}>
+            <Text style={[styles.sampleChipText, { color: colors.tabActive }]}>{origin}</Text>
+          </View>
+          <Text style={styles.sampleAgo}>{locked ? 'Matched recently' : 'Matched just now'}</Text>
+        </View>
+        {locked && <BlurView intensity={18} tint="light" style={StyleSheet.absoluteFill} />}
+      </View>
+      {locked ? (
+        <View style={[styles.sampleLock, { backgroundColor: colors.primaryLight }]}>
+          <Ionicons name="lock-closed" size={15} color={colors.tabActive} />
+        </View>
+      ) : (
+        <View style={[styles.sampleBadge, { backgroundColor: colors.primaryLight }]}>
+          <Ionicons name="heart" size={13} color={colors.tabActive} />
+          <Text style={[styles.sampleBadgeText, { color: colors.tabActive }]}>Match</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Free couples see what they'll really see: one match, then a locked one. */
+function MatchesIllustration({ isPremium }: { isPremium: boolean }) {
+  return (
+    <View style={styles.sampleCard} pointerEvents="none">
+      <SampleMatchRow {...SAMPLE_MATCHES[0]!} first />
+      <SampleMatchRow {...SAMPLE_MATCHES[1]!} locked={!isPremium} />
     </View>
   );
 }
 
 /** A still of the Propose sheet (propose-sheet.tsx), which can't be embedded itself. */
-function ProposeIllustration() {
+const SAMPLE_NOTE = 'I keep coming back to this one';
+
+/**
+ * Types the sample note out letter by letter, with a blinking caret, then
+ * starts again: it reads as a demo, not as a field to tap. Shows the whole
+ * note at once under Reduce Motion.
+ */
+function TypingNote() {
   const { colors } = useTheme();
+  const { reduceMotion } = useA11yPreferences();
+  const [count, setCount] = useState(reduceMotion ? SAMPLE_NOTE.length : 0);
+  const [caretOn, setCaretOn] = useState(true);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setCount(SAMPLE_NOTE.length);
+      return;
+    }
+    // Wait, type, hold the finished note, then clear and go again.
+    const delay = count === 0 ? 700 : count < SAMPLE_NOTE.length ? 70 : 2600;
+    const t = setTimeout(() => setCount(count < SAMPLE_NOTE.length ? count + 1 : 0), delay);
+    return () => clearTimeout(t);
+  }, [count, reduceMotion]);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const t = setInterval(() => setCaretOn((on) => !on), 500);
+    return () => clearInterval(t);
+  }, [reduceMotion]);
+
+  return (
+    <View style={[styles.sheetInput, { borderColor: colors.primaryLight }]}>
+      <Text style={styles.sheetInputText}>
+        {SAMPLE_NOTE.slice(0, count)}
+        {!reduceMotion && (
+          <Text style={{ color: caretOn ? colors.primary : 'transparent' }}>|</Text>
+        )}
+      </Text>
+    </View>
+  );
+}
+
+function ProposeIllustration() {
   return (
     <View style={styles.sheet} pointerEvents="none">
-      <Text style={styles.sheetTitle}>Propose This Name?</Text>
       <Text style={styles.sheetName}>Hazel</Text>
-      <Text style={styles.sheetSubtitle}>Your partner will be asked to accept or decline.</Text>
-      <View style={[styles.sheetInput, { borderColor: colors.primaryLight }]}>
-        <Text style={styles.sheetInputText}>I keep coming back to this one</Text>
-      </View>
+      <TypingNote />
       <View style={styles.stretch}>
         <GradientButton title="Propose" onPress={noop} />
       </View>
@@ -234,8 +296,8 @@ export function PartnerLinkedModal({
       art: <MatchesIllustration isPremium={isPremium} />,
     },
     {
-      title: 'Propose a name',
-      body: `Tap Propose on a match to suggest it as your final pick. ${Partner} can accept or decline.`,
+      title: 'Suggest your final pick',
+      body: `Tap Propose on a match and add a note. ${Partner} can accept or decline.`,
       art: <ProposeIllustration />,
     },
     {
@@ -309,14 +371,15 @@ export function PartnerLinkedModal({
                 <Text style={styles.stepTitle}>{steps[step]!.title}</Text>
                 <Text style={styles.subtitle}>{steps[step]!.body}</Text>
                 {step === 0 && !isPremium && (
-                  <View style={[styles.upgrade, { borderColor: colors.primaryLight }]}>
-                    <Text style={styles.upgradeTitle}>Your first match is free</Text>
-                    <Text style={styles.upgradeDetail}>
-                      {`Premium unlocks every match, for you and ${partner}.`}
-                    </Text>
-                    <View style={styles.stretch}>
-                      <GradientButton title="See Every Match" shimmer onPress={openPaywall} />
-                    </View>
+                  <View style={styles.upgrade}>
+                    <ChoiceRow
+                      icon="lock-closed"
+                      title="Your first match is free"
+                      detail={`Premium unlocks every match, for you and ${partner}`}
+                      iconColor={colors.tabActive}
+                      iconBackground={colors.primaryLight}
+                      onPress={openPaywall}
+                    />
                   </View>
                 )}
               </Animated.View>
@@ -433,23 +496,49 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 10,
   },
-  upgrade: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 16,
-    padding: 14,
-    borderRadius: 18,
-    borderWidth: 1.5,
+  upgrade: { alignSelf: 'stretch', marginTop: 16 },
+  sampleCard: {
     backgroundColor: '#fff',
+    borderRadius: 22,
+    overflow: 'hidden',
+    shadowColor: '#2D1B4E',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
-  upgradeTitle: { fontFamily: Fonts?.sans, fontSize: 16, fontWeight: '700', color: '#2D1B4E' },
-  upgradeDetail: {
-    fontFamily: Fonts?.sans,
-    fontSize: 14,
-    color: '#6B5B7B',
-    textAlign: 'center',
-    marginBottom: 8,
+  sampleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  sampleDivider: { borderTopWidth: 1, borderTopColor: '#EEF2F0' },
+  sampleText: { flex: 1 },
+  sampleName: {
+    fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
+    fontSize: 22,
+    color: '#2D1B4E',
+  },
+  sampleMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  sampleChip: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  sampleChipText: { fontFamily: Fonts?.sans, fontSize: 12 },
+  sampleAgo: { fontFamily: Fonts?.sans, fontSize: 12, color: '#8C7F9A' },
+  sampleBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  sampleBadgeText: { fontFamily: Fonts?.sans, fontSize: 13, fontWeight: '700' },
+  sampleLock: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   unlink: { alignSelf: 'center', paddingVertical: 4 },
   unlinkText: { fontFamily: Fonts?.sans, fontSize: 14, color: '#8C7F9A' },
@@ -464,22 +553,10 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 3,
   },
-  sheetTitle: {
-    fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
-    fontSize: 18,
-    color: '#2D1B4E',
-  },
   sheetName: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
     fontSize: 38,
     color: '#2D1B4E',
-    marginVertical: 4,
-  },
-  sheetSubtitle: {
-    fontFamily: Fonts?.sans,
-    fontSize: 14,
-    color: '#6B5B7B',
-    textAlign: 'center',
     marginBottom: 12,
   },
   sheetInput: {

@@ -32,9 +32,9 @@ appId: xyz.bambinobaby.app
 # over the tour.
 - runFlow:
     when:
-      visible: 'See Every Match'
+      visible: 'Your first match is free.*'
     commands:
-      - tapOn: 'See Every Match'
+      - tapOn: 'Your first match is free.*'
       - extendedWaitUntil:
           visible: 'Unlock for .*'
           timeout: 15000
@@ -52,10 +52,12 @@ appId: xyz.bambinobaby.app
       - tapOn:
           id: 'tour-next'
       - extendedWaitUntil:
-          visible: 'Propose a name'
+          visible: 'Suggest your final pick'
           timeout: 5000
+- takeScreenshot: tour-2-propose-typing
+# The note types itself out; catch it finished too.
 - waitForAnimationToEnd:
-    timeout: 3000
+    timeout: 4000
 - takeScreenshot: tour-2-propose
 # A tap can land while the step is still fading in; retry until it moves on.
 - retry:
