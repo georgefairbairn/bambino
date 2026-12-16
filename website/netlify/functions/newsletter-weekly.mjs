@@ -1,4 +1,4 @@
-// Monday send of the name-ideas email (issue #612): 15:00 UTC, 7 AM Vancouver
+// Friday send of the name-ideas email (issue #612): 15:00 UTC, 7 AM Vancouver
 // (8 AM in summer). Runs only on the published production deploy, and only
 // when NEWSLETTER_SEND=on is set in the Netlify environment, alongside
 // RESEND_API_KEY and NEWSLETTER_POSTAL_ADDRESS. It lives on Netlify rather than
@@ -19,4 +19,4 @@ export default async () => {
   console.log(result);
 };
 
-export const config = { schedule: '0 15 * * 1' };
+export const config = { schedule: '0 15 * * 5' };

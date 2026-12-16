@@ -14,7 +14,7 @@ export const NEWSLETTER_ON = process.env.NEWSLETTER === 'on';
 // which version they agreed to.
 export const WORDING = 'v1-2026-12';
 
-const HEADING = 'Five name ideas every Monday';
+const HEADING = 'Five name ideas every Friday';
 const TEXT =
   'A short email with five baby names, what they mean and how popular they are in the US, UK and Australia.';
 const SMALL =
@@ -42,7 +42,7 @@ export function signupForm({ variant, source, esc }) {
     return `<section class="nl-home" aria-labelledby="nl-home-title">
   <div class="wrap">
     <p class="nl-eyebrow">Not ready to download?</p>
-    <h2 class="section-title" id="nl-home-title">Get five name ideas every Monday</h2>
+    <h2 class="section-title" id="nl-home-title">Get five name ideas every Friday</h2>
     <p class="nl-text">Five baby names, what they mean and how popular they are. Swipe the ones you like with your partner when you’re ready.</p>
     ${inner}
   </div>
@@ -77,14 +77,14 @@ export function writeNewsletterPages({ layout, write }) {
     'newsletter/check-email',
     'Check your inbox',
     `      <h1>Nearly done</h1>
-      <p>We’ve sent you an email with a link. Tap it to confirm, and your first name ideas arrive next Monday.</p>
+      <p>We’ve sent you an email with a link. Tap it to confirm, and your first name ideas arrive on Friday.</p>
       <p class="nl-small">Nothing there after a few minutes? Check your spam folder, or try again from any name page.</p>`,
   );
   page(
     'newsletter/confirm',
     'Confirm your email',
     `      <h1>Confirm your email</h1>
-      <p>Press the button to start getting five name ideas every Monday.</p>
+      <p>Press the button to start getting five name ideas every Friday.</p>
       <form class="nl-confirm" method="post" action="/api/newsletter/confirm">
         <input type="hidden" name="t" value="">
         <button class="nl-button" type="submit">Confirm</button>
@@ -95,7 +95,7 @@ export function writeNewsletterPages({ layout, write }) {
     'newsletter/confirmed',
     'You’re subscribed',
     `      <h1>You’re subscribed</h1>
-      <p>Your first five name ideas arrive next Monday. Each email has an unsubscribe link at the bottom.</p>
+      <p>Your first five name ideas arrive on Friday. Each email has an unsubscribe link at the bottom.</p>
       <p><a href="/names/">Browse baby names</a> in the meantime, or swipe through them with your partner in the app.</p>`,
   );
   page(

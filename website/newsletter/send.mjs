@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Command-line tool for the name-ideas email: preview an issue, or send one by
- * hand. The Monday send itself is the Netlify scheduled function
+ * hand. The Friday send itself is the Netlify scheduled function
  * website/netlify/functions/newsletter-weekly.mjs.
  *
  *   node website/newsletter/send.mjs              send this week's issue
