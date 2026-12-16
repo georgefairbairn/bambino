@@ -61,33 +61,16 @@ appId: xyz.bambinobaby.app
 - inputText: 'ZZZZ9999'
 - tapOn: "Enter your partner's code"
 - tapOn: 'Link'
-# Before linking, the app asks for the name the partner will see.
+# The server checks the code before the name, so an unknown code shows its
+# error straight away (a real code would ask for the name first).
 - extendedWaitUntil:
-    visible: 'Confirm Your Profile'
-    timeout: 20000
-- takeScreenshot: have-code-3-confirm-profile
-- tapOn: 'Enter your first name'
-- inputText: 'Robin'
-- retry:
-    maxRetries: 3
-    commands:
-      - runFlow:
-          when:
-            notVisible: 'Confirm Your Profile|Looks Good'
-            platform: iOS
-          commands:
-            - tapOn:
-                point: '32%,63%'
-      - tapOn: 'Confirm Your Profile'
-      - tapOn: 'Looks Good'
-- extendedWaitUntil:
-    visible: 'No one has that code|Skip for Now'
+    visible: 'No one has that code. Check it and try again.'
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: have-code-4-wrong-code
+- takeScreenshot: have-code-3-wrong-code
 - tapOn: 'Skip for Now'
 - extendedWaitUntil:
     visible: 'Premium for both of you'
     timeout: 10000
-- takeScreenshot: have-code-5-offer
+- takeScreenshot: have-code-4-offer
