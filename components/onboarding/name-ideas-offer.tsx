@@ -107,7 +107,7 @@ export function NameIdeasOffer({
             testID="name-ideas-yes"
           />
           <PlainButton title="No Thanks" onPress={handleNo} />
-          <Text style={styles.fine}>One email a week. Unsubscribe any time.</Text>
+          <Text style={styles.fine}>Unsubscribe any time.</Text>
         </View>
       </View>
     </GradientBackground>
