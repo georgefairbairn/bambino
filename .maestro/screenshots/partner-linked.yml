@@ -26,7 +26,7 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: linked
 - tapOn:
     id: 'linked-next'
-# Free couple: the story with Unlock / Continue With Free. Wait for the price.
+# Free couple: the story with Unlock / Not Now. Wait for the price.
 - extendedWaitUntil:
     visible: 'Unlock for .*'
     timeout: 15000

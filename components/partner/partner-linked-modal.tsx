@@ -20,7 +20,7 @@ interface PartnerLinkedModalProps {
   me?: Person;
   partnerName?: string | null;
   partnerImageUrl?: string | null;
-  /** Free couples get the story with Unlock / Continue With Free. */
+  /** Free couples get the story with Unlock / Not Now. */
   isPremium: boolean;
   onClose: (action: LinkedModalAction) => void;
 }

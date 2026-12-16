@@ -12,7 +12,7 @@ interface PaywallProps {
   /** Shown above the title (the swipe limit's reset timer). */
   top?: ReactNode;
   /** Mid-task (the swipe limit): a "Not Now" button instead of the X. */
-  dismissLabel?: string;
+  notNow?: boolean;
 }
 
 /**
@@ -20,13 +20,7 @@ interface PaywallProps {
  * (#674), the same screen everywhere (Matches, Profile, the swipe limit).
  * After buying, the one Premium confirmation, then back to where they were.
  */
-export function Paywall({
-  visible,
-  onClose,
-  trigger = 'match_limit',
-  top,
-  dismissLabel,
-}: PaywallProps) {
+export function Paywall({ visible, onClose, trigger = 'match_limit', top, notNow }: PaywallProps) {
   const [showCelebration, setShowCelebration] = useState(false);
 
   useEffect(() => {
@@ -46,8 +40,7 @@ export function Paywall({
           top={top}
           onPurchased={() => setShowCelebration(true)}
           onClose={onClose}
-          onContinueFree={dismissLabel ? onClose : undefined}
-          continueLabel={dismissLabel}
+          onContinueFree={notNow ? onClose : undefined}
         />
       </Modal>
       <PremiumCelebration

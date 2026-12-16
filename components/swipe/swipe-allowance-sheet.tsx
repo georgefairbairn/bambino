@@ -131,7 +131,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
       <Paywall
         visible={showPaywall || (visible && isLinked)}
         trigger="swipe_allowance"
-        dismissLabel="Not Now"
+        notNow
         top={
           <View
             style={[styles.timerPill, styles.storyPill, { backgroundColor: colors.primaryLight }]}

@@ -29,7 +29,7 @@ function firstName(name?: string | null) {
  * buy Premium under it. The only upgrade screen in the app:
  * - the paywall from the Matches tab (onClose: an X and the small print),
  * - after linking, at the end of onboarding and at the swipe limit
- *   (onContinueFree: "Continue With Free" or "Not Now" instead of the X).
+ *   (onContinueFree: "Not Now" instead of the X, plus the discount link).
  * Profile's Premium banner opens it the same way as the Matches tab.
  * No Modal here; callers present it.
  */
@@ -38,7 +38,6 @@ export function PremiumStoryScreen({
   onPurchased,
   onClose,
   onContinueFree,
-  continueLabel = 'Continue With Free',
   top,
   progress,
 }: {
@@ -46,8 +45,6 @@ export function PremiumStoryScreen({
   onPurchased: () => void;
   onClose?: () => void;
   onContinueFree?: () => void;
-  /** The quiet button's label, e.g. "Not Now" when they're mid-task. */
-  continueLabel?: string;
   /** Shown above the title, e.g. the swipe limit's reset timer. */
   top?: ReactNode;
   progress?: StoryProgress;
@@ -62,6 +59,24 @@ export function PremiumStoryScreen({
     onPurchased,
     onRestored: onPurchased,
   });
+
+  // Apple offer codes; Google Play has its own promo codes, so iOS only.
+  const discountLink =
+    Platform.OS === 'ios' ? (
+      <Pressable
+        style={styles.link}
+        onPress={actions.redeemCode}
+        disabled={actions.busy}
+        accessibilityRole="link"
+        hitSlop={8}
+      >
+        {actions.isCheckingCode ? (
+          <ActivityIndicator size="small" color={colors.tabActive} />
+        ) : (
+          <Text style={[styles.linkText, { color: colors.tabActive }]}>Have a discount code?</Text>
+        )}
+      </Pressable>
+    ) : null;
 
   return (
     <GradientBackground animateEntrance={false}>
@@ -119,7 +134,11 @@ export function PremiumStoryScreen({
             />
           )}
           {onContinueFree ? (
-            <PlainButton testID="story-free" title={continueLabel} onPress={onContinueFree} />
+            <>
+              <PlainButton testID="story-free" title="Not Now" onPress={onContinueFree} />
+              {/* Parent-group code holders mostly land here, in onboarding (#686). */}
+              {discountLink && <View style={styles.linkRow}>{discountLink}</View>}
+            </>
           ) : (
             <>
               <Text style={styles.small}>One-time purchase. No subscription.</Text>
@@ -137,25 +156,10 @@ export function PremiumStoryScreen({
                     <Text style={styles.linkText}>Restore Purchase</Text>
                   )}
                 </Pressable>
-                {/* Apple offer codes; Google Play has its own promo codes. */}
-                {Platform.OS === 'ios' && (
+                {discountLink && (
                   <>
                     <Text style={styles.dot}>·</Text>
-                    <Pressable
-                      style={styles.link}
-                      onPress={actions.redeemCode}
-                      disabled={actions.busy}
-                      accessibilityRole="link"
-                      hitSlop={8}
-                    >
-                      {actions.isCheckingCode ? (
-                        <ActivityIndicator size="small" color={colors.tabActive} />
-                      ) : (
-                        <Text style={[styles.linkText, { color: colors.tabActive }]}>
-                          Have a discount code?
-                        </Text>
-                      )}
-                    </Pressable>
+                    {discountLink}
                   </>
                 )}
               </View>
