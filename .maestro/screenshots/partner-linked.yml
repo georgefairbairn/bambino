@@ -55,6 +55,7 @@ appId: xyz.bambinobaby.app
           visible: 'Suggest your final pick'
           timeout: 5000
 - takeScreenshot: tour-2-propose-typing
+- takeScreenshot: tour-2-propose-typing-2
 # The note types itself out; catch it finished too.
 - waitForAnimationToEnd:
     timeout: 4000
@@ -68,8 +69,15 @@ appId: xyz.bambinobaby.app
       - extendedWaitUntil:
           visible: 'Agree on a name'
           timeout: 5000
-- waitForAnimationToEnd:
-    timeout: 3000
+# Frames of the Accept-to-Chosen loop (6.5s), for a GIF in the review.
+- takeScreenshot: tour-3-frame-1
+- takeScreenshot: tour-3-frame-2
+- takeScreenshot: tour-3-frame-3
+- takeScreenshot: tour-3-frame-4
+- takeScreenshot: tour-3-frame-5
+- takeScreenshot: tour-3-frame-6
+- takeScreenshot: tour-3-frame-7
+- takeScreenshot: tour-3-frame-8
 - takeScreenshot: tour-3-choose
 - tapOn: 'Start Swiping'
 # Closing it can bring up the notifications sheet; clear it.

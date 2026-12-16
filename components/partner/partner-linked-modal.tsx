@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, {
+  Extrapolation,
+  FadeIn,
+  ZoomIn,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -11,7 +20,6 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { ShimmerText } from '@/components/ui/shimmer-text';
 import { Sparkle, SPARKLES } from '@/components/ui/premium-badge';
-import { ProposalBanner } from '@/components/matches/proposal-banner';
 import { ChoiceRow } from '@/components/ui/choice-row';
 import { BlurView } from 'expo-blur';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
@@ -199,35 +207,100 @@ function ProposeIllustration() {
   );
 }
 
+// Accept-to-Chosen loop, paced like the onboarding "It's a match" animation:
+// proposal in | Accept pressed | proposal out, Chosen pops in | hold ~2.5s |
+// fade | rest. Reduce Motion holds the Chosen frame.
+const DECIDE_LOOP = 6500;
+const DECIDE_STATIC = 0.6;
+
 function DecideIllustration({ partner }: { partner: string }) {
   const { colors } = useTheme();
+  const { reduceMotion } = useA11yPreferences();
+  const p = useSharedValue(0);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      p.value = DECIDE_STATIC;
+      return;
+    }
+    p.value = 0;
+    p.value = withRepeat(withTiming(1, { duration: DECIDE_LOOP }), -1, false);
+  }, [reduceMotion]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const proposalStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(p.value, [0, 0.06, 0.34, 0.42, 1], [0, 1, 1, 0, 0], Extrapolation.CLAMP),
+    transform: [{ scale: interpolate(p.value, [0.34, 0.42], [1, 0.94], Extrapolation.CLAMP) }],
+  }));
+  const acceptStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        scale: interpolate(p.value, [0.2, 0.24, 0.29], [1, 0.9, 1], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+  const tapStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(p.value, [0.19, 0.23, 0.31], [0, 0.45, 0], Extrapolation.CLAMP),
+    transform: [{ scale: interpolate(p.value, [0.19, 0.31], [0.4, 1.7], Extrapolation.CLAMP) }],
+  }));
+  const chosenStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(p.value, [0.4, 0.46, 0.84, 0.92], [0, 1, 1, 0], Extrapolation.CLAMP),
+    transform: [
+      {
+        scale: interpolate(
+          p.value,
+          [0.4, 0.46, 0.5, 0.84, 0.92],
+          [0.6, 1.08, 1, 1, 0.96],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
+
   return (
-    <View pointerEvents="none">
-      <ProposalBanner
-        proposerName={partner}
-        nameName="Hazel"
-        message="I keep coming back to this one"
-        isCurrentUserProposer={false}
-        onAccept={noop}
-        onDecline={noop}
-        onWithdraw={noop}
-        onReport={noop}
-      />
-      <View style={styles.arrow}>
-        <Ionicons name="arrow-down" size={18} color="#8C7F9A" />
-      </View>
+    <View style={styles.decideStage} pointerEvents="none">
+      {/* Same look as ProposalBanner on the Matches tab. */}
+      <Animated.View
+        style={[
+          styles.proposal,
+          { backgroundColor: colors.primaryLight, borderColor: colors.primary },
+          proposalStyle,
+        ]}
+      >
+        <View style={styles.proposalTop}>
+          <Ionicons name="hand-left" size={20} color={colors.primary} />
+          <View style={styles.flex}>
+            <Text style={[styles.proposalText, { color: colors.tabActive }]}>
+              {partner} proposed <Text style={styles.chosenName}>Hazel</Text>
+            </Text>
+            <Text style={styles.proposalNote}>&ldquo;{SAMPLE_NOTE}&rdquo;</Text>
+          </View>
+        </View>
+        <View style={styles.proposalActions}>
+          <Animated.View
+            style={[styles.acceptButton, { backgroundColor: colors.primary }, acceptStyle]}
+          >
+            <Text style={styles.acceptText}>Accept</Text>
+            <Animated.View style={[styles.tap, tapStyle]} />
+          </Animated.View>
+          <View style={styles.declineButton}>
+            <Text style={styles.declineText}>Decline</Text>
+          </View>
+        </View>
+      </Animated.View>
+
       {/* Same look as the Chosen banner on the Matches tab. */}
-      <View
+      <Animated.View
         style={[
           styles.chosen,
           { backgroundColor: colors.secondaryLight, borderColor: colors.secondary },
+          chosenStyle,
         ]}
       >
-        <Ionicons name="star" size={20} color={colors.primary} />
+        <Ionicons name="star" size={22} color={colors.primary} />
         <Text style={[styles.chosenText, { color: colors.tabActive }]}>
           Chosen: <Text style={styles.chosenName}>Hazel</Text>
         </Text>
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -567,17 +640,65 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sheetInputText: { fontFamily: Fonts?.sans, fontSize: 15, color: '#2D1B4E' },
-  arrow: { alignItems: 'center', marginVertical: 6 },
+  decideStage: { height: 190, justifyContent: 'center' },
+  proposal: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 16,
+    gap: 12,
+  },
+  proposalTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  proposalText: { fontSize: 15, fontFamily: Fonts?.sans, lineHeight: 22 },
+  proposalNote: {
+    fontSize: 13,
+    fontFamily: Fonts?.sans,
+    color: '#6B5B7B',
+    fontStyle: 'italic',
+    marginTop: 4,
+  },
+  proposalActions: { flexDirection: 'row', gap: 12 },
+  acceptButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  acceptText: { fontSize: 15, fontFamily: Fonts?.sans, fontWeight: '600', color: '#fff' },
+  tap: {
+    position: 'absolute',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#fff',
+  },
+  declineButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#FF6B6B',
+  },
+  declineText: { fontSize: 15, fontFamily: Fonts?.sans, fontWeight: '500', color: '#FF6B6B' },
   chosen: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 10,
+    paddingVertical: 16,
     paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 14,
+    borderWidth: 1.5,
   },
-  chosenText: { fontSize: 15, fontFamily: Fonts?.sans },
+  chosenText: { fontSize: 18, fontFamily: Fonts?.sans },
   chosenName: { fontFamily: Fonts?.title || 'Gabarito_800ExtraBold' },
 });
