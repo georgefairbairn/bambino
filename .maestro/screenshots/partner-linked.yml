@@ -114,10 +114,9 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: matches-free
-# The pill's accessibility label hides its text: "Propose name, needs Premium".
-- tapOn:
-    text: 'Propose name.*'
-    index: 0
+# The card merges its children into one accessibility element, so the Propose
+# pill can't be targeted; the locked row opens the same paywall.
+- tapOn: 'Unlock 1 more match'
 - extendedWaitUntil:
     visible: 'Unlock for .*'
     timeout: 15000
