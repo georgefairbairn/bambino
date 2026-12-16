@@ -26,9 +26,18 @@ interface MatchCardProps {
   onPress: () => void;
   onPropose?: () => void;
   onWithdraw?: () => void;
+  /** Free couples: Propose shows a lock and opens the paywall (#674). */
+  proposeLocked?: boolean;
 }
 
-function MatchCardImpl({ match, currentUserId, onPress, onPropose, onWithdraw }: MatchCardProps) {
+function MatchCardImpl({
+  match,
+  currentUserId,
+  onPress,
+  onPropose,
+  onWithdraw,
+  proposeLocked,
+}: MatchCardProps) {
   const { colors } = useTheme();
   const { skinTone } = useSkinTone();
   const { name, isChosen, proposalStatus, proposedBy, matchedAt } = match;
@@ -85,7 +94,9 @@ function MatchCardImpl({ match, currentUserId, onPress, onPropose, onWithdraw }:
               {getOriginFlag(name.origin)} {name.origin}
             </Text>
           </View>
-          <Text style={styles.timestamp}>Matched {relativeTime}</Text>
+          <Text style={styles.timestamp} numberOfLines={1}>
+            Matched {relativeTime}
+          </Text>
         </View>
       </View>
 
@@ -105,9 +116,16 @@ function MatchCardImpl({ match, currentUserId, onPress, onPropose, onWithdraw }:
           style={[styles.proposeButton, { backgroundColor: colors.primary }]}
           onPress={onPropose}
           hitSlop={8}
-          accessibilityLabel={isRejected ? 'Re-propose name' : 'Propose name'}
+          accessibilityLabel={
+            proposeLocked
+              ? 'Propose name, needs Premium'
+              : isRejected
+                ? 'Re-propose name'
+                : 'Propose name'
+          }
           accessibilityRole="button"
         >
+          {proposeLocked && <Ionicons name="lock-closed" size={13} color="#fff" />}
           <Text style={[BUTTON_TEXT.pill, styles.proposeButtonText]}>
             {isRejected ? 'Re-propose' : 'Propose'}
           </Text>
@@ -131,7 +149,8 @@ export const MatchCard = memo(MatchCardImpl, (prev, next) => {
     prev.match.matchedAt === next.match.matchedAt &&
     prev.currentUserId === next.currentUserId &&
     !!prev.onPropose === !!next.onPropose &&
-    !!prev.onWithdraw === !!next.onWithdraw
+    !!prev.onWithdraw === !!next.onWithdraw &&
+    !!prev.proposeLocked === !!next.proposeLocked
   );
 });
 
@@ -180,6 +199,7 @@ const styles = StyleSheet.create({
   },
   mainContent: {
     flex: 1,
+    marginRight: 8,
   },
   nameRow: {
     flexDirection: 'row',
@@ -210,6 +230,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts?.sans,
   },
   timestamp: {
+    flexShrink: 1,
     fontSize: 12,
     fontFamily: Fonts?.sans,
     color: '#A89BB5',
@@ -218,6 +239,9 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   proposeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 999,

@@ -30,7 +30,8 @@ appId: xyz.bambinobaby.app
 
 - extendedWaitUntil:
     visible: 'Partner code ZZZZ9999 saved'
-    timeout: 8000
+    # 8s was too short on a slow runner (PR 675): the screen came up just after.
+    timeout: 30000
 - takeScreenshot: join-sign-up
 - runFlow: subflows/sign-up-form.yml
 

@@ -1,0 +1,139 @@
+# Review-only (#674): the partner-linked screen, the animated "Find a name you
+# both love" story, the same story as the paywall from a locked Propose on the
+# Matches tab, and the story replayed from Settings. Signs up its own free
+# account (other screenshot flows may clear state first); a dev-only hook links
+# it to "Sam" as if Sam had entered its code, so the screen appears live, as it
+# does for a code's owner.
+appId: xyz.bambinobaby.app
+---
+- runFlow: ../subflows/sign-up.yml
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 30000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/link-test-partner.js
+    env:
+      EMAIL: ${maestro.copiedText}
+      FREE: 'true'
+- extendedWaitUntil:
+    visible: 'See How It Works'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: linked
+- tapOn: 'See How It Works'
+# Free couple: the story with Unlock / Continue With Free. Wait for the price.
+- extendedWaitUntil:
+    visible: 'Unlock for .*'
+    timeout: 15000
+- assertVisible: 'Find a name you both love'
+# Shots about a second apart across one ~21s loop, for a recording in the
+# review (the story never stops animating, so each wait runs to its timeout).
+- takeScreenshot: story-01
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-02
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-03
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-04
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-05
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-06
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-07
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-08
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-09
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-10
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-11
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-12
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-13
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-14
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-15
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-16
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-17
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-18
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-19
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-20
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-21
+- waitForAnimationToEnd:
+    timeout: 700
+- takeScreenshot: story-22
+- tapOn:
+    id: 'story-free'
+# Closing it can bring up the notifications sheet; clear it.
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: 'Not Now'
+    optional: true
+- assertNotVisible: 'See How It Works'
+# Matches tab for a free couple: one match, one locked, Propose locked.
+# The tab's accessibility label (what iOS exposes) is "Partner matches".
+- tapOn: 'Partner matches'
+# Whichever test match sorts first shows; the other is locked.
+- extendedWaitUntil:
+    visible: 'Unlock 1 more match'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: matches-free
+# The card merges its children into one accessibility element, so the Propose
+# pill can't be targeted; the locked row opens the same paywall.
+- tapOn: 'Unlock 1 more match'
+- extendedWaitUntil:
+    visible: 'Unlock for .*'
+    timeout: 15000
+- takeScreenshot: paywall-story
+- tapOn: 'Close'
+- extendedWaitUntil:
+    notVisible: 'Unlock for .*'
+    timeout: 10000
+# Replayed from Settings.
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'How Matches Work'
+    direction: DOWN
+- tapOn: 'How Matches Work'
+- extendedWaitUntil:
+    visible: 'Find a name you both love'
+    timeout: 10000
+- tapOn:
+    id: 'story-free'
+- assertNotVisible: 'Find a name you both love'

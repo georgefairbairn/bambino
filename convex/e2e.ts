@@ -258,3 +258,100 @@ export const seedStoreScreenshots = mutation({
     return { partnerId: partner._id, matches };
   },
 });
+
+/**
+ * Link a test account to a partner ("Sam") as if Sam had entered its code,
+ * leaving the partner-linked screen (#674) pending, for the review shots in
+ * .maestro/screenshots/partner-linked.yml. `free` drops the account's
+ * Premium and adds two matches, so the Matches tab shows one match and a
+ * locked one.
+ */
+export const linkTestPartner = mutation({
+  args: { email: v.string(), free: v.optional(v.boolean()) },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user) throw new Error('No such user');
+
+    const now = Date.now();
+    const partnerEmail = args.email.replace(/\+clerk_test@/i, '-linked+clerk_test@');
+    let partner = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', partnerEmail))
+      .unique();
+    if (!partner) {
+      const id = await ctx.db.insert('users', {
+        clerkId: `e2e-linked-partner-${user._id}`,
+        email: partnerEmail,
+        name: 'Sam',
+        nameConfirmed: true,
+        onboardingCompleted: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+      partner = (await ctx.db.get(id))!;
+    }
+    await ctx.db.patch(user._id, {
+      partnerId: partner._id,
+      linkCelebration: { partnerId: partner._id, bonusSwipes: 100 },
+      ...(args.free ? { isPremium: false } : {}),
+      updatedAt: now,
+    });
+    await ctx.db.patch(partner._id, { partnerId: user._id, updatedAt: now });
+    // Two matches, so a free account shows one match and one locked row.
+    if (args.free) {
+      const [user1Id, user2Id] =
+        user._id < partner._id ? [user._id, partner._id] : [partner._id, user._id];
+      for (const [i, name] of ['Hazel', 'Theodore'].entries()) {
+        const nameDoc = await ctx.db
+          .query('names')
+          .withIndex('by_name', (q) => q.eq('name', name))
+          .first();
+        if (!nameDoc) continue;
+        const at = now - i * 60 * 60 * 1000;
+        for (const userId of [user._id, partner._id]) {
+          const existing = await ctx.db
+            .query('selections')
+            .withIndex('by_user_name', (q) => q.eq('userId', userId).eq('nameId', nameDoc._id))
+            .unique();
+          if (existing) {
+            await ctx.db.patch(existing._id, { selectionType: 'like', updatedAt: at });
+          } else {
+            await ctx.db.insert('selections', {
+              userId,
+              nameId: nameDoc._id,
+              selectionType: 'like',
+              origin: nameDoc.origin,
+              gender: nameDoc.gender,
+              createdAt: at,
+              updatedAt: at,
+            });
+          }
+        }
+        const match = await ctx.db
+          .query('matches')
+          .withIndex('by_name_users', (q) =>
+            q.eq('nameId', nameDoc._id).eq('user1Id', user1Id).eq('user2Id', user2Id),
+          )
+          .unique();
+        if (!match) {
+          await ctx.db.insert('matches', {
+            nameId: nameDoc._id,
+            user1Id,
+            user2Id,
+            matchedAt: at,
+            createdAt: at,
+            updatedAt: at,
+          });
+        }
+      }
+    }
+    return { partnerId: partner._id };
+  },
+});

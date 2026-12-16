@@ -86,6 +86,26 @@ export function resend(apiKey) {
       }
     },
 
+    /** Whether this address currently gets the email (a contact, not unsubscribed). */
+    async isSubscribed(email) {
+      try {
+        const c = await call('GET', `/contacts/${encodeURIComponent(email)}`);
+        return c?.unsubscribed === false;
+      } catch (err) {
+        if (err.status === 404) return false;
+        throw err;
+      }
+    },
+
+    /** Stops the email for this address; a no-op if they were never a contact. */
+    async unsubscribe(email) {
+      try {
+        await call('PATCH', `/contacts/${encodeURIComponent(email)}`, { unsubscribed: true });
+      } catch (err) {
+        if (err.status !== 404) throw err;
+      }
+    },
+
     sendEmail: (email) => call('POST', '/emails', email),
 
     broadcasts: () => call('GET', '/broadcasts'),

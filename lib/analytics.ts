@@ -67,6 +67,8 @@ export const Events = {
   PARTNER_CODE_COPIED: 'partner_code_copied',
   PARTNER_CODE_SHARED: 'partner_code_shared',
   PARTNER_LINKED: 'partner_linked',
+  LINK_CELEBRATION_ACTION: 'link_celebration_action',
+  LINK_TOUR_STEP: 'link_tour_step',
   PARTNER_UNLINKED: 'partner_unlinked',
 
   // Safety
@@ -107,7 +109,11 @@ export const Events = {
   WELCOME_PATH_CHOSEN: 'welcome_path_chosen',
   PARTNER_CODE_SAVED: 'partner_code_saved',
   AUTO_LINK_RESULT: 'auto_link_result',
+  ONBOARDING_HAVE_CODE: 'onboarding_have_code',
   ONBOARDING_OFFER_ACTION: 'onboarding_offer_action',
+  // Name-ideas email opt-in from the app (#682)
+  NAME_IDEAS_EMAIL_CHOICE: 'name_ideas_email_choice',
+  NAME_IDEAS_EMAIL_TOGGLED: 'name_ideas_email_toggled',
 
   // Notifications
   PUSH_PERMISSION_REQUESTED: 'push_permission_requested',

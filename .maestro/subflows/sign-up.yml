@@ -38,7 +38,7 @@ appId: xyz.bambinobaby.app
 - runFlow: sign-up-form.yml
 
 # Onboarding carousel: Next until the last screen ("works best with two"),
-# then skip the invite and the optional Premium offer.
+# then skip the invite, the name-ideas email and the optional Premium offer.
 # iOS can raise "Save Password?" late, after verification, over the
 # carousel. That alert lives outside the app, so Maestro sees no text at
 # all while it is up (not even "Not Now"). When none of the app's own
@@ -67,8 +67,15 @@ appId: xyz.bambinobaby.app
           optional: true
 - takeScreenshot: onboarding-better-with-two
 - tapOn: "I'll Do This Later"
+# The weekly name-ideas email step (#682): decline, so test accounts never
+# reach the mailing list.
 - extendedWaitUntil:
-    visible: 'Premium for both of you'
+    visible: 'Five name ideas every week'
+    timeout: 10000
+- takeScreenshot: onboarding-name-ideas-email
+- tapOn: 'No Thanks'
+- extendedWaitUntil:
+    visible: 'Find a name you both love'
     timeout: 10000
 - takeScreenshot: onboarding-premium-offer
 - tapOn: 'Continue With Free'

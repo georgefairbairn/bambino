@@ -293,6 +293,10 @@ export const linkPartner = mutation({
 
     await ctx.db.patch(user._id, {
       partnerId: targetUser._id,
+      linkCelebration: {
+        partnerId: targetUser._id,
+        bonusSwipes: userGetsBonus ? LINK_BONUS_SWIPES : 0,
+      },
       updatedAt: now,
       ...(userGetsBonus
         ? {
@@ -305,6 +309,10 @@ export const linkPartner = mutation({
     await ctx.db.patch(targetUser._id, {
       partnerId: user._id,
       shareCode: newTargetCode,
+      linkCelebration: {
+        partnerId: user._id,
+        bonusSwipes: targetGetsBonus ? LINK_BONUS_SWIPES : 0,
+      },
       updatedAt: now,
       ...(targetGetsBonus
         ? {
@@ -445,16 +453,57 @@ export const unlinkPartner = mutation({
 
     await ctx.db.patch(user._id, {
       partnerId: undefined,
+      linkCelebration: undefined,
       updatedAt: now,
     });
 
     if (partner) {
       await ctx.db.patch(partner._id, {
         partnerId: undefined,
+        linkCelebration: undefined,
         updatedAt: now,
       });
     }
 
     return { success: true };
+  },
+});
+
+/**
+ * The "You're linked" celebration this user hasn't seen yet, or null. Set on
+ * both partners by linkPartner, so the code's owner sees it too the next time
+ * they open the app.
+ */
+export const getLinkCelebration = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return null;
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_clerk_id', (q) => q.eq('clerkId', identity.subject))
+      .first();
+    const pending = user?.linkCelebration;
+    if (!user || !pending || pending.partnerId !== user.partnerId) return null;
+    const partner = await ctx.db.get(pending.partnerId);
+    if (!partner) return null;
+    return {
+      partnerName: partner.name ?? null,
+      partnerImageUrl: sanitizeImageUrl(partner.imageUrl) ?? null,
+      bonusSwipes: pending.bonusSwipes,
+      // Premium is shared, so a partner who bought it gives this user it too.
+      partnerHasPremium: partner.isPremium === true && user.isPremium !== true,
+    };
+  },
+});
+
+export const dismissLinkCelebration = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await getCurrentUserOrThrow(ctx);
+    if (user.linkCelebration) {
+      await ctx.db.patch(user._id, { linkCelebration: undefined });
+    }
+    return null;
   },
 });

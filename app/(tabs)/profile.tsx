@@ -27,6 +27,7 @@ import { useQuery, useMutation } from 'convex/react';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/convex/_generated/api';
 import { useEffectivePremium } from '@/hooks/use-effective-premium';
+import { PartnerLinkedModal } from '@/components/partner/partner-linked-modal';
 import { resetPurchaser, usePurchases } from '@/hooks/use-purchases';
 import { Paywall } from '@/components/paywall';
 import { PartnerLinkModal } from '@/components/partner/partner-link-modal';
@@ -36,6 +37,7 @@ import {
   SkinToneSection,
   VoiceSettingsSection,
   NotificationsSection,
+  NameIdeasEmailSection,
   FeedbackSection,
 } from '@/components/settings';
 import { GradientBackground } from '@/components/ui/gradient-background';
@@ -124,6 +126,7 @@ export default function Profile() {
   const convexUser = useQuery(api.users.getCurrentUser);
   const [isLoading, setIsLoading] = useState(false);
   const [isUnlinking, setIsUnlinking] = useState(false);
+  const [showMatchesTour, setShowMatchesTour] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showPartnerModal, setShowPartnerModal] = useState(false);
@@ -671,6 +674,7 @@ export default function Profile() {
           {/* Notifications are partner match/proposal alerts — only relevant to
               premium users, who are the ones that can link a partner (#229). */}
           {isPremium && <NotificationsSection />}
+          <NameIdeasEmailSection />
         </Animated.View>
 
         {/* Other */}
@@ -693,6 +697,23 @@ export default function Profile() {
                 style={{ marginRight: 12 }}
               />
               <Text style={styles.settingsCardTitle}>How It Works</Text>
+              <Ionicons name="chevron-forward" size={22} color="#A89BB5" />
+            </Pressable>
+          </View>
+          <View style={styles.settingsCard}>
+            <Pressable
+              style={styles.settingsCardRow}
+              onPress={() => setShowMatchesTour(true)}
+              accessibilityRole="button"
+              accessibilityLabel="How Matches Work"
+            >
+              <Ionicons
+                name="heart-circle-outline"
+                size={22}
+                color="#6B5B7B"
+                style={{ marginRight: 12 }}
+              />
+              <Text style={styles.settingsCardTitle}>How Matches Work</Text>
               <Ionicons name="chevron-forward" size={22} color="#A89BB5" />
             </Pressable>
           </View>
@@ -772,6 +793,14 @@ export default function Profile() {
         <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} />
 
         <PartnerLinkModal visible={showPartnerModal} onClose={() => setShowPartnerModal(false)} />
+
+        <PartnerLinkedModal
+          visible={showMatchesTour}
+          mode="tour"
+          partnerName={partnerInfo?.partner?.name}
+          isPremium={isPremium}
+          onClose={() => setShowMatchesTour(false)}
+        />
 
         <NameConfirmationModal
           visible={showEditName}

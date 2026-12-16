@@ -378,6 +378,7 @@ export default function Matches() {
               ? () => (isPremium ? setProposeTarget(item) : setShowPaywall(true))
               : undefined
           }
+          proposeLocked={!isPremium}
           onWithdraw={
             item.proposalStatus === 'pending' && item.proposedBy === currentUser?._id
               ? () => handleWithdrawProposal(item._id, item.name.name)
@@ -683,7 +684,7 @@ export default function Matches() {
         />
 
         {/* Premium paywall — opened by tapping locked match rows */}
-        <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} />
+        <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} layout="story" />
       </SafeAreaView>
     </GradientBackground>
   );

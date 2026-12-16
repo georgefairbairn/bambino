@@ -211,3 +211,55 @@ describe('getPartnerInfo', () => {
     expect(await t.query(api.partners.getPartnerInfo, {})).toBeNull();
   });
 });
+
+describe('link celebration', () => {
+  test('both partners get one, with their own bonus, until they dismiss it', async () => {
+    const t = newTest();
+    await seedUser(t, { clerkId: 'clerk_joiner', name: 'Alex' });
+    await seedUser(t, {
+      clerkId: 'clerk_owner',
+      name: 'Sam',
+      shareCode: 'ABCD2345',
+      isPremium: true,
+      // Owner already used their one-off bonus on an earlier link.
+      linkBonusGranted: true,
+    });
+    const asJoiner = t.withIdentity({ subject: 'clerk_joiner' });
+    const asOwner = t.withIdentity({ subject: 'clerk_owner' });
+
+    expect(await asJoiner.query(api.partners.getLinkCelebration, {})).toBeNull();
+    await asJoiner.mutation(api.partners.linkPartner, { code: 'ABCD2345' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+    expect(await asJoiner.query(api.partners.getLinkCelebration, {})).toEqual({
+      partnerName: 'Sam',
+      partnerImageUrl: null,
+      bonusSwipes: 100,
+      partnerHasPremium: true,
+    });
+    expect(await asOwner.query(api.partners.getLinkCelebration, {})).toEqual({
+      partnerName: 'Alex',
+      partnerImageUrl: null,
+      bonusSwipes: 0,
+      partnerHasPremium: false,
+    });
+
+    await asJoiner.mutation(api.partners.dismissLinkCelebration, {});
+    expect(await asJoiner.query(api.partners.getLinkCelebration, {})).toBeNull();
+    expect(await asOwner.query(api.partners.getLinkCelebration, {})).not.toBeNull();
+  });
+
+  test('unlinking clears an unseen celebration on both sides', async () => {
+    const t = newTest();
+    await seedUser(t, { clerkId: 'clerk_joiner' });
+    await seedUser(t, { clerkId: 'clerk_owner', shareCode: 'ABCD2345' });
+    const asJoiner = t.withIdentity({ subject: 'clerk_joiner' });
+    const asOwner = t.withIdentity({ subject: 'clerk_owner' });
+    await asJoiner.mutation(api.partners.linkPartner, { code: 'ABCD2345' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+    await asJoiner.mutation(api.partners.unlinkPartner, {});
+    expect(await asJoiner.query(api.partners.getLinkCelebration, {})).toBeNull();
+    expect(await asOwner.query(api.partners.getLinkCelebration, {})).toBeNull();
+  });
+});
