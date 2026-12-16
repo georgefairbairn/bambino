@@ -35,8 +35,19 @@ function Initial({ name, color }: { name?: string | null; color: string }) {
  * The invited partner's link step, right after sign-up (#394). They already
  * chose "My partner sent me a code", so we link straight away with the saved
  * code instead of asking them to confirm, and show who they're linked with.
+ * With no saved code (they tapped "I Have a Code" in onboarding), it opens on
+ * code entry instead.
  */
-export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: () => void }) {
+export function JoinLink({
+  code: savedCode,
+  onDone,
+  onSkip,
+}: {
+  code: string;
+  onDone: () => void;
+  /** Where "Skip for Now" goes; defaults to onDone. */
+  onSkip?: () => void;
+}) {
   const { colors, gradients } = useTheme();
   const convexUser = useQuery(api.users.getCurrentUser);
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
@@ -44,7 +55,7 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
   const linkPartner = useMutation(api.partners.linkPartner);
   const unlinkPartner = useMutation(api.partners.unlinkPartner);
 
-  const [stage, setStage] = useState<Stage>('linking');
+  const [stage, setStage] = useState<Stage>(savedCode ? 'linking' : 'entry');
   const [code, setCode] = useState(savedCode);
   const [error, setError] = useState<string | null>(null);
   const [bonus, setBonus] = useState(0);
@@ -92,7 +103,7 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
   );
 
   useEffect(() => {
-    if (started.current || convexUser === undefined || convexUser === null) return;
+    if (!savedCode || started.current || convexUser === undefined || convexUser === null) return;
     started.current = true;
     if (convexUser.nameConfirmed !== true) {
       setAskName(true);
@@ -115,7 +126,7 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
   const handleSkip = async () => {
     await clearPendingPartnerCode();
     trackEvent(Events.AUTO_LINK_RESULT, { result: 'skipped' });
-    onDone();
+    (onSkip ?? onDone)();
   };
 
   const partnerName = partnerInfo?.partner?.name ?? 'your partner';
@@ -183,6 +194,7 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
               autoCorrect={false}
               style={[styles.input, { borderColor: colors.primary }]}
               accessibilityLabel="Partner code"
+              testID="onboarding-code-input"
             />
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.actions}>

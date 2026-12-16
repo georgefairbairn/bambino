@@ -14,12 +14,16 @@ type Stage = 'loading' | 'carousel' | 'offer' | 'link';
 
 /**
  * Onboarding after sign-up (#394). New users: carousel ending on "works best
- * with two" (invite or later), then an optional Premium offer. Partners who
+ * with two" (invite, enter a partner's code, or later), then an optional
+ * Premium offer. Partners who
  * came with a code: a shorter carousel, then they're linked straight away.
  */
 export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
   const [stage, setStage] = useState<Stage>('loading');
   const [pendingCode, setPendingCode] = useState<string | null>(null);
+  // Chose "I Have a Code" on the last slide: no saved code, so JoinLink opens
+  // on code entry.
+  const [enteringCode, setEnteringCode] = useState(false);
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
 
   useEffect(() => {
@@ -48,10 +52,27 @@ export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
 
   if (stage === 'link' && pendingCode) return <JoinLink code={pendingCode} onDone={onComplete} />;
 
+  if (stage === 'link' && enteringCode) {
+    return (
+      <JoinLink
+        code=""
+        onDone={onComplete}
+        onSkip={() => {
+          setEnteringCode(false);
+          setStage('offer');
+        }}
+      />
+    );
+  }
+
   return (
     <OnboardingScreens
       variant={pendingCode ? 'joining' : 'new'}
       onInvite={handleInvite}
+      onHaveCode={() => {
+        setEnteringCode(true);
+        setStage('link');
+      }}
       onComplete={() => setStage(pendingCode ? 'link' : 'offer')}
     />
   );
