@@ -62,14 +62,18 @@ appId: xyz.bambinobaby.app
     optional: true
 - assertNotVisible: 'See How It Works'
 # Matches tab for a free couple: one match, one locked, Propose locked.
-- tapOn: 'Matches'
+# The tab's accessibility label (what iOS exposes) is "Partner matches".
+- tapOn: 'Partner matches'
 - extendedWaitUntil:
     visible: 'Hazel'
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: matches-free
-- tapOn: 'Propose'
+# The pill's accessibility label hides its text: "Propose name, needs Premium".
+- tapOn:
+    text: 'Propose name.*'
+    index: 0
 - extendedWaitUntil:
     visible: 'Unlock for .*'
     timeout: 15000
