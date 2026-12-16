@@ -438,10 +438,10 @@ export function PartnerLinkedModal({
         <GradientBackground>
           <SafeAreaView style={styles.flex}>
             <ScrollView contentContainerStyle={styles.page} bounces={false}>
-              <Dots step={step} />
+              {/* Same order as the new-user onboarding: title, picture, then words. */}
               <Animated.View key={step} entering={FadeIn.duration(300)} style={styles.tourBody}>
-                <View style={styles.stage}>{steps[step]!.art}</View>
                 <Text style={styles.stepTitle}>{steps[step]!.title}</Text>
+                <View style={styles.stage}>{steps[step]!.art}</View>
                 <Text style={styles.subtitle}>{steps[step]!.body}</Text>
                 {step === 0 && !isPremium && (
                   <View style={styles.upgrade}>
@@ -457,6 +457,7 @@ export function PartnerLinkedModal({
                 )}
               </Animated.View>
               <View style={styles.actions}>
+                <Dots step={step} />
                 {step < TOUR_STEPS - 1 ? (
                   <>
                     <GradientButton
@@ -548,18 +549,16 @@ const styles = StyleSheet.create({
   rowTitle: { fontFamily: Fonts?.sans, fontSize: 16, fontWeight: '700', color: '#2D1B4E' },
   rowDetail: { fontFamily: Fonts?.sans, fontSize: 14, color: '#6B5B7B', marginTop: 1 },
   actions: { alignSelf: 'stretch', gap: 10, marginTop: 'auto' },
-  dots: { flexDirection: 'row', gap: 6, marginTop: 8, marginBottom: 20 },
+  dots: { flexDirection: 'row', gap: 6, alignSelf: 'center', marginBottom: 10 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#CFC8D8' },
   dotOn: { width: 24, backgroundColor: '#2D1B4E' },
   tourBody: { alignSelf: 'stretch', alignItems: 'center', marginBottom: 24 },
   stage: {
     alignSelf: 'stretch',
-    minHeight: 280,
+    minHeight: 240,
     justifyContent: 'center',
-    padding: 14,
-    marginBottom: 24,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    paddingHorizontal: 4,
+    marginBottom: 20,
   },
   stepTitle: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
@@ -567,7 +566,8 @@ const styles = StyleSheet.create({
     lineHeight: 32,
     color: '#2D1B4E',
     textAlign: 'center',
-    marginBottom: 10,
+    marginTop: 40,
+    marginBottom: 20,
   },
   upgrade: { alignSelf: 'stretch', marginTop: 16 },
   sampleCard: {
