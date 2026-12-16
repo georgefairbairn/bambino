@@ -29,28 +29,71 @@ appId: xyz.bambinobaby.app
     visible: 'Unlock for .*'
     timeout: 15000
 - assertVisible: 'Find a name you both love'
-# Back-to-back shots across one ~21s loop, for a recording in the review.
+# Shots about a second apart across one ~21s loop, for a recording in the
+# review (the story never stops animating, so each wait runs to its timeout).
 - takeScreenshot: story-01
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-02
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-03
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-04
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-05
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-06
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-07
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-08
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-09
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-10
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-11
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-12
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-13
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-14
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-15
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-16
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-17
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-18
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-19
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-20
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-21
+- waitForAnimationToEnd:
+    timeout: 700
 - takeScreenshot: story-22
 - tapOn:
     id: 'story-free'

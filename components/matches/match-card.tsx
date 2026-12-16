@@ -94,7 +94,9 @@ function MatchCardImpl({
               {getOriginFlag(name.origin)} {name.origin}
             </Text>
           </View>
-          <Text style={styles.timestamp}>Matched {relativeTime}</Text>
+          <Text style={styles.timestamp} numberOfLines={1}>
+            Matched {relativeTime}
+          </Text>
         </View>
       </View>
 
@@ -197,6 +199,7 @@ const styles = StyleSheet.create({
   },
   mainContent: {
     flex: 1,
+    marginRight: 8,
   },
   nameRow: {
     flexDirection: 'row',
@@ -227,6 +230,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts?.sans,
   },
   timestamp: {
+    flexShrink: 1,
     fontSize: 12,
     fontFamily: Fonts?.sans,
     color: '#A89BB5',
