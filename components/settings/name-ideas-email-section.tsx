@@ -54,7 +54,7 @@ export function NameIdeasEmailSection() {
         <Ionicons name="mail-outline" size={22} color="#6B5B7B" style={{ marginRight: 12 }} />
         <View style={styles.textWrap}>
           <Text style={styles.title}>Name ideas email</Text>
-          <Text style={styles.subtitle}>Five names every week</Text>
+          <Text style={styles.subtitle}>A few names to consider each week</Text>
         </View>
         <Switch
           value={subscribed === true}
