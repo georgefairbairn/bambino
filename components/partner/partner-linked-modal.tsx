@@ -308,9 +308,9 @@ export function PartnerLinkedModal({
                 <Text style={styles.subtitle}>{steps[step]!.body}</Text>
                 {step === 0 && !isPremium && (
                   <View style={[styles.upgrade, { borderColor: colors.primaryLight }]}>
-                    <Text style={styles.upgradeTitle}>Free shows your first match</Text>
+                    <Text style={styles.upgradeTitle}>Your first match is free</Text>
                     <Text style={styles.upgradeDetail}>
-                      {`Premium shows every match, for you and ${partner}.`}
+                      {`Premium unlocks every match, for you and ${partner}.`}
                     </Text>
                     <GradientButton title="See Every Match" shimmer onPress={openPaywall} />
                   </View>
