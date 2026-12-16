@@ -209,7 +209,7 @@ function listRow(list, row, esc) {
       note = `was ${ranked('us', lr) ? `#${lr}` : 'below #1,000'} in ${y}`;
     } else if (list.slug.startsWith('rising')) {
       const [before] = at(n, c, LATEST[c] - 5);
-      note = `up from ${ranked(c, before) ? `#${before}` : 'below #1,000'} in ${LATEST[c] - 5}`;
+      note = `up from ${ranked(c, before) ? `#${before}` : `below #${fmt(RANK_LIMIT[c])}`} in ${LATEST[c] - 5}`;
     } else {
       note = count ? `${fmt(count)} babies` : '';
     }
