@@ -360,8 +360,7 @@ const styles = StyleSheet.create({
     height: STAGE,
     marginHorizontal: 8,
     paddingTop: 12,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    // No box: the cards sit on the page, like the Matches tab (George, build 31).
     overflow: 'hidden',
   },
   layer: { position: 'absolute', left: 0, right: 0, top: 12, bottom: 0 },

@@ -47,6 +47,8 @@ export function OnboardingScreens({
   const SCREENS = variant === 'joining' ? ALL_SCREENS.slice(0, 1) : ALL_SCREENS;
   const TOTAL_SCREENS = SCREENS.length;
   const [isInviting, setIsInviting] = useState(false);
+  // Once they've sent an invite, the skip link becomes a plain Next.
+  const [invited, setInvited] = useState(false);
   const { gradients } = useTheme();
   const [currentIndex, setCurrentIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
@@ -126,10 +128,10 @@ export function OnboardingScreens({
                 setIsInviting(true);
                 try {
                   await onInvite?.();
+                  setInvited(true);
                 } finally {
                   setIsInviting(false);
                 }
-                handleNext();
               }}
             />
             {/* Someone whose partner already invited them shouldn't be pushed to
@@ -146,14 +148,14 @@ export function OnboardingScreens({
             <Pressable
               onPress={handleNext}
               accessibilityRole="button"
-              accessibilityLabel="I'll Do This Later"
+              accessibilityLabel={invited ? 'Next' : "I'll Do This Later"}
               style={styles.laterLink}
             >
               {/* NativeWind drops a Pressable style function, which left this
                   link uncentred; pressed feedback goes on the inner text. */}
               {({ pressed }) => (
                 <Text style={[styles.laterText, pressed && styles.laterPressed]}>
-                  I&apos;ll Do This Later
+                  {invited ? 'Next' : "I'll Do This Later"}
                 </Text>
               )}
             </Pressable>

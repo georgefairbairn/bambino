@@ -24,7 +24,7 @@ export function LinkedRow() {
     <View
       style={[styles.row, { borderColor: colors.primary }]}
       accessible
-      accessibilityLabel={`You're linked with ${first ?? 'your partner'}`}
+      accessibilityLabel={`Linked with ${first ?? 'your partner'}`}
       testID="onboarding-linked"
     >
       <CoupleAvatars
@@ -33,8 +33,8 @@ export function LinkedRow() {
         partner={{ name: partner?.name, imageUrl: partner?.imageUrl }}
       />
       <View style={styles.text}>
-        <Text style={styles.title}>You&apos;re linked with {first ?? 'your partner'}</Text>
-        {bonus > 0 && <Text style={styles.detail}>{bonus} extra swipes each, added</Text>}
+        <Text style={styles.title}>Linked with {first ?? 'your partner'}</Text>
+        {bonus > 0 && <Text style={styles.detail}>{bonus} extra swipes each</Text>}
       </View>
       <Ionicons name="checkmark-circle" size={26} color={colors.primary} />
     </View>
