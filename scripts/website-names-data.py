@@ -87,11 +87,16 @@ def top(country, gender, n):
 
 def rising(country, gender, n, span=5):
     year = LATEST[country]
+    # Australia's figures are the state top-100 lists, so only ranks within the top 100
+    # are published, and a name missing from the earlier year counts as just past it.
+    limit, missing = (RANK_LIMIT['au'], RANK_LIMIT['au'] + 1) if country == 'au' else (500, 5000)
     out = []
     for (nm, g), s in POP[country].items():
-        if g != gender or nm not in NAMES or year not in s or s[year][0] > 500:
+        if g != gender or nm not in NAMES or year not in s or s[year][0] > limit:
             continue
-        before = s.get(year - span, (5000, 0))[0]
+        before = s.get(year - span, (missing, 0))[0]
+        if country == 'au':
+            before = min(before, missing)
         out.append((math.log(before / s[year][0]), nm))
     return [nm for _, nm in sorted(out, reverse=True)[:n]]
 
@@ -129,7 +134,8 @@ for G in 'FM':
     w = GENDER_WORD[G]
     us_top, uk_top, au_top = top('us', G, US_TOP), top('uk', G, UK_TOP), top('au', G, AU_TOP)
     back, us_up, uk_up = comeback(G), rising('us', G, RISING), rising('uk', G, RISING)
-    chosen.update(us_top, uk_top, au_top, back, us_up, uk_up)
+    au_up = rising('au', G, RISING)
+    chosen.update(us_top, uk_top, au_top, back, us_up, uk_up, au_up)
     add_list(f'top-{w}-names-us', f'Top 100 {w} names in the US',
              f"The 100 most popular {w} names given in the US in {LATEST['us']}, from Social Security Administration records.",
              us_top[:100], G, 'us')
@@ -148,6 +154,9 @@ for G in 'FM':
     add_list(f'rising-{w}-names-uk', f'Fastest-rising {w} names in the UK',
              f"The {RISING} {w} names that climbed furthest up the UK rankings between {LATEST['uk'] - 5} and {LATEST['uk']}, among names now in the top 500.",
              uk_up, G, 'uk', 'Trends')
+    add_list(f'rising-{w}-names-australia', f'Fastest-rising {w} names in Australia',
+             f"The {RISING} {w} names that climbed furthest up the rankings in New South Wales, Victoria and Queensland combined between {LATEST['au'] - 5} and {LATEST['au']}, among names now in the top 100.",
+             au_up, G, 'au', 'Trends')
 
 # Names for the year ahead: the fastest climbers in the US, UK and Australia, for the
 # "baby names <next year>" searches that spike around New Year. Built from real rising
