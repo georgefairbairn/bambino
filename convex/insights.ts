@@ -8,6 +8,8 @@ import { internalAction, internalQuery } from './_generated/server';
  * reject, and returns only aggregates: like rates per name and how often
  * linked couples split on a name. No user ids, emails or per-user rows leave
  * this file, so the output is safe to print in a (public) Actions log.
+ * alsoLiked (people who liked X also liked Y) feeds the website's name pages;
+ * every pair in it rests on at least MIN_COLIKERS people.
  *
  * Run: npx convex run insights:swipeStudy   (scripts/swipe-study.ts on prod)
  */
@@ -16,6 +18,10 @@ import { internalAction, internalQuery } from './_generated/server';
 // so no figure can be traced back to a handful of people.
 export const MIN_USERS = 25;
 export const MIN_COUPLES = 8;
+// "Also liked" pairs: a name needs MIN_USERS people who liked it, and each
+// suggested name must have been liked by at least MIN_COLIKERS of them.
+export const MIN_COLIKERS = 5;
+const ALSO_LIKED_PER_NAME = 8;
 const PAGE = 6000;
 
 export const selectionsPage = internalQuery({
@@ -135,10 +141,49 @@ export const swipeStudy = internalAction({
       });
     }
 
+    // People who liked X also liked: cosine similarity over shared likers.
+    const likedBy = new Map<string, string[]>();
+    const userLikes = new Map<string, string[]>();
+    for (const [nameId, m] of decisions) {
+      for (const [userId, like] of m) {
+        if (!like) continue;
+        let a = likedBy.get(nameId);
+        if (!a) likedBy.set(nameId, (a = []));
+        a.push(userId);
+        let b = userLikes.get(userId);
+        if (!b) userLikes.set(userId, (b = []));
+        b.push(nameId);
+      }
+    }
+    const alsoLikedIds = new Map<string, string[]>();
+    for (const [nameId, likers] of likedBy) {
+      if (likers.length < MIN_USERS) continue;
+      const shared = new Map<string, number>();
+      for (const u of likers)
+        for (const other of userLikes.get(u)!)
+          if (other !== nameId) shared.set(other, (shared.get(other) ?? 0) + 1);
+      const ranked = [...shared]
+        .filter(([, c]) => c >= MIN_COLIKERS)
+        .map(
+          ([other, c]) =>
+            [other, c / Math.sqrt(likers.length * likedBy.get(other)!.length)] as const,
+        )
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, ALSO_LIKED_PER_NAME)
+        .map(([other]) => other);
+      if (ranked.length) alsoLikedIds.set(nameId, ranked);
+    }
+
     const keep = perName.filter((r) => r.deciders >= MIN_USERS || r.couples >= MIN_COUPLES);
+    const metaIds = new Set<string>(keep.map((r) => r.nameId));
+    for (const [nameId, others] of alsoLikedIds) {
+      metaIds.add(nameId);
+      for (const o of others) metaIds.add(o);
+    }
+    const allIds = [...metaIds];
     const meta = new Map<string, NameRow>();
-    for (let i = 0; i < keep.length; i += 500) {
-      const ids = keep.slice(i, i + 500).map((r) => r.nameId as Id<'names'>);
+    for (let i = 0; i < allIds.length; i += 500) {
+      const ids = allIds.slice(i, i + 500) as Id<'names'>[];
       for (const n of await ctx.runQuery(internal.insights.namesByIds, { ids })) {
         meta.set(n.id, { name: n.name, gender: n.gender, usRank: n.rank });
       }
@@ -187,6 +232,16 @@ export const swipeStudy = internalAction({
       ),
       mostDivisive: top(byCouples, (r) => r.splitRate),
       couplesAgreeMost: top(byCouples, (r) => r.bothLike),
+      // Name -> up to 8 names most often liked by the same people, most similar first.
+      alsoLiked: Object.fromEntries(
+        [...alsoLikedIds]
+          .filter(([id]) => meta.has(id))
+          .map(([id, others]) => [
+            meta.get(id)!.name,
+            others.filter((o) => meta.has(o)).map((o) => meta.get(o)!.name),
+          ])
+          .sort((a, b) => (a[0] as string).localeCompare(b[0] as string)),
+      ),
     };
   },
 });

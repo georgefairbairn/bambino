@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
-import { MIN_COUPLES, MIN_USERS } from './insights';
+import { MIN_COLIKERS, MIN_COUPLES, MIN_USERS } from './insights';
 import { newTest, seedName, seedUser, type TestConvex } from './test.helpers';
 
 async function decide(t: TestConvex, userId: Id<'users'>, nameId: Id<'names'>, like: boolean) {
@@ -59,5 +59,22 @@ describe('insights.swipeStudy', () => {
     expect(out.mostDivisive[0]!.splitPct).toBeCloseTo((splitCouples / couples) * 100, 0);
     expect(out.leastLikedTop100[0]!.name).toBe('Ivy');
     expect(JSON.stringify(out)).not.toMatch(/clerk|example|u\d/);
+  });
+
+  test('alsoLiked pairs names liked by the same people, with minimum counts', async () => {
+    const t = newTest();
+    const ivy = await seedName(t, 'Ivy');
+    const rose = await seedName(t, 'Rose');
+    const june = await seedName(t, 'June');
+    const users: Id<'users'>[] = [];
+    for (let i = 0; i < MIN_USERS; i++) users.push(await seedUser(t, { clerkId: `u${i}` }));
+    for (const [i, u] of users.entries()) {
+      await decide(t, u, ivy, true);
+      // Rose: liked by MIN_COLIKERS of Ivy's fans. June: one short of it.
+      if (i < MIN_COLIKERS) await decide(t, u, rose, true);
+      if (i < MIN_COLIKERS - 1) await decide(t, u, june, true);
+    }
+    const out = await t.action(internal.insights.swipeStudy, {});
+    expect(out.alsoLiked).toEqual({ Ivy: ['Rose'] });
   });
 });
