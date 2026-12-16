@@ -62,5 +62,10 @@ appId: xyz.bambinobaby.app
           timeout: 10000
 - tapOn: '000000'
 - inputText: '424242'
+# On a slow runner the screen can be blank for a while after typing the code
+# (PR 675, attempt 2), so wait for the button rather than tapping blind.
+- extendedWaitUntil:
+    visible: 'Verify Email'
+    timeout: 30000
 - tapOn: 'Verify Email'
 
