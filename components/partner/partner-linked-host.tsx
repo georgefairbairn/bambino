@@ -7,7 +7,7 @@ import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
 import { PartnerLinkedModal } from './partner-linked-modal';
 
 /**
- * Shows the "You're linked" screen and tour (#674) whenever this user has an
+ * Shows the two-step "You're linked" flow (#674) whenever this user has an
  * unseen link celebration: right after entering a code, or the next time the
  * code's owner opens the app. Mounted once, inside the tab tree.
  */
@@ -35,12 +35,9 @@ export function PartnerLinkedHost() {
   return (
     <PartnerLinkedModal
       visible={visible}
-      mode="celebration"
       me={{ name: me?.name, imageUrl: me?.imageUrl }}
       partnerName={celebration?.partnerName}
       partnerImageUrl={celebration?.partnerImageUrl}
-      bonusSwipes={celebration?.bonusSwipes}
-      partnerHasPremium={celebration?.partnerHasPremium}
       isPremium={isPremium}
       onClose={async () => {
         const name = celebration?.partnerName?.trim().split(/\s+/)[0] ?? null;

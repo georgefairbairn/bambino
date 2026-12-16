@@ -10,9 +10,13 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
 import { MatchStory } from '@/components/matches/match-story';
+import { StepDots } from '@/components/ui/step-dots';
 import { usePaywallActions } from '@/hooks/use-paywall-actions';
 
 export const STORY_TITLE = 'Find a name you both love';
+
+/** Where this screen sits in a multi-step flow, for the step dots. */
+export type StoryProgress = { count: number; index: number };
 
 function firstName(name?: string | null) {
   return name?.trim().split(/\s+/)[0] || null;
@@ -31,11 +35,13 @@ export function PremiumStoryScreen({
   onPurchased,
   onClose,
   onContinueFree,
+  progress,
 }: {
   trigger: string;
   onPurchased: () => void;
   onClose?: () => void;
   onContinueFree?: () => void;
+  progress?: StoryProgress;
 }) {
   const { colors } = useTheme();
   const me = useQuery(api.users.getCurrentUser);
@@ -70,6 +76,11 @@ export function PremiumStoryScreen({
         </View>
 
         <View style={styles.actions}>
+          {progress && (
+            <View style={styles.dots}>
+              <StepDots {...progress} />
+            </View>
+          )}
           <View style={[styles.banner, { borderColor: colors.secondary }]}>
             <CoupleAvatars
               size={30}
@@ -150,10 +161,12 @@ export function UnlockedStoryScreen({
   partnerName,
   buttonLabel,
   onDone,
+  progress,
 }: {
   partnerName?: string | null;
   buttonLabel: string;
   onDone: () => void;
+  progress?: StoryProgress;
 }) {
   return (
     <GradientBackground animateEntrance={false}>
@@ -165,6 +178,11 @@ export function UnlockedStoryScreen({
           <MatchStory partnerName={firstName(partnerName) ?? 'Your partner'} unlocked />
         </View>
         <View style={[styles.actions, styles.center]}>
+          {progress && (
+            <View style={styles.dots}>
+              <StepDots {...progress} />
+            </View>
+          )}
           <View style={styles.compact}>
             <GradientButton testID="story-done" title={buttonLabel} onPress={onDone} />
           </View>
@@ -189,6 +207,7 @@ const styles = StyleSheet.create({
   },
   actions: { paddingHorizontal: 24, paddingBottom: 16, gap: 10 },
   center: { alignItems: 'center' },
+  dots: { marginBottom: 6 },
   compact: { minWidth: 220 },
   banner: {
     flexDirection: 'row',

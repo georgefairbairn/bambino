@@ -95,7 +95,7 @@ export function NameIdeasOffer({ onDone }: { onDone: () => void }) {
             testID="name-ideas-yes"
           />
           <PlainButton title="No Thanks" onPress={handleNo} />
-          <Text style={styles.fine}>Unsubscribe any time</Text>
+          <Text style={styles.fine}>One email a week. Unsubscribe any time.</Text>
         </View>
       </View>
     </GradientBackground>
@@ -201,11 +201,12 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     gap: 10,
   },
+  // Small and light so it reads as fine print, not a text button.
   fine: {
     fontFamily: Fonts?.sans,
-    fontSize: 13,
-    color: INK_SOFT,
+    fontSize: 12,
+    color: '#A89BB5',
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: 2,
   },
 });

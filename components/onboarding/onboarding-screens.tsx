@@ -146,9 +146,15 @@ export function OnboardingScreens({
               onPress={handleNext}
               accessibilityRole="button"
               accessibilityLabel="I'll Do This Later"
-              style={({ pressed }) => [styles.laterLink, pressed && styles.laterPressed]}
+              style={styles.laterLink}
             >
-              <Text style={styles.laterText}>I&apos;ll Do This Later</Text>
+              {/* NativeWind drops a Pressable style function, which left this
+                  link uncentred; pressed feedback goes on the inner text. */}
+              {({ pressed }) => (
+                <Text style={[styles.laterText, pressed && styles.laterPressed]}>
+                  I&apos;ll Do This Later
+                </Text>
+              )}
             </Pressable>
           </View>
         ) : (

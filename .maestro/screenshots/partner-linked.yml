@@ -1,6 +1,6 @@
 # Review-only (#674): the partner-linked screen, the animated "Find a name you
 # both love" story, the same story as the paywall from a locked Propose on the
-# Matches tab, and the story replayed from Settings. Signs up its own free
+# Matches tab. Signs up its own free
 # account (other screenshot flows may clear state first); a dev-only hook links
 # it to "Sam" as if Sam had entered its code, so the screen appears live, as it
 # does for a code's owner.
@@ -18,12 +18,14 @@ appId: xyz.bambinobaby.app
       EMAIL: ${maestro.copiedText}
       FREE: 'true'
 - extendedWaitUntil:
-    visible: 'See How It Works'
+    visible:
+      id: 'linked-next'
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: linked
-- tapOn: 'See How It Works'
+- tapOn:
+    id: 'linked-next'
 # Free couple: the story with Unlock / Continue With Free. Wait for the price.
 - extendedWaitUntil:
     visible: 'Unlock for .*'
@@ -103,7 +105,8 @@ appId: xyz.bambinobaby.app
 - tapOn:
     text: 'Not Now'
     optional: true
-- assertNotVisible: 'See How It Works'
+- assertNotVisible:
+    id: 'linked-next'
 # Matches tab for a free couple: one match, one locked, Propose locked.
 # The tab's accessibility label (what iOS exposes) is "Partner matches".
 - tapOn: 'Partner matches'
@@ -125,15 +128,3 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     notVisible: 'Unlock for .*'
     timeout: 10000
-# Replayed from Settings.
-- tapOn: 'Settings'
-- scrollUntilVisible:
-    element: 'How Matches Work'
-    direction: DOWN
-- tapOn: 'How Matches Work'
-- extendedWaitUntil:
-    visible: 'Find a name you both love'
-    timeout: 10000
-- tapOn:
-    id: 'story-free'
-- assertNotVisible: 'Find a name you both love'
