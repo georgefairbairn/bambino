@@ -1,6 +1,7 @@
 # Review-only: a new user whose partner already invited them taps "I Have a
 # Code" on the last onboarding slide, gets the code entry screen, tries a code
-# that belongs to nobody, then skips past the email offer to the Premium offer.
+# that belongs to nobody, cancels the sheet,
+# then gets linked (dev hook) and goes on through the email step to the last step.
 appId: xyz.bambinobaby.app
 ---
 - launchApp:
@@ -72,13 +73,33 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: have-code-3-wrong-code
-- tapOn: 'Skip for Now'
-# Skipping the code goes on to the name-ideas email offer, then Premium.
+# The code entry is a sheet over the step: Cancel goes back to it.
+- tapOn: 'Cancel'
 - extendedWaitUntil:
-    visible: 'Five name ideas every week'
+    visible: 'I Have a Code'
     timeout: 10000
+# Now link for real (the dev hook, as if Sam entered this account's code):
+# the step swaps its buttons for "You're linked with Sam" and Next.
+- runScript:
+    file: ../scripts/link-test-partner.js
+    env:
+      EMAIL: ${output.email}
+      FREE: 'true'
+- extendedWaitUntil:
+    visible:
+      id: 'onboarding-linked'
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: have-code-4-linked
+- tapOn:
+    id: 'onboarding-linked-next'
+- extendedWaitUntil:
+    visible: 'Name ideas in your email inbox'
+    timeout: 10000
+- takeScreenshot: have-code-5-email
 - tapOn: 'No Thanks'
 - extendedWaitUntil:
     visible: 'Find a name you both love'
     timeout: 10000
-- takeScreenshot: have-code-4-offer
+- takeScreenshot: have-code-6-offer

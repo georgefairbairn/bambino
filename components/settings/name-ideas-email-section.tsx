@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@clerk/clerk-expo';
@@ -17,7 +17,8 @@ export function NameIdeasEmailSection() {
   const { colors } = useTheme();
   const { getToken } = useAuth();
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
-  const [saving, setSaving] = useState(false);
+  // Each flip bumps this; only the latest request may undo the switch on error.
+  const latest = useRef(0);
 
   useEffect(() => {
     let live = true;
@@ -32,19 +33,21 @@ export function NameIdeasEmailSection() {
     };
   }, [getToken]);
 
+  // The switch moves at once and stays put while the save runs in the
+  // background. It used to be disabled (dimmed) during the save and then set
+  // again from the reply, which made it flicker.
   const handleToggle = async (value: boolean) => {
-    const before = subscribed;
+    const before = !value;
+    const id = ++latest.current;
     setSubscribed(value);
-    setSaving(true);
     trackEvent(Events.NAME_IDEAS_EMAIL_TOGGLED, { enabled: value });
     try {
-      setSubscribed(await setNameIdeasSubscribed(getToken, value, 'app-settings'));
+      await setNameIdeasSubscribed(getToken, value, 'app-settings');
     } catch (error) {
       Sentry.captureException(error);
+      if (id !== latest.current) return;
       setSubscribed(before);
       Alert.alert("Couldn't update", 'Please check your connection and try again.');
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -59,7 +62,7 @@ export function NameIdeasEmailSection() {
         <Switch
           value={subscribed === true}
           onValueChange={handleToggle}
-          disabled={subscribed === null || saving}
+          disabled={subscribed === null}
           trackColor={{ false: '#E5DDD0', true: colors.primary }}
           thumbColor="#FFFFFF"
           ios_backgroundColor="#E5DDD0"

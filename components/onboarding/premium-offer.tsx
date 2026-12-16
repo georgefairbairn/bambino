@@ -1,27 +1,64 @@
-import { useEffect } from 'react';
-import { PremiumStoryScreen } from '@/components/premium-story';
+import { useState } from 'react';
+import { useQuery } from 'convex/react';
+import { api } from '@/convex/_generated/api';
+import { PremiumCelebration } from '@/components/premium-celebration';
+import { GradientBackground } from '@/components/ui/gradient-background';
+import { PremiumStoryScreen, UnlockedStoryScreen, StoryProgress } from '@/components/premium-story';
+import { useEffectivePremium } from '@/hooks/use-effective-premium';
 import { Events, trackEvent } from '@/lib/analytics';
 
 /**
- * Optional Premium offer at the end of onboarding for new users (#394). Since
- * #674 it is the same animated "Find a name you both love" screen as the
- * Matches paywall, so the offer shows what Premium is for. One decision: buy
- * for both of you, or carry on free.
+ * The last onboarding step (#394): the animated "Find a name you both love"
+ * screen (#674), the one explainer of matches, proposing and Premium. Free
+ * users choose to buy for both of them or carry on free; someone who already
+ * has Premium (replaying onboarding from Settings) sees it unlocked.
  */
-export function PremiumOffer({ onDone }: { onDone: () => void }) {
-  useEffect(() => {
-    trackEvent(Events.PAYWALL_SHOWN, { trigger: 'onboarding' });
-  }, []);
+export function PremiumOffer({
+  onDone,
+  progress,
+}: {
+  onDone: () => void;
+  progress?: StoryProgress;
+}) {
+  const { isPremium, isLoading } = useEffectivePremium();
+  const partnerInfo = useQuery(api.partners.getPartnerInfo);
+
+  // Bought here: the one Premium confirmation, then into the app (#686).
+  const [celebrating, setCelebrating] = useState(false);
 
   const finish = (action: 'purchased' | 'free') => {
     trackEvent(Events.ONBOARDING_OFFER_ACTION, { action });
     onDone();
   };
 
+  if (celebrating) {
+    return (
+      <>
+        <GradientBackground animateEntrance={false}>{null}</GradientBackground>
+        <PremiumCelebration visible onClose={() => finish('purchased')} />
+      </>
+    );
+  }
+
+  // Wait for Premium status, so a couple who already paid never sees a price.
+  if (isLoading) return null;
+
+  if (isPremium) {
+    return (
+      <UnlockedStoryScreen
+        partnerName={partnerInfo?.partner?.name}
+        buttonLabel="Start Swiping"
+        progress={progress}
+        onDone={onDone}
+      />
+    );
+  }
+
   return (
     <PremiumStoryScreen
       trigger="onboarding"
-      onPurchased={() => finish('purchased')}
+      progress={progress}
+      onPurchased={() => setCelebrating(true)}
       onContinueFree={() => finish('free')}
     />
   );

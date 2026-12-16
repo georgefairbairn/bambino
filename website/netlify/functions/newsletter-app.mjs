@@ -13,7 +13,7 @@ import { readAppToken } from '../../newsletter/app-auth.mjs';
 import { resend } from '../../newsletter/resend.mjs';
 
 // The version of the in-app wording the person saw (bump when it changes).
-export const APP_WORDING = 'app-v1-2026-12';
+export const APP_WORDING = 'app-v2-2026-12'; // v2: "Name ideas in your email inbox" (#686)
 const SOURCES = new Set(['app-onboarding', 'app-settings']);
 
 export default async (req) => {

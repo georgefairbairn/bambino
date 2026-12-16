@@ -93,6 +93,7 @@ export const Events = {
 
   // Paywall & purchases
   PAYWALL_SHOWN: 'paywall_shown',
+  PAYWALL_DISMISSED: 'paywall_dismissed',
   PURCHASE_ATTEMPTED: 'purchase_attempted',
   PURCHASE_COMPLETED: 'purchase_completed',
   PURCHASE_FAILED: 'purchase_failed',
@@ -111,6 +112,7 @@ export const Events = {
   AUTO_LINK_RESULT: 'auto_link_result',
   ONBOARDING_HAVE_CODE: 'onboarding_have_code',
   ONBOARDING_OFFER_ACTION: 'onboarding_offer_action',
+  ONBOARDING_STEP_VIEWED: 'onboarding_step_viewed',
   // Name-ideas email opt-in from the app (#682)
   NAME_IDEAS_EMAIL_CHOICE: 'name_ideas_email_choice',
   NAME_IDEAS_EMAIL_TOGGLED: 'name_ideas_email_toggled',
