@@ -130,7 +130,9 @@ function ProposeIllustration() {
       <View style={[styles.sheetInput, { borderColor: colors.primaryLight }]}>
         <Text style={styles.sheetInputText}>I keep coming back to this one</Text>
       </View>
-      <GradientButton title="Propose" onPress={noop} />
+      <View style={styles.stretch}>
+        <GradientButton title="Propose" onPress={noop} />
+      </View>
     </View>
   );
 }
@@ -312,14 +314,20 @@ export function PartnerLinkedModal({
                     <Text style={styles.upgradeDetail}>
                       {`Premium unlocks every match, for you and ${partner}.`}
                     </Text>
-                    <GradientButton title="See Every Match" shimmer onPress={openPaywall} />
+                    <View style={styles.stretch}>
+                      <GradientButton title="See Every Match" shimmer onPress={openPaywall} />
+                    </View>
                   </View>
                 )}
               </Animated.View>
               <View style={styles.actions}>
                 {step < TOUR_STEPS - 1 ? (
                   <>
-                    <GradientButton title="Next" onPress={() => setStep(step + 1)} />
+                    <GradientButton
+                      title="Next"
+                      testID="tour-next"
+                      onPress={() => setStep(step + 1)}
+                    />
                     <PlainButton title="Skip" onPress={() => close('tour_skipped')} />
                   </>
                 ) : (
@@ -343,6 +351,7 @@ const AVATAR = 96;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  stretch: { alignSelf: 'stretch' },
   solid: { flex: 1, backgroundColor: '#fff' },
   page: {
     flexGrow: 1,

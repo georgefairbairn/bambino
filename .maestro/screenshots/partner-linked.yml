@@ -45,17 +45,27 @@ appId: xyz.bambinobaby.app
       - extendedWaitUntil:
           visible: 'Find matches'
           timeout: 10000
-- tapOn: 'Next'
-- extendedWaitUntil:
-    visible: 'Propose a name'
-    timeout: 10000
+# A tap can land while the step is still fading in; retry until it moves on.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: 'tour-next'
+      - extendedWaitUntil:
+          visible: 'Propose a name'
+          timeout: 5000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: tour-2-propose
-- tapOn: 'Next'
-- extendedWaitUntil:
-    visible: 'Agree on a name'
-    timeout: 10000
+# A tap can land while the step is still fading in; retry until it moves on.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: 'tour-next'
+      - extendedWaitUntil:
+          visible: 'Agree on a name'
+          timeout: 5000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: tour-3-choose
