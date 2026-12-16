@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useMutation, useQuery } from 'convex/react';
 import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
@@ -12,6 +20,7 @@ import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
 import { decodeConvexError } from '@/lib/convex-errors';
 import { clearPendingPartnerCode, normalizePartnerCode } from '@/lib/first-launch';
+import { cleanPartnerCodeInput } from '@/lib/partner-code';
 
 type Stage = 'linking' | 'entry';
 
@@ -20,13 +29,24 @@ type Stage = 'linking' | 'entry';
  * chose "My partner sent me a code", so we link straight away with the saved
  * code instead of asking them to confirm. Once linked, the partner-linked
  * screen (#674) shows who they're linked with, after onboarding.
+ * With no saved code (they tapped "I Have a Code" in onboarding), it opens on
+ * code entry instead.
  */
-export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: () => void }) {
+export function JoinLink({
+  code: savedCode,
+  onDone,
+  onSkip,
+}: {
+  code: string;
+  onDone: () => void;
+  /** Where "Skip for Now" goes; defaults to onDone. */
+  onSkip?: () => void;
+}) {
   const { colors } = useTheme();
   const convexUser = useQuery(api.users.getCurrentUser);
   const linkPartner = useMutation(api.partners.linkPartner);
 
-  const [stage, setStage] = useState<Stage>('linking');
+  const [stage, setStage] = useState<Stage>(savedCode ? 'linking' : 'entry');
   const [code, setCode] = useState(savedCode);
   const [error, setError] = useState<string | null>(null);
   const [askName, setAskName] = useState(false);
@@ -72,7 +92,7 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
   );
 
   useEffect(() => {
-    if (started.current || convexUser === undefined || convexUser === null) return;
+    if (!savedCode || started.current || convexUser === undefined || convexUser === null) return;
     started.current = true;
     if (convexUser.nameConfirmed !== true) {
       setAskName(true);
@@ -84,12 +104,13 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
   const handleSkip = async () => {
     await clearPendingPartnerCode();
     trackEvent(Events.AUTO_LINK_RESULT, { result: 'skipped' });
-    onDone();
+    (onSkip ?? onDone)();
   };
 
   return (
     <GradientBackground>
-      <View style={styles.container}>
+      {/* Tapping outside the code box puts the keyboard away. */}
+      <Pressable style={styles.container} onPress={Keyboard.dismiss} accessible={false}>
         {stage === 'linking' && (
           <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primary} />
@@ -106,12 +127,7 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
             <TextInput
               value={code}
               onChangeText={(t) => {
-                setCode(
-                  t
-                    .toUpperCase()
-                    .replace(/[^A-Z0-9]/g, '')
-                    .slice(0, 8),
-                );
+                setCode(cleanPartnerCodeInput(t));
                 setError(null);
               }}
               placeholder="ABCD2345"
@@ -120,15 +136,27 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
               autoCorrect={false}
               style={[styles.input, { borderColor: colors.primary }]}
               accessibilityLabel="Partner code"
+              testID="onboarding-code-input"
+              returnKeyType="done"
+              onSubmitEditing={() => {
+                Keyboard.dismiss();
+                attempt(code);
+              }}
             />
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.actions}>
-              <GradientButton title="Link" onPress={() => attempt(code)} />
+              <GradientButton
+                title="Link"
+                onPress={() => {
+                  Keyboard.dismiss();
+                  attempt(code);
+                }}
+              />
               <PlainButton title="Skip for Now" onPress={handleSkip} />
             </View>
           </>
         )}
-      </View>
+      </Pressable>
 
       <NameConfirmationModal
         visible={askName}

@@ -8,7 +8,6 @@ import { WelcomeSplash } from './welcome-splash';
 import { SwipeDemo } from './swipe-demo';
 import { MultiplayerIntro } from './multiplayer-intro';
 import { GradientButton } from '@/components/ui/gradient-button';
-import { PlainButton } from '@/components/ui/plain-button';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -21,6 +20,8 @@ interface OnboardingScreensProps {
   variant?: 'new' | 'joining';
   /** Opens the share sheet for the user's code; resolves when it closes. */
   onInvite?: () => Promise<void>;
+  /** The user was invited and has their partner's code: go to code entry. */
+  onHaveCode?: () => void;
 }
 
 const ALL_SCREENS = [
@@ -33,6 +34,7 @@ export function OnboardingScreens({
   onComplete,
   variant = 'new',
   onInvite,
+  onHaveCode,
 }: OnboardingScreensProps) {
   const SCREENS = variant === 'joining' ? ALL_SCREENS.slice(0, 2) : ALL_SCREENS;
   const TOTAL_SCREENS = SCREENS.length;
@@ -118,7 +120,6 @@ export function OnboardingScreens({
           <View style={styles.actionStack}>
             <GradientButton
               title="Invite Your Partner"
-              icon="share-social"
               loading={isInviting}
               onPress={async () => {
                 setIsInviting(true);
@@ -130,7 +131,25 @@ export function OnboardingScreens({
                 handleNext();
               }}
             />
-            <PlainButton title="I'll Do This Later" onPress={handleNext} />
+            {/* Someone whose partner already invited them shouldn't be pushed to
+                invite back, so give them a way in with the code here too. */}
+            <GradientButton
+              title="I Have a Code"
+              variant="secondary"
+              onPress={() => {
+                trackEvent(Events.ONBOARDING_HAVE_CODE);
+                onHaveCode?.();
+              }}
+              testID="onboarding-have-code"
+            />
+            <Pressable
+              onPress={handleNext}
+              accessibilityRole="button"
+              accessibilityLabel="I'll Do This Later"
+              style={({ pressed }) => [styles.laterLink, pressed && styles.laterPressed]}
+            >
+              <Text style={styles.laterText}>I&apos;ll Do This Later</Text>
+            </Pressable>
           </View>
         ) : (
           <Pressable onPress={handleNext}>
@@ -196,6 +215,19 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     minWidth: 220,
     alignItems: 'center',
+  },
+  laterLink: {
+    alignSelf: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  laterPressed: {
+    opacity: 0.6,
+  },
+  laterText: {
+    ...BUTTON_TEXT.link,
+    fontSize: 16,
+    color: '#6B5B7B',
   },
   ctaText: {
     ...BUTTON_TEXT.cta,

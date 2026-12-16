@@ -12,6 +12,7 @@ import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { trackEvent, Events } from '@/lib/analytics';
 import { normalizePartnerCode, setPendingPartnerCode } from '@/lib/first-launch';
+import { cleanPartnerCodeInput, findPartnerCodeInText } from '@/lib/partner-code';
 
 /**
  * The invited partner types or pastes the code before signing up (#394). The
@@ -25,12 +26,7 @@ export default function Join() {
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (text: string) => {
-    setCode(
-      text
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, '')
-        .slice(0, 8),
-    );
+    setCode(cleanPartnerCodeInput(text));
     setError(null);
   };
 
@@ -38,8 +34,7 @@ export default function Join() {
     try {
       const text = await Clipboard.getStringAsync();
       // Invite messages hold more than the code; pick out the 8-character code.
-      const match = text.toUpperCase().match(/\b[A-Z0-9]{8}\b/g);
-      const found = match?.map(normalizePartnerCode).find(Boolean);
+      const found = findPartnerCodeInText(text);
       if (found) {
         setCode(found);
         setError(null);
@@ -80,7 +75,6 @@ export default function Join() {
           placeholderTextColor="#C9BFD6"
           autoCapitalize="characters"
           autoCorrect={false}
-          maxLength={12}
           style={[styles.input, { borderColor: colors.primary }]}
           accessibilityLabel="Partner code"
           testID="join-code-input"

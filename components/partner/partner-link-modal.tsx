@@ -18,6 +18,7 @@ import * as Sentry from '@sentry/react-native';
 import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
 import { decodeConvexError } from '@/lib/convex-errors';
+import { cleanPartnerCodeInput } from '@/lib/partner-code';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { NameConfirmationModal } from './name-confirmation-modal';
 import { GradientButton } from '@/components/ui/gradient-button';
@@ -49,8 +50,7 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
   const linkPartner = useMutation(api.partners.linkPartner);
 
   const handleCodeChange = (text: string) => {
-    const cleaned = text.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    setCode(cleaned);
+    setCode(cleanPartnerCodeInput(text));
     setError(null);
     setPreview(null);
   };
@@ -187,7 +187,6 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
               placeholderTextColor="#A89BB5"
               autoCapitalize="characters"
               autoCorrect={false}
-              maxLength={CODE_LENGTH}
               autoFocus
             />
 

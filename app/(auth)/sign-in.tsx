@@ -354,7 +354,7 @@ export default function SignIn() {
                 loading={loadingMethod === 'google'}
                 disabled={isLoading}
               />
-              {lastMethod === 'google' ? <LastUsedBadge color={colors.primary} /> : null}
+              {lastMethod === 'google' ? <LastUsedBadge color={colors.primary} filled /> : null}
             </Animated.View>
 
             {Platform.OS === 'ios' ? (
@@ -370,7 +370,7 @@ export default function SignIn() {
                   loading={loadingMethod === 'apple'}
                   disabled={isLoading}
                 />
-                {lastMethod === 'apple' ? <LastUsedBadge color={colors.primary} /> : null}
+                {lastMethod === 'apple' ? <LastUsedBadge color={colors.primary} filled /> : null}
               </Animated.View>
             ) : null}
 
@@ -464,15 +464,26 @@ export default function SignIn() {
   );
 }
 
-/** Small "Last used" pill on the sign-in method this device used last time. */
-function LastUsedBadge({ color }: { color: string }) {
+/**
+ * Small "Last used" pill on the sign-in method this device used last time.
+ * `filled` (green, white text) is for the white outlined Google and Apple
+ * buttons, where a white pill with a green border blends into the button's
+ * own border. The gradient Sign In button keeps the white pill.
+ */
+function LastUsedBadge({ color, filled = false }: { color: string; filled?: boolean }) {
   return (
     <View
       pointerEvents="none"
-      className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5"
-      style={{ borderWidth: 1, borderColor: color }}
+      className="absolute -top-2 right-3 rounded-full px-2 py-0.5"
+      style={{
+        borderWidth: 1,
+        borderColor: filled ? '#fff' : color,
+        backgroundColor: filled ? color : '#fff',
+      }}
     >
-      <Text style={{ color, fontSize: 11, fontWeight: '700' }}>Last used</Text>
+      <Text style={{ color: filled ? '#fff' : color, fontSize: 11, fontWeight: '700' }}>
+        Last used
+      </Text>
     </View>
   );
 }

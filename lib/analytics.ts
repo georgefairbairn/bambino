@@ -109,6 +109,7 @@ export const Events = {
   WELCOME_PATH_CHOSEN: 'welcome_path_chosen',
   PARTNER_CODE_SAVED: 'partner_code_saved',
   AUTO_LINK_RESULT: 'auto_link_result',
+  ONBOARDING_HAVE_CODE: 'onboarding_have_code',
   ONBOARDING_OFFER_ACTION: 'onboarding_offer_action',
 
   // Notifications
