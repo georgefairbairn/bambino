@@ -23,6 +23,11 @@ function generateShareCode(): string {
   return code;
 }
 
+/** True for a current-format share code (#149). Legacy 6-character codes fail. */
+export function isValidShareCode(code: string | null | undefined): boolean {
+  return typeof code === 'string' && SHARE_CODE_REGEX.test(code);
+}
+
 export async function generateUniqueShareCode(ctx: QueryCtx | MutationCtx): Promise<string> {
   // Loop is bounded in practice — collision probability with 8.5e11 keyspace
   // is vanishingly small even at millions of users. We cap iterations as a

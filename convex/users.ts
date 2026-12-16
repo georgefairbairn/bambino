@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
 import { mutation, query, QueryCtx, MutationCtx } from './_generated/server';
-import { generateUniqueShareCode } from './partners';
+import { generateUniqueShareCode, isValidShareCode } from './partners';
 import { applyPremiumChange } from './premium';
 import { sanitizeImageUrl } from './validation';
 
@@ -89,6 +89,12 @@ export const createOrUpdateUser = mutation({
       const patch: Record<string, unknown> = { email: args.email, updatedAt: now };
       if (args.name && existingUser.nameConfirmed !== true) patch.name = args.name;
       if (safeImageUrl) patch.imageUrl = safeImageUrl;
+      // Accounts from before #149 can hold a 6-character code (or none). The
+      // app and the link flow only accept 8-character codes, so those
+      // accounts could never be linked to. Give them a new code on launch.
+      if (!isValidShareCode(existingUser.shareCode)) {
+        patch.shareCode = await generateUniqueShareCode(ctx);
+      }
       await ctx.db.patch(existingUser._id, patch);
       return { userId: existingUser._id, created: false };
     }
