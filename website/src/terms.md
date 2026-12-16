@@ -99,7 +99,7 @@ To report content that violates these Terms or that you believe infringes your r
 
 ### 6.1 Premium features
 
-Some features (including unlimited swipes, the Matches list, and partner linking) require a one-time premium purchase made through Apple's in-app purchase system.
+Some features (including unlimited swipes, every match beyond the first, and proposing or accepting a final name) require a one-time premium purchase made through Apple's in-app purchase system.
 
 ### 6.2 Pricing and billing
 

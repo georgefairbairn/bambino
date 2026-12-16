@@ -18,7 +18,7 @@ Bambino shows popular names first, then less common ones as you go. Filters narr
 
 ### How do I propose a name as our final pick?
 
-In the **Matches** tab, tap a name, then tap **Propose**. Your partner gets a notification and can accept or decline. If they accept, it's marked as your chosen name. Proposing is part of Premium.
+In the **Matches** tab, tap a name, then tap **Propose**. Your partner gets a notification and can accept or decline. If they accept, it's marked as your chosen name. Proposing a name and accepting a proposal are part of Premium.
 
 ### Why isn't my popularity chart showing data?
 
@@ -26,7 +26,7 @@ Some less-common names only have historical data (e.g. names popular in the 1950
 
 ### How do I unlock Premium?
 
-Swiping, matching and linking with your partner are free. Premium lets you see every match, not just your first, and propose a name as your final pick. It's a one-time purchase with no subscription, and it covers both of you once you're linked. Tap **Go Premium** on the Profile screen to buy it.
+Swiping, matching and linking with your partner are free. Premium lets you see every match, not just your first, and propose or accept a name as your final pick. It's a one-time purchase with no subscription, and it covers both of you once you're linked. Tap **Go Premium** on the Profile screen to buy it.
 
 ### Can I get a refund for Premium?
 
