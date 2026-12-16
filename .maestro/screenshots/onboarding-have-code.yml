@@ -1,6 +1,6 @@
 # Review-only: a new user whose partner already invited them taps "I Have a
 # Code" on the last onboarding slide, gets the code entry screen, tries a code
-# that belongs to nobody, then skips to the Premium offer.
+# that belongs to nobody, then skips past the email offer to the Premium offer.
 appId: xyz.bambinobaby.app
 ---
 - launchApp:
@@ -73,6 +73,11 @@ appId: xyz.bambinobaby.app
     timeout: 5000
 - takeScreenshot: have-code-3-wrong-code
 - tapOn: 'Skip for Now'
+# Skipping the code goes on to the name-ideas email offer, then Premium.
+- extendedWaitUntil:
+    visible: 'Five name ideas every week'
+    timeout: 10000
+- tapOn: 'No Thanks'
 - extendedWaitUntil:
     visible: 'Find a name you both love'
     timeout: 10000
