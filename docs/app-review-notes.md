@@ -10,7 +10,7 @@ details, never stored here: this repo is public).
 WHAT'S NEW IN {{VERSION}}
 {{WHATS_NEW}}
 
-Pricing: a one-time purchase, shared by linked partners, unlocks every match after the first and proposing a final name. There's no subscription. The shortlist and partner linking are free. Free users get 100 swipes a day. Linking a partner gives each of them 100 extra swipes once. After the daily swipes run out, a sheet offers to invite a partner or open the Premium page; Premium (the same one-time purchase, covering both partners) removes the daily limit. The Premium page also has "Have a discount code?", which opens Apple's offer code redemption page.
+Pricing: a one-time purchase, shared by linked partners, unlocks every match after the first and proposing or accepting a final name. There's no subscription. The shortlist and partner linking are free. Free users get 100 swipes a day. Linking a partner gives each of them 100 extra swipes once. After the daily swipes run out, a sheet offers to invite a partner or open the Premium page; Premium (the same one-time purchase, covering both partners) removes the daily limit. The Premium page also has "Have a discount code?", which opens Apple's offer code redemption page.
 
 DEMO ACCOUNT (Guideline 2.1: the in-app purchase is testable here)
 
@@ -29,7 +29,7 @@ SUGGESTED REVIEW FLOW
 2. Explore: swipe right to like, left to pass. The demo account has the free daily limit of 100 swipes; after that the limit sheet appears and the Premium page can be opened from it. Tap a name for its meaning and popularity. Filters narrow by gender, origin or category, and "Popularity data" in Filters switches rankings and charts between the United States, Australia and the United Kingdom (official birth records).
 3. Matches: the first match shows in full. The other 7 are blurred placeholders, locked on the free tier. Propose shows a lock on the free tier.
 4. Tap a blurred row (or the locked Propose) to open the paywall, a short animated story of how matches and proposals work, and buy with your Sandbox Apple ID. All 8 unlock and Propose unlocks.
-5. Alex's proposal at the top of Matches can be accepted or declined without buying.
+5. Alex's proposal sits at the top of Matches. Declining is free. Accept shows a lock on the free tier and opens the same paywall; after buying, it can be accepted.
 6. Settings: linked partner, share code, "How Matches Work" (replays the story), the name-ideas email switch, feedback form and Delete Account.
 
 When two accounts link, both see a one-time "You're linked" screen explaining what linking gives them. The demo account is already linked, so it won't appear there.
