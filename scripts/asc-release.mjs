@@ -218,6 +218,19 @@ async function preflight(version, file) {
   if (!reviewNotes.includes('{{WHATS_NEW}}')) {
     problems.push('docs/app-review-notes.md lost its {{WHATS_NEW}} placeholder.');
   }
+  // Apple caps review notes at 4000 characters, and rejects them only at the
+  // submit step, after the build (1.5.0 hit this). The demo login is filled in
+  // later, so leave 150 characters for it.
+  const renderedNotes = reviewNotes
+    .replace(/^<!--[\s\S]*?-->\s*/, '')
+    .replaceAll('{{VERSION}}', version)
+    .replaceAll('{{WHATS_NEW}}', (notes ?? '').replace(/^- /gm, ''))
+    .trim();
+  if (renderedNotes.length > 3850) {
+    problems.push(
+      `App Review notes would be ${renderedNotes.length} characters plus the demo login (Apple's limit is 4000). Shorten docs/app-review-notes.md.`,
+    );
+  }
 
   const live = await liveVersion();
   const liveString = live?.attributes.versionString ?? '0.0.0';
