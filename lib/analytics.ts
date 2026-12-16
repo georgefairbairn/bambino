@@ -110,6 +110,9 @@ export const Events = {
   PARTNER_CODE_SAVED: 'partner_code_saved',
   AUTO_LINK_RESULT: 'auto_link_result',
   ONBOARDING_OFFER_ACTION: 'onboarding_offer_action',
+  // Name-ideas email opt-in from the app (#682)
+  NAME_IDEAS_EMAIL_CHOICE: 'name_ideas_email_choice',
+  NAME_IDEAS_EMAIL_TOGGLED: 'name_ideas_email_toggled',
 
   // Notifications
   PUSH_PERMISSION_REQUESTED: 'push_permission_requested',
