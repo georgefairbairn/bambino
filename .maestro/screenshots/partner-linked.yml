@@ -1,11 +1,12 @@
 # Review-only (#674): the partner-linked screen, the animated "Find a name you
 # both love" story, the same story as the paywall from a locked Propose on the
-# Matches tab, and the story replayed from Settings. Reuses the core journey's
-# signed-in account; a dev-only hook links it to "Sam" as if Sam had entered
-# its code, so the screen appears live, as it does for a code's owner.
+# Matches tab, and the story replayed from Settings. Signs up its own free
+# account (other screenshot flows may clear state first); a dev-only hook links
+# it to "Sam" as if Sam had entered its code, so the screen appears live, as it
+# does for a code's owner.
 appId: xyz.bambinobaby.app
 ---
-- launchApp
+- runFlow: ../subflows/sign-up.yml
 - tapOn: 'Settings'
 - extendedWaitUntil:
     visible: '.*\+clerk_test@example\.com'
