@@ -20,10 +20,10 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { ShimmerText } from '@/components/ui/shimmer-text';
 import { Sparkle, SPARKLES } from '@/components/ui/premium-badge';
-import { ChoiceRow } from '@/components/ui/choice-row';
-import { BlurView } from 'expo-blur';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
-import { Paywall } from '@/components/paywall';
+import { MatchCard } from '@/components/matches/match-card';
+import { LockedMatchRows } from '@/components/matches/locked-match-rows';
+import { usePurchases } from '@/hooks/use-purchases';
 import { Events, trackEvent } from '@/lib/analytics';
 import { useA11yPreferences } from '@/hooks/use-a11y-preferences';
 
@@ -97,57 +97,38 @@ function BenefitRow({
   );
 }
 
-const SAMPLE_MATCHES = [
-  { name: 'Hazel', origin: 'English' },
-  { name: 'Theodore', origin: 'Greek' },
-];
 const noop = () => {};
 
-/** One row of the sample match list; `locked` blurs it, as on the Matches tab. */
-function SampleMatchRow({
-  name,
-  origin,
-  locked,
-  first,
-}: {
-  name: string;
-  origin: string;
-  locked?: boolean;
-  first?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.sampleRow, !first && styles.sampleDivider]}>
-      <View style={styles.sampleText}>
-        <Text style={styles.sampleName}>{name}</Text>
-        <View style={styles.sampleMeta}>
-          <View style={[styles.sampleChip, { backgroundColor: colors.primaryLight }]}>
-            <Text style={[styles.sampleChipText, { color: colors.tabActive }]}>{origin}</Text>
-          </View>
-          <Text style={styles.sampleAgo}>{locked ? 'Matched recently' : 'Matched just now'}</Text>
-        </View>
-        {locked && <BlurView intensity={18} tint="light" style={StyleSheet.absoluteFill} />}
-      </View>
-      {locked ? (
-        <View style={[styles.sampleLock, { backgroundColor: colors.primaryLight }]}>
-          <Ionicons name="lock-closed" size={15} color={colors.tabActive} />
-        </View>
-      ) : (
-        <View style={[styles.sampleBadge, { backgroundColor: colors.primaryLight }]}>
-          <Ionicons name="heart" size={13} color={colors.tabActive} />
-          <Text style={[styles.sampleBadgeText, { color: colors.tabActive }]}>Match</Text>
-        </View>
-      )}
-    </View>
-  );
-}
+// A stand-in match for the real MatchCard. Cast: the card only reads the
+// fields below, and nothing here is ever sent to the server.
+const SAMPLE_MATCH = {
+  _id: 'sample',
+  nameId: 'sample',
+  matchedAt: Date.now(),
+  name: { _id: 'sample', name: 'Hazel', gender: 'female', origin: 'English' },
+} as unknown as Parameters<typeof MatchCard>[0]['match'];
 
-/** Free couples see what they'll really see: one match, then a locked one. */
+/**
+ * The real Matches tab pieces: a free couple sees what they'll really see,
+ * one match and then a blurred, locked one. Premium couples see two matches.
+ */
 function MatchesIllustration({ isPremium }: { isPremium: boolean }) {
   return (
-    <View style={styles.sampleCard} pointerEvents="none">
-      <SampleMatchRow {...SAMPLE_MATCHES[0]!} first />
-      <SampleMatchRow {...SAMPLE_MATCHES[1]!} locked={!isPremium} />
+    <View style={styles.matchList} pointerEvents="none">
+      <MatchCard match={SAMPLE_MATCH} onPress={noop} onPropose={noop} />
+      {isPremium ? (
+        <MatchCard
+          match={{
+            ...SAMPLE_MATCH,
+            _id: 'sample-2' as never,
+            name: { ...SAMPLE_MATCH.name, name: 'Theodore', gender: 'male', origin: 'Greek' },
+          }}
+          onPress={noop}
+          onPropose={noop}
+        />
+      ) : (
+        <LockedMatchRows count={1} onPress={noop} />
+      )}
     </View>
   );
 }
@@ -355,11 +336,27 @@ export function PartnerLinkedModal({
     if (visible && step >= 0) trackEvent(Events.LINK_TOUR_STEP, { step: step + 1, mode });
   }, [visible, step, mode]);
 
-  const [showPaywall, setShowPaywall] = useState(false);
-  const openPaywall = () => {
-    trackEvent(Events.LINK_CELEBRATION_ACTION, { action: 'see_every_match', mode });
-    setShowPaywall(true);
+  // Free couples get the upgrade on the first step: buy straight from the
+  // button (as in the onboarding offer), or carry on free.
+  const { packages, purchasePremium, isLoading: purchasesLoading } = usePurchases();
+  const [isPurchasing, setIsPurchasing] = useState(false);
+  const price = packages[0]?.product.priceString;
+  const handleUnlock = async () => {
+    trackEvent(Events.LINK_CELEBRATION_ACTION, { action: 'unlock', mode });
+    trackEvent(Events.PURCHASE_ATTEMPTED, { trigger: 'link_tour' });
+    setIsPurchasing(true);
+    try {
+      if (await purchasePremium()) {
+        trackEvent(Events.PURCHASE_COMPLETED, { trigger: 'link_tour' });
+        setStep(1);
+      } else {
+        trackEvent(Events.PURCHASE_FAILED, { trigger: 'link_tour', reason: 'cancelled_or_failed' });
+      }
+    } finally {
+      setIsPurchasing(false);
+    }
   };
+  const showUpgrade = step === 0 && !isPremium;
 
   const close = (action: LinkedModalAction) => {
     trackEvent(Events.LINK_CELEBRATION_ACTION, { action, mode, step: step + 1 });
@@ -369,7 +366,7 @@ export function PartnerLinkedModal({
   const steps = [
     {
       title: 'Find matches',
-      body: `Swipe right on names you like. If ${partner} likes one too, it's a match.`,
+      body: `Names you and ${partner} both like show up in the Matches tab.`,
       art: <MatchesIllustration isPremium={isPremium} />,
     },
     {
@@ -449,50 +446,61 @@ export function PartnerLinkedModal({
             start={{ x: 0.2, y: 0 }}
             end={{ x: 0.8, y: 1 }}
           />
-          <ScrollView contentContainerStyle={styles.tourPage} bounces={false}>
+          <ScrollView
+            contentContainerStyle={[styles.tourPage, showUpgrade && styles.tourPageTall]}
+            bounces={false}
+          >
             <View key={step}>
               <Animated.Text entering={FadeIn.delay(200).duration(400)} style={styles.stepTitle}>
                 {steps[step]!.title}
               </Animated.Text>
-              <View style={styles.stage}>{steps[step]!.art}</View>
-              <Animated.View entering={FadeIn.delay(500).duration(400)} style={styles.explainer}>
+              <Animated.View entering={FadeIn.delay(300).duration(400)} style={styles.explainer}>
                 <Text style={styles.stepBody}>{steps[step]!.body}</Text>
-                {step === 0 && !isPremium && (
-                  <ChoiceRow
-                    icon="lock-closed"
-                    title="Your first match is free"
-                    detail={`Premium unlocks every match, for you and ${partner}`}
-                    iconColor={colors.tabActive}
-                    iconBackground={colors.primaryLight}
-                    onPress={openPaywall}
-                  />
-                )}
+              </Animated.View>
+              <Animated.View entering={FadeIn.delay(500).duration(400)} style={styles.stage}>
+                {steps[step]!.art}
               </Animated.View>
             </View>
           </ScrollView>
           <View style={styles.bottomArea}>
             <Dots step={step} />
-            <Pressable
-              testID={step < TOUR_STEPS - 1 ? 'tour-next' : 'tour-done'}
-              accessibilityRole="button"
-              onPress={() => (step < TOUR_STEPS - 1 ? setStep(step + 1) : close('tour_done'))}
-            >
-              <LinearGradient
-                colors={[...gradients.buttonPrimary]}
-                style={styles.ctaButton}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+            {showUpgrade ? (
+              <View style={styles.upgradeActions}>
+                <GradientButton
+                  testID="tour-unlock"
+                  title={price ? `Unlock for ${price}` : 'Unlock'}
+                  onPress={handleUnlock}
+                  loading={isPurchasing}
+                  disabled={isPurchasing || purchasesLoading || packages.length === 0}
+                  shimmer
+                />
+                <PlainButton
+                  testID="tour-next"
+                  title="Continue With Free"
+                  onPress={() => setStep(1)}
+                />
+              </View>
+            ) : (
+              <Pressable
+                testID={step < TOUR_STEPS - 1 ? 'tour-next' : 'tour-done'}
+                accessibilityRole="button"
+                onPress={() => (step < TOUR_STEPS - 1 ? setStep(step + 1) : close('tour_done'))}
               >
-                <Text style={styles.ctaText}>
-                  {step < TOUR_STEPS - 1 ? 'Next' : mode === 'tour' ? 'Done' : 'Start Swiping'}
-                </Text>
-              </LinearGradient>
-            </Pressable>
+                <LinearGradient
+                  colors={[...gradients.buttonPrimary]}
+                  style={styles.ctaButton}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  <Text style={styles.ctaText}>
+                    {step < TOUR_STEPS - 1 ? 'Next' : mode === 'tour' ? 'Done' : 'Start Swiping'}
+                  </Text>
+                </LinearGradient>
+              </Pressable>
+            )}
           </View>
         </View>
       )}
-      {/* Inside this Modal so it can present over it. */}
-      <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} trigger="match_limit" />
     </Modal>
   );
 }
@@ -561,7 +569,11 @@ const styles = StyleSheet.create({
   dotOn: { width: 20, opacity: 1 },
   dotOff: { width: 6, opacity: 0.25 },
   tourPage: { flexGrow: 1, paddingBottom: 170 },
-  explainer: { paddingHorizontal: 28, marginTop: 20, gap: 18 },
+  tourPageTall: { paddingBottom: 230 },
+  upgradeActions: { alignSelf: 'stretch', paddingHorizontal: 24, gap: 10 },
+  // MatchCard and LockedMatchRows carry their own 16pt side margins.
+  matchList: { marginHorizontal: -16 },
+  explainer: { paddingHorizontal: 28, marginTop: 12 },
   stepBody: {
     fontFamily: Fonts?.sans,
     fontSize: 17,
@@ -585,7 +597,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   ctaText: { ...BUTTON_TEXT.cta, color: '#FFFFFF' },
-  stage: { marginTop: 28, paddingHorizontal: 24, minHeight: 200, justifyContent: 'center' },
+  stage: { marginTop: 24, paddingHorizontal: 24, minHeight: 200, justifyContent: 'center' },
 
   stepTitle: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
@@ -596,49 +608,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 
-  sampleCard: {
-    backgroundColor: '#fff',
-    borderRadius: 22,
-    overflow: 'hidden',
-    shadowColor: '#2D1B4E',
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-  sampleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  sampleDivider: { borderTopWidth: 1, borderTopColor: '#EEF2F0' },
-  sampleText: { flex: 1 },
-  sampleName: {
-    fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
-    fontSize: 22,
-    color: '#2D1B4E',
-  },
-  sampleMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  sampleChip: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  sampleChipText: { fontFamily: Fonts?.sans, fontSize: 12 },
-  sampleAgo: { fontFamily: Fonts?.sans, fontSize: 12, color: '#8C7F9A' },
-  sampleBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  sampleBadgeText: { fontFamily: Fonts?.sans, fontSize: 13, fontWeight: '700' },
-  sampleLock: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   unlink: { alignSelf: 'center', paddingVertical: 4 },
   unlinkText: { fontFamily: Fonts?.sans, fontSize: 14, color: '#8C7F9A' },
   sheet: {

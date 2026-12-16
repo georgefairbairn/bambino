@@ -27,24 +27,11 @@ appId: xyz.bambinobaby.app
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
+# Free couples get the upgrade buttons on this step; wait for the price.
+- extendedWaitUntil:
+    visible: 'Unlock for .*'
+    timeout: 15000
 - takeScreenshot: tour-1-matches
-# Free couples get a way to unlock every match; it opens the Premium page
-# over the tour.
-- runFlow:
-    when:
-      visible: 'Your first match is free.*'
-    commands:
-      - tapOn: 'Your first match is free.*'
-      - extendedWaitUntil:
-          visible: 'Unlock for .*'
-          timeout: 15000
-      - waitForAnimationToEnd:
-          timeout: 3000
-      - takeScreenshot: tour-1-paywall
-      - tapOn: 'Close'
-      - extendedWaitUntil:
-          visible: 'Find matches'
-          timeout: 10000
 # A tap can land while the step is still fading in; retry until it moves on.
 - retry:
     maxRetries: 3
