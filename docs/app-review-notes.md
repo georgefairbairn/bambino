@@ -27,6 +27,7 @@ SUGGESTED REVIEW FLOW
 4. Tap a blurred row or the locked Propose to open the paywall (a short animated story of matches and proposals) and buy with a Sandbox Apple ID. All 8 unlock, as does Propose.
 5. Alex's proposal is at the top of Matches. Declining is free; Accept is locked on the free tier and opens the same paywall.
 6. Settings: partner, share code, "How It Works" (replays the story), name-ideas email switch, feedback and Delete Account.
+
 Newly linked partners see a one-time "You're linked" screen; the demo account is already linked.
 
 SIGN-IN
