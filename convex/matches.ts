@@ -291,10 +291,8 @@ export const proposeName = mutation({
     // Proposing is premium. Enforced here, not just in the UI, because hiding a
     // button doesn't stop a crafted mutation call.
     //
-    // Deliberately NOT applied to respondToProposal: premium propagates across a
-    // partnership (see getEffectivePremiumStatusHelper), so a couple is either
-    // both-free or both-premium and a proposal can never strand mid-flight. If
-    // that ever changes, an ungated respond is the safe side to err on.
+    // Accepting is Premium too (respondToProposal); declining stays free, so
+    // a proposal made before 1.5.0 by a free couple can always be cleared.
     const premiumStatus = await getEffectivePremiumStatusHelper(ctx, user._id);
     if (!premiumStatus.isPremium) {
       throw convexError('PREMIUM_REQUIRED', 'Proposing a name requires Bambino Premium');
@@ -423,6 +421,15 @@ export const respondToProposal = mutation({
     }
 
     const now = Date.now();
+
+    // Accepting a proposal is Premium (George, #686). Premium is shared by a
+    // couple, so this only bites on proposals made before proposing needed it.
+    if (args.accept) {
+      const premiumStatus = await getEffectivePremiumStatusHelper(ctx, user._id);
+      if (!premiumStatus.isPremium) {
+        throw convexError('PREMIUM_REQUIRED', 'Accepting a proposal requires Bambino Premium');
+      }
+    }
 
     if (args.accept) {
       if (user.partnerId) {
