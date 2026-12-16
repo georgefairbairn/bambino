@@ -1,0 +1,87 @@
+# Review-only (#677): the labelled buttons that lose their icons, so George
+# can compare before and after. Runs after the core journey and reuses its
+# signed-in account (two or more liked names, one rejected).
+appId: xyz.bambinobaby.app
+---
+- launchApp
+- tapOn: 'Shortlist'
+- extendedWaitUntil:
+    visible: '.*names'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: buttons-shortlist-liked
+# Select mode: the bulk Remove button.
+- tapOn: 'Select'
+- tapOn: 'All'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: buttons-shortlist-remove
+- tapOn: 'Cancel'
+- waitForAnimationToEnd:
+    timeout: 3000
+# A liked name's detail sheet: Remove from Liked.
+# Rows read as one element ("Name, Origin, Liked just now").
+- tapOn:
+    text: '.*Liked (Just now|.* ago).*'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Close'
+    timeout: 15000
+- scrollUntilVisible:
+    element: 'Remove from Liked'
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: buttons-name-detail-liked
+- tapOn: 'Close'
+- waitForAnimationToEnd:
+    timeout: 3000
+# Rejected tab, then its bulk Restore and Hide buttons.
+- tapOn: 'Rejected'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Select'
+- tapOn: 'All'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: buttons-shortlist-restore-hide
+- tapOn: 'Cancel'
+# Settings: the partner code's Copy, Share and New buttons.
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Copy'
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: buttons-settings-partner
+# Sign-in screen: Continue with Google and Continue with Apple.
+- scrollUntilVisible:
+    element: 'Sign Out'
+    direction: DOWN
+    timeout: 20000
+- tapOn: 'Sign Out'
+- extendedWaitUntil:
+    visible: 'Sign in to your account'
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: buttons-sign-in
+# Join with a code: Paste Code.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible:
+      id: 'welcome-join'
+    timeout: 60000
+- tapOn:
+    id: 'welcome-join'
+- extendedWaitUntil:
+    visible: 'Paste Code'
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: buttons-join
