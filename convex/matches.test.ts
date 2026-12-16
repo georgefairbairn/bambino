@@ -49,6 +49,23 @@ describe('proposals', () => {
     await t.finishAllScheduledFunctions(vi.runAllTimers);
   });
 
+  test('a free couple with an old proposal can decline it but needs Premium to accept', async () => {
+    const t = newTest();
+    const { aId, bId, asB } = await seedPair(t, {});
+    const first = await seedMatch(t, aId, bId, await seedName(t, 'Ada'));
+    // Proposed before 1.5.0, when proposing was free.
+    await t.run((ctx) =>
+      ctx.db.patch(first, { proposalStatus: 'pending', proposedBy: aId, proposedAt: Date.now() }),
+    );
+
+    await expect(
+      asB.mutation(api.matches.respondToProposal, { matchId: first, accept: true }),
+    ).rejects.toThrow(/PREMIUM_REQUIRED/);
+    await asB.mutation(api.matches.respondToProposal, { matchId: first, accept: false });
+    expect((await readMatch(t, first))?.proposalStatus).toBe('declined');
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+  });
+
   test('declining with a note shows the proposer a banner until dismissed', async () => {
     const t = newTest();
     const { asA, asB, first } = await premiumCouple(t);
