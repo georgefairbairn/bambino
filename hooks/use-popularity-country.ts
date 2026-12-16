@@ -27,18 +27,26 @@ function deviceLocaleTag(): string | null {
 }
 
 /**
- * Fills in the user's popularity country once, from the App Store storefront
- * or the device region (no permission prompt). The server ignores this guess
- * if the user already has a country, so it never overrides their choice.
+ * Fills in the user's popularity country from the App Store storefront or the
+ * device region (no permission prompt). Runs once per launch while the setting
+ * is empty, or still the US fallback the user never picked by hand: a country
+ * added later (Canada, #696) then replaces it. The server ignores the guess
+ * otherwise, so it never overrides a country the user chose.
  */
-export function useAutoPopularityCountry(user: { popularityCountry?: string } | null | undefined) {
+export function useAutoPopularityCountry(
+  user: { popularityCountry?: string; popularityCountryChosen?: boolean } | null | undefined,
+) {
   const setCountry = useMutation(api.countries.setPopularityCountry);
   const started = useRef(false);
   useEffect(() => {
-    if (started.current || !user || user.popularityCountry !== undefined) return;
+    if (started.current || !user) return;
+    const unset = user.popularityCountry === undefined;
+    const fallback = user.popularityCountry === 'us' && !user.popularityCountryChosen;
+    if (!unset && !fallback) return;
     started.current = true;
     void (async () => {
       const country = popularityCountryFrom(await getStorefrontCountry(), deviceLocaleTag());
+      if (!unset && country === 'us') return;
       try {
         await setCountry({ country, auto: true });
         trackEvent(Events.POPULARITY_COUNTRY_SET, { country, auto: true });

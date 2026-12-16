@@ -5,7 +5,7 @@ import type { Id } from './_generated/dataModel';
 import { countryTier, pickSeries } from './countries';
 import { newTest, seedUser, type TestConvex } from './test.helpers';
 
-const as = (t: TestConvex) => t.withIdentity({ subject: 'clerk_country' });
+const as = (t: TestConvex, subject = 'clerk_country') => t.withIdentity({ subject });
 
 async function seedNames(t: TestConvex, specs: { name: string; tier: number; sortKey: number }[]) {
   const now = Date.now();
@@ -79,6 +79,34 @@ describe('popularity country', () => {
     expect((await t.run((ctx) => ctx.db.get(userId)))?.popularityCountry).toBe('au');
     await as(t).mutation(api.countries.setPopularityCountry, { country: 'gb' });
     expect((await t.run((ctx) => ctx.db.get(userId)))?.popularityCountry).toBe('gb');
+  });
+
+  test('auto moves an unpicked US fallback to a newly added country, never a choice', async () => {
+    const t = newTest();
+    const get = async (id: Id<'users'>) =>
+      (await t.run((ctx) => ctx.db.get(id)))?.popularityCountry;
+    // A Canadian set to the US fallback before Canada had data moves to Canada.
+    const a = await seedUser(t, { clerkId: 'clerk_a', popularityCountry: 'us' });
+    await as(t, 'clerk_a').mutation(api.countries.setPopularityCountry, {
+      country: 'ca',
+      auto: true,
+    });
+    expect(await get(a)).toBe('ca');
+    // Someone who picked the US by hand stays there.
+    const b = await seedUser(t, { clerkId: 'clerk_b' });
+    await as(t, 'clerk_b').mutation(api.countries.setPopularityCountry, { country: 'us' });
+    await as(t, 'clerk_b').mutation(api.countries.setPopularityCountry, {
+      country: 'ca',
+      auto: true,
+    });
+    expect(await get(b)).toBe('us');
+    // A country other than the US fallback is never replaced automatically.
+    const c = await seedUser(t, { clerkId: 'clerk_c', popularityCountry: 'gb' });
+    await as(t, 'clerk_c').mutation(api.countries.setPopularityCountry, {
+      country: 'ca',
+      auto: true,
+    });
+    expect(await get(c)).toBe('gb');
   });
 
   test('requests are logged once per user and country', async () => {

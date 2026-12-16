@@ -1,6 +1,6 @@
 /**
- * Loads Australian and UK popularity (data/au/popularity.json,
- * data/uk/popularity.json) into Convex's countryPopularity table, then rebuilds
+ * Loads Australian, UK and Canadian popularity (data/au/popularity.json,
+ * data/uk/popularity.json, data/ca/popularity.json) into Convex's countryPopularity table, then rebuilds
  * nameCountryRanks, which orders the swipe deck and gives the rank on cards for
  * users who picked that country (#449). Upserts and rebuilds are idempotent, so
  * re-running only writes what changed.
@@ -23,6 +23,7 @@ const MAX_RETRIES = 4;
 const SOURCES = [
   { country: 'au', file: 'data/au/popularity.json' },
   { country: 'gb', file: 'data/uk/popularity.json' },
+  { country: 'ca', file: 'data/ca/popularity.json' },
 ] as const;
 
 interface PopRecord {

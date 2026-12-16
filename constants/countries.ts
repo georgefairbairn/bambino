@@ -1,13 +1,17 @@
 // Countries with popularity data in Bambino (#449), and the list people can
 // request from. Keys match users.popularityCountry in convex/schema.ts.
 
-export type PopularityCountry = 'us' | 'au' | 'gb';
+export type PopularityCountry = 'us' | 'au' | 'gb' | 'ca';
 
 export interface SupportedCountry {
   code: PopularityCountry;
   name: string;
   /** Short label for the chip next to ranks. */
   short: string;
+  /** Label on the popularity sheet's country tabs. */
+  tab: string;
+  /** How a sentence names it: "the UK", "Canada". */
+  phrase: string;
   flag: string;
   /** Where the numbers come from, shown under the name in the picker. */
   source: string;
@@ -18,6 +22,8 @@ export const SUPPORTED_COUNTRIES: SupportedCountry[] = [
     code: 'us',
     name: 'United States',
     short: 'US',
+    tab: 'US',
+    phrase: 'the US',
     flag: '🇺🇸',
     source: 'Social Security records',
   },
@@ -25,13 +31,26 @@ export const SUPPORTED_COUNTRIES: SupportedCountry[] = [
     code: 'au',
     name: 'Australia',
     short: 'Australia',
+    tab: 'AU',
+    phrase: 'Australia',
     flag: '🇦🇺',
     source: 'State birth registries',
+  },
+  {
+    code: 'ca',
+    name: 'Canada',
+    short: 'Canada',
+    tab: 'CA',
+    phrase: 'Canada',
+    flag: '🇨🇦',
+    source: 'Provincial birth registries',
   },
   {
     code: 'gb',
     name: 'United Kingdom',
     short: 'UK',
+    tab: 'UK',
+    phrase: 'the UK',
     flag: '🇬🇧',
     source: 'ONS and National Records of Scotland',
   },
@@ -57,7 +76,6 @@ export const REQUESTABLE_COUNTRIES: { code: string; name: string }[] = [
   { code: 'AT', name: 'Austria' },
   { code: 'BE', name: 'Belgium' },
   { code: 'BR', name: 'Brazil' },
-  { code: 'CA', name: 'Canada' },
   { code: 'CL', name: 'Chile' },
   { code: 'CN', name: 'China' },
   { code: 'CO', name: 'Colombia' },
@@ -115,12 +133,14 @@ const ALPHA3_TO_SUPPORTED: Record<string, PopularityCountry> = {
   USA: 'us',
   AUS: 'au',
   GBR: 'gb',
+  CAN: 'ca',
 };
 const ALPHA2_TO_SUPPORTED: Record<string, PopularityCountry> = {
   US: 'us',
   AU: 'au',
   GB: 'gb',
   UK: 'gb',
+  CA: 'ca',
 };
 
 /**

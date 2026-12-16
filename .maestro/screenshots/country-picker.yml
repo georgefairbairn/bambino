@@ -1,4 +1,4 @@
-# Review-only (#449): the "Popularity data" section in Filters, the country
+# Review-only (#449, Canada #696): the "Popularity data" section in Filters, the country
 # sheet, "Request your country", and the country chip on the swipe card and
 # name detail. Runs after core-journey.yml and reuses its signed-in account
 # (no clearState), so it doesn't sign up again.
@@ -61,7 +61,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Done'
 - waitForAnimationToEnd:
     timeout: 3000
-# Switch to the UK and check the deck and ranks follow.
+# Switch to Canada and check the deck and ranks follow.
 - tapOn:
     id: 'popularity-country-row'
 - extendedWaitUntil:
@@ -69,11 +69,11 @@ appId: xyz.bambinobaby.app
       id: 'popularity-country-sheet'
     timeout: 10000
 - tapOn:
-    id: 'country-option-gb'
+    id: 'country-option-ca'
 - waitForAnimationToEnd:
     timeout: 3000
-- assertVisible: 'Popularity data: United Kingdom.*'
-- takeScreenshot: country-filters-uk
+- assertVisible: 'Popularity data: Canada.*'
+- takeScreenshot: country-filters-ca
 - tapOn:
     id: 'filters-back'
 - extendedWaitUntil:
@@ -89,7 +89,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Popularity and ranking'
 - extendedWaitUntil:
     visible:
-      id: 'popularity-country-tab-gb'
+      id: 'popularity-country-tab-ca'
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000

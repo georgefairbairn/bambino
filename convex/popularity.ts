@@ -3,7 +3,9 @@ import { internalMutation, query, QueryCtx, MutationCtx } from './_generated/ser
 import { LATEST_SSA_YEAR } from './nameData';
 import {
   countrySeries,
+  DATA_COUNTRIES,
   dataCountryFor,
+  isDataCountry,
   popularityCountryValidator,
   type DataCountry,
   type PopularityCountry,
@@ -51,7 +53,7 @@ async function queryCountry(
   requested: PopularityCountry | undefined,
 ): Promise<DataCountry | null> {
   if (requested === 'us') return null;
-  if (requested === 'au' || requested === 'gb') return requested;
+  if (isDataCountry(requested)) return requested;
   return viewerCountry(ctx);
 }
 
@@ -582,7 +584,7 @@ export const getNameDataCountries = query({
     const genders: ('M' | 'F')[] =
       args.gender === 'male' ? ['M'] : args.gender === 'female' ? ['F'] : ['M', 'F'];
     const out: PopularityCountry[] = [];
-    for (const country of [null, 'au', 'gb'] as const) {
+    for (const country of [null, ...DATA_COUNTRIES]) {
       for (const g of genders) {
         const row = country
           ? await ctx.db
