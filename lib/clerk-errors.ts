@@ -25,6 +25,9 @@ const EXPECTED_CLERK_ERROR_CODES = new Set<string>([
   'form_identifier_not_found', // "Couldn't find your account."
   'form_password_incorrect', // wrong password
   'form_password_pwned', // breached password rejected at sign-up
+  'form_password_length_too_short', // "Passwords must be 8 characters or more." (BAMBINO-H)
+  'form_password_length_too_long', // over Clerk's maximum length
+  'form_password_not_strong_enough', // rejected by Clerk's strength check
   'form_identifier_exists', // email already registered (sign-up)
   'form_code_incorrect', // wrong email verification / reset code
   'verification_failed', // bad/too-many verification attempts
