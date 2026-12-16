@@ -107,8 +107,9 @@ appId: xyz.bambinobaby.app
 # Matches tab for a free couple: one match, one locked, Propose locked.
 # The tab's accessibility label (what iOS exposes) is "Partner matches".
 - tapOn: 'Partner matches'
+# Whichever test match sorts first shows; the other is locked.
 - extendedWaitUntil:
-    visible: 'Hazel'
+    visible: 'Unlock 1 more match'
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
