@@ -120,7 +120,6 @@ export function OnboardingScreens({
           <View style={styles.actionStack}>
             <GradientButton
               title="Invite Your Partner"
-              icon="share-social"
               loading={isInviting}
               onPress={async () => {
                 setIsInviting(true);
@@ -137,7 +136,6 @@ export function OnboardingScreens({
             <GradientButton
               title="I Have a Code"
               variant="secondary"
-              icon="key"
               onPress={() => {
                 trackEvent(Events.ONBOARDING_HAVE_CODE);
                 onHaveCode?.();
