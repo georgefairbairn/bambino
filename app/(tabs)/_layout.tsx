@@ -16,6 +16,7 @@ import { useVoiceSettings } from '@/contexts/voice-settings-context';
 import { PushPrimingProvider } from '@/contexts/push-priming-context';
 import { OnboardingFlow } from '@/components/onboarding';
 import { PartnerLinkedHost } from '@/components/partner/partner-linked-host';
+import { ErrorBoundary } from '@/components/error-boundary';
 import { markSignedInOnDevice } from '@/lib/first-launch';
 import { useEffect } from 'react';
 import { LoadingScreen } from '@/components/ui/loading-screen';
@@ -81,7 +82,11 @@ export default function TabsLayout() {
   return (
     <PushPrimingProvider>
       <TabsNavigator />
-      <PartnerLinkedHost />
+      {/* A failure here (say, a backend without the celebration query) must
+          never take the whole app down with it. */}
+      <ErrorBoundary fallback={<></>}>
+        <PartnerLinkedHost />
+      </ErrorBoundary>
     </PushPrimingProvider>
   );
 }
