@@ -1,4 +1,4 @@
-# Preview of the weekly name-ideas email (issue #612). The Monday send itself
+# Preview of the weekly name-ideas email (issue #612). The Friday send itself
 # runs on Netlify (website/netlify/functions/newsletter-weekly.mjs), where its
 # keys live. This workflow builds an issue and prints it in the job log and
 # summary: on pull requests that touch the newsletter (next issue), and by hand

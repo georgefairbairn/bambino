@@ -1,6 +1,6 @@
 /**
  * Sends one issue of the name-ideas email to the "Name ideas" segment.
- * Used by the Monday scheduled function (../netlify/functions/newsletter-weekly.mjs)
+ * Used by the Friday scheduled function (../netlify/functions/newsletter-weekly.mjs)
  * and by send.mjs. An issue is never sent twice: each broadcast is named
  * name-ideas-<issue>, and a name already in Resend is skipped.
  */

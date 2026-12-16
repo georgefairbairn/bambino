@@ -1,5 +1,5 @@
 /**
- * The emails: the confirm-your-email message and each Monday's issue.
+ * The emails: the confirm-your-email message and each Friday's issue.
  *
  * Each issue takes one of the website's name lists (website/data/names.json)
  * as its theme and shows five of its names, with a fact from the swipe study
@@ -19,8 +19,8 @@ const APP_LINK = `${SITE}/app`;
 const INTRO =
   'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.';
 
-// The Monday of issue 0. Issue n goes out n weeks later.
-export const FIRST_ISSUE = Date.UTC(2026, 11, 21);
+// The Friday of issue 0. Issue n goes out n weeks later.
+export const FIRST_ISSUE = Date.UTC(2026, 11, 18);
 export const issueNumber = (now = Date.now()) =>
   Math.max(0, Math.floor((now - FIRST_ISSUE + 3 * 86400000) / (7 * 86400000)));
 
@@ -258,14 +258,14 @@ const lead = (text) =>
 /** The double opt-in email. */
 export function confirmEmail({ link, address }) {
   const body = `${h1('Confirm your email')}
-${lead('Tap the button to start getting five baby name ideas from Bambino every Monday.')}
+${lead('Tap the button to start getting five baby name ideas from Bambino every Friday.')}
 <p style="margin:0 0 24px">${button(link, 'Confirm my email')}</p>
 <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:${INK_SOFT}">If you didn’t sign up, ignore this email and you won’t hear from us. The link works for 7 days.</p>`;
   const footer = footerHtml(address, { unsubscribe: false });
   return {
     subject: 'Confirm your email for Bambino name ideas',
     html: shell({ preheader: 'One tap and you’re in.', body, footer }),
-    text: `Confirm your email\n\nOpen this link to start getting five baby name ideas from Bambino every Monday:\n${link}\n\nIf you didn't sign up, ignore this email and you won't hear from us. The link works for 7 days.\n\nBambino · ${address} · hello@bambinobaby.xyz\n`,
+    text: `Confirm your email\n\nOpen this link to start getting five baby name ideas from Bambino every Friday:\n${link}\n\nIf you didn't sign up, ignore this email and you won't hear from us. The link works for 7 days.\n\nBambino · ${address} · hello@bambinobaby.xyz\n`,
   };
 }
 

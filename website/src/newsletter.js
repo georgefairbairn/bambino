@@ -37,7 +37,7 @@
           done.textContent =
             'Nearly done. We’ve sent a link to ' +
             email +
-            '. Tap it to confirm and your first name ideas arrive next Monday.';
+            '. Tap it to confirm and your first name ideas arrive on Friday.';
           done.hidden = false;
         })
         .catch(function (err) {
