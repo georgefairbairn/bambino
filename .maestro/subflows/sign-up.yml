@@ -70,7 +70,7 @@ appId: xyz.bambinobaby.app
 # The weekly name-ideas email step (#682): decline, so test accounts never
 # reach the mailing list.
 - extendedWaitUntil:
-    visible: 'Five name ideas every week'
+    visible: 'Name ideas in your email inbox'
     timeout: 10000
 - takeScreenshot: onboarding-name-ideas-email
 - tapOn: 'No Thanks'
