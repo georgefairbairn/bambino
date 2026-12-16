@@ -1,5 +1,5 @@
 /**
- * The emails: the confirm-your-email message and each Monday's issue.
+ * The emails: the confirm-your-email message and each Friday's issue.
  *
  * Each issue takes one of the website's name lists (website/data/names.json)
  * as its theme and shows five of its names, with a fact from the swipe study
@@ -19,8 +19,8 @@ const APP_LINK = `${SITE}/app`;
 const INTRO =
   'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.';
 
-// The Monday of issue 0. Issue n goes out n weeks later.
-export const FIRST_ISSUE = Date.UTC(2026, 11, 21);
+// The Friday of issue 0. Issue n goes out n weeks later.
+export const FIRST_ISSUE = Date.UTC(2026, 11, 18);
 export const issueNumber = (now = Date.now()) =>
   Math.max(0, Math.floor((now - FIRST_ISSUE + 3 * 86400000) / (7 * 86400000)));
 
@@ -132,6 +132,16 @@ export function ranksLine(n, { latest, rankLimit }) {
   return parts.length ? `${parts.join(' · ')} in ${latest.us}` : '';
 }
 
+/** [country, rank] of the name's best current rank, as the website lists show it. */
+function bestRank(n, { latest, rankLimit }) {
+  let best = null;
+  for (const c of ['us', 'uk', 'au']) {
+    const r = rankAt(n, c, latest[c]);
+    if (r != null && r <= rankLimit[c] && (!best || r < best[1])) best = [c, r];
+  }
+  return best;
+}
+
 // A name shown in the last RECENT issues isn't repeated.
 const RECENT = 12;
 
@@ -190,44 +200,72 @@ function couplesFact(n) {
   return facts[n % facts.length];
 }
 
-function footerHtml(address) {
-  return `<tr><td style="padding:20px 24px 8px;font-size:12px;line-height:1.6;color:#6b5b7b;text-align:center">
-You’re getting this because you signed up for name ideas at bambinobaby.xyz.<br>
-<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#6b5b7b">Unsubscribe</a> in one tap, any time.<br>
-Bambino · ${esc(address)} · <a href="mailto:hello@bambinobaby.xyz" style="color:#6b5b7b">hello@bambinobaby.xyz</a>
+// Website look (website/src/styles.css): mint page, ink text, Gabarito
+// headings. Mail apps that load web fonts (Apple Mail, iOS) get Gabarito; the
+// rest fall back to a bold system font. The logo and App Store badge are
+// images, since Alfa Slab One can't be relied on in email.
+const INK = '#2d1b4e';
+const INK_SOFT = '#6b5b7b';
+const MINT_DEEP = '#059669';
+const BG = '#f7fdf9';
+const BORDER = '#d9f2e4';
+const TITLE_FONT = "Gabarito,'Helvetica Neue',Helvetica,Arial,sans-serif";
+const SANS =
+  "system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+function footerHtml(address, { unsubscribe = true } = {}) {
+  return `<tr><td style="padding:28px 4px 8px;border-top:1px solid ${BORDER};font-family:${SANS};font-size:12px;line-height:1.6;color:${INK_SOFT};text-align:center">
+${
+  unsubscribe
+    ? `You’re getting this because you signed up for name ideas at bambinobaby.xyz.<br>
+<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${INK_SOFT}">Unsubscribe</a> in one tap, any time.<br>`
+    : ''
+}
+Bambino · ${esc(address)} · <a href="mailto:hello@bambinobaby.xyz" style="color:${INK_SOFT}">hello@bambinobaby.xyz</a>
 </td></tr>`;
 }
 
 function shell({ preheader, body, footer }) {
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Bambino</title></head>
-<body style="margin:0;padding:0;background:#eef3f0">
-<div style="display:none;max-height:0;overflow:hidden;color:#eef3f0">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2d1b4e">
-<tr><td style="background:#ffffff;border-radius:20px;overflow:hidden">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-<tr><td style="background:#ecfdf5;padding:20px 28px"><a href="${SITE}" style="text-decoration:none;font-family:Georgia,serif;font-weight:bold;font-size:24px;color:#059669">bambino</a></td></tr>
-<tr><td style="padding:24px 28px 28px">${body}</td></tr>
-</table></td></tr>
-${footer}
-</table></td></tr></table></body></html>`;
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>Bambino</title>
+<style>
+@font-face{font-family:'Gabarito';font-style:normal;font-weight:700 800;src:url(${SITE}/fonts/gabarito-latin.woff2) format('woff2')}
+a{color:${MINT_DEEP}}
+@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.h1{font-size:28px!important}}
+</style></head>
+<body style="margin:0;padding:0;background:${BG}">
+<div style="display:none;max-height:0;overflow:hidden;color:${BG}">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG}"><tr><td align="center">
+<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:${SANS};color:${INK}">
+<tr><td class="px" style="padding:28px 28px 8px"><a href="${SITE}" style="text-decoration:none"><img src="${SITE}/email-logo.png" width="172" height="40" alt="bambino" style="display:block;border:0;width:172px;height:40px"></a></td></tr>
+<tr><td class="px" style="padding:20px 28px 8px">${body}</td></tr>
+<tr><td class="px" style="padding:0 28px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${footer}</table></td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table></body></html>`;
 }
 
 const button = (href, label) =>
-  `<a href="${href}" style="display:inline-block;background:#2d1b4e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:999px">${esc(label)}</a>`;
+  `<a href="${href}" style="display:inline-block;background:${INK};color:#ffffff;text-decoration:none;font-family:${TITLE_FONT};font-weight:700;font-size:17px;padding:14px 28px;border-radius:999px">${esc(label)}</a>`;
+
+const h1 = (text) =>
+  `<h1 class="h1" style="margin:0 0 12px;font-family:${TITLE_FONT};font-weight:800;font-size:34px;line-height:1.12;letter-spacing:-0.5px;color:${INK}">${esc(text)}</h1>`;
+
+const lead = (text) =>
+  `<p style="margin:0 0 24px;font-size:17px;line-height:1.55;color:${INK_SOFT}">${text}</p>`;
 
 /** The double opt-in email. */
 export function confirmEmail({ link, address }) {
-  const body = `<h1 style="margin:0 0 12px;font-size:26px;line-height:1.2">Confirm your email</h1>
-<p style="margin:0 0 20px;font-size:16px;line-height:1.5;color:#5a4a6b">Tap the button to start getting five baby name ideas from Bambino every Monday.</p>
-<p style="margin:0 0 20px">${button(link, 'Confirm my email')}</p>
-<p style="margin:0;font-size:14px;line-height:1.5;color:#6b5b7b">If you didn’t sign up, ignore this email and you won’t hear from us. The link works for 7 days.</p>`;
-  const footer = `<tr><td style="padding:20px 24px 8px;font-size:12px;line-height:1.6;color:#6b5b7b;text-align:center">Bambino · ${esc(address)} · hello@bambinobaby.xyz</td></tr>`;
+  const body = `${h1('Confirm your email')}
+${lead('Tap the button to start getting five baby name ideas from Bambino every Friday.')}
+<p style="margin:0 0 24px">${button(link, 'Confirm my email')}</p>
+<p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:${INK_SOFT}">If you didn’t sign up, ignore this email and you won’t hear from us. The link works for 7 days.</p>`;
+  const footer = footerHtml(address, { unsubscribe: false });
   return {
     subject: 'Confirm your email for Bambino name ideas',
     html: shell({ preheader: 'One tap and you’re in.', body, footer }),
-    text: `Confirm your email\n\nOpen this link to start getting five baby name ideas from Bambino every Monday:\n${link}\n\nIf you didn't sign up, ignore this email and you won't hear from us. The link works for 7 days.\n\nBambino · ${address} · hello@bambinobaby.xyz\n`,
+    text: `Confirm your email\n\nOpen this link to start getting five baby name ideas from Bambino every Friday:\n${link}\n\nIf you didn't sign up, ignore this email and you won't hear from us. The link works for 7 days.\n\nBambino · ${address} · hello@bambinobaby.xyz\n`,
   };
 }
 
@@ -246,25 +284,35 @@ export function buildIssue(n, { address }) {
   const nameBlocks = people
     .map((p) => {
       const url = `${SITE}/names/${p.slug}/`;
-      const ranks = ranksLine(p, all);
-      return `<tr><td style="border-top:1px solid #d9f2e4;padding:16px 0">
-<p style="margin:0 0 4px;font-size:24px;font-weight:800;line-height:1.2"><a href="${url}" style="color:#2d1b4e;text-decoration:none">${esc(p.name)}</a> <span style="font-size:14px;font-weight:normal;color:#6b5b7b">${esc(p.phonetic ?? '')}${p.phonetic ? ' · ' : ''}${GENDER[p.gender] ?? ''}</span></p>
-<p style="margin:0 0 6px;font-size:15px;line-height:1.5">${esc(shortMeaning(p.meaning))}</p>
-${ranks ? `<p style="margin:0;font-size:13px;color:#6b5b7b">${esc(ranks)}</p>` : ''}
-</td></tr>`;
+      const [c, r] = bestRank(p, all) ?? [];
+      const meta = [p.phonetic, GENDER[p.gender]].filter(Boolean).join(' · ');
+      return `<tr><td style="border-top:1px solid ${BORDER};padding:18px 0;vertical-align:top">
+<a href="${url}" style="text-decoration:none;color:${INK}"><span style="font-family:${TITLE_FONT};font-weight:800;font-size:24px;line-height:1.2;color:${INK}">${esc(p.name)}</span></a>
+${meta ? `<div style="margin:2px 0 6px;font-size:13px;color:${INK_SOFT}">${esc(meta)}</div>` : ''}
+<div style="font-size:15px;line-height:1.5;color:${INK_SOFT}">${esc(shortMeaning(p.meaning))}</div>
+</td>
+<td width="92" style="border-top:1px solid ${BORDER};padding:18px 0 18px 12px;vertical-align:top;text-align:right;white-space:nowrap">${
+        r
+          ? `<div style="font-family:${TITLE_FONT};font-weight:800;font-size:22px;line-height:1.2;color:${INK}">#${fmt(r)}</div><div style="font-size:12px;color:${INK_SOFT}">in ${c === 'us' ? 'the US' : c === 'uk' ? 'the UK' : 'Australia'}</div>`
+          : ''
+      }</td></tr>`;
     })
     .join('\n');
 
-  const body = `<h1 style="margin:0 0 10px;font-size:28px;line-height:1.15">${esc(list.title)}</h1>
-<p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:#5a4a6b">${esc(list.intro)}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${nameBlocks}</table>
-<p style="margin:4px 0 20px;font-size:15px"><a href="${listUrl}" style="color:#059669;font-weight:bold">See all ${list.rows.length} on the website</a></p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#f7fdf9;border:1px solid #d9f2e4;border-radius:16px;padding:16px 18px">
-<p style="margin:0 0 4px;font-size:13px;font-weight:bold;color:#059669">From Bambino couples</p>
-<p style="margin:0;font-size:15px;line-height:1.5">${esc(fact)} <a href="${SITE}/names/couples-agree/" style="color:#059669">See the full list</a>.</p>
+  const body = `<p style="margin:0 0 10px;font-family:${TITLE_FONT};font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:${MINT_DEEP}">This week’s name ideas</p>
+${h1(list.title)}
+${lead(esc(list.intro))}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${nameBlocks}
+<tr><td colspan="2" style="border-top:1px solid ${BORDER};padding:18px 0 28px"><a href="${listUrl}" style="font-family:${TITLE_FONT};font-weight:700;font-size:16px;color:${MINT_DEEP};text-decoration:none">See all ${list.rows.length} names on the website &rarr;</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#ecfdf5;border:1px solid ${BORDER};border-radius:18px;padding:18px 20px">
+<p style="margin:0 0 6px;font-family:${TITLE_FONT};font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:${MINT_DEEP}">From Bambino couples</p>
+<p style="margin:0;font-size:15px;line-height:1.55;color:${INK}">${esc(fact)} <a href="${SITE}/names/couples-agree/" style="color:${MINT_DEEP};font-weight:600">See the full list</a>.</p>
 </td></tr></table>
-<p style="margin:24px 0 14px;font-size:15px;line-height:1.5;color:#5a4a6b;text-align:center">${esc(INTRO)}</p>
-<p style="margin:0;text-align:center">${button(APP_LINK, 'Get Bambino for iPhone')}</p>`;
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:36px 0 32px">
+<p style="margin:0 0 6px;font-family:${TITLE_FONT};font-weight:800;font-size:24px;line-height:1.2;color:${INK}">Find a name you both love.</p>
+<p style="margin:0 0 18px;font-size:15px;line-height:1.5;color:${INK_SOFT}">${esc(INTRO)}</p>
+<a href="${APP_LINK}" style="text-decoration:none"><img src="${SITE}/email-app-store.png" width="181" height="60" alt="Download on the App Store" style="display:inline-block;border:0;width:181px;height:60px"></a>
+</td></tr></table>`;
 
   const text = [
     list.title,

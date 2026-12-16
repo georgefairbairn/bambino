@@ -1,0 +1,13 @@
+# Review-only (#682): the name-ideas email switch in Settings. Reuses the
+# core journey's signed-in account (the onboarding step is shot in sign-up).
+appId: xyz.bambinobaby.app
+---
+- launchApp
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Name ideas email'
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: settings-name-ideas-email
