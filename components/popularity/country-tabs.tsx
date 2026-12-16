@@ -46,9 +46,7 @@ export function CountryTabs({ selected, available, onSelect }: CountryTabsProps)
             testID={`popularity-country-tab-${c.code}`}
           >
             <Text style={styles.flag}>{c.flag}</Text>
-            <Text style={[styles.label, isSelected && styles.labelSelected]}>
-              {c.tab}
-            </Text>
+            <Text style={[styles.label, isSelected && styles.labelSelected]}>{c.tab}</Text>
           </Pressable>
         );
       })}

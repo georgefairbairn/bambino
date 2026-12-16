@@ -278,7 +278,10 @@ function ListPopularity({ name, gender }: { name: string; gender: 'male' | 'fema
 }
 
 // "the UK" / "the US" / "Australia", for sentences about a country.
-function countryPhrase(c: { code: PopularityCountry; phrase: string; short: string }, start = false) {
+function countryPhrase(
+  c: { code: PopularityCountry; phrase: string; short: string },
+  start = false,
+) {
   if (!start) return c.phrase;
   if (c.code === 'au') return 'The Australian';
   if (c.code === 'ca') return 'The Canadian';
