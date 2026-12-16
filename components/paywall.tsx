@@ -9,8 +9,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
@@ -23,7 +21,7 @@ import { CelebrationModal } from '@/components/matches/celebration-modal';
 import { ReviewCarousel } from '@/components/ui/review-carousel';
 import { trackEvent, Events } from '@/lib/analytics';
 import { PlainButton } from '@/components/ui/plain-button';
-import { isChosenClerkPhoto } from '@/convex/validation';
+import { CoupleAvatars } from '@/components/ui/couple-avatars';
 
 interface PaywallProps {
   visible: boolean;
@@ -33,49 +31,6 @@ interface PaywallProps {
 
 function pluralName(n: number) {
   return n === 1 ? 'name' : 'names';
-}
-
-/**
- * One half of the couple: their photo when they chose one (an upload, or their
- * Google/Apple picture), otherwise their initial on a themed gradient. Never
- * Clerk's generated default avatar, which would show most couples as two
- * identical grey circles.
- */
-function Avatar({
-  name,
-  imageUrl,
-  gradient,
-}: {
-  name?: string | null;
-  imageUrl?: string | null;
-  gradient: [string, string];
-}) {
-  if (imageUrl && isChosenClerkPhoto(imageUrl)) {
-    return (
-      <View style={styles.avatarRing}>
-        <Image source={{ uri: imageUrl }} style={styles.avatar} contentFit="cover" />
-      </View>
-    );
-  }
-  // A partner who hasn't set a name yet gets a person glyph, not a "?" — the
-  // question mark reads as an error rather than as someone.
-  const initial = (name ?? '').trim().charAt(0).toUpperCase();
-  return (
-    <View style={styles.avatarRing}>
-      <LinearGradient
-        colors={gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.avatar}
-      >
-        {initial ? (
-          <Text style={styles.avatarInitial}>{initial}</Text>
-        ) : (
-          <Ionicons name="person" size={28} color="#fff" />
-        )}
-      </LinearGradient>
-    </View>
-  );
 }
 
 function Benefit({
@@ -105,7 +60,7 @@ function Benefit({
 }
 
 export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallProps) {
-  const { colors, gradients } = useTheme();
+  const { colors } = useTheme();
   const {
     packages,
     purchasePremium,
@@ -232,20 +187,10 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
         </View>
 
         <View style={styles.avatarPair}>
-          <Avatar
-            name={currentUser?.name}
-            imageUrl={currentUser?.imageUrl}
-            gradient={gradients.buttonPrimary as [string, string]}
+          <CoupleAvatars
+            me={{ name: currentUser?.name, imageUrl: currentUser?.imageUrl }}
+            partner={{ name: partnerInfo?.partner?.name, imageUrl: partnerInfo?.partner?.imageUrl }}
           />
-          <View style={styles.avatarOverlap}>
-            <Avatar
-              name={partnerInfo?.partner?.name}
-              imageUrl={partnerInfo?.partner?.imageUrl}
-              // The partner gets the shared purple accent so the two people
-              // read as two (the theme's own secondary is too close to primary).
-              gradient={gradients.accent as unknown as [string, string]}
-            />
-          </View>
         </View>
 
         <View style={styles.header}>
@@ -361,27 +306,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     marginBottom: 16,
-  },
-  avatarOverlap: {
-    marginLeft: -18,
-  },
-  avatarRing: {
-    borderWidth: 3,
-    borderColor: '#fff',
-    borderRadius: 36,
-    overflow: 'hidden',
-  },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitial: {
-    fontSize: 26,
-    fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
-    color: '#fff',
   },
   header: {
     alignItems: 'center',

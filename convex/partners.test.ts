@@ -233,11 +233,13 @@ describe('link celebration', () => {
 
     expect(await asJoiner.query(api.partners.getLinkCelebration, {})).toEqual({
       partnerName: 'Sam',
+      partnerImageUrl: null,
       bonusSwipes: 100,
       partnerHasPremium: true,
     });
     expect(await asOwner.query(api.partners.getLinkCelebration, {})).toEqual({
       partnerName: 'Alex',
+      partnerImageUrl: null,
       bonusSwipes: 0,
       partnerHasPremium: false,
     });

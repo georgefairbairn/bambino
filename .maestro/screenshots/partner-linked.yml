@@ -23,21 +23,38 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: linked
 - tapOn: 'See How It Works'
 - extendedWaitUntil:
-    visible: 'Names you both like become matches'
+    visible: 'Find matches'
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: tour-1-matches
+# Free couples get a way to unlock every match; it opens the Premium page
+# over the tour.
+- runFlow:
+    when:
+      visible: 'See Every Match'
+    commands:
+      - tapOn: 'See Every Match'
+      - extendedWaitUntil:
+          visible: 'Unlock for .*'
+          timeout: 15000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: tour-1-paywall
+      - tapOn: 'Close'
+      - extendedWaitUntil:
+          visible: 'Find matches'
+          timeout: 10000
 - tapOn: 'Next'
 - extendedWaitUntil:
-    visible: 'Propose your favourite'
+    visible: 'Propose a name'
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: tour-2-propose
 - tapOn: 'Next'
 - extendedWaitUntil:
-    visible: 'Choose it together'
+    visible: 'Agree on a name'
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -55,7 +72,7 @@ appId: xyz.bambinobaby.app
     direction: DOWN
 - tapOn: 'How Matches Work'
 - extendedWaitUntil:
-    visible: 'Names you both like become matches'
+    visible: 'Find matches'
     timeout: 10000
-- tapOn: 'Skip Tour'
-- assertNotVisible: 'Skip Tour'
+- tapOn: 'Skip'
+- assertNotVisible: 'Skip'

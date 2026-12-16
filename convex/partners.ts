@@ -489,6 +489,7 @@ export const getLinkCelebration = query({
     if (!partner) return null;
     return {
       partnerName: partner.name ?? null,
+      partnerImageUrl: sanitizeImageUrl(partner.imageUrl) ?? null,
       bonusSwipes: pending.bonusSwipes,
       // Premium is shared, so a partner who bought it gives this user it too.
       partnerHasPremium: partner.isPremium === true && user.isPremium !== true,

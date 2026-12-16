@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Fonts } from '@/constants/theme';
@@ -14,6 +13,9 @@ import { ShimmerText } from '@/components/ui/shimmer-text';
 import { Sparkle, SPARKLES } from '@/components/ui/premium-badge';
 import { MatchCard } from '@/components/matches/match-card';
 import { ProposalBanner } from '@/components/matches/proposal-banner';
+import { LockedMatchRows } from '@/components/matches/locked-match-rows';
+import { CoupleAvatars } from '@/components/ui/couple-avatars';
+import { Paywall } from '@/components/paywall';
 import type { Doc, Id } from '@/convex/_generated/dataModel';
 import { Events, trackEvent } from '@/lib/analytics';
 
@@ -23,8 +25,9 @@ interface PartnerLinkedModalProps {
   visible: boolean;
   /** 'celebration' starts on the "You're linked" screen; 'tour' replays just the tour. */
   mode: 'celebration' | 'tour';
-  myName?: string | null;
+  me?: Person;
   partnerName?: string | null;
+  partnerImageUrl?: string | null;
   /** Extra swipes this user got from the link; the gift row only shows when > 0. */
   bonusSwipes?: number;
   partnerHasPremium?: boolean;
@@ -41,40 +44,23 @@ function firstName(name?: string | null) {
   return name?.trim().split(/\s+/)[0] || null;
 }
 
-function initial(name?: string | null) {
-  return (name?.trim()[0] ?? '?').toUpperCase();
+interface Person {
+  name?: string | null;
+  imageUrl?: string | null;
 }
 
-/** Two overlapping initials with a heart, and the Premium screen's sparkles around them. */
-function PairBadge({ me, partner }: { me?: string | null; partner?: string | null }) {
-  const { colors, gradients } = useTheme();
+/** The couple's avatars (photos or initials, as on the Premium page) with the Premium screen's sparkles. */
+function PairBadge({ me, partner }: { me: Person; partner: Person }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.pairWrap} accessible accessibilityLabel="You and your partner">
       <View style={styles.sparkleField}>
         {SPARKLES.map((s, i) => (
-          <Sparkle key={i} {...s} x={s.x * 1.25} color={colors.primary} />
+          <Sparkle key={i} {...s} x={s.x * 1.3} color={colors.primary} />
         ))}
       </View>
-      <Animated.View entering={ZoomIn.delay(150).duration(500).springify()} style={styles.pair}>
-        <LinearGradient
-          colors={[...gradients.buttonPrimary] as [string, string]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.avatar, { shadowColor: colors.primary }]}
-        >
-          <Text style={styles.avatarText}>{initial(me)}</Text>
-        </LinearGradient>
-        <LinearGradient
-          colors={[colors.secondary, colors.tabActive]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.avatar, styles.avatarOverlap, { shadowColor: colors.primary }]}
-        >
-          <Text style={styles.avatarText}>{initial(partner)}</Text>
-        </LinearGradient>
-        <View style={styles.heart}>
-          <Ionicons name="heart" size={18} color={colors.tabActive} />
-        </View>
+      <Animated.View entering={ZoomIn.delay(150).duration(500).springify()}>
+        <CoupleAvatars me={me} partner={partner} size={AVATAR} />
       </Animated.View>
     </View>
   );
@@ -120,12 +106,15 @@ const SAMPLE_MATCHES = [
 ];
 const noop = () => {};
 
-function MatchesIllustration() {
+/** Free couples see what they'll really see: one match, then a locked row. */
+function MatchesIllustration({ isPremium }: { isPremium: boolean }) {
+  const shown = isPremium ? SAMPLE_MATCHES : SAMPLE_MATCHES.slice(0, 1);
   return (
     <View pointerEvents="none">
-      {SAMPLE_MATCHES.map((m) => (
+      {shown.map((m) => (
         <MatchCard key={m._id} match={m} onPress={noop} onPropose={noop} />
       ))}
+      {!isPremium && <LockedMatchRows count={1} onPress={noop} />}
     </View>
   );
 }
@@ -198,8 +187,9 @@ function Dots({ step }: { step: number }) {
 export function PartnerLinkedModal({
   visible,
   mode,
-  myName,
+  me,
   partnerName,
+  partnerImageUrl,
   bonusSwipes = 0,
   partnerHasPremium = false,
   isPremium,
@@ -224,6 +214,12 @@ export function PartnerLinkedModal({
     if (visible && step >= 0) trackEvent(Events.LINK_TOUR_STEP, { step: step + 1, mode });
   }, [visible, step, mode]);
 
+  const [showPaywall, setShowPaywall] = useState(false);
+  const openPaywall = () => {
+    trackEvent(Events.LINK_CELEBRATION_ACTION, { action: 'see_every_match', mode });
+    setShowPaywall(true);
+  };
+
   const close = (action: LinkedModalAction) => {
     trackEvent(Events.LINK_CELEBRATION_ACTION, { action, mode, step: step + 1 });
     onClose(action);
@@ -231,18 +227,18 @@ export function PartnerLinkedModal({
 
   const steps = [
     {
-      title: 'Names you both like become matches',
-      body: `You and ${partner} swipe on your own. When you both swipe right on a name, it appears in Matches.`,
-      art: <MatchesIllustration />,
+      title: 'Find matches',
+      body: `Swipe right on names you like. If ${partner} likes one too, it's a match.`,
+      art: <MatchesIllustration isPremium={isPremium} />,
     },
     {
-      title: 'Propose your favourite',
-      body: `When one name stands out, tap Propose on it and add a note if you like. ${Partner} is asked to accept or decline.`,
+      title: 'Propose a name',
+      body: `Tap Propose on a match to suggest it as your final pick. ${Partner} can accept or decline.`,
       art: <ProposeIllustration />,
     },
     {
-      title: 'Choose it together',
-      body: 'Accept a proposal and it becomes your chosen name. Decline with a note, and either of you can propose another.',
+      title: 'Agree on a name',
+      body: 'When a proposal is accepted, it becomes your chosen name, shown at the top of Matches.',
       art: <DecideIllustration partner={Partner} />,
     },
   ];
@@ -253,38 +249,31 @@ export function PartnerLinkedModal({
         <View style={styles.solid}>
           <SafeAreaView style={styles.flex}>
             <ScrollView contentContainerStyle={styles.page} bounces={false}>
-              <PairBadge me={myName} partner={partnerName} />
-              <Animated.View entering={FadeIn.delay(300).duration(500)} style={styles.titleWrap}>
+              <PairBadge me={me ?? {}} partner={{ name: partnerName, imageUrl: partnerImageUrl }} />
+              <Animated.View entering={FadeIn.delay(300).duration(500)} style={styles.titleBlock}>
                 <ShimmerText style={styles.title} shimmerColor={colors.primary}>
                   {`You're linked\nwith ${partner}`}
                 </ShimmerText>
               </Animated.View>
-              <Animated.Text entering={FadeIn.delay(500).duration(400)} style={styles.subtitle}>
-                Swipe through baby names and find matches with your partner.
-              </Animated.Text>
               <Animated.View entering={FadeIn.delay(700).duration(400)} style={styles.rows}>
+                <BenefitRow icon="heart" title="Matches" detail="Names you both like" />
                 <BenefitRow
-                  icon="heart"
-                  title="Matches"
-                  detail="Names you both like show up in Matches"
-                />
-                <BenefitRow
-                  icon="star"
-                  title="Proposals"
-                  detail={`Propose a favourite and ${partner} can accept it`}
+                  icon="checkmark-circle"
+                  title="Propose a name"
+                  detail={`Suggest a final pick to ${partner}`}
                 />
                 {bonusSwipes > 0 && (
                   <BenefitRow
                     icon="gift"
                     title={`${bonusSwipes} extra swipes each`}
-                    detail={`Added for you and ${partner}`}
+                    detail={`For you and ${partner}`}
                   />
                 )}
                 {partnerHasPremium && (
                   <BenefitRow
                     icon="sparkles"
-                    title="Premium for you too"
-                    detail={`${Partner} has Premium, so you have it as well`}
+                    title="Premium"
+                    detail={`Shared with you by ${Partner}`}
                   />
                 )}
               </Animated.View>
@@ -292,14 +281,17 @@ export function PartnerLinkedModal({
                 <GradientButton title="See How It Works" onPress={() => setStep(0)} />
                 <PlainButton title="Start Swiping" onPress={() => close('start_swiping')} />
                 {onWrongPerson && (
-                  <PlainButton
-                    compact
-                    title={`Not ${partner}? Unlink`}
+                  <Pressable
                     onPress={() => {
                       trackEvent(Events.LINK_CELEBRATION_ACTION, { action: 'wrong_person' });
                       onWrongPerson();
                     }}
-                  />
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    style={styles.unlink}
+                  >
+                    <Text style={styles.unlinkText}>{`Not ${partner}? Unlink`}</Text>
+                  </Pressable>
                 )}
               </Animated.View>
             </ScrollView>
@@ -315,16 +307,20 @@ export function PartnerLinkedModal({
                 <Text style={styles.stepTitle}>{steps[step]!.title}</Text>
                 <Text style={styles.subtitle}>{steps[step]!.body}</Text>
                 {step === 0 && !isPremium && (
-                  <Text style={styles.note}>
-                    Free shows your first match. Premium shows every match, for both of you.
-                  </Text>
+                  <View style={[styles.upgrade, { borderColor: colors.primaryLight }]}>
+                    <Text style={styles.upgradeTitle}>Free shows your first match</Text>
+                    <Text style={styles.upgradeDetail}>
+                      {`Premium shows every match, for you and ${partner}.`}
+                    </Text>
+                    <GradientButton title="See Every Match" shimmer onPress={openPaywall} />
+                  </View>
                 )}
               </Animated.View>
               <View style={styles.actions}>
                 {step < TOUR_STEPS - 1 ? (
                   <>
                     <GradientButton title="Next" onPress={() => setStep(step + 1)} />
-                    <PlainButton title="Skip Tour" onPress={() => close('tour_skipped')} />
+                    <PlainButton title="Skip" onPress={() => close('tour_skipped')} />
                   </>
                 ) : (
                   <GradientButton
@@ -337,11 +333,13 @@ export function PartnerLinkedModal({
           </SafeAreaView>
         </GradientBackground>
       )}
+      {/* Inside this Modal so it can present over it. */}
+      <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} trigger="match_limit" />
     </Modal>
   );
 }
 
-const AVATAR = 104;
+const AVATAR = 96;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -354,7 +352,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   pairWrap: {
-    width: AVATAR * 2 - 40,
+    width: AVATAR * 2,
     height: AVATAR + 20,
     alignItems: 'center',
     justifyContent: 'center',
@@ -365,46 +363,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 112,
     height: 112,
-    left: (AVATAR * 2 - 40 - 112) / 2,
+    left: (AVATAR * 2 - 112) / 2,
     top: (AVATAR + 20 - 112) / 2,
   },
-  pair: { flexDirection: 'row' },
-  avatar: {
-    width: AVATAR,
-    height: AVATAR,
-    borderRadius: AVATAR / 2,
-    borderWidth: 4,
-    borderColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
-  },
-  avatarOverlap: { marginLeft: -40 },
-  avatarText: {
-    fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
-    fontSize: 42,
-    color: '#fff',
-  },
-  heart: {
-    position: 'absolute',
-    bottom: -8,
-    left: (AVATAR * 2 - 40) / 2 - 18,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
-  },
-  titleWrap: { marginBottom: 10 },
   title: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
     fontSize: 36,
@@ -419,6 +380,7 @@ const styles = StyleSheet.create({
     color: '#6B5B7B',
     textAlign: 'center',
   },
+  titleBlock: { marginBottom: 4 },
   rows: { alignSelf: 'stretch', gap: 9, marginTop: 22, marginBottom: 24 },
   row: {
     flexDirection: 'row',
@@ -462,14 +424,26 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 10,
   },
-  note: {
+  upgrade: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 16,
+    padding: 14,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    backgroundColor: '#fff',
+  },
+  upgradeTitle: { fontFamily: Fonts?.sans, fontSize: 16, fontWeight: '700', color: '#2D1B4E' },
+  upgradeDetail: {
     fontFamily: Fonts?.sans,
     fontSize: 14,
-    lineHeight: 20,
     color: '#6B5B7B',
     textAlign: 'center',
-    marginTop: 12,
+    marginBottom: 8,
   },
+  unlink: { alignSelf: 'center', paddingVertical: 4 },
+  unlinkText: { fontFamily: Fonts?.sans, fontSize: 14, color: '#8C7F9A' },
   sheet: {
     alignItems: 'center',
     backgroundColor: '#fff',

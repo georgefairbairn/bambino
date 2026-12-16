@@ -37,8 +37,9 @@ export function PartnerLinkedHost() {
     <PartnerLinkedModal
       visible={visible}
       mode="celebration"
-      myName={me?.name}
+      me={{ name: me?.name, imageUrl: me?.imageUrl }}
       partnerName={celebration?.partnerName}
+      partnerImageUrl={celebration?.partnerImageUrl}
       bonusSwipes={celebration?.bonusSwipes}
       partnerHasPremium={celebration?.partnerHasPremium}
       isPremium={isPremium}
