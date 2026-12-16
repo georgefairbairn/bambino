@@ -9,6 +9,8 @@ interface ProposalBannerProps {
   message?: string;
   isCurrentUserProposer: boolean;
   onAccept: () => void;
+  /** Free account: Accept shows a lock and opens the upgrade screen (#686). */
+  acceptLocked?: boolean;
   onDecline: () => void;
   onWithdraw: () => void;
   onReport: () => void;
@@ -20,6 +22,7 @@ export function ProposalBanner({
   message,
   isCurrentUserProposer,
   onAccept,
+  acceptLocked = false,
   onDecline,
   onWithdraw,
   onReport,
@@ -75,8 +78,13 @@ export function ProposalBanner({
         <Pressable
           style={[styles.acceptButton, { backgroundColor: colors.primary }]}
           onPress={onAccept}
+          accessibilityRole="button"
+          accessibilityLabel={acceptLocked ? 'Accept, needs Premium' : 'Accept'}
         >
-          <Text style={styles.acceptButtonText}>Accept</Text>
+          <View style={styles.acceptInner}>
+            {acceptLocked && <Ionicons name="lock-closed" size={14} color="#fff" />}
+            <Text style={styles.acceptButtonText}>Accept</Text>
+          </View>
         </Pressable>
         <Pressable style={[styles.declineButton, { borderColor: '#FF6B6B' }]} onPress={onDecline}>
           <Text style={[styles.declineButtonText, { color: '#FF6B6B' }]}>Decline</Text>
@@ -135,6 +143,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
   },
+  acceptInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   acceptButtonText: {
     fontSize: 15,
     fontFamily: Fonts?.sans,

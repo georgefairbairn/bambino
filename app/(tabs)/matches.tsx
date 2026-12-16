@@ -229,6 +229,12 @@ export default function Matches() {
 
   const handleAcceptProposal = useCallback(async () => {
     if (!pendingProposal) return;
+    // Accepting is Premium, like proposing (#686). Premium is shared by a
+    // couple, so this only catches proposals made before 1.5.0.
+    if (!isPremium) {
+      setShowPaywall(true);
+      return;
+    }
     try {
       await respondToProposalMutation({
         matchId: pendingProposal._id,
@@ -241,7 +247,7 @@ export default function Matches() {
     } catch (error) {
       alertMatchMutationError(error, "Couldn't accept this proposal. Try again.");
     }
-  }, [pendingProposal, respondToProposalMutation]);
+  }, [pendingProposal, respondToProposalMutation, isPremium]);
 
   const handleDeclineProposal = useCallback(
     async (message?: string) => {
@@ -550,6 +556,7 @@ export default function Matches() {
             message={pendingProposal.proposalMessage}
             isCurrentUserProposer={pendingProposal.isCurrentUserProposer}
             onAccept={handleAcceptProposal}
+            acceptLocked={!isPremium}
             onDecline={() => setShowDeclineSheet(true)}
             onWithdraw={() =>
               handleWithdrawProposal(pendingProposal._id, pendingProposal.name?.name ?? '')
