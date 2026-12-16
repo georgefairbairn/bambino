@@ -14,6 +14,7 @@ import { useEffectivePremium } from '@/hooks/use-effective-premium';
 import { Events, trackEvent } from '@/lib/analytics';
 import { decodeConvexError } from '@/lib/convex-errors';
 import { clearPendingPartnerCode, normalizePartnerCode } from '@/lib/first-launch';
+import { cleanPartnerCodeInput } from '@/lib/partner-code';
 
 type Stage = 'linking' | 'linked' | 'entry';
 
@@ -173,12 +174,7 @@ export function JoinLink({ code: savedCode, onDone }: { code: string; onDone: ()
             <TextInput
               value={code}
               onChangeText={(t) => {
-                setCode(
-                  t
-                    .toUpperCase()
-                    .replace(/[^A-Z0-9]/g, '')
-                    .slice(0, 8),
-                );
+                setCode(cleanPartnerCodeInput(t));
                 setError(null);
               }}
               placeholder="ABCD2345"
