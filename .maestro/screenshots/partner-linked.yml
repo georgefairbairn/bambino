@@ -79,7 +79,8 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: tour-3-frame-7
 - takeScreenshot: tour-3-frame-8
 - takeScreenshot: tour-3-choose
-- tapOn: 'Start Swiping'
+- tapOn:
+    id: 'tour-done'
 # Closing it can bring up the notifications sheet; clear it.
 - waitForAnimationToEnd:
     timeout: 3000
@@ -94,5 +95,16 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible: 'Find matches'
     timeout: 10000
-- tapOn: 'Skip'
-- assertNotVisible: 'Skip'
+- tapOn:
+    id: 'tour-next'
+- extendedWaitUntil:
+    visible: 'Suggest your final pick'
+    timeout: 10000
+- tapOn:
+    id: 'tour-next'
+- extendedWaitUntil:
+    visible: 'Agree on a name'
+    timeout: 10000
+- tapOn:
+    id: 'tour-done'
+- assertNotVisible: 'Agree on a name'

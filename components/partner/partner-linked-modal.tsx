@@ -11,11 +11,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Fonts } from '@/constants/theme';
+import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
-import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { ShimmerText } from '@/components/ui/shimmer-text';
@@ -307,9 +307,13 @@ function DecideIllustration({ partner }: { partner: string }) {
 
 function Dots({ step }: { step: number }) {
   return (
-    <View style={styles.dots}>
+    <View
+      style={styles.dots}
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Page ${step + 1} of ${TOUR_STEPS}`}
+    >
       {Array.from({ length: TOUR_STEPS }, (_, i) => (
-        <View key={i} style={[styles.dot, i === step && styles.dotOn]} />
+        <View key={i} style={[styles.dot, i === step ? styles.dotOn : styles.dotOff]} />
       ))}
     </View>
   );
@@ -334,7 +338,7 @@ export function PartnerLinkedModal({
   onClose,
 }: PartnerLinkedModalProps) {
   // -1 is the "You're linked" screen; 0..2 are tour steps.
-  const { colors } = useTheme();
+  const { colors, gradients } = useTheme();
   const [step, setStep] = useState(mode === 'tour' ? 0 : -1);
   const partner = firstName(partnerName) ?? 'your partner';
   const Partner = firstName(partnerName) ?? 'Your partner';
@@ -435,48 +439,57 @@ export function PartnerLinkedModal({
           </SafeAreaView>
         </View>
       ) : (
-        <GradientBackground>
-          <SafeAreaView style={styles.flex}>
-            <ScrollView contentContainerStyle={styles.page} bounces={false}>
-              {/* Same order as the new-user onboarding: title, picture, then words. */}
-              <Animated.View key={step} entering={FadeIn.duration(300)} style={styles.tourBody}>
-                <Text style={styles.stepTitle}>{steps[step]!.title}</Text>
-                <View style={styles.stage}>{steps[step]!.art}</View>
-                <Text style={styles.subtitle}>{steps[step]!.body}</Text>
+        // Laid out like the new-user onboarding carousel (onboarding-screens.tsx
+        // + multiplayer-intro.tsx): same gradient, title position and size,
+        // body text, dots and compact Next button pinned near the bottom.
+        <View style={styles.flex}>
+          <LinearGradient
+            colors={[...gradients.screenBg]}
+            style={StyleSheet.absoluteFill}
+            start={{ x: 0.2, y: 0 }}
+            end={{ x: 0.8, y: 1 }}
+          />
+          <ScrollView contentContainerStyle={styles.tourPage} bounces={false}>
+            <View key={step}>
+              <Animated.Text entering={FadeIn.delay(200).duration(400)} style={styles.stepTitle}>
+                {steps[step]!.title}
+              </Animated.Text>
+              <View style={styles.stage}>{steps[step]!.art}</View>
+              <Animated.View entering={FadeIn.delay(500).duration(400)} style={styles.explainer}>
+                <Text style={styles.stepBody}>{steps[step]!.body}</Text>
                 {step === 0 && !isPremium && (
-                  <View style={styles.upgrade}>
-                    <ChoiceRow
-                      icon="lock-closed"
-                      title="Your first match is free"
-                      detail={`Premium unlocks every match, for you and ${partner}`}
-                      iconColor={colors.tabActive}
-                      iconBackground={colors.primaryLight}
-                      onPress={openPaywall}
-                    />
-                  </View>
-                )}
-              </Animated.View>
-              <View style={styles.actions}>
-                <Dots step={step} />
-                {step < TOUR_STEPS - 1 ? (
-                  <>
-                    <GradientButton
-                      title="Next"
-                      testID="tour-next"
-                      onPress={() => setStep(step + 1)}
-                    />
-                    <PlainButton title="Skip" onPress={() => close('tour_skipped')} />
-                  </>
-                ) : (
-                  <GradientButton
-                    title={mode === 'tour' ? 'Done' : 'Start Swiping'}
-                    onPress={() => close('tour_done')}
+                  <ChoiceRow
+                    icon="lock-closed"
+                    title="Your first match is free"
+                    detail={`Premium unlocks every match, for you and ${partner}`}
+                    iconColor={colors.tabActive}
+                    iconBackground={colors.primaryLight}
+                    onPress={openPaywall}
                   />
                 )}
-              </View>
-            </ScrollView>
-          </SafeAreaView>
-        </GradientBackground>
+              </Animated.View>
+            </View>
+          </ScrollView>
+          <View style={styles.bottomArea}>
+            <Dots step={step} />
+            <Pressable
+              testID={step < TOUR_STEPS - 1 ? 'tour-next' : 'tour-done'}
+              accessibilityRole="button"
+              onPress={() => (step < TOUR_STEPS - 1 ? setStep(step + 1) : close('tour_done'))}
+            >
+              <LinearGradient
+                colors={[...gradients.buttonPrimary]}
+                style={styles.ctaButton}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <Text style={styles.ctaText}>
+                  {step < TOUR_STEPS - 1 ? 'Next' : mode === 'tour' ? 'Done' : 'Start Swiping'}
+                </Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </View>
       )}
       {/* Inside this Modal so it can present over it. */}
       <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} trigger="match_limit" />
@@ -519,13 +532,7 @@ const styles = StyleSheet.create({
     color: '#2D1B4E',
     textAlign: 'center',
   },
-  subtitle: {
-    fontFamily: Fonts?.sans,
-    fontSize: 16,
-    lineHeight: 23,
-    color: '#6B5B7B',
-    textAlign: 'center',
-  },
+
   titleBlock: { marginBottom: 4 },
   rows: { alignSelf: 'stretch', gap: 9, marginTop: 22, marginBottom: 24 },
   row: {
@@ -549,27 +556,46 @@ const styles = StyleSheet.create({
   rowTitle: { fontFamily: Fonts?.sans, fontSize: 16, fontWeight: '700', color: '#2D1B4E' },
   rowDetail: { fontFamily: Fonts?.sans, fontSize: 14, color: '#6B5B7B', marginTop: 1 },
   actions: { alignSelf: 'stretch', gap: 10, marginTop: 'auto' },
-  dots: { flexDirection: 'row', gap: 6, alignSelf: 'center', marginBottom: 10 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#CFC8D8' },
-  dotOn: { width: 24, backgroundColor: '#2D1B4E' },
-  tourBody: { alignSelf: 'stretch', alignItems: 'center', marginBottom: 24 },
-  stage: {
-    alignSelf: 'stretch',
-    minHeight: 240,
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-    marginBottom: 20,
+  dots: { flexDirection: 'row', gap: 6 },
+  dot: { height: 6, borderRadius: 3, backgroundColor: '#2D1B4E' },
+  dotOn: { width: 20, opacity: 1 },
+  dotOff: { width: 6, opacity: 0.25 },
+  tourPage: { flexGrow: 1, paddingBottom: 170 },
+  explainer: { paddingHorizontal: 28, marginTop: 20, gap: 18 },
+  stepBody: {
+    fontFamily: Fonts?.sans,
+    fontSize: 17,
+    lineHeight: 24,
+    color: '#6B5B7B',
+    textAlign: 'center',
   },
+  bottomArea: {
+    position: 'absolute',
+    bottom: 50,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    gap: 16,
+  },
+  ctaButton: {
+    paddingVertical: 14,
+    paddingHorizontal: 60,
+    borderRadius: 14,
+    minWidth: 220,
+    alignItems: 'center',
+  },
+  ctaText: { ...BUTTON_TEXT.cta, color: '#FFFFFF' },
+  stage: { marginTop: 28, paddingHorizontal: 24, minHeight: 200, justifyContent: 'center' },
+
   stepTitle: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
     fontSize: 28,
-    lineHeight: 32,
     color: '#2D1B4E',
     textAlign: 'center',
-    marginTop: 40,
-    marginBottom: 20,
+    marginTop: 76,
+    paddingHorizontal: 24,
   },
-  upgrade: { alignSelf: 'stretch', marginTop: 16 },
+
   sampleCard: {
     backgroundColor: '#fff',
     borderRadius: 22,
