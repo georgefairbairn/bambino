@@ -771,7 +771,7 @@ export default function Profile() {
           )}
         </Pressable>
 
-        <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} />
+        <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} trigger="profile" />
 
         <PartnerLinkModal visible={showPartnerModal} onClose={() => setShowPartnerModal(false)} />
 

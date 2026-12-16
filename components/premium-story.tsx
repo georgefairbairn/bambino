@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,10 +25,11 @@ function firstName(name?: string | null) {
 
 /**
  * "Find a name you both love" (#674): the animated Matches story with a way to
- * buy Premium under it. One screen, used three ways:
+ * buy Premium under it. The only upgrade screen in the app:
  * - the paywall from the Matches tab (onClose: an X and the small print),
- * - after linking, and at the end of new-user onboarding (onContinueFree:
- *   "Continue With Free" instead of the X).
+ * - after linking, at the end of onboarding and at the swipe limit
+ *   (onContinueFree: "Continue With Free" or "Not Now" instead of the X).
+ * Profile's Premium banner opens it the same way as the Matches tab.
  * No Modal here; callers present it.
  */
 export function PremiumStoryScreen({
@@ -35,12 +37,18 @@ export function PremiumStoryScreen({
   onPurchased,
   onClose,
   onContinueFree,
+  continueLabel = 'Continue With Free',
+  top,
   progress,
 }: {
   trigger: string;
   onPurchased: () => void;
   onClose?: () => void;
   onContinueFree?: () => void;
+  /** The quiet button's label, e.g. "Not Now" when they're mid-task. */
+  continueLabel?: string;
+  /** Shown above the title, e.g. the swipe limit's reset timer. */
+  top?: ReactNode;
   progress?: StoryProgress;
 }) {
   const { colors } = useTheme();
@@ -69,6 +77,7 @@ export function PremiumStoryScreen({
           </Pressable>
         )}
         <View style={styles.body}>
+          {top}
           <Text style={styles.title} accessibilityRole="header">
             {STORY_TITLE}
           </Text>
@@ -108,7 +117,7 @@ export function PremiumStoryScreen({
             />
           )}
           {onContinueFree ? (
-            <PlainButton testID="story-free" title="Continue With Free" onPress={onContinueFree} />
+            <PlainButton testID="story-free" title={continueLabel} onPress={onContinueFree} />
           ) : (
             <>
               <Text style={styles.small}>One-time purchase. No subscription.</Text>

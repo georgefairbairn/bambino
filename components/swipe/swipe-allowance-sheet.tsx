@@ -5,7 +5,6 @@ import { useQuery } from 'convex/react';
 import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
-import { GradientButton } from '@/components/ui/gradient-button';
 import { ChoiceRow } from '@/components/ui/choice-row';
 import { PlainButton } from '@/components/ui/plain-button';
 import { Paywall } from '@/components/paywall';
@@ -78,12 +77,10 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
     onClose();
   };
 
-  const partnerName = partnerInfo?.partner?.name;
-
   return (
     <>
       <AnimatedBottomSheet
-        visible={visible && !showPaywall}
+        visible={visible && !isLinked && !showPaywall}
         onClose={handleDismiss}
         style={{ paddingHorizontal: 24, paddingTop: 20, paddingBottom: 36 }}
       >
@@ -96,51 +93,57 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
           </View>
           <Text style={styles.headline}>Swipe limit reached</Text>
           <Text style={styles.subcopy}>
-            {isLinked
-              ? `You've used today's free swipes. Premium removes the limit for you and ${partnerName ?? 'your partner'}, and either of you can buy it.`
-              : `You've used today's ${allowance} free swipes. To keep going now:`}
+            You&apos;ve used today&apos;s {allowance} free swipes. To keep going now:
           </Text>
         </View>
 
-        {isLinked ? (
-          <View style={styles.buttonWrap}>
-            <GradientButton title="See Premium" onPress={handleSeePremium} shimmer />
-          </View>
-        ) : (
-          <View style={styles.choices}>
-            {isSharing ? (
-              <View style={styles.choiceLoading}>
-                <ActivityIndicator size="small" color={colors.primary} />
-              </View>
-            ) : (
-              <ChoiceRow
-                icon="share-social"
-                title="Invite your partner"
-                detail={`You'll each get ${LINK_BONUS_SWIPES} extra swipes`}
-                iconColor={colors.tabActive}
-                iconBackground={colors.primaryLight}
-                onPress={handleInvite}
-              />
-            )}
+        <View style={styles.choices}>
+          {isSharing ? (
+            <View style={styles.choiceLoading}>
+              <ActivityIndicator size="small" color={colors.primary} />
+            </View>
+          ) : (
             <ChoiceRow
-              icon="sparkles"
-              title="Go unlimited"
-              detail="One payment covers you both"
-              iconColor="#B45309"
-              iconBackground="#FEF3C7"
-              onPress={handleSeePremium}
-              testID="swipe-allowance-premium"
+              icon="share-social"
+              title="Invite your partner"
+              detail={`You'll each get ${LINK_BONUS_SWIPES} extra swipes`}
+              iconColor={colors.tabActive}
+              iconBackground={colors.primaryLight}
+              onPress={handleInvite}
             />
-          </View>
-        )}
+          )}
+          <ChoiceRow
+            icon="sparkles"
+            title="Get Premium"
+            detail="Unlimited swipes and more, for you and your partner"
+            iconColor="#B45309"
+            iconBackground="#FEF3C7"
+            onPress={handleSeePremium}
+            testID="swipe-allowance-premium"
+          />
+        </View>
 
         <PlainButton title="Not Now" onPress={handleDismiss} />
       </AnimatedBottomSheet>
 
+      {/* Linked couples skip the sheet: Premium is their only way on today,
+          so they go straight to the upgrade screen, timer on top (#686). */}
       <Paywall
-        visible={showPaywall}
+        visible={showPaywall || (visible && isLinked)}
         trigger="swipe_allowance"
+        dismissLabel="Not Now"
+        top={
+          <View
+            style={[styles.timerPill, styles.storyPill, { backgroundColor: colors.primaryLight }]}
+          >
+            <Ionicons name="hourglass" size={15} color={colors.tabActive} />
+            <Text style={[styles.timerText, { color: colors.tabActive }]}>
+              Free swipes reset in {countdown}
+            </Text>
+          </View>
+        }
         onClose={() => {
+          if (isLinked) trackEvent(Events.SWIPE_ALLOWANCE_ACTION, { action: 'dismiss' });
           setShowPaywall(false);
           onClose();
         }}
@@ -162,6 +165,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     marginBottom: 14,
+  },
+  storyPill: {
+    alignSelf: 'center',
+    marginTop: 8,
+    marginBottom: 0,
   },
   timerText: {
     fontSize: 14,
@@ -190,8 +198,5 @@ const styles = StyleSheet.create({
     height: 76,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  buttonWrap: {
-    marginBottom: 12,
   },
 });

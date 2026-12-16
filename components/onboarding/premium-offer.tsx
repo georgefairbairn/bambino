@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
+import { PremiumCelebration } from '@/components/premium-celebration';
+import { GradientBackground } from '@/components/ui/gradient-background';
 import { PremiumStoryScreen, UnlockedStoryScreen, StoryProgress } from '@/components/premium-story';
 import { useEffectivePremium } from '@/hooks/use-effective-premium';
 import { Events, trackEvent } from '@/lib/analytics';
@@ -25,10 +27,22 @@ export function PremiumOffer({
     if (!isLoading && !isPremium) trackEvent(Events.PAYWALL_SHOWN, { trigger: 'onboarding' });
   }, [isLoading, isPremium]);
 
+  // Bought here: the one Premium confirmation, then into the app (#686).
+  const [celebrating, setCelebrating] = useState(false);
+
   const finish = (action: 'purchased' | 'free') => {
     trackEvent(Events.ONBOARDING_OFFER_ACTION, { action });
     onDone();
   };
+
+  if (celebrating) {
+    return (
+      <>
+        <GradientBackground animateEntrance={false}>{null}</GradientBackground>
+        <PremiumCelebration visible onClose={() => finish('purchased')} />
+      </>
+    );
+  }
 
   if (isPremium) {
     return (
@@ -45,7 +59,7 @@ export function PremiumOffer({
     <PremiumStoryScreen
       trigger="onboarding"
       progress={progress}
-      onPurchased={() => finish('purchased')}
+      onPurchased={() => setCelebrating(true)}
       onContinueFree={() => finish('free')}
     />
   );

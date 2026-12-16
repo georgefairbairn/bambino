@@ -10,6 +10,7 @@ import { StepDots } from '@/components/ui/step-dots';
 import { Sparkle, SPARKLES } from '@/components/ui/premium-badge';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
 import { PremiumStoryScreen, UnlockedStoryScreen } from '@/components/premium-story';
+import { PremiumCelebration } from '@/components/premium-celebration';
 import { Events, trackEvent } from '@/lib/analytics';
 
 export type LinkedModalAction = 'start_swiping' | 'purchased';
@@ -68,14 +69,14 @@ export function PartnerLinkedModal({
   onClose,
 }: PartnerLinkedModalProps) {
   const [showStory, setShowStory] = useState(false);
-  // Bought on the story: show it unlocked before Premium status catches up.
-  const [justBought, setJustBought] = useState(false);
+  // Bought on the story: the one Premium confirmation, then close (#686).
+  const [celebrating, setCelebrating] = useState(false);
   const partner = firstName(partnerName) ?? 'your partner';
 
   useEffect(() => {
     if (!visible) return;
     setShowStory(false);
-    setJustBought(false);
+    setCelebrating(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [visible]);
 
@@ -88,52 +89,62 @@ export function PartnerLinkedModal({
     onClose(action);
   };
 
-  const unlocked = isPremium || justBought;
   const progress = { count: STEPS, index: 1 };
 
   return (
-    <Modal visible={visible} animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
-      {!showStory ? (
-        <View style={styles.solid}>
-          <SafeAreaView style={styles.page}>
-            <View style={styles.center}>
-              <PairBadge me={me ?? {}} partner={{ name: partnerName, imageUrl: partnerImageUrl }} />
-              <Animated.Text
-                entering={FadeIn.delay(300).duration(500)}
-                style={styles.title}
-                accessibilityRole="header"
-              >
-                {`You're linked\nwith ${partner}`}
-              </Animated.Text>
-            </View>
-            <Animated.View entering={FadeIn.delay(700).duration(400)} style={styles.actions}>
-              <StepDots count={STEPS} index={0} />
-              <View style={styles.compact}>
-                <GradientButton
-                  testID="linked-next"
-                  title="Next"
-                  onPress={() => setShowStory(true)}
+    <>
+      <Modal
+        visible={visible && !celebrating}
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => {}}
+      >
+        {!showStory ? (
+          <View style={styles.solid}>
+            <SafeAreaView style={styles.page}>
+              <View style={styles.center}>
+                <PairBadge
+                  me={me ?? {}}
+                  partner={{ name: partnerName, imageUrl: partnerImageUrl }}
                 />
+                <Animated.Text
+                  entering={FadeIn.delay(300).duration(500)}
+                  style={styles.title}
+                  accessibilityRole="header"
+                >
+                  {`You're linked\nwith ${partner}`}
+                </Animated.Text>
               </View>
-            </Animated.View>
-          </SafeAreaView>
-        </View>
-      ) : unlocked ? (
-        <UnlockedStoryScreen
-          partnerName={partnerName}
-          buttonLabel="Start Swiping"
-          progress={progress}
-          onDone={() => close(justBought ? 'purchased' : 'start_swiping')}
-        />
-      ) : (
-        <PremiumStoryScreen
-          trigger="link_story"
-          progress={progress}
-          onPurchased={() => setJustBought(true)}
-          onContinueFree={() => close('start_swiping')}
-        />
-      )}
-    </Modal>
+              <Animated.View entering={FadeIn.delay(700).duration(400)} style={styles.actions}>
+                <StepDots count={STEPS} index={0} />
+                <View style={styles.compact}>
+                  <GradientButton
+                    testID="linked-next"
+                    title="Next"
+                    onPress={() => setShowStory(true)}
+                  />
+                </View>
+              </Animated.View>
+            </SafeAreaView>
+          </View>
+        ) : isPremium && !celebrating ? (
+          <UnlockedStoryScreen
+            partnerName={partnerName}
+            buttonLabel="Start Swiping"
+            progress={progress}
+            onDone={() => close('start_swiping')}
+          />
+        ) : (
+          <PremiumStoryScreen
+            trigger="link_story"
+            progress={progress}
+            onPurchased={() => setCelebrating(true)}
+            onContinueFree={() => close('start_swiping')}
+          />
+        )}
+      </Modal>
+      <PremiumCelebration visible={visible && celebrating} onClose={() => close('purchased')} />
+    </>
   );
 }
 

@@ -47,13 +47,16 @@ appId: xyz.bambinobaby.app
 
 - tapOn:
     id: 'swipe-allowance-premium'
+# The same upgrade screen as everywhere else, with the reset timer on top (#686).
 - extendedWaitUntil:
-    visible: 'Bambino Premium'
+    visible: 'Find a name you both love'
     timeout: 10000
 - assertVisible: 'Unlock for .*'
+- assertVisible: 'Free swipes reset in.*'
 - takeScreenshot: swipe-allowance-paywall
-# Closing the Premium page closes the sheet too.
-- tapOn: 'Close'
+# Not Now on the upgrade screen closes the sheet too.
+- tapOn:
+    id: 'story-free'
 - extendedWaitUntil:
     notVisible:
       id: 'swipe-allowance-sheet'
