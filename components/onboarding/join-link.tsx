@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery } from 'convex/react';
 import * as Sentry from '@sentry/react-native';
@@ -133,7 +141,8 @@ export function JoinLink({
 
   return (
     <GradientBackground>
-      <View style={styles.container}>
+      {/* Tapping outside the code box puts the keyboard away. */}
+      <Pressable style={styles.container} onPress={Keyboard.dismiss} accessible={false}>
         {stage === 'linking' && (
           <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primary} />
@@ -195,15 +204,26 @@ export function JoinLink({
               style={[styles.input, { borderColor: colors.primary }]}
               accessibilityLabel="Partner code"
               testID="onboarding-code-input"
+              returnKeyType="done"
+              onSubmitEditing={() => {
+                Keyboard.dismiss();
+                attempt(code);
+              }}
             />
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.actions}>
-              <GradientButton title="Link" onPress={() => attempt(code)} />
+              <GradientButton
+                title="Link"
+                onPress={() => {
+                  Keyboard.dismiss();
+                  attempt(code);
+                }}
+              />
               <PlainButton title="Skip for Now" onPress={handleSkip} />
             </View>
           </>
         )}
-      </View>
+      </Pressable>
 
       <NameConfirmationModal
         visible={askName}

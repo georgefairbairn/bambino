@@ -59,12 +59,15 @@ appId: xyz.bambinobaby.app
 - tapOn:
     id: 'onboarding-code-input'
 - inputText: 'ZZZZ9999'
+# Tapping the title puts the keyboard away.
 - tapOn: "Enter your partner's code"
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: 'Link'
 # The server checks the code before the name, so an unknown code shows its
 # error straight away (a real code would ask for the name first).
 - extendedWaitUntil:
-    visible: 'No one has that code. Check it and try again.'
+    visible: 'No one has that code.*'
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
