@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Share } from 'react-native';
-import { useQuery } from 'convex/react';
+import { Modal, Platform, Share } from 'react-native';
+import { useMutation, useQuery } from 'convex/react';
 import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
 import { buildInviteMessage } from '@/constants/links';
@@ -11,22 +11,25 @@ import { NameIdeasOffer } from './name-ideas-offer';
 import { PremiumOffer } from './premium-offer';
 import { JoinLink } from './join-link';
 
-type Stage = 'loading' | 'carousel' | 'email' | 'offer' | 'link';
+type Stage = 'loading' | 'carousel' | 'link' | 'email' | 'offer';
 
 /**
- * Onboarding after sign-up (#394). New users: carousel ending on "works best
- * with two" (invite, enter a partner's code, or later), then an optional
- * Premium offer. Partners who
- * came with a code: a shorter carousel, then they're linked straight away.
- * New users are also asked about the weekly name-ideas email (#682).
+ * Onboarding after sign-up (#394), one flow with step dots throughout:
+ * - New users (4 steps): Swipe to Decide, "works best with two" (invite, enter
+ *   a partner's code in a sheet, or later), the weekly name-ideas email (#682),
+ *   then "Find a name you both love" (#674), the one explainer of matches,
+ *   proposing and Premium.
+ * - Partners who came with a code (3 steps): Swipe to Decide, linking with the
+ *   saved code, then "Find a name you both love".
+ * "How It Works" in Settings replays it.
  */
 export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
   const [stage, setStage] = useState<Stage>('loading');
   const [pendingCode, setPendingCode] = useState<string | null>(null);
-  // Chose "I Have a Code" on the last slide: no saved code, so JoinLink opens
-  // on code entry.
-  const [enteringCode, setEnteringCode] = useState(false);
+  const [codeSheet, setCodeSheet] = useState(false);
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
+  const dismissCelebration = useMutation(api.partners.dismissLinkCelebration);
+  const linked = !!partnerInfo?.partner;
 
   useEffect(() => {
     getPendingPartnerCode().then((code) => {
@@ -48,36 +51,69 @@ export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
     }
   }, [partnerInfo?.shareCode]);
 
+  // Onboarding already showed "Find a name you both love", so a link made
+  // during it doesn't need the "You're linked" screens again afterwards.
+  const finish = useCallback(async () => {
+    if (linked) {
+      try {
+        await dismissCelebration();
+      } catch (error) {
+        Sentry.captureException(error);
+      }
+    }
+    onComplete();
+  }, [linked, dismissCelebration, onComplete]);
+
   if (stage === 'loading') return null;
 
-  if (stage === 'email') return <NameIdeasOffer onDone={() => setStage('offer')} />;
+  const joining = !!pendingCode;
+  const steps = joining ? 3 : 4;
+  const storyStep = { count: steps, index: steps - 1 };
 
-  if (stage === 'offer') return <PremiumOffer onDone={onComplete} />;
-
-  if (stage === 'link' && pendingCode) return <JoinLink code={pendingCode} onDone={onComplete} />;
-
-  if (stage === 'link' && enteringCode) {
+  if (stage === 'link' && pendingCode) {
     return (
       <JoinLink
-        code=""
-        onDone={onComplete}
-        onSkip={() => {
-          setEnteringCode(false);
-          setStage('email');
-        }}
+        code={pendingCode}
+        progress={{ count: steps, index: 1 }}
+        onDone={() => setStage('offer')}
       />
     );
   }
 
+  if (stage === 'email') {
+    return (
+      <NameIdeasOffer progress={{ count: steps, index: 2 }} onDone={() => setStage('offer')} />
+    );
+  }
+
+  if (stage === 'offer') return <PremiumOffer progress={storyStep} onDone={finish} />;
+
   return (
-    <OnboardingScreens
-      variant={pendingCode ? 'joining' : 'new'}
-      onInvite={handleInvite}
-      onHaveCode={() => {
-        setEnteringCode(true);
-        setStage('link');
-      }}
-      onComplete={() => setStage(pendingCode ? 'link' : 'email')}
-    />
+    <>
+      <OnboardingScreens
+        variant={joining ? 'joining' : 'new'}
+        stepCount={steps}
+        linked={linked}
+        onInvite={handleInvite}
+        onHaveCode={() => setCodeSheet(true)}
+        onComplete={() => setStage(joining ? 'link' : 'email')}
+      />
+      {/* "I Have a Code": a sheet over the step, so dragging it down (or
+          Cancel) goes straight back. Linking closes it and the step shows
+          who they're linked with. */}
+      <Modal
+        visible={codeSheet}
+        animationType="slide"
+        presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : undefined}
+        onRequestClose={() => setCodeSheet(false)}
+      >
+        <JoinLink
+          code=""
+          variant="sheet"
+          onDone={() => setCodeSheet(false)}
+          onSkip={() => setCodeSheet(false)}
+        />
+      </Modal>
+    </>
   );
 }

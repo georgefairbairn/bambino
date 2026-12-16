@@ -15,6 +15,8 @@ import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { NameConfirmationModal } from '@/components/partner/name-confirmation-modal';
+import { StepDots } from '@/components/ui/step-dots';
+import { LinkedRow } from './linked-row';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
@@ -22,7 +24,7 @@ import { decodeConvexError } from '@/lib/convex-errors';
 import { clearPendingPartnerCode, normalizePartnerCode } from '@/lib/first-launch';
 import { cleanPartnerCodeInput } from '@/lib/partner-code';
 
-type Stage = 'linking' | 'entry';
+type Stage = 'linking' | 'entry' | 'linked';
 
 /**
  * The invited partner's link step, right after sign-up (#394). They already
@@ -30,18 +32,25 @@ type Stage = 'linking' | 'entry';
  * code instead of asking them to confirm. Once linked, the partner-linked
  * screen (#674) shows who they're linked with, after onboarding.
  * With no saved code (they tapped "I Have a Code" in onboarding), it opens on
- * code entry instead.
+ * code entry instead, in a sheet over the onboarding step (variant 'sheet'):
+ * linking closes the sheet and the step shows who they're linked with.
+ * As a full step (variant 'screen') it shows that itself, with Next.
  */
 export function JoinLink({
   code: savedCode,
   onDone,
   onSkip,
+  variant = 'screen',
+  progress,
 }: {
   code: string;
   onDone: () => void;
-  /** Where "Skip for Now" goes; defaults to onDone. */
+  /** Where "Skip for Now" (or "Cancel" in the sheet) goes; defaults to onDone. */
   onSkip?: () => void;
+  variant?: 'screen' | 'sheet';
+  progress?: { count: number; index: number };
 }) {
+  const inSheet = variant === 'sheet';
   const { colors } = useTheme();
   const convexUser = useQuery(api.users.getCurrentUser);
   const linkPartner = useMutation(api.partners.linkPartner);
@@ -71,7 +80,8 @@ export function JoinLink({
         await clearPendingPartnerCode();
         trackEvent(Events.PARTNER_LINKED, { source: 'onboarding' });
         trackEvent(Events.AUTO_LINK_RESULT, { result: 'linked' });
-        onDone();
+        if (inSheet) onDone();
+        else setStage('linked');
       } catch (err) {
         const { message, code: errorCode } = decodeConvexError(
           err,
@@ -88,7 +98,7 @@ export function JoinLink({
         setStage('entry');
       }
     },
-    [linkPartner, onDone],
+    [linkPartner, onDone, inSheet],
   );
 
   useEffect(() => {
@@ -102,7 +112,7 @@ export function JoinLink({
   }, [convexUser, savedCode, attempt]);
 
   const handleSkip = async () => {
-    await clearPendingPartnerCode();
+    if (!inSheet) await clearPendingPartnerCode();
     trackEvent(Events.AUTO_LINK_RESULT, { result: 'skipped' });
     (onSkip ?? onDone)();
   };
@@ -110,12 +120,31 @@ export function JoinLink({
   return (
     <GradientBackground>
       {/* Tapping outside the code box puts the keyboard away. */}
-      <Pressable style={styles.container} onPress={Keyboard.dismiss} accessible={false}>
+      <Pressable
+        style={[styles.container, inSheet && styles.sheetContainer]}
+        onPress={Keyboard.dismiss}
+        accessible={false}
+      >
         {stage === 'linking' && (
           <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primary} />
             <Text style={styles.subtitle}>Linking you with your partner…</Text>
           </View>
+        )}
+
+        {stage === 'linked' && (
+          <>
+            <View style={styles.center}>
+              <Text style={styles.title}>You&apos;re linked</Text>
+              <LinkedRow />
+            </View>
+            <View style={styles.actions}>
+              {progress && <StepDots {...progress} />}
+              <View style={styles.compact}>
+                <GradientButton testID="join-linked-next" title="Next" onPress={onDone} />
+              </View>
+            </View>
+          </>
         )}
 
         {stage === 'entry' && (
@@ -145,6 +174,7 @@ export function JoinLink({
             />
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.actions}>
+              {progress && !inSheet && <StepDots {...progress} />}
               <GradientButton
                 title="Link"
                 onPress={() => {
@@ -152,7 +182,7 @@ export function JoinLink({
                   attempt(code);
                 }}
               />
-              <PlainButton title="Skip for Now" onPress={handleSkip} />
+              <PlainButton title={inSheet ? 'Cancel' : 'Skip for Now'} onPress={handleSkip} />
             </View>
           </>
         )}
@@ -181,12 +211,21 @@ const styles = StyleSheet.create({
     paddingTop: 130,
     paddingBottom: 48,
   },
+  sheetContainer: {
+    paddingTop: 24,
+    paddingBottom: 32,
+  },
   center: {
     flex: 1,
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 16,
     marginTop: -130,
+  },
+  compact: {
+    alignSelf: 'center',
+    minWidth: 220,
   },
   title: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
@@ -227,6 +266,7 @@ const styles = StyleSheet.create({
   actions: {
     marginTop: 'auto',
     alignSelf: 'stretch',
+    alignItems: 'stretch',
     gap: 10,
   },
 });

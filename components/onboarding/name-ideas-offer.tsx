@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/react-native';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
+import { StepDots } from '@/components/ui/step-dots';
 import { Fonts } from '@/constants/theme';
 import { Events, trackEvent } from '@/lib/analytics';
 import { setNameIdeasSubscribed } from '@/lib/name-ideas-email';
@@ -22,7 +23,13 @@ const PREVIEW = [
  * the Premium offer: the weekly name-ideas email, as a real choice (nothing
  * pre-ticked, per CASL). Yes subscribes the account's verified email.
  */
-export function NameIdeasOffer({ onDone }: { onDone: () => void }) {
+export function NameIdeasOffer({
+  onDone,
+  progress,
+}: {
+  onDone: () => void;
+  progress?: { count: number; index: number };
+}) {
   const { getToken } = useAuth();
   const [saving, setSaving] = useState(false);
 
@@ -87,6 +94,11 @@ export function NameIdeasOffer({ onDone }: { onDone: () => void }) {
         </View>
 
         <View style={styles.actions}>
+          {progress && (
+            <View style={styles.dots}>
+              <StepDots {...progress} />
+            </View>
+          )}
           <GradientButton
             title="Yes, Send Them"
             onPress={handleYes}
@@ -201,6 +213,7 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     gap: 10,
   },
+  dots: { marginBottom: 6 },
   // Small and light so it reads as fine print, not a text button.
   fine: {
     fontFamily: Fonts?.sans,

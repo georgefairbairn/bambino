@@ -4,10 +4,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BUTTON_TEXT } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
-import { WelcomeSplash } from './welcome-splash';
 import { SwipeDemo } from './swipe-demo';
 import { MultiplayerIntro } from './multiplayer-intro';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { StepDots } from '@/components/ui/step-dots';
+import { LinkedRow } from './linked-row';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -20,14 +21,19 @@ interface OnboardingScreensProps {
   variant?: 'new' | 'joining';
   /** Opens the share sheet for the user's code; resolves when it closes. */
   onInvite?: () => Promise<void>;
-  /** The user was invited and has their partner's code: go to code entry. */
+  /** The user was invited and has their partner's code: open code entry. */
   onHaveCode?: () => void;
+  /** Steps in the whole onboarding, for the dots (these slides come first). */
+  stepCount: number;
+  /** Linked (entered a code, or the partner did): the last slide says so. */
+  linked?: boolean;
 }
 
+// The welcome splash was dropped (build 31 notes): the sign-in screen already
+// shows the brand, so onboarding starts on how swiping works.
 const ALL_SCREENS = [
-  { id: '1', component: WelcomeSplash },
-  { id: '2', component: SwipeDemo },
-  { id: '3', component: MultiplayerIntro },
+  { id: 'swipe', component: SwipeDemo },
+  { id: 'two', component: MultiplayerIntro },
 ];
 
 export function OnboardingScreens({
@@ -35,8 +41,10 @@ export function OnboardingScreens({
   variant = 'new',
   onInvite,
   onHaveCode,
+  stepCount,
+  linked = false,
 }: OnboardingScreensProps) {
-  const SCREENS = variant === 'joining' ? ALL_SCREENS.slice(0, 2) : ALL_SCREENS;
+  const SCREENS = variant === 'joining' ? ALL_SCREENS.slice(0, 1) : ALL_SCREENS;
   const TOTAL_SCREENS = SCREENS.length;
   const [isInviting, setIsInviting] = useState(false);
   const { gradients } = useTheme();
@@ -100,23 +108,16 @@ export function OnboardingScreens({
 
       {/* Bottom area: dots + button */}
       <View style={styles.bottomArea}>
-        {/* Pagination dots */}
-        <View
-          style={styles.dotsRow}
-          accessibilityRole="progressbar"
-          accessibilityLabel={`Page ${currentIndex + 1} of ${TOTAL_SCREENS}`}
-        >
-          {Array.from({ length: TOTAL_SCREENS }).map((_, i) => (
-            <View
-              key={i}
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={[styles.dot, i === currentIndex ? styles.dotActive : styles.dotInactive]}
-            />
-          ))}
-        </View>
+        <StepDots count={stepCount} index={currentIndex} />
 
-        {isLastScreen && variant === 'new' ? (
+        {isLastScreen && variant === 'new' && linked ? (
+          <View style={styles.actionStack}>
+            <LinkedRow />
+            <View style={styles.compactNext}>
+              <GradientButton title="Next" onPress={handleNext} testID="onboarding-linked-next" />
+            </View>
+          </View>
+        ) : isLastScreen && variant === 'new' ? (
           <View style={styles.actionStack}>
             <GradientButton
               title="Invite Your Partner"
@@ -166,7 +167,7 @@ export function OnboardingScreens({
               end={{ x: 1, y: 1 }}
             >
               <Text style={styles.ctaText}>
-                {!isLastScreen ? 'Next' : variant === 'joining' ? 'Continue' : 'Get Started'}
+                {!isLastScreen ? 'Next' : variant === 'joining' ? 'Continue' : 'Next'}
               </Text>
             </LinearGradient>
           </Pressable>
@@ -193,27 +194,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
   },
-  dotsRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  dot: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#2D1B4E',
-  },
-  dotActive: {
-    width: 20,
-    opacity: 1,
-  },
-  dotInactive: {
-    width: 6,
-    opacity: 0.25,
-  },
   actionStack: {
     alignSelf: 'stretch',
     paddingHorizontal: 24,
     gap: 10,
+  },
+  compactNext: {
+    alignSelf: 'center',
+    minWidth: 220,
+    marginTop: 6,
   },
   ctaButton: {
     paddingVertical: 14,
