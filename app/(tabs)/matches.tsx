@@ -684,7 +684,7 @@ export default function Matches() {
         />
 
         {/* Premium paywall — opened by tapping locked match rows */}
-        <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} layout="story" />
+        <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} />
       </SafeAreaView>
     </GradientBackground>
   );

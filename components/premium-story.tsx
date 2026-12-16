@@ -1,3 +1,4 @@
+import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,9 +11,15 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
 import { MatchStory } from '@/components/matches/match-story';
+import { StepDots } from '@/components/ui/step-dots';
+import { LAUNCH_REVIEW, ReviewLine } from '@/components/ui/review-line';
+import { trackEvent, Events } from '@/lib/analytics';
 import { usePaywallActions } from '@/hooks/use-paywall-actions';
 
 export const STORY_TITLE = 'Find a name you both love';
+
+/** Where this screen sits in a multi-step flow, for the step dots. */
+export type StoryProgress = { count: number; index: number };
 
 function firstName(name?: string | null) {
   return name?.trim().split(/\s+/)[0] || null;
@@ -20,10 +27,11 @@ function firstName(name?: string | null) {
 
 /**
  * "Find a name you both love" (#674): the animated Matches story with a way to
- * buy Premium under it. One screen, used three ways:
+ * buy Premium under it. The only upgrade screen in the app:
  * - the paywall from the Matches tab (onClose: an X and the small print),
- * - after linking, and at the end of new-user onboarding (onContinueFree:
- *   "Continue With Free" instead of the X).
+ * - after linking, at the end of onboarding and at the swipe limit
+ *   (onContinueFree: "Not Now" instead of the X, plus the discount link).
+ * Profile's Premium banner opens it the same way as the Matches tab.
  * No Modal here; callers present it.
  */
 export function PremiumStoryScreen({
@@ -31,11 +39,16 @@ export function PremiumStoryScreen({
   onPurchased,
   onClose,
   onContinueFree,
+  top,
+  progress,
 }: {
   trigger: string;
   onPurchased: () => void;
   onClose?: () => void;
   onContinueFree?: () => void;
+  /** Shown above the title, e.g. the swipe limit's reset timer. */
+  top?: ReactNode;
+  progress?: StoryProgress;
 }) {
   const { colors } = useTheme();
   const me = useQuery(api.users.getCurrentUser);
@@ -48,13 +61,42 @@ export function PremiumStoryScreen({
     onRestored: onPurchased,
   });
 
+  // Every upgrade screen reports itself here, wherever it opened (#686),
+  // with the launch's review so we can see if any quote converts better.
+  useEffect(() => {
+    trackEvent(Events.PAYWALL_SHOWN, { trigger, review: LAUNCH_REVIEW?.author ?? 'none' });
+  }, [trigger]);
+
+  const dismiss = (via: 'close' | 'not_now', then?: () => void) => {
+    trackEvent(Events.PAYWALL_DISMISSED, { trigger, via });
+    then?.();
+  };
+
+  // Apple offer codes; Google Play has its own promo codes, so iOS only.
+  const discountLink =
+    Platform.OS === 'ios' ? (
+      <Pressable
+        style={styles.link}
+        onPress={actions.redeemCode}
+        disabled={actions.busy}
+        accessibilityRole="link"
+        hitSlop={8}
+      >
+        {actions.isCheckingCode ? (
+          <ActivityIndicator size="small" color={colors.tabActive} />
+        ) : (
+          <Text style={[styles.linkText, { color: colors.tabActive }]}>Have a discount code?</Text>
+        )}
+      </Pressable>
+    ) : null;
+
   return (
     <GradientBackground animateEntrance={false}>
       <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
         {onClose && !onContinueFree && (
           <Pressable
             style={styles.close}
-            onPress={onClose}
+            onPress={() => dismiss('close', onClose)}
             accessibilityLabel="Close"
             accessibilityRole="button"
             hitSlop={8}
@@ -63,6 +105,7 @@ export function PremiumStoryScreen({
           </Pressable>
         )}
         <View style={styles.body}>
+          {top}
           <Text style={styles.title} accessibilityRole="header">
             {STORY_TITLE}
           </Text>
@@ -70,6 +113,12 @@ export function PremiumStoryScreen({
         </View>
 
         <View style={styles.actions}>
+          <ReviewLine />
+          {progress && (
+            <View style={styles.dots}>
+              <StepDots {...progress} />
+            </View>
+          )}
           <View style={[styles.banner, { borderColor: colors.secondary }]}>
             <CoupleAvatars
               size={30}
@@ -97,7 +146,15 @@ export function PremiumStoryScreen({
             />
           )}
           {onContinueFree ? (
-            <PlainButton testID="story-free" title="Continue With Free" onPress={onContinueFree} />
+            <>
+              <PlainButton
+                testID="story-free"
+                title="Not Now"
+                onPress={() => dismiss('not_now', onContinueFree)}
+              />
+              {/* Parent-group code holders mostly land here, in onboarding (#686). */}
+              {discountLink && <View style={styles.linkRow}>{discountLink}</View>}
+            </>
           ) : (
             <>
               <Text style={styles.small}>One-time purchase. No subscription.</Text>
@@ -115,25 +172,10 @@ export function PremiumStoryScreen({
                     <Text style={styles.linkText}>Restore Purchase</Text>
                   )}
                 </Pressable>
-                {/* Apple offer codes; Google Play has its own promo codes. */}
-                {Platform.OS === 'ios' && (
+                {discountLink && (
                   <>
                     <Text style={styles.dot}>·</Text>
-                    <Pressable
-                      style={styles.link}
-                      onPress={actions.redeemCode}
-                      disabled={actions.busy}
-                      accessibilityRole="link"
-                      hitSlop={8}
-                    >
-                      {actions.isCheckingCode ? (
-                        <ActivityIndicator size="small" color={colors.tabActive} />
-                      ) : (
-                        <Text style={[styles.linkText, { color: colors.tabActive }]}>
-                          Have a discount code?
-                        </Text>
-                      )}
-                    </Pressable>
+                    {discountLink}
                   </>
                 )}
               </View>
@@ -150,10 +192,12 @@ export function UnlockedStoryScreen({
   partnerName,
   buttonLabel,
   onDone,
+  progress,
 }: {
   partnerName?: string | null;
   buttonLabel: string;
   onDone: () => void;
+  progress?: StoryProgress;
 }) {
   return (
     <GradientBackground animateEntrance={false}>
@@ -165,6 +209,11 @@ export function UnlockedStoryScreen({
           <MatchStory partnerName={firstName(partnerName) ?? 'Your partner'} unlocked />
         </View>
         <View style={[styles.actions, styles.center]}>
+          {progress && (
+            <View style={styles.dots}>
+              <StepDots {...progress} />
+            </View>
+          )}
           <View style={styles.compact}>
             <GradientButton testID="story-done" title={buttonLabel} onPress={onDone} />
           </View>
@@ -189,6 +238,7 @@ const styles = StyleSheet.create({
   },
   actions: { paddingHorizontal: 24, paddingBottom: 16, gap: 10 },
   center: { alignItems: 'center' },
+  dots: { marginBottom: 6 },
   compact: { minWidth: 220 },
   banner: {
     flexDirection: 'row',

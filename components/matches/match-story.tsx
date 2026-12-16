@@ -5,6 +5,7 @@ import Animated, {
   runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -23,12 +24,31 @@ import { LockedMatchRows } from '@/components/matches/locked-match-rows';
  * the proposal is accepted and the name is chosen. Premium couples start with
  * everything unlocked. A one-line caption under it changes with each scene.
  *
- * Timings are in "story seconds"; SPEED stretches them to real time (George
- * asked for a calmer pace, so one loop is ~21s). Reduce Motion shows the final
- * scene still, with the captions as a list.
+ * Timings are in "story seconds". The clock runs in "loop seconds", which
+ * warp() turns into story seconds: it holds on "Found the one?" before the
+ * Propose tap and plays the tap in slow motion, so it reads clearly (George,
+ * build 31). SPEED stretches loop seconds to real time; one loop is ~24s.
+ * Reduce Motion shows the final scene still, with the captions as a list.
  */
-const LOOP = 14;
+const STORY_END = 14;
 const SPEED = 1.5;
+// Hold at story 4.3 for HOLD, then play 4.3-5.0 at half speed.
+const HOLD_AT = 4.3;
+const HOLD = 1.0;
+const SLOW_END = 5.0;
+const SLOW = 2;
+const EXTRA = HOLD + (SLOW_END - HOLD_AT) * (SLOW - 1);
+const LOOP = STORY_END + EXTRA;
+
+/** Loop seconds to story seconds. */
+function warp(r: number) {
+  'worklet';
+  if (r < HOLD_AT) return r;
+  if (r < HOLD_AT + HOLD) return HOLD_AT;
+  const slowReal = (SLOW_END - HOLD_AT) * SLOW;
+  if (r < HOLD_AT + HOLD + slowReal) return HOLD_AT + (r - HOLD_AT - HOLD) / SLOW;
+  return r - EXTRA;
+}
 const NOTE = 'I keep coming back to this one';
 
 const noop = () => {};
@@ -62,18 +82,23 @@ function win(t: number, a: number, b: number, c: number, d: number) {
   return Math.min(ramp(t, a, b), 1 - ramp(t, c, d));
 }
 
+function proposeLine(partner: string) {
+  const to = partner === 'Your partner' ? 'your partner' : partner;
+  return `Found the one? Propose it to ${to}.`;
+}
+
 export function storyCaptions(partner: string, unlocked: boolean) {
   return unlocked
     ? [
         'Every name you both like, in one place.',
-        'Found the one? Propose it.',
+        proposeLine(partner),
         'Add a note to say why.',
         `${partner} can accept or decline.`,
       ]
     : [
         'Your first match is free.',
         'Premium shows every name you both like.',
-        'Found the one? Propose it.',
+        proposeLine(partner),
         'Add a note to say why.',
         `${partner} can accept or decline.`,
       ];
@@ -92,18 +117,20 @@ export function MatchStory({
   const { reduceMotion } = useA11yPreferences();
   // Premium couples start after the unlock (story second 2.8).
   const start = unlocked ? 2.8 : 0;
-  const t = useSharedValue(reduceMotion ? 12 : start);
+  const clock = useSharedValue(reduceMotion ? 12 + EXTRA : start);
+  // Story time: every scene below is timed against this.
+  const t = useDerivedValue(() => warp(clock.value));
   const [typed, setTyped] = useState(0);
   const [caretOn, setCaretOn] = useState(true);
   const captions = storyCaptions(partnerName, unlocked);
 
   useEffect(() => {
     if (reduceMotion) {
-      t.value = 12;
+      clock.value = 12 + EXTRA;
       return;
     }
-    t.value = start;
-    t.value = withRepeat(
+    clock.value = start;
+    clock.value = withRepeat(
       withTiming(LOOP, { duration: (LOOP - start) * SPEED * 1000, easing: Easing.linear }),
       -1,
       false,
@@ -135,8 +162,20 @@ export function MatchStory({
   const hazelLockedStyle = useAnimatedStyle(() => ({ opacity: 1 - unlock(t.value) }));
   const hazelOpenStyle = useAnimatedStyle(() => ({
     opacity: unlock(t.value),
-    transform: [{ scale: 1 - 0.04 * win(t.value, 4.0, 4.15, 4.3, 4.45) }],
+    transform: [{ scale: 1 - 0.02 * win(t.value, 4.32, 4.42, 4.5, 4.6) }],
   }));
+  // A touch dot settles on Propose during the hold, presses, and ripples out.
+  const touchStyle = useAnimatedStyle(() => ({
+    opacity: 0.9 * win(t.value, 4.05, 4.25, 4.55, 4.7),
+    transform: [{ scale: 1 - 0.25 * win(t.value, 4.32, 4.42, 4.5, 4.6) }],
+  }));
+  const touchRippleStyle = useAnimatedStyle(() => {
+    const p = ramp(t.value, 4.4, 4.75);
+    return {
+      opacity: p > 0 && p < 1 ? 0.5 * (1 - p) : 0,
+      transform: [{ scale: 0.6 + 1.6 * p }],
+    };
+  });
   const secondFade = (v: number) => {
     'worklet';
     return 1 - ramp(v, 4.4, 4.8) + ramp(v, 13.4, 14);
@@ -209,6 +248,8 @@ export function MatchStory({
             </Animated.View>
             <Animated.View style={[styles.overlay, hazelOpenStyle]}>
               <MatchCard match={HAZEL} onPress={noop} onPropose={noop} />
+              <Animated.View style={[styles.touchRipple, touchRippleStyle]} />
+              <Animated.View style={[styles.touch, touchStyle]} />
             </Animated.View>
           </View>
           <View>
@@ -319,8 +360,7 @@ const styles = StyleSheet.create({
     height: STAGE,
     marginHorizontal: 8,
     paddingTop: 12,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    // No box: the cards sit on the page, like the Matches tab (George, build 31).
     overflow: 'hidden',
   },
   layer: { position: 'absolute', left: 0, right: 0, top: 12, bottom: 0 },
@@ -380,6 +420,28 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   acceptText: { fontSize: 15, fontFamily: Fonts?.sans, fontWeight: '600', color: '#fff' },
+  // Over the Propose pill of the first card (MatchCard: 16pt margin + 16pt padding).
+  touch: {
+    position: 'absolute',
+    right: 62,
+    top: 30,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(45,27,78,0.28)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.9)',
+  },
+  touchRipple: {
+    position: 'absolute',
+    right: 62,
+    top: 30,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 3,
+    borderColor: '#fff',
+  },
   tap: { position: 'absolute', width: 56, height: 56, borderRadius: 28, backgroundColor: '#fff' },
   declineButton: {
     flex: 1,

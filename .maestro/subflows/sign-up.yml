@@ -70,7 +70,7 @@ appId: xyz.bambinobaby.app
 # The weekly name-ideas email step (#682): decline, so test accounts never
 # reach the mailing list.
 - extendedWaitUntil:
-    visible: 'Five name ideas every week'
+    visible: 'Name ideas in your email inbox'
     timeout: 10000
 - takeScreenshot: onboarding-name-ideas-email
 - tapOn: 'No Thanks'
@@ -78,10 +78,10 @@ appId: xyz.bambinobaby.app
     visible: 'Find a name you both love'
     timeout: 10000
 - takeScreenshot: onboarding-premium-offer
-- tapOn: 'Continue With Free'
+- tapOn: 'Not Now'
 # The late "Save Password?" alert (invisible to Maestro, empty hierarchy) can
 # land on top of the swipe screen or swallow the tap above. Clear it blind
-# and re-tap Continue With Free until the swipe screen shows.
+# and re-tap Not Now until the swipe screen shows.
 - extendedWaitUntil:
     visible: 'Liked names'
     timeout: 10000
@@ -93,7 +93,7 @@ appId: xyz.bambinobaby.app
     commands:
       - runFlow:
           when:
-            notVisible: 'Liked names|Continue With Free'
+            notVisible: 'Liked names|Not Now'
             # iOS's Save Password? alert only; never tap blind on Android.
             platform: iOS
           commands:
@@ -101,9 +101,9 @@ appId: xyz.bambinobaby.app
                 point: '32%,63%'
       - runFlow:
           when:
-            visible: 'Continue With Free'
+            visible: 'Not Now'
           commands:
-            - tapOn: 'Continue With Free'
+            - tapOn: 'Not Now'
       - extendedWaitUntil:
           visible: 'Liked names'
           timeout: 8000

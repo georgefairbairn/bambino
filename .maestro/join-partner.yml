@@ -85,6 +85,12 @@ appId: xyz.bambinobaby.app
     timeout: 20000
 - takeScreenshot: join-link-failed
 - tapOn: 'Skip for Now'
+# Then the last onboarding step, "Find a name you both love".
+- extendedWaitUntil:
+    visible: 'Find a name you both love'
+    timeout: 20000
+- tapOn:
+    id: 'story-free'
 - extendedWaitUntil:
     visible: 'Pronounce name'
     timeout: 20000
