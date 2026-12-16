@@ -81,7 +81,7 @@ export function PartnerLinkedModal({
   }, [visible]);
 
   useEffect(() => {
-    if (visible && showStory) trackEvent(Events.LINK_TOUR_STEP, { step: 2 });
+    if (visible) trackEvent(Events.LINK_TOUR_STEP, { step: showStory ? 2 : 1 });
   }, [visible, showStory]);
 
   const close = (action: LinkedModalAction) => {

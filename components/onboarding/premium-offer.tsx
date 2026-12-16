@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { PremiumCelebration } from '@/components/premium-celebration';
@@ -23,10 +23,6 @@ export function PremiumOffer({
   const { isPremium, isLoading } = useEffectivePremium();
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
 
-  useEffect(() => {
-    if (!isLoading && !isPremium) trackEvent(Events.PAYWALL_SHOWN, { trigger: 'onboarding' });
-  }, [isLoading, isPremium]);
-
   // Bought here: the one Premium confirmation, then into the app (#686).
   const [celebrating, setCelebrating] = useState(false);
 
@@ -43,6 +39,9 @@ export function PremiumOffer({
       </>
     );
   }
+
+  // Wait for Premium status, so a couple who already paid never sees a price.
+  if (isLoading) return null;
 
   if (isPremium) {
     return (

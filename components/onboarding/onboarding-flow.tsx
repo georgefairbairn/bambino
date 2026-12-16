@@ -64,6 +64,16 @@ export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
     onComplete();
   }, [linked, dismissCelebration, onComplete]);
 
+  // Carousel slides report via onboarding_slide_advanced; these are the
+  // steps after it, so the funnel shows where people stop (#686).
+  useEffect(() => {
+    if (stage === 'link' || stage === 'email' || stage === 'offer') {
+      trackEvent(Events.ONBOARDING_STEP_VIEWED, { step: stage, joining: !!pendingCode, linked });
+    }
+    // Once per stage; linked/joining are context only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage]);
+
   if (stage === 'loading') return null;
 
   const joining = !!pendingCode;

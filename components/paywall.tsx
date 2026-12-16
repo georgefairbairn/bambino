@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Modal } from 'react-native';
 import { PremiumStoryScreen } from '@/components/premium-story';
 import { PremiumCelebration } from '@/components/premium-celebration';
-import { trackEvent, Events } from '@/lib/analytics';
 
 interface PaywallProps {
   visible: boolean;
@@ -22,10 +21,6 @@ interface PaywallProps {
  */
 export function Paywall({ visible, onClose, trigger = 'match_limit', top, notNow }: PaywallProps) {
   const [showCelebration, setShowCelebration] = useState(false);
-
-  useEffect(() => {
-    if (visible) trackEvent(Events.PAYWALL_SHOWN, { trigger });
-  }, [visible, trigger]);
 
   return (
     <>

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,7 +12,8 @@ import { PlainButton } from '@/components/ui/plain-button';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
 import { MatchStory } from '@/components/matches/match-story';
 import { StepDots } from '@/components/ui/step-dots';
-import { ReviewLine } from '@/components/ui/review-line';
+import { LAUNCH_REVIEW, ReviewLine } from '@/components/ui/review-line';
+import { trackEvent, Events } from '@/lib/analytics';
 import { usePaywallActions } from '@/hooks/use-paywall-actions';
 
 export const STORY_TITLE = 'Find a name you both love';
@@ -60,6 +61,17 @@ export function PremiumStoryScreen({
     onRestored: onPurchased,
   });
 
+  // Every upgrade screen reports itself here, wherever it opened (#686),
+  // with the launch's review so we can see if any quote converts better.
+  useEffect(() => {
+    trackEvent(Events.PAYWALL_SHOWN, { trigger, review: LAUNCH_REVIEW?.author ?? 'none' });
+  }, [trigger]);
+
+  const dismiss = (via: 'close' | 'not_now', then?: () => void) => {
+    trackEvent(Events.PAYWALL_DISMISSED, { trigger, via });
+    then?.();
+  };
+
   // Apple offer codes; Google Play has its own promo codes, so iOS only.
   const discountLink =
     Platform.OS === 'ios' ? (
@@ -84,7 +96,7 @@ export function PremiumStoryScreen({
         {onClose && !onContinueFree && (
           <Pressable
             style={styles.close}
-            onPress={onClose}
+            onPress={() => dismiss('close', onClose)}
             accessibilityLabel="Close"
             accessibilityRole="button"
             hitSlop={8}
@@ -135,7 +147,11 @@ export function PremiumStoryScreen({
           )}
           {onContinueFree ? (
             <>
-              <PlainButton testID="story-free" title="Not Now" onPress={onContinueFree} />
+              <PlainButton
+                testID="story-free"
+                title="Not Now"
+                onPress={() => dismiss('not_now', onContinueFree)}
+              />
               {/* Parent-group code holders mostly land here, in onboarding (#686). */}
               {discountLink && <View style={styles.linkRow}>{discountLink}</View>}
             </>

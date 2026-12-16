@@ -5,7 +5,7 @@ import { APP_REVIEWS } from '@/constants/app-reviews';
 
 // One review per app launch (George, #686): picked when this module loads,
 // so it stays the same until the app is next opened.
-const LAUNCH_REVIEW = APP_REVIEWS[Math.floor(Math.random() * APP_REVIEWS.length)];
+export const LAUNCH_REVIEW = APP_REVIEWS[Math.floor(Math.random() * APP_REVIEWS.length)];
 
 /** A real App Store review as one quiet line of stars and quote, no box. */
 export function ReviewLine() {
