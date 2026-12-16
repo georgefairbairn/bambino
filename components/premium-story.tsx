@@ -1,0 +1,211 @@
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from 'convex/react';
+import { api } from '@/convex/_generated/api';
+import { BUTTON_TEXT, Fonts } from '@/constants/theme';
+import { useTheme } from '@/contexts/theme-context';
+import { GradientBackground } from '@/components/ui/gradient-background';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { PlainButton } from '@/components/ui/plain-button';
+import { CoupleAvatars } from '@/components/ui/couple-avatars';
+import { MatchStory } from '@/components/matches/match-story';
+import { usePaywallActions } from '@/hooks/use-paywall-actions';
+
+export const STORY_TITLE = 'Find a name you both love';
+
+function firstName(name?: string | null) {
+  return name?.trim().split(/\s+/)[0] || null;
+}
+
+/**
+ * "Find a name you both love" (#674): the animated Matches story with a way to
+ * buy Premium under it. One screen, used three ways:
+ * - the paywall from the Matches tab (onClose: an X and the small print),
+ * - after linking, and at the end of new-user onboarding (onContinueFree:
+ *   "Continue With Free" instead of the X).
+ * No Modal here; callers present it.
+ */
+export function PremiumStoryScreen({
+  trigger,
+  onPurchased,
+  onClose,
+  onContinueFree,
+}: {
+  trigger: string;
+  onPurchased: () => void;
+  onClose?: () => void;
+  onContinueFree?: () => void;
+}) {
+  const { colors } = useTheme();
+  const me = useQuery(api.users.getCurrentUser);
+  const partnerInfo = useQuery(api.partners.getPartnerInfo);
+  const partner = partnerInfo?.partner;
+  const partnerFirst = firstName(partner?.name);
+  const actions = usePaywallActions({
+    trigger,
+    onPurchased,
+    onRestored: onPurchased,
+  });
+
+  return (
+    <GradientBackground animateEntrance={false}>
+      <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
+        {onClose && !onContinueFree && (
+          <Pressable
+            style={styles.close}
+            onPress={onClose}
+            accessibilityLabel="Close"
+            accessibilityRole="button"
+            hitSlop={8}
+          >
+            <Ionicons name="close" size={24} color="#6B5B7B" />
+          </Pressable>
+        )}
+        <View style={styles.body}>
+          <Text style={styles.title} accessibilityRole="header">
+            {STORY_TITLE}
+          </Text>
+          <MatchStory partnerName={partnerFirst ?? 'Your partner'} unlocked={false} />
+        </View>
+
+        <View style={styles.actions}>
+          <View style={[styles.banner, { borderColor: colors.secondary }]}>
+            <CoupleAvatars
+              size={30}
+              me={{ name: me?.name, imageUrl: me?.imageUrl }}
+              partner={{ name: partner?.name, imageUrl: partner?.imageUrl }}
+            />
+            <Text style={styles.bannerText}>
+              Bambino Premium covers{' '}
+              <Text style={styles.bold}>
+                {partnerFirst ? `you and ${partnerFirst}` : 'you and your partner'}
+              </Text>
+              .
+            </Text>
+          </View>
+          {!actions.hasPackages && !actions.isLoading ? (
+            <Text style={styles.small}>Couldn&apos;t load the price. Check your connection.</Text>
+          ) : (
+            <GradientButton
+              testID="story-unlock"
+              title={actions.ctaLabel}
+              onPress={actions.purchase}
+              loading={actions.isPurchasing}
+              disabled={actions.busy || actions.isLoading}
+              shimmer
+            />
+          )}
+          {onContinueFree ? (
+            <PlainButton testID="story-free" title="Continue With Free" onPress={onContinueFree} />
+          ) : (
+            <>
+              <Text style={styles.small}>One-time purchase. No subscription.</Text>
+              <View style={styles.linkRow}>
+                <Pressable
+                  style={styles.link}
+                  onPress={actions.restore}
+                  disabled={actions.busy}
+                  accessibilityRole="button"
+                  hitSlop={8}
+                >
+                  {actions.isRestoring ? (
+                    <ActivityIndicator size="small" color="#6B5B7B" />
+                  ) : (
+                    <Text style={styles.linkText}>Restore Purchase</Text>
+                  )}
+                </Pressable>
+                {/* Apple offer codes; Google Play has its own promo codes. */}
+                {Platform.OS === 'ios' && (
+                  <>
+                    <Text style={styles.dot}>·</Text>
+                    <Pressable
+                      style={styles.link}
+                      onPress={actions.redeemCode}
+                      disabled={actions.busy}
+                      accessibilityRole="link"
+                      hitSlop={8}
+                    >
+                      {actions.isCheckingCode ? (
+                        <ActivityIndicator size="small" color={colors.tabActive} />
+                      ) : (
+                        <Text style={[styles.linkText, { color: colors.tabActive }]}>
+                          Have a discount code?
+                        </Text>
+                      )}
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            </>
+          )}
+        </View>
+      </SafeAreaView>
+    </GradientBackground>
+  );
+}
+
+/** The same story for a Premium couple: nothing locked, one button. */
+export function UnlockedStoryScreen({
+  partnerName,
+  buttonLabel,
+  onDone,
+}: {
+  partnerName?: string | null;
+  buttonLabel: string;
+  onDone: () => void;
+}) {
+  return (
+    <GradientBackground animateEntrance={false}>
+      <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
+        <View style={styles.body}>
+          <Text style={styles.title} accessibilityRole="header">
+            {STORY_TITLE}
+          </Text>
+          <MatchStory partnerName={firstName(partnerName) ?? 'Your partner'} unlocked />
+        </View>
+        <View style={[styles.actions, styles.center]}>
+          <View style={styles.compact}>
+            <GradientButton testID="story-done" title={buttonLabel} onPress={onDone} />
+          </View>
+        </View>
+      </SafeAreaView>
+    </GradientBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  close: { position: 'absolute', right: 20, top: 56, zIndex: 2, padding: 4 },
+  body: { flex: 1, paddingHorizontal: 16 },
+  title: {
+    fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
+    fontSize: 28,
+    color: '#2D1B4E',
+    textAlign: 'center',
+    marginTop: 52,
+    marginBottom: 20,
+    paddingHorizontal: 28,
+  },
+  actions: { paddingHorizontal: 24, paddingBottom: 16, gap: 10 },
+  center: { alignItems: 'center' },
+  compact: { minWidth: 220 },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#fff',
+    borderWidth: 1.5,
+    borderRadius: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginBottom: 6,
+  },
+  bannerText: { flex: 1, fontFamily: Fonts?.sans, fontSize: 15, color: '#4B3B5E' },
+  bold: { fontWeight: '700', color: '#2D1B4E' },
+  small: { fontFamily: Fonts?.sans, fontSize: 13, color: '#6B5B7B', textAlign: 'center' },
+  linkRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  link: { padding: 8 },
+  linkText: { ...BUTTON_TEXT.link, color: '#6B5B7B' },
+  dot: { fontFamily: Fonts?.sans, fontSize: 14, color: '#B8AEC4' },
+});

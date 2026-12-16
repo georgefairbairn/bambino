@@ -75,7 +75,7 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: onboarding-name-ideas-email
 - tapOn: 'No Thanks'
 - extendedWaitUntil:
-    visible: 'Premium for both of you'
+    visible: 'Find a name you both love'
     timeout: 10000
 - takeScreenshot: onboarding-premium-offer
 - tapOn: 'Continue With Free'

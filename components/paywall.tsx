@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   AppState,
+  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -22,11 +23,17 @@ import { ReviewCarousel } from '@/components/ui/review-carousel';
 import { trackEvent, Events } from '@/lib/analytics';
 import { PlainButton } from '@/components/ui/plain-button';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
+import { PremiumStoryScreen } from '@/components/premium-story';
 
 interface PaywallProps {
   visible: boolean;
   onClose: () => void;
   trigger?: 'match_limit' | 'swipe_allowance';
+  /**
+   * 'story' is the full-height animated "Find a name you both love" screen
+   * (#674), used from the Matches tab; 'sheet' is the bottom sheet.
+   */
+  layout?: 'sheet' | 'story';
 }
 
 function pluralName(n: number) {
@@ -59,7 +66,12 @@ function Benefit({
   );
 }
 
-export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallProps) {
+export function Paywall({
+  visible,
+  onClose,
+  trigger = 'match_limit',
+  layout = 'sheet',
+}: PaywallProps) {
   const { colors } = useTheme();
   const {
     packages,
@@ -167,6 +179,39 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
 
   const iconColor = colors.tabActive;
   const iconBackground = colors.primaryLight;
+
+  const celebration = (
+    <CelebrationModal
+      visible={showCelebration}
+      onClose={handleCelebrationClose}
+      title="Bambino Premium"
+      subtitle={`Premium is on for ${covers}.`}
+      primaryButtonLabel="Start Exploring"
+      onPrimaryPress={handleCelebrationClose}
+      hideShare
+      variant="premium"
+    />
+  );
+
+  if (layout === 'story') {
+    return (
+      <>
+        <Modal
+          visible={visible && !showCelebration}
+          animationType="slide"
+          presentationStyle="fullScreen"
+          onRequestClose={onClose}
+        >
+          <PremiumStoryScreen
+            trigger={trigger}
+            onPurchased={() => setShowCelebration(true)}
+            onClose={onClose}
+          />
+        </Modal>
+        {celebration}
+      </>
+    );
+  }
 
   return (
     <>
@@ -284,16 +329,7 @@ export function Paywall({ visible, onClose, trigger = 'match_limit' }: PaywallPr
         </View>
       </AnimatedBottomSheet>
 
-      <CelebrationModal
-        visible={showCelebration}
-        onClose={handleCelebrationClose}
-        title="Bambino Premium"
-        subtitle={`Premium is on for ${covers}.`}
-        primaryButtonLabel="Start Exploring"
-        onPrimaryPress={handleCelebrationClose}
-        hideShare
-        variant="premium"
-      />
+      {celebration}
     </>
   );
 }

@@ -1,5 +1,6 @@
-# Review-only (#674): the partner-linked screen and the three-step Matches
-# tour, then the tour replayed from Settings. Reuses the core journey's
+# Review-only (#674): the partner-linked screen, the animated "Find a name you
+# both love" story, the same story as the paywall from a locked Propose on the
+# Matches tab, and the story replayed from Settings. Reuses the core journey's
 # signed-in account; a dev-only hook links it to "Sam" as if Sam had entered
 # its code, so the screen appears live, as it does for a code's owner.
 appId: xyz.bambinobaby.app
@@ -22,52 +23,36 @@ appId: xyz.bambinobaby.app
     timeout: 4000
 - takeScreenshot: linked
 - tapOn: 'See How It Works'
-- extendedWaitUntil:
-    visible: 'Find matches'
-    timeout: 10000
-- waitForAnimationToEnd:
-    timeout: 3000
-# Free couples get the upgrade buttons on this step; wait for the price.
+# Free couple: the story with Unlock / Continue With Free. Wait for the price.
 - extendedWaitUntil:
     visible: 'Unlock for .*'
     timeout: 15000
-- takeScreenshot: tour-1-matches
-# A tap can land while the step is still fading in; retry until it moves on.
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn:
-          id: 'tour-next'
-      - extendedWaitUntil:
-          visible: 'Suggest your final pick'
-          timeout: 5000
-- takeScreenshot: tour-2-propose-typing
-- takeScreenshot: tour-2-propose-typing-2
-# The note types itself out; catch it finished too.
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: tour-2-propose
-# A tap can land while the step is still fading in; retry until it moves on.
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn:
-          id: 'tour-next'
-      - extendedWaitUntil:
-          visible: 'Agree on a name'
-          timeout: 5000
-# Frames of the Accept-to-Chosen loop (6.5s), for a GIF in the review.
-- takeScreenshot: tour-3-frame-1
-- takeScreenshot: tour-3-frame-2
-- takeScreenshot: tour-3-frame-3
-- takeScreenshot: tour-3-frame-4
-- takeScreenshot: tour-3-frame-5
-- takeScreenshot: tour-3-frame-6
-- takeScreenshot: tour-3-frame-7
-- takeScreenshot: tour-3-frame-8
-- takeScreenshot: tour-3-choose
+- assertVisible: 'Find a name you both love'
+# Back-to-back shots across one ~21s loop, for a recording in the review.
+- takeScreenshot: story-01
+- takeScreenshot: story-02
+- takeScreenshot: story-03
+- takeScreenshot: story-04
+- takeScreenshot: story-05
+- takeScreenshot: story-06
+- takeScreenshot: story-07
+- takeScreenshot: story-08
+- takeScreenshot: story-09
+- takeScreenshot: story-10
+- takeScreenshot: story-11
+- takeScreenshot: story-12
+- takeScreenshot: story-13
+- takeScreenshot: story-14
+- takeScreenshot: story-15
+- takeScreenshot: story-16
+- takeScreenshot: story-17
+- takeScreenshot: story-18
+- takeScreenshot: story-19
+- takeScreenshot: story-20
+- takeScreenshot: story-21
+- takeScreenshot: story-22
 - tapOn:
-    id: 'tour-done'
+    id: 'story-free'
 # Closing it can bring up the notifications sheet; clear it.
 - waitForAnimationToEnd:
     timeout: 3000
@@ -75,23 +60,32 @@ appId: xyz.bambinobaby.app
     text: 'Not Now'
     optional: true
 - assertNotVisible: 'See How It Works'
+# Matches tab for a free couple: one match, one locked, Propose locked.
+- tapOn: 'Matches'
+- extendedWaitUntil:
+    visible: 'Hazel'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: matches-free
+- tapOn: 'Propose'
+- extendedWaitUntil:
+    visible: 'Unlock for .*'
+    timeout: 15000
+- takeScreenshot: paywall-story
+- tapOn: 'Close'
+- extendedWaitUntil:
+    notVisible: 'Unlock for .*'
+    timeout: 10000
+# Replayed from Settings.
+- tapOn: 'Settings'
 - scrollUntilVisible:
     element: 'How Matches Work'
     direction: DOWN
 - tapOn: 'How Matches Work'
 - extendedWaitUntil:
-    visible: 'Find matches'
+    visible: 'Find a name you both love'
     timeout: 10000
 - tapOn:
-    id: 'tour-next'
-- extendedWaitUntil:
-    visible: 'Suggest your final pick'
-    timeout: 10000
-- tapOn:
-    id: 'tour-next'
-- extendedWaitUntil:
-    visible: 'Agree on a name'
-    timeout: 10000
-- tapOn:
-    id: 'tour-done'
-- assertNotVisible: 'Agree on a name'
+    id: 'story-free'
+- assertNotVisible: 'Find a name you both love'

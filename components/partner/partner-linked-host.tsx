@@ -16,7 +16,6 @@ export function PartnerLinkedHost() {
   const me = useQuery(api.users.getCurrentUser);
   const { isPremium } = useEffectivePremium();
   const dismiss = useMutation(api.partners.dismissLinkCelebration);
-  const unlink = useMutation(api.partners.unlinkPartner);
   const promptForPush = usePushPrimingPrompt();
   // Hide at once on close rather than waiting for the query to clear.
   const [closed, setClosed] = useState(false);
@@ -43,17 +42,6 @@ export function PartnerLinkedHost() {
       bonusSwipes={celebration?.bonusSwipes}
       partnerHasPremium={celebration?.partnerHasPremium}
       isPremium={isPremium}
-      onWrongPerson={async () => {
-        setClosed(true);
-        try {
-          // Unlinking clears the celebration on both sides.
-          await unlink();
-        } catch (err) {
-          Sentry.captureException(err, { tags: { flow: 'link_celebration_unlink' } });
-          await dismiss().catch(() => {});
-        }
-        setClosed(false);
-      }}
       onClose={async () => {
         const name = celebration?.partnerName?.trim().split(/\s+/)[0] ?? null;
         await finish();

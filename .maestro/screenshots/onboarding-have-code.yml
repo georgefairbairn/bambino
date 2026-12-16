@@ -74,6 +74,6 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: have-code-3-wrong-code
 - tapOn: 'Skip for Now'
 - extendedWaitUntil:
-    visible: 'Premium for both of you'
+    visible: 'Find a name you both love'
     timeout: 10000
 - takeScreenshot: have-code-4-offer
