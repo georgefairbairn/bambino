@@ -36,6 +36,7 @@ import {
   SkinToneSection,
   VoiceSettingsSection,
   NotificationsSection,
+  NameIdeasEmailSection,
   FeedbackSection,
 } from '@/components/settings';
 import { GradientBackground } from '@/components/ui/gradient-background';
@@ -671,6 +672,7 @@ export default function Profile() {
           {/* Notifications are partner match/proposal alerts — only relevant to
               premium users, who are the ones that can link a partner (#229). */}
           {isPremium && <NotificationsSection />}
+          <NameIdeasEmailSection />
         </Animated.View>
 
         {/* Other */}

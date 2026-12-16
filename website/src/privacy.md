@@ -33,7 +33,7 @@ Contact: hello@bambinobaby.xyz
 
 **Name ideas email**
 
-- If you sign up for our weekly name ideas email on bambinobaby.xyz, we keep your email address and a record of your consent: when you signed up, the page you signed up on, and when you confirmed through the link we emailed you. We use it only to send that email. Every email has a link to unsubscribe in one tap.
+- If you sign up for our weekly name ideas email on bambinobaby.xyz, we keep your email address and a record of your consent: when you signed up, the page you signed up on, and when you confirmed through the link we emailed you. If you turn it on in the App instead, we use the email address on your Bambino account and record when and where in the App you said yes. We use it only to send that email. Every email has a link to unsubscribe in one tap, and you can also switch it off in the App's Settings.
 
 **Customer support content**
 
