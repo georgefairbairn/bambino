@@ -5,7 +5,6 @@
 # hook links to a Premium partner, "Sam", with ten matches.
 # The e2e:showNameFirst hook puts NAME (George's pick) at the top of the
 # deck, and the app is relaunched so the card stack loads it.
-# Retaken for 1.5.0 (#667).
 appId: xyz.bambinobaby.app
 env:
   NAME: 'Oliver'
