@@ -236,11 +236,14 @@ a{color:${MINT_DEEP}}
 <body style="margin:0;padding:0;background:${BG}">
 <div style="display:none;max-height:0;overflow:hidden;color:${BG}">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG}"><tr><td align="center">
+<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:${SANS};color:${INK}">
 <tr><td class="px" style="padding:28px 28px 8px"><a href="${SITE}" style="text-decoration:none"><img src="${SITE}/email-logo.png" width="172" height="40" alt="bambino" style="display:block;border:0;width:172px;height:40px"></a></td></tr>
 <tr><td class="px" style="padding:20px 28px 8px">${body}</td></tr>
 <tr><td class="px" style="padding:0 28px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${footer}</table></td></tr>
-</table></td></tr></table></body></html>`;
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table></body></html>`;
 }
 
 const button = (href, label) =>
