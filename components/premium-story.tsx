@@ -12,6 +12,7 @@ import { PlainButton } from '@/components/ui/plain-button';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
 import { MatchStory } from '@/components/matches/match-story';
 import { StepDots } from '@/components/ui/step-dots';
+import { ReviewLine } from '@/components/ui/review-line';
 import { usePaywallActions } from '@/hooks/use-paywall-actions';
 
 export const STORY_TITLE = 'Find a name you both love';
@@ -85,6 +86,7 @@ export function PremiumStoryScreen({
         </View>
 
         <View style={styles.actions}>
+          <ReviewLine />
           {progress && (
             <View style={styles.dots}>
               <StepDots {...progress} />
