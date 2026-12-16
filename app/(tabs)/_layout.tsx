@@ -15,6 +15,7 @@ import { useSkinTone } from '@/contexts/skin-tone-context';
 import { useVoiceSettings } from '@/contexts/voice-settings-context';
 import { PushPrimingProvider } from '@/contexts/push-priming-context';
 import { OnboardingFlow } from '@/components/onboarding';
+import { PartnerLinkedHost } from '@/components/partner/partner-linked-host';
 import { markSignedInOnDevice } from '@/lib/first-launch';
 import { useEffect } from 'react';
 import { LoadingScreen } from '@/components/ui/loading-screen';
@@ -80,6 +81,7 @@ export default function TabsLayout() {
   return (
     <PushPrimingProvider>
       <TabsNavigator />
+      <PartnerLinkedHost />
     </PushPrimingProvider>
   );
 }

@@ -46,6 +46,11 @@ export default defineSchema({
     // account ever (linkBonusGranted), then spent after the daily allowance.
     swipeBonusRemaining: v.optional(v.number()),
     linkBonusGranted: v.optional(v.boolean()),
+    // Partner-linked celebration (#674): set on both partners when they link,
+    // cleared once this user has seen the "You're linked" screen (or on
+    // unlink). bonusSwipes is what this user got from that link (0 if their
+    // one-off bonus was already used on an earlier link).
+    linkCelebration: v.optional(v.object({ partnerId: v.id('users'), bonusSwipes: v.number() })),
     shareCode: v.optional(v.string()),
     partnerId: v.optional(v.id('users')),
     genderFilter: v.optional(v.union(v.literal('boy'), v.literal('girl'), v.literal('both'))),

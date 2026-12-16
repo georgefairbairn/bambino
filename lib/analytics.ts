@@ -67,6 +67,8 @@ export const Events = {
   PARTNER_CODE_COPIED: 'partner_code_copied',
   PARTNER_CODE_SHARED: 'partner_code_shared',
   PARTNER_LINKED: 'partner_linked',
+  LINK_CELEBRATION_ACTION: 'link_celebration_action',
+  LINK_TOUR_STEP: 'link_tour_step',
   PARTNER_UNLINKED: 'partner_unlinked',
 
   // Safety

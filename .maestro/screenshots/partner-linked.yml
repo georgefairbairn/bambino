@@ -1,0 +1,61 @@
+# Review-only (#674): the partner-linked screen and the three-step Matches
+# tour, then the tour replayed from Settings. Reuses the core journey's
+# signed-in account; a dev-only hook links it to "Sam" as if Sam had entered
+# its code, so the screen appears live, as it does for a code's owner.
+appId: xyz.bambinobaby.app
+---
+- launchApp
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 30000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/link-test-partner.js
+    env:
+      EMAIL: ${maestro.copiedText}
+      FREE: 'true'
+- extendedWaitUntil:
+    visible: 'See How It Works'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: linked
+- tapOn: 'See How It Works'
+- extendedWaitUntil:
+    visible: 'Names you both like become matches'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: tour-1-matches
+- tapOn: 'Next'
+- extendedWaitUntil:
+    visible: 'Propose your favourite'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: tour-2-propose
+- tapOn: 'Next'
+- extendedWaitUntil:
+    visible: 'Choose it together'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: tour-3-choose
+- tapOn: 'Start Swiping'
+# Closing it can bring up the notifications sheet; clear it.
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: 'Not Now'
+    optional: true
+- assertNotVisible: 'See How It Works'
+- scrollUntilVisible:
+    element: 'How Matches Work'
+    direction: DOWN
+- tapOn: 'How Matches Work'
+- extendedWaitUntil:
+    visible: 'Names you both like become matches'
+    timeout: 10000
+- tapOn: 'Skip Tour'
+- assertNotVisible: 'Skip Tour'

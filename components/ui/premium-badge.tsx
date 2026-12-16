@@ -19,7 +19,7 @@ const SIZE = 112;
 
 // Where the sparkles sit around the badge, relative to its centre, and when
 // each one starts twinkling so they never pulse together.
-const SPARKLES = [
+export const SPARKLES = [
   { x: -78, y: -48, size: 18, delay: 0 },
   { x: 74, y: -30, size: 14, delay: 500 },
   { x: -64, y: 52, size: 14, delay: 900 },
@@ -27,7 +27,7 @@ const SPARKLES = [
   { x: 6, y: -82, size: 12, delay: 1200 },
 ];
 
-function Sparkle({
+export function Sparkle({
   x,
   y,
   size,

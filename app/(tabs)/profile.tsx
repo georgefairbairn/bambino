@@ -27,6 +27,7 @@ import { useQuery, useMutation } from 'convex/react';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/convex/_generated/api';
 import { useEffectivePremium } from '@/hooks/use-effective-premium';
+import { PartnerLinkedModal } from '@/components/partner/partner-linked-modal';
 import { resetPurchaser, usePurchases } from '@/hooks/use-purchases';
 import { Paywall } from '@/components/paywall';
 import { PartnerLinkModal } from '@/components/partner/partner-link-modal';
@@ -124,6 +125,7 @@ export default function Profile() {
   const convexUser = useQuery(api.users.getCurrentUser);
   const [isLoading, setIsLoading] = useState(false);
   const [isUnlinking, setIsUnlinking] = useState(false);
+  const [showMatchesTour, setShowMatchesTour] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showPartnerModal, setShowPartnerModal] = useState(false);
@@ -699,6 +701,23 @@ export default function Profile() {
           <View style={styles.settingsCard}>
             <Pressable
               style={styles.settingsCardRow}
+              onPress={() => setShowMatchesTour(true)}
+              accessibilityRole="button"
+              accessibilityLabel="How Matches Work"
+            >
+              <Ionicons
+                name="heart-circle-outline"
+                size={22}
+                color="#6B5B7B"
+                style={{ marginRight: 12 }}
+              />
+              <Text style={styles.settingsCardTitle}>How Matches Work</Text>
+              <Ionicons name="chevron-forward" size={22} color="#A89BB5" />
+            </Pressable>
+          </View>
+          <View style={styles.settingsCard}>
+            <Pressable
+              style={styles.settingsCardRow}
               onPress={handleRateApp}
               accessibilityRole="button"
               accessibilityLabel="Rate Bambino"
@@ -772,6 +791,14 @@ export default function Profile() {
         <Paywall visible={showPaywall} onClose={() => setShowPaywall(false)} />
 
         <PartnerLinkModal visible={showPartnerModal} onClose={() => setShowPartnerModal(false)} />
+
+        <PartnerLinkedModal
+          visible={showMatchesTour}
+          mode="tour"
+          partnerName={partnerInfo?.partner?.name}
+          isPremium={isPremium}
+          onClose={() => setShowMatchesTour(false)}
+        />
 
         <NameConfirmationModal
           visible={showEditName}

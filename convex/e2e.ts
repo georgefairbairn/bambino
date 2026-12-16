@@ -258,3 +258,51 @@ export const seedStoreScreenshots = mutation({
     return { partnerId: partner._id, matches };
   },
 });
+
+/**
+ * Link a test account to a partner ("Sam") as if Sam had entered its code,
+ * leaving the partner-linked screen (#674) pending, for the review shots in
+ * .maestro/screenshots/partner-linked.yml. `free` drops the account's
+ * Premium so the tour shows the free-tier line about matches.
+ */
+export const linkTestPartner = mutation({
+  args: { email: v.string(), free: v.optional(v.boolean()) },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user) throw new Error('No such user');
+
+    const now = Date.now();
+    const partnerEmail = args.email.replace(/\+clerk_test@/i, '-linked+clerk_test@');
+    let partner = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', partnerEmail))
+      .unique();
+    if (!partner) {
+      const id = await ctx.db.insert('users', {
+        clerkId: `e2e-linked-partner-${user._id}`,
+        email: partnerEmail,
+        name: 'Sam',
+        nameConfirmed: true,
+        onboardingCompleted: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+      partner = (await ctx.db.get(id))!;
+    }
+    await ctx.db.patch(user._id, {
+      partnerId: partner._id,
+      linkCelebration: { partnerId: partner._id, bonusSwipes: 100 },
+      ...(args.free ? { isPremium: false } : {}),
+      updatedAt: now,
+    });
+    await ctx.db.patch(partner._id, { partnerId: user._id, updatedAt: now });
+    return { partnerId: partner._id };
+  },
+});
