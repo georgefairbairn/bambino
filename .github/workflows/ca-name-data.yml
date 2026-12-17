@@ -40,12 +40,12 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf data/ca-raw
-          get() { curl -sSfL --retry 3 --max-time 180 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
+          get() { curl -sSfL --retry 4 --retry-delay 15 --max-time 180 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
           # province, sex (or "all"), CKAN API, dataset id. Files are saved as
           # data/ca-raw/<province>/<sex>-<n>.<format>.
           while read -r prov sex api id; do
             mkdir -p "data/ca-raw/$prov"
-            curl -sSf --max-time 60 "$api/package_show?id=$id" > /tmp/pkg.json
+            curl -sSf --retry 4 --retry-delay 15 --max-time 60 "$api/package_show?id=$id" > /tmp/pkg.json
             echo "--- $prov $sex: $(jq -r '.result.title_translated.en // .result.title' /tmp/pkg.json) [$(jq -r .result.license_id /tmp/pkg.json)]"
             n=0
             jq -r '.result.resources[] | select(.format|test("^(csv|xlsx?)$";"i")) | "\(.format|ascii_downcase)\t\(.url)"' /tmp/pkg.json \
