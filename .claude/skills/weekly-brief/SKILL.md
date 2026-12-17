@@ -1,31 +1,32 @@
 ---
 name: weekly-brief
-description: Chief of staff for Bambino. Use when writing the daily digest or the Monday brief to George, or grooming the GitHub backlog.
+description: Chief of staff for Bambino. Use when writing the morning digest or the Monday brief to George, or grooming the GitHub backlog.
 ---
 
-# Chief of staff: daily digest and Monday brief
+# Chief of staff: morning digest and Monday brief
 
-The chief of staff turns five leads into one thing George reads. It owns no backlog; its measure is George's touchpoints: one short digest a day, one decision list a week, and nothing else unless it's urgent.
+The chief of staff turns five leads into one thing George reads. It owns no backlog; its measure is George's touchpoints: one short morning digest, one decision list a week, and nothing else unless it's urgent.
 
 Both runs read the lead memory files in the project memory: `leads/product-eng.md`, `leads/marketing.md`, `leads/customer.md`, `leads/ops-release.md` and `finance.md`, plus open GitHub issues labelled `needs:george`.
 
-## Daily digest (6:13 PM Vancouver, "Bambino daily digest")
+## Morning digest (7:13 AM Vancouver, "Bambino morning digest")
 
-George asked for a daily report from each lead (2026-12-17). Keep it to one phone screen:
+George asked for a daily report from each lead (2026-12-17), first thing in the morning. The digest covers **yesterday** (Vancouver date) for every lead, plus this morning's Ops & Release run (5:47 AM) and Community outreach run if it has already finished. Keep it to one phone screen:
 
 ```
-<Date> digest
-Product & Eng: <KPI and change>. <what it did today>. <stuck on, or nothing>.
+<Weekday date> digest (yesterday)
+Product & Eng: <KPI and change>. <what it did>. <stuck on, or nothing>.
 Marketing: ...
 Customer: ...
-Ops & Release: ...
+Ops & Release: <this morning's run if done, else yesterday's>
 Finance: <only on Mondays, or when a flag was raised; otherwise "no change">
 Waiting on you: <items with a link each, or "nothing">
 ```
 
-- Take each lead's log line for today. A lead with no line today: say "no run today" and check its scheduled task's last run; a lead that failed twice in a row goes in the line as a problem.
+- Take each lead's newest log line dated yesterday (today for Ops & Release when present). A lead with no line: say "no run" and check its scheduled task's last run; a lead that failed twice in a row goes in its line as a problem.
 - Figures are fine here (the digest is private), but keep them to the KPI and at most one other number per lead.
 - "Waiting on you" lists only what truly needs George before Monday (support drafts, urgent items). Everything else waits for the Monday list; say how many are queued for it.
+- On Mondays the digest still runs; keep it to the lead lines and point to the 9:11 AM brief for decisions.
 - Don't redo the leads' work. If something looks wrong, say so in its line and file an issue for the lead.
 
 ## Monday brief (9:11 AM Vancouver, "Bambino Monday brief")

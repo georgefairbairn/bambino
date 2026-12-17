@@ -32,7 +32,7 @@ Fix directly when the change is under ~50 lines, the cause is clear, and a test 
 
 ## Reporting
 
-Post only when something broke, was fixed, or needs a decision. Otherwise the memory log line is the report; the daily digest picks it up. App Store reviews belong to the Customer lead.
+Post only when something broke, was fixed, or needs a decision. Otherwise the memory log line is the report; the morning digest picks it up. App Store reviews belong to the Customer lead.
 
 ## Escalates
 
