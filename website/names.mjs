@@ -32,13 +32,14 @@ const ALSO_LIKED_MAX = 6;
 // George (2026-12-14): never suggest Wren.
 const NEVER_SUGGEST = new Set(['Wren']);
 
-/** Slugs of names people who liked n also liked: pages we have, same gender or neutral. */
+/** Slugs of names people who liked n also liked: pages we have, mostly given to the same sex. */
 export function alsoLiked(n) {
   const out = (ALSO_LIKED.names[n.name] ?? [])
     .filter((name) => !NEVER_SUGGEST.has(name))
     .map((name) => SLUG_BY_NAME[name])
     .filter((s) => s && NAMES[s].name !== n.name)
-    .filter((s) => n.gender === 'N' || NAMES[s].gender === n.gender || NAMES[s].gender === 'N')
+    // series = the sex the name is mostly given to (gender 'N' is broad: Anna, Adam).
+    .filter((s) => NAMES[s].series === n.series)
     .slice(0, ALSO_LIKED_MAX);
   return out.length >= ALSO_LIKED_MIN ? out : [];
 }
@@ -476,8 +477,13 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
     const path = `/names/${r.slug}/`;
     const title = `${regionTitle(r)}, ${r.year}`;
     const country = r.country === 'au' ? 'australia' : 'uk';
-    const national = LISTS.filter((l) => l.slug.startsWith('top-') && l.slug.endsWith(`-names-${country}`));
-    const others = REGIONS.filter((o) => o !== r).map((o) => [`/names/${o.slug}/`, esc(regionTitle(o))]);
+    const national = LISTS.filter(
+      (l) => l.slug.startsWith('top-') && l.slug.endsWith(`-names-${country}`),
+    );
+    const others = REGIONS.filter((o) => o !== r).map((o) => [
+      `/names/${o.slug}/`,
+      esc(regionTitle(o)),
+    ]);
     const tiles = [
       ['#1 girl name', r.girls[0]],
       ['#1 boy name', r.boys[0]],
@@ -635,7 +641,9 @@ export function llmsGuides(siteUrl) {
   if (REGIONS.length) {
     lines.push('', '### By state and nation', '');
     for (const r of REGIONS)
-      lines.push(`- [${regionTitle(r)}, ${r.year}](${siteUrl}/names/${r.slug}/): the official top 100 girl and boy names, from ${r.source}`);
+      lines.push(
+        `- [${regionTitle(r)}, ${r.year}](${siteUrl}/names/${r.slug}/): the official top 100 girl and boy names, from ${r.source}`,
+      );
   }
   lines.push('', '### Names compared', '');
   for (const p of PAIRS) lines.push(`- [${pairTitle(p)}?](${siteUrl}/names/${pairSlug(p)}/)`);
