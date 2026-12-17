@@ -65,7 +65,15 @@ jobs:
           jq -r '.result.resources[] | select((.format // "") + (.url // "") | test("csv";"i")) | .url' <<<"$qld" | while read -r u; do
             get "$u" "/tmp/qld/$(basename "${u%%\?*}")" || echo "skip $u"
           done
-          if ls /tmp/qld/*.csv >/dev/null 2>&1; then rm -rf data/au-raw/qld && cp -r /tmp/qld data/au-raw/qld; else echo "::warning::No QLD files downloaded"; fi
+          # data.qld.gov.au answers GitHub runners with an HTML challenge page
+          # (Dec 2026), so keep the committed files unless every download is a real CSV.
+          if ! ls /tmp/qld/*.csv >/dev/null 2>&1; then
+            echo "::warning::No QLD files downloaded; keeping the committed ones"
+          elif grep -qil '<!doctype html\|<html' /tmp/qld/*.csv; then
+            echo "::warning::data.qld.gov.au sent HTML instead of CSVs; keeping the committed QLD files. For a new year, download its CSV by hand into data/au-raw/qld/."
+          else
+            rm -rf data/au-raw/qld && cp -r /tmp/qld data/au-raw/qld
+          fi
           du -sh data/au-raw/*
       - name: Build popularity
         if: steps.check.outputs.run == 'true'
