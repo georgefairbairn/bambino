@@ -62,6 +62,9 @@ export const sendPushNotification = internalAction({
           body: args.body,
           data: args.data ?? {},
           sound: 'default',
+          // The app's Android channel (hooks/use-push-registration.ts);
+          // iOS ignores it.
+          channelId: 'default',
         }),
       });
 

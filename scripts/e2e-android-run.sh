@@ -49,6 +49,16 @@ for flow in .maestro/core-journey.yml; do
   if [ "$status" != 0 ]; then
     echo "::error::$flow failed on Android. Screen at the point of failure:"
     maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\n'))})" || true
+    # Tells an app crash from something covering it (#622): is the process
+    # still alive, and did Android log it dying, crashing or freezing?
+    if pid=$(adb shell pidof xyz.bambinobaby.app | tr -d '\r') && [ -n "$pid" ]; then
+      echo "App process is alive (pid $pid)."
+    else
+      echo "::warning::The app process is not running: it crashed or was killed."
+    fi
+    echo "::group::App lifecycle events (deaths, crashes, ANRs)"
+    adb logcat -d -b events | grep -E "am_(crash|anr|proc_died|kill|low_memory)" | grep -iE "bambino|am_low_memory" | tail -50 || true
+    echo "::endgroup::"
     echo "::group::Crash buffer (native crashes)"
     adb logcat -d -b crash | tail -150 || true
     echo "::endgroup::"
