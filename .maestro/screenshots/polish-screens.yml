@@ -27,7 +27,7 @@ env:
 - tapOn: 'Popularity and ranking'
 - extendedWaitUntil:
     visible:
-      id: 'popularity-country-tab-us'
+      id: 'popularity-country-picker'
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000

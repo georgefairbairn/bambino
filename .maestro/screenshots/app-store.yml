@@ -39,7 +39,12 @@ env:
 - takeScreenshot: store-name-detail
 # The same name's UK chart, for the "US, UK and Australia" screenshot.
 - tapOn:
-    id: 'popularity-country-tab-gb'
+    id: 'popularity-country-picker'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: 'popularity-country-option-gb'
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
