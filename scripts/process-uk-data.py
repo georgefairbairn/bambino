@@ -8,7 +8,7 @@ Inputs, downloaded by .github/workflows/uk-name-data.yml:
     ons/babynames.xlsx           England and Wales, 1996-. Table_1 girls,
                                  Table_2 boys: Name, then "<year> Rank",
                                  "<year> Count" pairs; [x] = fewer than 3.
-    nrs/full-list-1974-<y>.csv   Scotland: Year,Sex,Name,Number,Rank
+    nrs/**/*.csv                 Scotland: Year,Sex,Name,Number,Rank (full list)
 
 Each year's counts are summed across England and Wales and Scotland, then
 ranked within Bambino's own names (the same way the SSA data is ranked), and
@@ -75,13 +75,25 @@ def ons(raw):
 
 
 def nrs(raw):
-    paths = sorted(glob.glob(os.path.join(raw, 'nrs/full-list-1974-*.csv')))
-    if not paths:
-        return
-    with open(paths[-1], newline='', encoding='utf-8-sig', errors='replace') as f:
+    """The newest full-list CSV anywhere under nrs/ (NRS renamed its files in
+    2026, so find it by its columns rather than its name)."""
+    found = []
+    for path in glob.glob(os.path.join(raw, 'nrs/**/*.csv'), recursive=True):
+        with open(path, newline='', encoding='utf-8-sig', errors='replace') as f:
+            header = [h.strip().lower() for h in next(csv.reader(f), [])]
+        if {'year', 'sex', 'name'} <= set(header) and ({'number'} & set(header) or {'count'} & set(header)):
+            years = [int(y) for y in re.findall(r'(?:19|20)\d{2}', os.path.basename(path))]
+            found.append((max(years or [0]), path))
+    if not found:
+        files = [os.path.relpath(p, raw) for p in glob.glob(os.path.join(raw, 'nrs/**/*'), recursive=True)]
+        raise SystemExit(f'No NRS full-list CSV found under nrs/ (files: {files})')
+    path = max(found)[1]
+    print(f'NRS list: {os.path.relpath(path, raw)}')
+    with open(path, newline='', encoding='utf-8-sig', errors='replace') as f:
         for r in csv.DictReader(f):
-            sex = {'boy': 'M', 'girl': 'F'}[r['Sex'].strip().lower()]
-            yield 'sco', int(r['Year']), r['Name'].strip(), sex, int(r['Number'])
+            r = {k.strip().lower(): v for k, v in r.items() if k}
+            sex = {'boy': 'M', 'girl': 'F', 'male': 'M', 'female': 'F', 'm': 'M', 'f': 'F'}[r['sex'].strip().lower()]
+            yield 'sco', int(r['year']), r['name'].strip(), sex, int(r.get('number') or r['count'])
 
 
 def fold(s):
