@@ -700,17 +700,10 @@
       state.deckChoice = game.deck;
       startScreen();
     };
-    if (!sheetShown) {
-      sheetShown = true;
-      setTimeout(function () {
-        if (document.getElementById('dwa-again')) openSheet(otherName, game);
-      }, 1400);
-    }
+    track('game_upsell_shown', {});
   }
 
-  // ---- The end-of-game upsell: a sheet once, and a card under the matches --
-
-  var sheetShown = false;
+  // ---- The end-of-game upsell: a card under the matches ----
 
   // Three well-known names this round didn't deal, shown as a fanned stack of app cards.
   function nextNames(game) {
@@ -772,51 +765,9 @@
       '" href="' +
       esc(root.getAttribute('data-app') || 'https://apps.apple.com/app/id6773164657') +
       '">Get Bambino free</a>' +
-      '<p class="dwa-up-rev"><span aria-label="5 out of 5 stars">★★★★★</span> “A fun way to find a match with your partner” <em>BellaK22, App Store</em></p>' +
+      '<p class="dwa-up-rev"><span aria-label="5 out of 5 stars">★★★★★</span> “A fun way to find a match with your partner” <em>BellaK22</em></p>' +
       '</div>'
     );
-  }
-
-  function openSheet(partner, game) {
-    var wrap = document.createElement('div');
-    wrap.className = 'dwa-sheet-wrap';
-    wrap.innerHTML =
-      '<div class="dwa-sheet-bg"></div>' +
-      '<div class="dwa-sheet" role="dialog" aria-modal="true" aria-label="Get the Bambino app">' +
-      '<div class="dwa-grab"></div>' +
-      '<button class="dwa-x" aria-label="Close">✕</button>' +
-      upsell(partner, 'sheet', game) +
-      '<button class="dwa-later">Back to our matches</button>' +
-      '</div>';
-    document.body.appendChild(wrap);
-    document.documentElement.classList.add('dwa-locked');
-    requestAnimationFrame(function () {
-      wrap.classList.add('is-on');
-    });
-    track('game_upsell_shown', {});
-    var close = function (how) {
-      wrap.classList.remove('is-on');
-      document.documentElement.classList.remove('dwa-locked');
-      document.removeEventListener('keydown', onEsc);
-      track('game_upsell_closed', { method: how });
-      setTimeout(function () {
-        wrap.remove();
-      }, 300);
-    };
-    var onEsc = function (e) {
-      if (e.key === 'Escape') close('escape');
-    };
-    document.addEventListener('keydown', onEsc);
-    wrap.querySelector('.dwa-sheet-bg').onclick = function () {
-      close('backdrop');
-    };
-    wrap.querySelector('.dwa-x').onclick = function () {
-      close('x');
-    };
-    wrap.querySelector('.dwa-later').onclick = function () {
-      close('later');
-    };
-    wrap.querySelector('.dwa-later').focus({ preventScroll: true });
   }
 
   // A 1080x1920 image of the matches, for Stories or a message.

@@ -2787,7 +2787,7 @@ section {
   }
 }
 
-/* End-of-game upsell: a sheet once on the result, and the same card under the matches */
+/* End-of-game upsell: a card under the matches */
 .dwa-up {
   margin: 18px 0 14px;
   padding: 26px 18px 18px;
@@ -2931,102 +2931,7 @@ section {
   font-weight: 600;
 }
 
-.dwa-locked,
-.dwa-locked body {
-  overflow: hidden;
-}
-
-.dwa-sheet-wrap {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-}
-
-.dwa-sheet-bg {
-  position: absolute;
-  inset: 0;
-  background: rgba(45, 27, 78, 0.45);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.dwa-sheet {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 100%;
-  max-width: 460px;
-  max-height: 92vh;
-  max-height: 92svh;
-  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 28px 28px 0 0;
-  background: #f7fdf9;
-  box-shadow: 0 -10px 30px rgba(45, 27, 78, 0.2);
-  overflow-y: auto;
-  color: #2d1b4e;
-  transform: translate(-50%, 100%);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.dwa-sheet-wrap.is-on .dwa-sheet-bg {
-  opacity: 1;
-}
-
-.dwa-sheet-wrap.is-on .dwa-sheet {
-  transform: translate(-50%, 0);
-}
-
-.dwa-grab {
-  width: 40px;
-  height: 5px;
-  margin: 0 auto 6px;
-  border-radius: 3px;
-  background: #d9d2e3;
-}
-
-.dwa-x {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  color: #6b5b7b;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.dwa-sheet .dwa-up {
-  margin: 0;
-  padding: 6px 0 0;
-  background: none;
-  box-shadow: none;
-}
-
-.dwa-sheet .dwa-up-h {
-  font-size: clamp(26px, 8vw, 30px);
-}
-
-.dwa-later {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 12px;
-  border: 0;
-  background: none;
-  color: #6b5b7b;
-  font: 600 15px var(--font-sans);
-  cursor: pointer;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .dwa-sheet,
-  .dwa-sheet-bg {
-    transition: none;
-  }
   .dwa-up-btn::after {
     animation: none;
     display: none;
