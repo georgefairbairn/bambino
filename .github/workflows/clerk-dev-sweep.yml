@@ -1,0 +1,28 @@
+name: Clerk dev sweep
+
+# Deletes E2E test accounts (e2e-*+clerk_test@example.com) older than 3 hours
+# from the Clerk development instance. Each E2E run signs up fresh accounts,
+# and a Clerk development instance refuses sign-ups past 500 users ("user
+# quota exceeded"), which fails every E2E run. The E2E jobs also run the sweep
+# before their flows; this catches quiet days. See scripts/clerk-dev-sweep.sh.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  sweep:
+    name: Sweep old E2E accounts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # CLERK_SECRET_KEY_DEV lives with the other dev secrets.
+    environment: development
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Delete old E2E test accounts from Clerk dev
+        env:
+          CLERK_SECRET_KEY_DEV: ${{ secrets.CLERK_SECRET_KEY_DEV }}
+        run: scripts/clerk-dev-sweep.sh

@@ -175,6 +175,13 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
+      # Clerk dev refuses sign-ups past 500 users, and every run signs up
+      # fresh test accounts, so clear out old ones first.
+      - name: Clean up old E2E accounts in Clerk dev
+        env:
+          CLERK_SECRET_KEY_DEV: ${{ secrets.CLERK_SECRET_KEY_DEV }}
+        run: scripts/clerk-dev-sweep.sh || echo "::warning::Clerk dev sweep failed; carrying on."
+
       - name: Deploy this commit's backend to Convex dev
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
