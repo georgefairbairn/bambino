@@ -45,7 +45,7 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|scripts/e2e-android-run\.sh$|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
+          elif git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|scripts/e2e-android-run\.sh$|app\.config\.ts$|google-services\.json$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the Android build."
