@@ -157,16 +157,16 @@ Bambino is run as a "software factory": Claude departments do the work, George s
 
 ### Leads
 
-Five leads run the business (George picked this structure on 2026-12-17). Each owns one KPI, works from its charter skill in `.claude/skills/` (load it before doing that lead's work) and keeps a memory file in the project memory under `leads/`.
+Five leads run the business (George picked this structure on 2026-12-17). Every daily lead run happens first thing, between 4:47 and 6 AM Vancouver, so the 7:13 AM digest reports that morning's work (George, 2026-12-17). Each owns one KPI, works from its charter skill in `.claude/skills/` (load it before doing that lead's work) and keeps a memory file in the project memory under `leads/`.
 
 | Lead | KPI | Cadence | Charter | Memory |
 | --- | --- | --- | --- | --- |
-| Product & Engineering | Matched couples per week | Weekdays 10:23 AM Vancouver | `product-eng-charter` | `leads/product-eng.md` |
-| Marketing | First-time App Store downloads per week | Daily 9:07 AM (readout and scout Wednesday); Social and Outreach are its hands | `marketing-charter`, `social-content`, `community-outreach` | `leads/marketing.md` |
-| Customer | Median first-reply time, 7 AM to 10 PM | Hourly inbox check; daily pass at 5:51 PM | `customer-charter` | `leads/customer.md` |
-| Ops & Release | Crash-free sessions (99.5%+), days since last release | Daily 5:47 AM; release train on Tuesdays | `ops-charter`, `release-charter` | `leads/ops-release.md` |
-| Finance | Monthly net (CAD) | Monday 8:23 AM | `finance-charter` | `finance.md` |
-| Chief of staff | George's touchpoints | Morning digest 7:13 AM (covers yesterday); Monday brief 9:11 AM | `weekly-brief` | none (reads the others) |
+| Product & Engineering | Matched couples per week | Weekdays 5:23 AM Vancouver | `product-eng-charter` | `leads/product-eng.md` |
+| Marketing | First-time App Store downloads per week | Daily 5:07 AM (readout and scout Wednesday); Outreach 5:53 AM; social posts publish 10:47 AM for reach | `marketing-charter`, `social-content`, `community-outreach` | `leads/marketing.md` |
+| Customer | Median first-reply time, 7 AM to 10 PM | Hourly inbox check 7 AM to 10 PM; daily pass 5:37 AM | `customer-charter` | `leads/customer.md` |
+| Ops & Release | Crash-free sessions (99.5%+), days since last release | Daily 4:47 AM; release train on Tuesdays | `ops-charter`, `release-charter` | `leads/ops-release.md` |
+| Finance | Monthly net (CAD) | Monday 6:03 AM | `finance-charter` | `finance.md` |
+| Chief of staff | George's touchpoints | Morning digest 7:13 AM (this morning's runs); Monday brief 9:11 AM | `weekly-brief` | none (reads the others) |
 
 Every lead run, in order:
 

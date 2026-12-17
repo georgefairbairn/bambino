@@ -11,7 +11,7 @@ Marketing owns every install channel: SEO and the website, ASO and custom produc
 
 Read the project memory notes `seo.md`, `growth-opportunities.md`, `local-outreach.md` and `meta-ads.md` when a run touches their area.
 
-## Daily run (9:07 AM Vancouver, "Bambino Marketing lead")
+## Daily run (5:07 AM Vancouver, "Bambino Marketing lead")
 
 George asked for a daily run (2026-12-14) until installs grow, and not to limit it to one idea a day.
 
@@ -28,7 +28,7 @@ Hard limits: never spend money or raise ad budgets, never change pricing or the 
 2. **One experiment a week** from: store listing (subtitle, keywords, screenshots), website landing copy and SEO pages, ad creative. Record the hypothesis and the result in a `dept:growth` issue.
 3. **Creative**: render new variants from `ads/` (Remotion). Keep the hook that converts best: "Looking for a baby name?".
 4. **Social**: the Social posts task publishes and keeps the queue full. Review last week's reach by template and steer next week's plan.
-5. **Community outreach**: runs daily on its own (8 AM Vancouver), following the `community-outreach` skill. In the weekly readout, report rows added, emails sent, replies, groups sharing and code redemptions. No paid placements (George, 2026-12-14).
+5. **Community outreach**: runs daily on its own (5:53 AM Vancouver), following the `community-outreach` skill. In the weekly readout, report rows added, emails sent, replies, groups sharing and code redemptions. No paid placements (George, 2026-12-14).
 
 ## Growth scout (every Wednesday run, after the readout)
 
