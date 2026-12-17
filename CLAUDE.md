@@ -157,23 +157,24 @@ Bambino is run as a "software factory": Claude departments do the work, George s
 
 ### Leads
 
-Five leads run the business (George picked this structure on 2026-12-17). Each owns one KPI, works from its charter skill in `.claude/skills/` (load it before doing that lead's work) and keeps a memory file in the project memory under `leads/`.
+Five leads run the business (George picked this structure on 2026-12-17). Every lead runs daily, first thing, between 4:47 and 6 AM Vancouver, and the 7:13 AM digest opens with **Today's plan**: the numbered list of everything the leads are tackling that day (George, 2026-12-17: "I want to come to this app every day and us to have a clear list of what we're going to tackle that day... get as much done as we can"). Be ambitious: do work today rather than spreading it over days, and run big items in parallel. Each owns one KPI, works from its charter skill in `.claude/skills/` (load it before doing that lead's work) and keeps a memory file in the project memory under `leads/`.
 
 | Lead | KPI | Cadence | Charter | Memory |
 | --- | --- | --- | --- | --- |
-| Product & Engineering | Matched couples per week | Weekdays 10:23 AM Vancouver | `product-eng-charter` | `leads/product-eng.md` |
-| Marketing | First-time App Store downloads per week | Daily 9:07 AM (readout and scout Wednesday); Social and Outreach are its hands | `marketing-charter`, `social-content`, `community-outreach` | `leads/marketing.md` |
-| Customer | Median first-reply time, 7 AM to 10 PM | Hourly inbox check; daily pass at 5:51 PM | `customer-charter` | `leads/customer.md` |
-| Ops & Release | Crash-free sessions (99.5%+), days since last release | Daily 5:47 AM; release train on Tuesdays | `ops-charter`, `release-charter` | `leads/ops-release.md` |
-| Finance | Monthly net (CAD) | Monday 8:23 AM | `finance-charter` | `finance.md` |
-| Chief of staff | George's touchpoints | Morning digest 7:13 AM (covers yesterday); Monday brief 9:11 AM | `weekly-brief` | none (reads the others) |
+| Product & Engineering | Matched couples per week | Daily 5:23 AM Vancouver | `product-eng-charter` | `leads/product-eng.md` |
+| Marketing | First-time App Store downloads per week | Daily 5:07 AM (readout and scout Wednesday); Outreach 5:53 AM; social posts publish 10:47 AM for reach | `marketing-charter`, `social-content`, `community-outreach` | `leads/marketing.md` |
+| Customer | Median first-reply time, 7 AM to 10 PM | Hourly inbox check 7 AM to 10 PM; daily pass 5:37 AM | `customer-charter` | `leads/customer.md` |
+| Ops & Release | Crash-free sessions (99.5%+), days since last release | Daily 4:47 AM; release train on Tuesdays | `ops-charter`, `release-charter` | `leads/ops-release.md` |
+| Finance | Monthly net (CAD) | Monday 6:03 AM | `finance-charter` | `finance.md` |
+| Chief of staff | George's touchpoints | Morning digest 7:13 AM (this morning's runs); Monday brief 9:11 AM | `weekly-brief` | none (reads the others) |
 
 Every lead run, in order:
 
 1. **Read** CLAUDE.md, the lead's charter and its memory file (goal, scorecard, priorities, open asks, run log). Treat the memory as notes to verify, not facts.
-2. **Work** the charter's checklist for today.
+2. **Plan today, ambitiously.** Write a `## Today` section in the memory file (replace yesterday's): a numbered list of 3 to 6 concrete things this lead will ship or finish today, each one line with its expected effect on the KPI. Pick the biggest set that can be done properly today, not one item a day. Then do the charter's checklist and start the list in this run.
+   - Anything too big to finish in this run (a feature, a page set, a campaign) gets its own thread so it runs in parallel: ask the coordinator with `message_coordinator` ("start a thread for <item>: <what done looks like>"), and mark the item "own thread". If that tool isn't available, mark it "needs a thread" and the digest asks for it.
 3. **Write back** to the memory file before finishing: update the scorecard if the run measured it, the top three priorities, open asks of George, and one log line for today (`YYYY-MM-DD: KPI <value> (<change>); did <what>; stuck on <what or nothing>`). Keep the last seven log lines and the file under 4 KB. The morning digest reads this line.
-4. **Asks of George** don't go to him directly. File a GitHub issue labelled `needs:george` (options and a recommendation in the body; figures stay out of GitHub, so money asks go in `/mnt/project-files/finance/latest.md`). At most two new asks per lead a week. Interrupt George between Mondays only for: production down or user data at risk, an inbound press or partner offer with a deadline, or a George-only item that can't wait.
+4. **Asks of George** don't go to him directly. File a GitHub issue labelled `needs:george` (options and a recommendation in the body; figures stay out of GitHub, so money asks go in `/mnt/project-files/finance/latest.md`). They reach him in the next morning digest's "Waiting on you", so bundle options and lead with a recommendation; never let work stall waiting for Monday. Interrupt him outside the digest only for: production down or user data at risk, an inbound press or partner offer with a deadline, or a George-only item that can't wait.
 5. **Finish** with a short summary ending in "Waiting on you: ..." or "Nothing needed from you; next: ...". Keep it to one line when nothing happened.
 
 Scheduled task prompts stay three lines (who you are, load the charter, read the memory file), so changing how a lead works is a PR to its charter, not a prompt edit.

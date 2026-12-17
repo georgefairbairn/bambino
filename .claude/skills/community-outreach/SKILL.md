@@ -5,11 +5,11 @@ description: Daily community outreach for Bambino. Use when finding prenatal and
 
 # Community outreach
 
-**Part of Marketing.** Community outreach runs as its own scheduled task but answers to the Marketing lead (`marketing-charter`). Each run: read the "This week" plan in the project memory note `leads/marketing.md` and follow it within this skill's rules; at the end, replace that file's "Latest outreach:" line with today's one-line result (date, what went out, replies or reach, anything flagged). Things that need George go in that line and the run's summary, or as a `needs:george` issue if they can wait for the Monday list.
+**Part of Marketing.** Community outreach runs as its own scheduled task but answers to the Marketing lead (`marketing-charter`). Each run: read the "This week" plan in the project memory note `leads/marketing.md` and follow it within this skill's rules; at the end, replace that file's "Latest outreach:" line with today's one-line result (date, what went out, replies or reach, anything flagged). Things that need George go in that line and the run's summary, or as a `needs:george` issue if they can wait for the next morning digest.
 
 Goal (George, 2026-12-14): keep finding small prenatal and parent groups and offer their families a half-price Premium code. "There must be hundreds of these groups." No paid placements, ever.
 
-Runs every day at about 8 AM Vancouver time from the "Bambino Community outreach (daily 8am)" scheduled task. On Saturdays and Sundays, research and handle replies but hold cold emails until Monday. Follow `brand-voice`. Read the project memory note `local-outreach.md` first.
+Runs every day at 5:53 AM Vancouver from the "Bambino Marketing: community outreach" scheduled task (George wants every lead run first thing). Emails sent then reach Eastern inboxes around 9 AM and sit at the top of Pacific inboxes when people start work. On Saturdays and Sundays, research and handle replies but hold cold emails until Monday. Follow `brand-voice`. Read the project memory note `local-outreach.md` first.
 
 ## Where things live
 
