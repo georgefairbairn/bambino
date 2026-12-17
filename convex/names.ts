@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { foldName } from './nameSpelling';
 import { internalMutation, internalQuery, query, QueryCtx } from './_generated/server';
 import {
   CATEGORY_KEYS,
@@ -251,8 +252,9 @@ export const searchNames = query({
     }
 
     if (search) {
-      const searchLower = search.toLowerCase();
-      results = results.filter((n) => n.name.toLowerCase().includes(searchLower));
+      // Accents don't matter: "jose" and "José" both find José.
+      const folded = foldName(search);
+      results = results.filter((n) => foldName(n.name).includes(folded));
     }
 
     return results.slice(0, limit);
@@ -427,6 +429,7 @@ export const applyNameCorrections = internalMutation({
         name: v.string(),
         origin: v.optional(v.string()),
         meaning: v.optional(v.string()),
+        displayName: v.optional(v.string()),
       }),
     ),
   },
@@ -444,16 +447,29 @@ export const applyNameCorrections = internalMutation({
         continue;
       }
 
-      const patch: { origin?: string; meaning?: string } = {};
+      const patch: { origin?: string; meaning?: string; displayName?: string } = {};
       if (c.meaning !== undefined && c.meaning !== row.meaning) {
         patch.meaning = c.meaning;
+      }
+      if (c.displayName !== undefined && c.displayName !== row.displayName) {
+        // Only an accented form of the same name: folding it must give back
+        // the key, so lookups and popularity stay on one record.
+        if (foldName(c.displayName) !== foldName(row.name)) {
+          results.push({ name: c.name, status: 'bad_display_name' });
+          continue;
+        }
+        patch.displayName = c.displayName;
       }
       const originChanged = c.origin !== undefined && c.origin !== row.origin;
       if (originChanged) {
         patch.origin = c.origin;
       }
 
-      if (patch.origin === undefined && patch.meaning === undefined) {
+      if (
+        patch.origin === undefined &&
+        patch.meaning === undefined &&
+        patch.displayName === undefined
+      ) {
         results.push({ name: c.name, status: 'noop' });
         continue;
       }
@@ -507,6 +523,7 @@ export const applyNameCorrections = internalMutation({
         name: c.name,
         status: 'applied',
         meaningChanged: patch.meaning !== undefined,
+        displayNameChanged: patch.displayName !== undefined,
         originChanged,
         oldOrigin: originChanged ? row.origin : undefined,
         newOrigin: originChanged ? c.origin : undefined,
@@ -521,6 +538,8 @@ export const applyNameCorrections = internalMutation({
       notFound: results.filter((r) => r.status === 'not_found').length,
       meaningChanges: results.filter((r) => r.meaningChanged === true).length,
       originChanges: results.filter((r) => r.originChanged === true).length,
+      displayNameChanges: results.filter((r) => r.displayNameChanged === true).length,
+      badDisplayName: results.filter((r) => r.status === 'bad_display_name').length,
     };
     return { summary, results };
   },
@@ -894,6 +913,8 @@ export const insertNames = internalMutation({
         origin: v.string(),
         meaning: v.string(),
         phonetic: v.string(),
+        // Accented spelling (#697); `name` is then the plain spelling.
+        displayName: v.optional(v.string()),
       }),
     ),
   },
@@ -910,8 +931,12 @@ export const insertNames = internalMutation({
         existed++;
         continue;
       }
+      if (e.displayName !== undefined && foldName(e.displayName) !== foldName(e.name)) {
+        throw new Error(`displayName ${e.displayName} does not fold to ${e.name}`);
+      }
       await ctx.db.insert('names', {
         name: e.name,
+        ...(e.displayName ? { displayName: e.displayName } : {}),
         gender: e.gender,
         origin: e.origin,
         meaning: e.meaning,

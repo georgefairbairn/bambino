@@ -18,6 +18,7 @@ import { usePopularityCountry } from '@/hooks/use-popularity-country';
 import { CountryTabs } from '@/components/popularity/country-tabs';
 import { supportedCountry, type PopularityCountry } from '@/constants/countries';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { nameLabel } from '@/convex/nameSpelling';
 
 function ordinalSuffix(n: number): string {
   const mod100 = n % 100;
@@ -370,7 +371,14 @@ export function NameDetailModal({
             </View>
 
             {/* Name */}
-            <Text style={styles.name}>{name.name}</Text>
+            <Text style={[styles.name, name.displayName ? styles.nameWithAlt : null]}>
+              {nameLabel(name)}
+            </Text>
+            {name.displayName && (
+              <Text style={styles.alsoWritten}>
+                Also written <Text style={styles.alsoWrittenName}>{name.name}</Text>
+              </Text>
+            )}
 
             {/* Propose action (match context) */}
             {context === 'match' && onPropose && (
@@ -427,7 +435,7 @@ export function NameDetailModal({
             {/* Quick action buttons */}
             <QuickActionButtons
               context={context}
-              nameName={name.name}
+              nameName={nameLabel(name)}
               onLike={onLike}
               onReject={onReject}
               onRemove={onRemove}
@@ -473,6 +481,20 @@ const styles = StyleSheet.create({
     color: '#2D1B4E',
     textAlign: 'center',
     marginBottom: 24,
+  },
+  nameWithAlt: {
+    marginBottom: 4,
+  },
+  alsoWritten: {
+    fontSize: 15,
+    fontFamily: Fonts?.sans,
+    color: '#6B5B7B',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  alsoWrittenName: {
+    fontWeight: '600',
+    color: '#2D1B4E',
   },
   proposeButton: {
     marginBottom: 16,

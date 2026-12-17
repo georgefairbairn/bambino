@@ -32,6 +32,7 @@ import { getOriginFlag } from '@/constants/origins';
 import { useTheme } from '@/contexts/theme-context';
 import { GenderBadge } from '@/components/name-detail/gender-badge';
 import * as Sentry from '@sentry/react-native';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface SwipeCardProps {
   name: Doc<'names'>;
@@ -380,7 +381,7 @@ export function SwipeCard({
 
       const voice = await getBestVoice();
       setIsSpeaking(true);
-      Speech.speak(name.name, {
+      Speech.speak(nameLabel(name), {
         voice,
         rate: 0.9,
         pitch: 1.0,
@@ -393,7 +394,7 @@ export function SwipeCard({
       setIsSpeaking(false);
       Alert.alert("Can't play this name", 'Try again in a moment.');
     }
-  }, [name.name, getBestVoice, onListenPress]);
+  }, [name, getBestVoice, onListenPress]);
 
   return (
     <GestureDetector gesture={panGesture}>
@@ -456,12 +457,12 @@ export function SwipeCard({
 
           {/* Name */}
           <Text
-            style={[styles.name, { fontSize: getNameFontSize(name.name) }]}
+            style={[styles.name, { fontSize: getNameFontSize(nameLabel(name)) }]}
             onLayout={handleNameLayout}
             numberOfLines={1}
             adjustsFontSizeToFit
           >
-            {name.name}
+            {nameLabel(name)}
           </Text>
 
           {/* Gender-based underline with animated reveal */}
@@ -506,6 +507,15 @@ export function SwipeCard({
               <ScrollView showsVerticalScrollIndicator nestedScrollEnabled bounces={false}>
                 <Text style={styles.meaningText}>{name.meaning}</Text>
               </ScrollView>
+            </Animated.View>
+          )}
+
+          {/* Accented names (#697): note the plain spelling records use */}
+          {name.displayName && (
+            <Animated.View style={isTop && meaningAnimatedStyle}>
+              <Text style={styles.alsoWritten} testID="also-written">
+                Also written <Text style={styles.alsoWrittenName}>{name.name}</Text>
+              </Text>
             </Animated.View>
           )}
 
@@ -722,6 +732,18 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     flexShrink: 1,
     minHeight: 0,
+  },
+  alsoWritten: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#6B5B7B',
+    fontFamily: Fonts?.sans,
+    marginTop: -6,
+    marginBottom: 16,
+  },
+  alsoWrittenName: {
+    fontWeight: '600',
+    color: '#2D1B4E',
   },
   meaningText: {
     fontSize: 17,

@@ -85,7 +85,12 @@ export default defineSchema({
     .index('by_partner_id', ['partnerId']),
 
   names: defineTable({
+    // Plain spelling without accents: the key every data source matches on
+    // (SSA strips accents) and what search, slugs and lookups use.
     name: v.string(),
+    // Proper spelling with accents (José, Oisín), shown in the app when set
+    // (#697). Same name, same card and popularity; "Also written <name>".
+    displayName: v.optional(v.string()),
     gender: v.string(),
     origin: v.string(),
     meaning: v.string(),
