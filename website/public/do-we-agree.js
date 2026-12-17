@@ -627,6 +627,7 @@
               .join('') +
             '</ul>'
           : '') +
+        upsell(otherName, 'card') +
         (justPlayed
           ? '<button class="dwa-btn" id="dwa-back">Send ' +
             esc(game.names[0] || 'your partner') +
@@ -638,11 +639,6 @@
           : '') +
         '<button class="dwa-btn dwa-ghost" id="dwa-again">New round</button>' +
         '</div>' +
-        '<div class="dwa-cta"><img src="/icon.png" alt="" width="44" height="44"><div><strong>Find a name you both love.</strong>' +
-        '<p>Swipe through baby names and find matches with your partner. More than 13,000 names in the Bambino app.</p>' +
-        '<a class="app-store-badge" href="' +
-        esc(root.getAttribute('data-app') || 'https://apps.apple.com/app/id6773164657') +
-        '"><img src="/app-store-badge.svg" alt="Download on the App Store" width="135" height="45"></a></div></div>' +
         '<details class="dwa-all"><summary>See all 20 names</summary><ul>' +
         cards
           .map(function (c, i) {
@@ -704,6 +700,81 @@
       state.deckChoice = game.deck;
       startScreen();
     };
+    if (!sheetShown) {
+      sheetShown = true;
+      setTimeout(function () {
+        if (document.getElementById('dwa-again')) openSheet(otherName);
+      }, 1400);
+    }
+  }
+
+  // ---- The end-of-game upsell: a sheet once, and a card under the matches --
+
+  var sheetShown = false;
+
+  function upsell(partner, where) {
+    var who =
+      partner && partner !== 'your partner' ? 'You and ' + esc(partner) : 'You and your partner';
+    return (
+      '<div class="dwa-up dwa-up-' +
+      where +
+      '">' +
+      '<div class="dwa-up-shot"><img src="/tour-match.jpg" alt="" width="300" height="650"></div>' +
+      '<h2 class="dwa-up-h">That was 20 names. There are 13,000 more.</h2>' +
+      '<p class="dwa-up-p">Keep going in the Bambino app. ' +
+      who +
+      ' swipe in your own time, and every name you both like shows up in Matches.</p>' +
+      '<ul class="dwa-up-list"><li>Filters for girls, boys and origin</li><li>Popularity in the US, UK and Australia</li><li>Shortlist your favourites and choose the one together</li></ul>' +
+      '<a class="dwa-up-btn dwa-up-btn-' +
+      where +
+      '" href="' +
+      esc(root.getAttribute('data-app') || 'https://apps.apple.com/app/id6773164657') +
+      '">Get Bambino free</a>' +
+      '<p class="dwa-up-rev"><span aria-label="5 out of 5 stars">★★★★★</span>“Really easy to use, a great selection of names with helpful filters &amp; a fun way to find a match with your partner” <em>BellaK22, App Store review</em></p>' +
+      '</div>'
+    );
+  }
+
+  function openSheet(partner) {
+    var wrap = document.createElement('div');
+    wrap.className = 'dwa-sheet-wrap';
+    wrap.innerHTML =
+      '<div class="dwa-sheet-bg"></div>' +
+      '<div class="dwa-sheet" role="dialog" aria-modal="true" aria-label="Get the Bambino app">' +
+      '<div class="dwa-grab"></div>' +
+      '<button class="dwa-x" aria-label="Close">✕</button>' +
+      upsell(partner, 'sheet') +
+      '<button class="dwa-later">Back to our matches</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    document.documentElement.classList.add('dwa-locked');
+    requestAnimationFrame(function () {
+      wrap.classList.add('is-on');
+    });
+    track('game_upsell_shown', {});
+    var close = function (how) {
+      wrap.classList.remove('is-on');
+      document.documentElement.classList.remove('dwa-locked');
+      document.removeEventListener('keydown', onEsc);
+      track('game_upsell_closed', { method: how });
+      setTimeout(function () {
+        wrap.remove();
+      }, 300);
+    };
+    var onEsc = function (e) {
+      if (e.key === 'Escape') close('escape');
+    };
+    document.addEventListener('keydown', onEsc);
+    wrap.querySelector('.dwa-sheet-bg').onclick = function () {
+      close('backdrop');
+    };
+    wrap.querySelector('.dwa-x').onclick = function () {
+      close('x');
+    };
+    wrap.querySelector('.dwa-later').onclick = function () {
+      close('later');
+    };
+    wrap.querySelector('.dwa-later').focus({ preventScroll: true });
   }
 
   // A 1080x1920 image of the matches, for Stories or a message.

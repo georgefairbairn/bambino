@@ -2743,30 +2743,6 @@ section {
   color: #6b5b7b;
 }
 
-.dwa-cta {
-  display: flex;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 14px;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(45, 27, 78, 0.08);
-}
-
-.dwa-cta > img {
-  border-radius: 10px;
-}
-
-.dwa-cta strong {
-  font: 800 17px var(--font-title);
-}
-
-.dwa-cta p {
-  margin: 2px 0 10px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #6b5b7b;
-}
 
 .dwa-about {
   max-width: 640px;
@@ -2809,5 +2785,233 @@ section {
   }
   .dwa {
     border-radius: 26px;
+  }
+}
+
+/* End-of-game upsell: a sheet once on the result, and the same card under the matches */
+.dwa-up {
+  margin: 18px 0 14px;
+  padding: 20px 18px 18px;
+  border-radius: 24px;
+  background: linear-gradient(#d1fae5, #ecfdf5);
+  box-shadow: 0 2px 10px rgba(45, 27, 78, 0.08);
+  text-align: center;
+}
+
+.dwa-up-shot {
+  width: 150px;
+  height: 210px;
+  margin: 0 auto 14px;
+  border: 5px solid #050506;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(45, 27, 78, 0.18);
+}
+
+.dwa-up-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dwa-page .dwa-up-h,
+.dwa-up-h {
+  margin: 0 0 8px;
+  font: 800 26px/1.15 var(--font-title);
+  color: #2d1b4e;
+}
+
+.dwa-up-p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #6b5b7b;
+}
+
+.dwa-up-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font-size: 14.5px;
+  color: #2d1b4e;
+}
+
+.dwa-up-list li {
+  position: relative;
+  padding: 5px 0 5px 26px;
+}
+
+.dwa-up-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 4px;
+  color: #059669;
+  font-weight: 800;
+}
+
+/* GradientButton with the purchase shimmer */
+.dwa-up-btn {
+  position: relative;
+  display: block;
+  padding: 17px;
+  border-radius: 14px;
+  background: linear-gradient(#6ee7b7, #34d399);
+  box-shadow: 0 6px 14px rgba(52, 211, 153, 0.35);
+  color: #fff;
+  font: 700 18px var(--font-sans);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.dwa-up-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  animation: dwa-shimmer 2.5s ease-in-out 1s infinite;
+}
+
+@keyframes dwa-shimmer {
+  0% {
+    left: -40%;
+  }
+  44%,
+  100% {
+    left: 130%;
+  }
+}
+
+.dwa-up-rev {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #6b5b7b;
+}
+
+.dwa-up-rev span {
+  display: block;
+  color: #f5b301;
+  font-size: 15px;
+}
+
+.dwa-up-rev em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.dwa-locked,
+.dwa-locked body {
+  overflow: hidden;
+}
+
+.dwa-sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.dwa-sheet-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(45, 27, 78, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.dwa-sheet {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  max-width: 460px;
+  max-height: 92vh;
+  max-height: 92svh;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: #f7fdf9;
+  box-shadow: 0 -10px 30px rgba(45, 27, 78, 0.2);
+  overflow-y: auto;
+  color: #2d1b4e;
+  transform: translate(-50%, 100%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dwa-sheet-wrap.is-on .dwa-sheet-bg {
+  opacity: 1;
+}
+
+.dwa-sheet-wrap.is-on .dwa-sheet {
+  transform: translate(-50%, 0);
+}
+
+.dwa-grab {
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 6px;
+  border-radius: 3px;
+  background: #d9d2e3;
+}
+
+.dwa-x {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  color: #6b5b7b;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.dwa-sheet .dwa-up {
+  margin: 0;
+  padding: 6px 0 0;
+  background: none;
+  box-shadow: none;
+}
+
+.dwa-sheet .dwa-up-shot {
+  width: 96px;
+  height: 120px;
+  margin-bottom: 10px;
+  border-width: 4px;
+  border-radius: 18px;
+}
+
+.dwa-sheet .dwa-up-h {
+  font-size: 23px;
+}
+
+.dwa-later {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 0;
+  background: none;
+  color: #6b5b7b;
+  font: 600 15px var(--font-sans);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dwa-sheet,
+  .dwa-sheet-bg {
+    transition: none;
+  }
+  .dwa-up-btn::after {
+    animation: none;
+    display: none;
   }
 }
