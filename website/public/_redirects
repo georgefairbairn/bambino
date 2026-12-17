@@ -1,3 +1,5 @@
 # The share kit's QR code and printed link point here, so the destination can
 # change later (for example a Google Play link) without reprinting flyers.
+# netlify/edge-functions/app-link.js answers /app first (Android phones go to
+# /android/); this line is the fallback if the edge function is ever off.
 /app  https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=share-kit&mt=8  302

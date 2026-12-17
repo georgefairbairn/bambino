@@ -2288,6 +2288,50 @@ section {
   }
 }
 
+/* Android waitlist (/android/): the button sits under the email field. */
+.wl-page h1 {
+  line-height: 1.1;
+}
+
+.wl-page .wl-lead {
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.wl-form {
+  margin: 24px 0;
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+}
+
+.wl-form .nl-label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.wl-form .nl-row {
+  flex-direction: column;
+}
+
+.wl-form .nl-button {
+  color: #1a3d2f;
+  background: var(--mint);
+  font-weight: 800;
+}
+
+.wl-ios {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.wl-ios p {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+}
+
 /* "X or Y?" comparison pages (/names/<a>-or-<b>/) */
 .compare .lede {
   margin-top: 12px;

@@ -19,7 +19,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { signupForm, writeNewsletterPages } from './newsletter/site.mjs';
+import { signupForm, writeAndroidPages, writeNewsletterPages } from './newsletter/site.mjs';
 import { writeGame } from './game.mjs';
 import { llmsGuides, writeComparisons, writeNames, writeStudy } from './names.mjs';
 
@@ -278,6 +278,13 @@ writeGame({
 
 // Weekly name-ideas email: confirm and thank-you pages (only with NEWSLETTER=on).
 writeNewsletterPages({ layout, write });
+
+// Android waitlist (/android/): where /app sends Android phones until Google Play.
+writeAndroidPages({
+  layout,
+  write,
+  badge: APP_STORE_BADGE.replace('ct=website', 'ct=android-page'),
+});
 
 // Just enough Markdown for the legal and support pages: headings, paragraphs,
 // bullet lists, **bold**, *italic*, [links](url), and bare email addresses.

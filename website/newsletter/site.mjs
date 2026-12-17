@@ -105,3 +105,76 @@ export function writeNewsletterPages({ layout, write }) {
       <p>Confirm links last 7 days. Sign up again from any <a href="/names/">name page</a> and we’ll send a fresh one.</p>`,
   );
 }
+
+// The Android waitlist (issue #623). Partner invites link to bambinobaby.xyz/app,
+// which sends Android phones here (netlify/edge-functions/app-link.js) until the
+// app is on Google Play. George picked this page, "For an invited partner", on
+// 2026-12-17, with the button under the email field.
+export const ANDROID_WORDING = 'android-v1-2026-12';
+
+export function writeAndroidPages({ layout, write, badge }) {
+  const page = (path, title, body) =>
+    write(
+      path,
+      layout({
+        title: `${title} | Bambino`,
+        description:
+          'Bambino helps couples choose a baby name together. The Android app is on its way.',
+        path: `/${path}/`,
+        body: `    <article class="wrap nl-page wl-page">\n${body}\n    </article>`,
+        noindex: true,
+      }),
+      { sitemap: false },
+    );
+
+  page(
+    'android',
+    'Bambino on Android',
+    `      <p class="nl-eyebrow">Your partner invited you</p>
+      <h1>Find a name you both love.</h1>
+      <p class="wl-lead">Swipe through baby names and find matches with your partner. Bambino is on iPhone now, and we’re making the Android app.</p>
+      <form class="nl-form wl-form" method="post" action="/api/newsletter/subscribe" data-done="Nearly done. We’ve sent a link to {email}. Tap it to confirm, and we’ll email you when Bambino is on Google Play.">
+        <input type="hidden" name="list" value="android">
+        <input type="hidden" name="source" value="android-page">
+        <label class="nl-label" for="wl-email">Get the Google Play link by email</label>
+        <div class="nl-row">
+          <input id="wl-email" class="nl-input" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+          <button class="nl-button" type="submit">Notify me</button>
+        </div>
+        <div class="nl-trap" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+        <p class="nl-small">One email when it’s ready, then we delete your address. <a href="/privacy/">Privacy</a></p>
+        <p class="nl-done" role="status" hidden></p>
+      </form>
+      <p class="wl-lead">Keep your partner’s invite. Their code links you when you join, and every name you both like becomes a match.</p>
+      <div class="wl-ios">
+        <p>On an iPhone?</p>
+        ${badge}
+      </div>
+      <script src="/newsletter.js" defer></script>`,
+  );
+  page(
+    'android/check-email',
+    'Check your inbox',
+    `      <h1>Nearly done</h1>
+      <p>We’ve sent you an email with a link. Tap it to confirm, and we’ll email you when Bambino is on Google Play.</p>
+      <p class="nl-small">Nothing there after a few minutes? Check your spam folder, or <a href="/android/">try again</a>.</p>`,
+  );
+  page(
+    'android/confirm',
+    'Confirm your email',
+    `      <h1>Confirm your email</h1>
+      <p>Press the button and we’ll email you the Google Play link once Bambino is on Android.</p>
+      <form class="nl-confirm" method="post" action="/api/newsletter/confirm">
+        <input type="hidden" name="t" value="">
+        <button class="nl-button" type="submit">Confirm</button>
+      </form>
+      <script src="/newsletter.js" defer></script>`,
+  );
+  page(
+    'android/confirmed',
+    'You’re on the list',
+    `      <h1>You’re on the list</h1>
+      <p>We’ll send you one email with the Google Play link when Bambino is on Android, then delete your address.</p>
+      <p>In the meantime, <a href="/names/">browse baby names</a> or play <a href="/do-we-agree/">Do we agree?</a> with your partner.</p>`,
+  );
+}
