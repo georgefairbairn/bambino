@@ -56,7 +56,7 @@ jobs:
           from=$((sco_have > 0 ? sco_have + 1 : $(date +%Y) - 1))
           for y in $(seq "$from" "$(date +%Y)"); do
             if curl -sSL --max-time 60 "https://www.nrscotland.gov.uk/publications/babies-first-names-$y/" \
-              | grep -qE "full-list-1974-$y\.zip"; then sco=$y; fi
+              | grep -qiE 'href="[^"]*\.zip"'; then sco=$y; fi
           done
           note sco "Scotland" "$sco_have" "${sco:-$sco_have}"
 

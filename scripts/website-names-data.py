@@ -131,7 +131,16 @@ def add_list(slug, title, intro, names_, gender, country='us', group='Popular'):
     )
 
 
-chosen = set()
+# A page, once published, stays: a data refresh that drops a name or list from the
+# picks below must not turn an indexed URL into a 404.
+PUBLISHED_NAMES, PUBLISHED_LISTS = set(), set()
+if os.path.exists(OUT):
+    with open(OUT) as f:
+        _prev = json.load(f)
+    PUBLISHED_NAMES = {v['name'] for v in _prev['names'].values()}
+    PUBLISHED_LISTS = {l['slug'] for l in _prev['lists']}
+
+chosen = set(n for n in PUBLISHED_NAMES if n in NAMES)
 for G in 'FM':
     w = GENDER_WORD[G]
     us_top, uk_top, au_top = top('us', G, US_TOP), top('uk', G, UK_TOP), top('au', G, AU_TOP)
@@ -234,7 +243,7 @@ for origin, by_gender in sorted(origins.items(), key=lambda kv: -sum(len(x) for 
     for G, pool in by_gender.items():
         ranked = sorted((popularity_score(n), n) for n in pool)
         ranked = [n for s, n in ranked if s <= 1000][:40]
-        if len(ranked) < 12:
+        if len(ranked) < 12 and f'{slugify(origin)}-{GENDER_WORD[G]}-names' not in PUBLISHED_LISTS:
             continue
         w = GENDER_WORD[G]
         add_list(f'{slugify(origin)}-{w}-names', f'{origin} {w} names',
@@ -302,7 +311,7 @@ for G in 'FM':
             by_letter[n[0].upper()].append(n)
     for letter in sorted(by_letter):
         ranked = [n for s, n in sorted((popularity_score(n), n) for n in by_letter[letter])][:40]
-        if len(ranked) < 12:
+        if len(ranked) < 12 and f'{w}-names-starting-with-{letter.lower()}' not in PUBLISHED_LISTS:
             continue
         add_list(f'{w}-names-starting-with-{letter.lower()}', f'{w.capitalize()} names starting with {letter}',
                  f"Popular {w} names beginning with {letter}, ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
