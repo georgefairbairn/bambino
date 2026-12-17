@@ -22,11 +22,16 @@ import { Events, trackEvent } from '@/lib/analytics';
 type Sheet = 'none' | 'pick' | 'request';
 
 /**
- * "Popularity data" at the bottom of Filters (#449): which country's rankings
- * order the deck and fill the charts. Opens a sheet of supported countries,
- * with a "Request your country" row for everywhere else.
+ * "Popularity data" at the bottom of Filters (#449) and in Settings (#702):
+ * which country's rankings order the deck and fill the charts. Opens a sheet
+ * of supported countries, with a "Request your country" row for everywhere
+ * else. `variant="settings"` renders the trigger as a Settings card.
  */
-export function PopularityCountrySection() {
+export function PopularityCountrySection({
+  variant = 'filters',
+}: {
+  variant?: 'filters' | 'settings';
+}) {
   const { colors } = useTheme();
   const country = usePopularityCountry();
   const current = supportedCountry(country);
@@ -44,35 +49,68 @@ export function PopularityCountrySection() {
     }
   };
 
+  const settingsRow = (
+    <Pressable
+      onPress={() => setSheet('pick')}
+      accessibilityRole="button"
+      accessibilityLabel={`Popularity data: ${current.name}`}
+      testID="settings-popularity-country-row"
+    >
+      {({ pressed }) => (
+        <View style={[styles.settingsCard, pressed && styles.pressed]}>
+          <Ionicons
+            name="stats-chart-outline"
+            size={22}
+            color="#6B5B7B"
+            style={styles.settingsIcon}
+          />
+          <View style={styles.flex}>
+            <Text style={styles.settingsTitle}>Popularity data</Text>
+            <Text style={styles.settingsSubtitle}>
+              {current.flag} {current.name}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={22} color="#A89BB5" />
+        </View>
+      )}
+    </Pressable>
+  );
+
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Popularity data</Text>
-      <Pressable
-        onPress={() => setSheet('pick')}
-        accessibilityRole="button"
-        accessibilityLabel={`Popularity data: ${current.name}. Change`}
-        testID="popularity-country-row"
-      >
-        {({ pressed }) => (
-          <View
-            style={[
-              styles.card,
-              { borderColor: colors.border, shadowColor: colors.secondary },
-              pressed && styles.pressed,
-            ]}
+      {variant === 'settings' ? (
+        settingsRow
+      ) : (
+        <>
+          <Text style={styles.sectionTitle}>Popularity data</Text>
+          <Pressable
+            onPress={() => setSheet('pick')}
+            accessibilityRole="button"
+            accessibilityLabel={`Popularity data: ${current.name}. Change`}
+            testID="popularity-country-row"
           >
-            <Text style={styles.cardFlag}>{current.flag}</Text>
-            <View style={styles.flex}>
-              <Text style={styles.rowTitle}>{current.name}</Text>
-              <Text style={styles.rowDetail}>{current.source}</Text>
-            </View>
-            <Text style={[styles.change, { color: colors.tabActive }]}>Change</Text>
-          </View>
-        )}
-      </Pressable>
-      <Text style={styles.caption}>
-        Decides which names come up first and which country&apos;s rankings you see.
-      </Text>
+            {({ pressed }) => (
+              <View
+                style={[
+                  styles.card,
+                  { borderColor: colors.border, shadowColor: colors.secondary },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.cardFlag}>{current.flag}</Text>
+                <View style={styles.flex}>
+                  <Text style={styles.rowTitle}>{current.name}</Text>
+                  <Text style={styles.rowDetail}>{current.source}</Text>
+                </View>
+                <Text style={[styles.change, { color: colors.tabActive }]}>Change</Text>
+              </View>
+            )}
+          </Pressable>
+          <Text style={styles.caption}>
+            Decides which names come up first and which country&apos;s rankings you see.
+          </Text>
+        </>
+      )}
 
       <AnimatedBottomSheet
         visible={sheet === 'pick'}
@@ -255,6 +293,35 @@ function RequestCountrySheet({ visible, onClose }: { visible: boolean; onClose: 
 const styles = StyleSheet.create({
   section: {
     gap: 12,
+  },
+  // Matches the other Settings cards (theme-picker-section.tsx).
+  settingsCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  settingsIcon: {
+    marginRight: 12,
+    alignSelf: 'flex-start',
+  },
+  settingsTitle: {
+    fontSize: 18,
+    fontFamily: Fonts?.sans,
+    fontWeight: '600',
+    color: '#2D1B4E',
+  },
+  settingsSubtitle: {
+    fontSize: 14,
+    fontFamily: Fonts?.sans,
+    color: '#6B5B7B',
+    marginTop: 4,
   },
   sectionTitle: {
     fontSize: 16,
