@@ -155,7 +155,10 @@ env:
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn: 'Like'
+# The deck has no Like button, so swipe the card right (as the core journey does).
+- swipe:
+    direction: RIGHT
+    duration: 400
 # The toast stays up for about 3 seconds; catch it once the card has flown.
 - extendedWaitUntil:
     visible: "It's a Match!"
