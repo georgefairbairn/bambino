@@ -251,8 +251,6 @@ const config: ExpoConfig = {
   },
   extra: {
     router: {},
-    // Read by hooks/use-push-registration.ts: Android push needs FCM (#573).
-    androidPush: Boolean(GOOGLE_SERVICES_FILE),
     eas: {
       projectId: '83a067c0-5e5c-422f-a89b-9d308f82389a',
     },

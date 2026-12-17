@@ -25,11 +25,13 @@ type PushPlatform = 'ios' | 'android';
 
 /**
  * Push works on iOS, and on Android once the build has Firebase's
- * google-services.json (app.config.ts sets extra.androidPush, #573).
+ * google-services.json (app.config.ts sets android.googleServicesFile, #573).
+ * Not a flag in `extra`: extra is part of the iOS OTA fingerprint, while the
+ * android section isn't, so this can't make iOS updates skip a store build.
  */
 export function pushPlatform(): PushPlatform | null {
   if (Platform.OS === 'ios') return 'ios';
-  if (Platform.OS === 'android' && Constants.expoConfig?.extra?.androidPush === true) {
+  if (Platform.OS === 'android' && Constants.expoConfig?.android?.googleServicesFile) {
     return 'android';
   }
   return null;
