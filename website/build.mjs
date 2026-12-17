@@ -161,6 +161,7 @@ ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
       <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">bambino</a>
       <nav class="site-nav" aria-label="Main">
         <a href="/names/">Baby names</a>
+        <a href="/do-we-agree/">Do we agree? (name game)</a>
         <a class="nav-cta" href="${APP_STORE_LINK}">Get the app</a>
       </nav>
     </div>
@@ -173,6 +174,7 @@ ${body}
       <span>© ${new Date().getFullYear()} ${DEVELOPER}</span>
       <nav aria-label="Footer">
         <a href="/names/">Baby names</a>
+        <a href="/do-we-agree/">Do we agree? (name game)</a>
         <a href="${APP_STORE_LINK}">App Store</a>
         <a href="${PRIVACY_URL}">Privacy Policy</a>
         <a href="${TERMS_URL}">Terms of Service</a>
