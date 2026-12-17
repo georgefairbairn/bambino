@@ -14,6 +14,7 @@ import type * as categories from "../categories.js";
 import type * as countries from "../countries.js";
 import type * as crons from "../crons.js";
 import type * as e2e from "../e2e.js";
+import type * as e2eLock from "../e2eLock.js";
 import type * as errors from "../errors.js";
 import type * as feedback from "../feedback.js";
 import type * as insights from "../insights.js";
@@ -44,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   countries: typeof countries;
   crons: typeof crons;
   e2e: typeof e2e;
+  e2eLock: typeof e2eLock;
   errors: typeof errors;
   feedback: typeof feedback;
   insights: typeof insights;
