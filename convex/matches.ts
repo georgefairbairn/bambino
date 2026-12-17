@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { nameLabel } from './nameSpelling';
 import { mutation, query, QueryCtx, MutationCtx } from './_generated/server';
 import { internal } from './_generated/api';
 import { Doc, Id } from './_generated/dataModel';
@@ -358,7 +359,7 @@ export const proposeName = mutation({
         userId: partnerPending.proposedBy as Id<'users'>,
         title: `${proposerName} replaced your proposal`,
         body: newName
-          ? `They proposed ${newName.name} instead.`
+          ? `They proposed ${nameLabel(newName)} instead.`
           : 'They proposed a different name.',
         data: { type: 'proposal_replaced', matchId: args.matchId },
       });
@@ -384,7 +385,7 @@ export const proposeName = mutation({
     await ctx.scheduler.runAfter(0, internal.notifications.sendPushNotification, {
       userId: partnerId,
       title: `${proposerName} proposed a name`,
-      body: name ? `What do you think about ${name.name}?` : 'Open Bambino to see it.',
+      body: name ? `What do you think about ${nameLabel(name)}?` : 'Open Bambino to see it.',
       data: { type: 'proposal', matchId: args.matchId },
     });
 
@@ -458,7 +459,7 @@ export const respondToProposal = mutation({
         await ctx.scheduler.runAfter(0, internal.notifications.sendPushNotification, {
           userId: match.proposedBy,
           title: `${responderName} accepted your proposal`,
-          body: name ? `${name.name} it is.` : "You've agreed on a name.",
+          body: name ? `${nameLabel(name)} it is.` : "You've agreed on a name.",
           data: { type: 'proposal_accepted', matchId: args.matchId },
         });
       }
@@ -730,7 +731,9 @@ export const clearChosenName = mutation({
     await ctx.scheduler.runAfter(0, internal.notifications.sendPushNotification, {
       userId: partnerId,
       title: `${actorName} cleared your chosen name`,
-      body: name ? `${name.name} is no longer set as chosen.` : 'Your chosen name was cleared.',
+      body: name
+        ? `${nameLabel(name)} is no longer set as chosen.`
+        : 'Your chosen name was cleared.',
       data: { type: 'chosen_cleared', matchId: chosenMatch._id },
     });
 
