@@ -13,7 +13,8 @@ import { useAutoPopularityCountry } from '@/hooks/use-popularity-country';
 import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { useVoiceSettings } from '@/contexts/voice-settings-context';
-import { PushPrimingProvider } from '@/contexts/push-priming-context';
+import { PushPrimingProvider, usePushPrimingPrompt } from '@/contexts/push-priming-context';
+import { takeInvitePushPending } from '@/lib/share-invite';
 import { OnboardingFlow } from '@/components/onboarding';
 import { PartnerLinkedHost } from '@/components/partner/partner-linked-host';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -82,6 +83,7 @@ export default function TabsLayout() {
   return (
     <PushPrimingProvider>
       <TabsNavigator />
+      <OnboardingInvitePush />
       {/* A failure here (say, a backend without the celebration query) must
           never take the whole app down with it. */}
       <ErrorBoundary fallback={<></>}>
@@ -89,6 +91,19 @@ export default function TabsLayout() {
       </ErrorBoundary>
     </PushPrimingProvider>
   );
+}
+
+/**
+ * Invited their partner during onboarding: ask for notifications now, so the
+ * "joined you on Bambino" push can reach them (#725). Without it they only
+ * find out the next time they happen to open the app.
+ */
+function OnboardingInvitePush() {
+  const promptForPush = usePushPrimingPrompt();
+  useEffect(() => {
+    if (takeInvitePushPending()) promptForPush('invite');
+  }, [promptForPush]);
+  return null;
 }
 
 function TabsNavigator() {

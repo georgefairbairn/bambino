@@ -15,7 +15,6 @@ import {
   Text,
   View,
   StyleSheet,
-  Share,
   ActivityIndicator,
   Linking,
   Platform,
@@ -41,7 +40,8 @@ import {
 } from '@/components/settings';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
-import { buildInviteMessage, PRIVACY_URL, TERMS_URL } from '@/constants/links';
+import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
+import { shareInvite } from '@/lib/share-invite';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useOnboarding } from '@/hooks/use-onboarding';
@@ -270,15 +270,7 @@ export default function Profile() {
 
   const handleShareCode = useCallback(async () => {
     if (partnerInfo?.shareCode) {
-      try {
-        const result = await Share.share({
-          message: buildInviteMessage(partnerInfo.shareCode),
-        });
-        trackEvent(Events.PARTNER_CODE_SHARED);
-        if (result.action === Share.sharedAction) await promptForPush('invite');
-      } catch (error) {
-        Sentry.captureException(error);
-      }
+      if (await shareInvite(partnerInfo.shareCode, 'settings')) await promptForPush('invite');
     }
   }, [partnerInfo?.shareCode, promptForPush]);
 

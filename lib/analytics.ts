@@ -65,7 +65,12 @@ export const Events = {
 
   // Partner
   PARTNER_CODE_COPIED: 'partner_code_copied',
+  // The share sheet opened (INVITE_OPENED), then either a message went out
+  // (PARTNER_CODE_SHARED, with the app it went through) or it was closed
+  // (INVITE_CANCELLED). Before #725 some screens logged "shared" on cancel.
+  INVITE_OPENED: 'invite_opened',
   PARTNER_CODE_SHARED: 'partner_code_shared',
+  INVITE_CANCELLED: 'invite_cancelled',
   PARTNER_LINKED: 'partner_linked',
   LINK_CELEBRATION_ACTION: 'link_celebration_action',
   LINK_TOUR_STEP: 'link_tour_step',
