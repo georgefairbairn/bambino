@@ -35,7 +35,8 @@ const SYNC_RETRY_DELAYS = [1000, 3000, 6000];
  * A failure here must never look like a failed purchase: the person has paid,
  * and the RevenueCat webhook grants Premium on the server anyway. So it
  * retries a few times, reports the last failure to Sentry and never throws.
- * Not awaited by callers, so the success screen shows straight away.
+ * Callers wait for it only briefly (syncPremiumBriefly), so a slow or failed
+ * sync never holds up the success screen.
  */
 async function syncPremiumWithRetry(syncPremium: () => Promise<unknown>): Promise<void> {
   for (let attempt = 0; attempt <= SYNC_RETRY_DELAYS.length; attempt++) {
@@ -50,6 +51,24 @@ async function syncPremiumWithRetry(syncPremium: () => Promise<unknown>): Promis
       await new Promise((resolve) => setTimeout(resolve, SYNC_RETRY_DELAYS[attempt]));
     }
   }
+}
+
+/** Longest the caller waits for the first sync before reporting success. */
+const SYNC_WAIT_MS = 2500;
+
+/**
+ * Starts syncPremiumWithRetry and waits for it, but never longer than
+ * SYNC_WAIT_MS. When the sync is quick (the usual case) the server already
+ * knows about Premium when the success screen opens, as before #398. The wait
+ * also lets the store's purchase sheet finish closing: opening the success
+ * modal while Android's Test Store dialog is still dismissing left a blank
+ * screen in E2E (Android).
+ */
+async function syncPremiumBriefly(syncPremium: () => Promise<unknown>): Promise<void> {
+  await Promise.race([
+    syncPremiumWithRetry(syncPremium),
+    new Promise((resolve) => setTimeout(resolve, SYNC_WAIT_MS)),
+  ]);
 }
 
 /** Resolves once RevenueCat knows who is signed in, so purchases land on their account. */
@@ -166,7 +185,7 @@ export function usePurchases() {
       if (hasPremium) {
         setIsPremium(true);
         // The server checks with RevenueCat before granting premium.
-        void syncPremiumWithRetry(syncPremium);
+        await syncPremiumBriefly(syncPremium);
       }
 
       return hasPremium;
@@ -186,7 +205,7 @@ export function usePurchases() {
       const hasPremium = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
 
       setIsPremium(hasPremium);
-      void syncPremiumWithRetry(syncPremium);
+      await syncPremiumBriefly(syncPremium);
 
       return hasPremium;
     } catch (error) {
@@ -225,7 +244,7 @@ export function usePurchases() {
       const hasPremium = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
       if (hasPremium) {
         setIsPremium(true);
-        void syncPremiumWithRetry(syncPremium);
+        await syncPremiumBriefly(syncPremium);
       }
       return hasPremium;
     } catch (error) {
