@@ -9,6 +9,8 @@ Releases run without George (his call, 2026-12-11), because the gates below do t
 
 ## Weekly train (Tuesday)
 
+The Ops & Release lead's Tuesday run (see `ops-charter`) runs the train and records the result in `leads/ops-release.md`.
+
 1. Anything unreleased on master since the last release? Compare against the latest file in `releases/`. If nothing new, stop.
 2. Are all gates green on master (CI, Convex staging, E2E)? Is the last watchdog run green? If not, file a `dept:ops` issue and skip this week.
 3. Decide the vehicle:
