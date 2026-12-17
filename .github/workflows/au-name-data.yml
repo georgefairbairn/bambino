@@ -39,6 +39,8 @@ jobs:
           set -euo pipefail
           mkdir -p data/au-raw/nsw data/au-raw/vic data/au-raw/qld
           ckan() { curl -sSf --max-time 60 "$1/api/3/action/package_show?id=$2"; }
+          # Some portals answer 200 with an empty body; only accept a real CKAN reply.
+          ckanok() { local out; out=$(ckan "$@") && jq -e '.success' >/dev/null 2>&1 <<<"$out" && printf '%s' "$out"; }
           get() { curl -sSfL --retry 3 --max-time 120 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
 
           ckan https://data.nsw.gov.au/data popular-baby-names-from-1952 \
@@ -56,7 +58,7 @@ jobs:
           # CSV per year plus 1960-2005. Downloaded fresh into a new folder that
           # replaces data/au-raw/qld only if it got files, so a renamed file
           # can't be counted twice.
-          qld=$(ckan https://www.data.qld.gov.au top-100-baby-names || ckan https://data.gov.au/data top-100-baby-names)
+          qld=$(ckanok https://www.data.qld.gov.au top-100-baby-names || ckanok https://data.gov.au/data top-100-baby-names)
           echo "QLD dataset: $(head -c 300 <<<"$qld")"
           jq -r '.result.resources[] | "\(.format)\t\(.name)\t\(.url)"' <<<"$qld" || true
           rm -rf /tmp/qld && mkdir -p /tmp/qld

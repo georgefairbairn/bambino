@@ -32,6 +32,8 @@ jobs:
           have() { jq -r --arg r "$2" '.[$r] | keys | map(tonumber) | max' "$1" 2>/dev/null || echo 0; }
           maxyear() { grep -oE '(19|20)[0-9]{2}' | sort -n | tail -1; }
           ckan() { curl -sSf --max-time 60 "$1/api/3/action/package_show?id=$2"; }
+          # Some portals answer 200 with an empty body; only accept a real CKAN reply.
+          ckanok() { local out; out=$(ckan "$@") && jq -e '.success' >/dev/null 2>&1 <<<"$out" && printf '%s' "$out"; }
           new=""
           note() {  # region, label, ours, theirs
             echo "$2: ours $3, published ${4:-unknown}"
@@ -47,7 +49,7 @@ jobs:
             | jq -r '.result.resources[] | select(.format|test("xlsx";"i")) | .name' | maxyear)
           note vic "Victoria" "$(have data/au/states.json vic)" "$vic"
 
-          qld=$( (ckan https://www.data.qld.gov.au top-100-baby-names || ckan https://data.gov.au/data top-100-baby-names) \
+          qld=$( (ckanok https://www.data.qld.gov.au top-100-baby-names || ckanok https://data.gov.au/data top-100-baby-names) \
             | jq -r '.result.resources[] | .name' | maxyear)
           note qld "Queensland" "$(have data/au/states.json qld)" "$qld"
 
