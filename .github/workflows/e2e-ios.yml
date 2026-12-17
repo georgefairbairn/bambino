@@ -279,14 +279,6 @@ jobs:
           # Leave nothing of the warm-up running; the flows start their own driver.
           if pkill -f "warmup.yml"; then pkill -f xcodebuild || true; fi
 
-      # Clerk dev refuses sign-ups past 500 users, and every run signs up
-      # fresh test accounts, so clear out old ones first.
-      - name: Clean up old E2E accounts in Clerk dev
-        if: needs.changes.outputs.app == 'true'
-        env:
-          CLERK_SECRET_KEY_DEV: ${{ secrets.CLERK_SECRET_KEY_DEV }}
-        run: scripts/clerk-dev-sweep.sh || echo "::warning::Clerk dev sweep failed; carrying on."
-
       # The Convex dev lease (#403): wait while a job with a different
       # backend uses the shared dev deployment. Jobs with the same convex/
       # code share it.
