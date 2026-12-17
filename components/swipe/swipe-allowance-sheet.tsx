@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import * as Sentry from '@sentry/react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
-import { ChoiceRow } from '@/components/ui/choice-row';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { PlainButton } from '@/components/ui/plain-button';
 import { Paywall } from '@/components/paywall';
-import { Fonts } from '@/constants/theme';
+import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { shareInvite } from '@/lib/share-invite';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
@@ -33,10 +36,11 @@ function useMidnightCountdown(active: boolean): string {
 }
 
 /**
- * Shown when a free user runs out of today's swipes (#394). One decision at a
- * time: without a partner, choose between inviting them (both get a one-off
- * bonus) and Premium; with a partner, the only way on today is Premium, which
- * opens the full Premium page.
+ * Shown when a free user runs out of today's swipes (#394). Without a partner
+ * it leads with their code (#735): the same code, Copy and Share as Settings,
+ * in a green box, readable for a partner sitting nearby
+ * and one tap from the invite. Premium sits under it. With a partner,
+ * the only way on today is Premium, which opens the full Premium page.
  */
 export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetProps) {
   const { colors } = useTheme();
@@ -60,6 +64,19 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
     setIsSharing(false);
     // Without notifications they never hear that their partner joined (#725).
     if (shared) await promptForPush('invite');
+  };
+
+  const handleCopy = async () => {
+    if (!partnerInfo?.shareCode) return;
+    try {
+      await Clipboard.setStringAsync(partnerInfo.shareCode);
+      trackEvent(Events.PARTNER_CODE_COPIED, { source: 'swipe_allowance' });
+      Alert.alert('Code copied');
+    } catch (err) {
+      // Don't claim success when nothing landed on the clipboard (#223).
+      Sentry.captureException(err, { tags: { flow: 'copy_share_code' } });
+      Alert.alert("Couldn't copy", 'Tap and hold the code to copy it manually.');
+    }
   };
 
   const handleSeePremium = () => {
@@ -88,34 +105,63 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
           </View>
           <Text style={styles.headline}>Swipe limit reached</Text>
           <Text style={styles.subcopy}>
-            You&apos;ve used today&apos;s {allowance} free swipes. To keep going now:
+            Link with your partner and you each get {LINK_BONUS_SWIPES} more swipes today.
           </Text>
         </View>
 
-        <View style={styles.choices}>
-          {isSharing ? (
-            <View style={styles.choiceLoading}>
-              <ActivityIndicator size="small" color={colors.primary} />
+        {partnerInfo?.shareCode ? (
+          <View style={[styles.codeBox, { backgroundColor: colors.primaryLight }]}>
+            <ShareCodeDisplay code={partnerInfo.shareCode} source="swipe_allowance" />
+            <View style={styles.codeActions}>
+              <Pressable
+                onPress={handleCopy}
+                accessibilityRole="button"
+                accessibilityLabel="Copy"
+                style={styles.codeActionWrap}
+              >
+                {({ pressed }) => (
+                  <View style={[styles.codeAction, pressed && styles.pressed]}>
+                    <Ionicons name="copy-outline" size={16} color={colors.primary} />
+                    <Text style={[styles.codeActionText, { color: colors.primary }]}>Copy</Text>
+                  </View>
+                )}
+              </Pressable>
+              <Pressable
+                onPress={handleInvite}
+                disabled={isSharing}
+                accessibilityRole="button"
+                accessibilityLabel="Share"
+                testID="swipe-allowance-share"
+                style={styles.codeActionWrap}
+              >
+                {({ pressed }) => (
+                  <View style={[styles.codeAction, pressed && styles.pressed]}>
+                    {isSharing ? (
+                      <ActivityIndicator size="small" color={colors.primary} />
+                    ) : (
+                      <>
+                        <Ionicons name="share-outline" size={16} color={colors.primary} />
+                        <Text style={[styles.codeActionText, { color: colors.primary }]}>
+                          Share
+                        </Text>
+                      </>
+                    )}
+                  </View>
+                )}
+              </Pressable>
             </View>
-          ) : (
-            <ChoiceRow
-              icon="share-social"
-              title="Invite your partner"
-              detail={`You'll each get ${LINK_BONUS_SWIPES} extra swipes`}
-              iconColor={colors.tabActive}
-              iconBackground={colors.primaryLight}
-              onPress={handleInvite}
-            />
-          )}
-          <ChoiceRow
-            icon="sparkles"
-            title="Get Premium"
-            detail="Unlimited swipes and more, for you and your partner"
-            iconColor="#B45309"
-            iconBackground="#FEF3C7"
+          </View>
+        ) : null}
+
+        <View style={styles.choices}>
+          {/* Opens the full Premium page, so it explores rather than buys. */}
+          <GradientButton
+            title="Explore Premium"
             onPress={handleSeePremium}
+            shimmer
             testID="swipe-allowance-premium"
           />
+          <Text style={styles.premiumDetail}>Unlimited swipes for you both and more</Text>
         </View>
 
         <PlainButton title="Not Now" onPress={handleDismiss} />
@@ -185,13 +231,43 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 23,
   },
-  choices: {
-    gap: 10,
+  codeBox: {
+    borderRadius: 18,
+    paddingTop: 14,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
     marginBottom: 12,
   },
-  choiceLoading: {
-    height: 76,
+  codeActions: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 10,
+  },
+  codeActionWrap: {
+    flex: 1,
+  },
+  // Settings' Copy/Share pills, white so they stand out on the green box.
+  codeAction: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+  },
+  codeActionText: BUTTON_TEXT.pill,
+  pressed: {
+    opacity: 0.7,
+  },
+  premiumDetail: {
+    fontSize: 14,
+    fontFamily: Fonts?.sans,
+    color: '#6B5B7B',
+    textAlign: 'center',
+  },
+  choices: {
+    gap: 6,
+    marginBottom: 12,
   },
 });
