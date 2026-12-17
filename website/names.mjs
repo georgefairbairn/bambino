@@ -366,7 +366,13 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         )
         .join('\n      ')}
       <div class="block"><h2>Names compared</h2>${chips(comparisonChips(esc), 'plain')}</div>
-      <div class="block"><h2>From Bambino</h2>${chips([['/names/couples-agree/', 'The names couples agree on']], 'plain')}</div>
+      <div class="block"><h2>From Bambino</h2>${chips(
+        [
+          ['/names/couples-agree/', 'The names couples agree on'],
+          ['/do-we-agree/', 'Do we agree? A name game for two'],
+        ],
+        'plain',
+      )}</div>
       ${appCta({ title: 'Choosing a name together?', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
       <div class="block"><h2>Popular names A to Z</h2>
         ${Object.entries(byLetter)
@@ -420,6 +426,7 @@ export function writeStudy({ layout, write, esc, badge, siteUrl }) {
       ${section('Most liked boy names', 'The share of people who liked the name when it came up.', STUDY.boys, (r) => [pct(r.likePct), 'liked it'])}
       ${section('Names that split couples', 'Of the couples who both saw the name, the share where one partner liked it and the other passed.', STUDY.divisive, (r) => [pct(r.splitPct), 'of couples split'])}
       ${section('Well liked, still uncommon', 'Names our users like often that rank outside the US top 300.', STUDY.underrated, (r) => [pct(r.likePct), 'liked it'])}
+      <p class="muted">Want to see where you two stand? Play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
       ${appCta({ title: 'See which names you and your partner agree on.', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
       <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${STUDY.generatedAt.slice(0, 10)}. A name is included only once at least ${STUDY.thresholds.minUsers} people have swiped on it, and couple figures need at least ${STUDY.thresholds.minCouples} couples. Test accounts are left out. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration.</p>
     </article>`;
@@ -470,6 +477,7 @@ export function llmsGuides(siteUrl) {
     `Free pages on ${siteUrl.replace('https://', '')} with popularity in the US, the UK and Australia side by side. ${SOURCES}`,
     '',
     `- [Baby names A to Z](${siteUrl}/names/): ${Object.keys(NAMES).length} popular names, each with meaning, origin, pronunciation and rank history`,
+    `- [Do we agree?](${siteUrl}/do-we-agree/): a free baby name game for two in the browser. One partner swipes through 20 names and sends a link, the other swipes the same 20, and both see the names they each liked`,
     `- [The baby names couples agree on](${siteUrl}/names/couples-agree/): about ${swipes} swipes in Bambino. ${t.likePct}% of names shown get a like, and when one partner likes a name, the other likes it too ${t.partnerAlsoLikedPct}% of the time. These figures describe Bambino users, not all parents`,
   ];
   lines.push('', '### Names compared', '');

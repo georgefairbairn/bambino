@@ -43,6 +43,8 @@
     } catch (e) {}
   }
 
+  // Lets page scripts (the name game) count their own events the same way.
+  window.bambinoTrack = send;
   send('$pageview', {});
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
