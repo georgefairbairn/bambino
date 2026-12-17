@@ -5,7 +5,9 @@ description: Bambino's organic Instagram and Facebook posts. Use when planning, 
 
 # Social content
 
-Goal: a steady, trustworthy presence on Instagram (@bambino_baby_names) and the Facebook Page ("Bambino: Baby Names", id 1341116142420639) that sends couples to the App Store. Part of Growth. Everything public follows `brand-voice`.
+**Part of Marketing.** Social posts runs as its own scheduled task but answers to the Marketing lead (`marketing-charter`). Each run: read the "This week" plan in the project memory note `leads/marketing.md` and follow it within this skill's rules; at the end, replace that file's "Latest social:" line with today's one-line result (date, what went out, replies or reach, anything flagged). Things that need George go in that line and the run's summary, or as a `needs:george` issue if they can wait for the Monday list.
+
+Goal: a steady, trustworthy presence on Instagram (@bambino_baby_names) and the Facebook Page ("Bambino: Baby Names", id 1341116142420639) that sends couples to the App Store. Everything public follows `brand-voice`.
 
 ## Cadence
 
@@ -33,7 +35,7 @@ The App Store screenshot style: pale mint backdrop, Poppins 600 headlines in #05
 - No real babies or private people. Celebrities only as name inspiration, never gossip.
 - Stats only from the app's own data, with the year. Never invent trends, testimonials or user numbers.
 - Plain, explanatory and classy, never cheesy marketing (see `brand-voice`). No em-dashes, no exclamation marks, no emoji, three hashtags at most.
-- Comments: reply to friendly ones in voice, hide spam. Anything upsetting, about loss, or a complaint about billing or accounts: don't reply publicly, flag it to George in the Monday brief (or now, if urgent).
+- Comments: reply to friendly ones in voice, hide spam. Anything upsetting, about loss, or a complaint about billing or accounts: don't reply publicly, add it to the "Flagged" list in `leads/customer.md` for the Customer lead's daily pass (or tell George now, if urgent).
 - If a run can't publish twice in a row, stop and raise it in the brief.
 
 ## Publishing
@@ -56,4 +58,4 @@ Remotion launches Chrome with `--no-proxy-server`, so Google Fonts fail TLS. Pas
 
 ## Comparing slots
 
-From early January 2027 (after about three weeks of both slots), compare reach and engagement by `slot`: Instagram `GET /{ig-media-id}/insights?metric=reach,likes,comments,saved,shares`, Facebook (with the Page token) `GET /{fb-post-id}/insights?metric=post_total_media_view_unique,post_media_view,post_clicks` (`post_impressions_unique` is gone). Compare posts at the same age (for example 7 days after `posted_at`) and by post type, and put the readout in the Growth run and the Monday brief. Instagram's `GET /{ig-user-id}/insights?metric=follower_demographics&metric_type=total_value&breakdown=country` shows whether UK and Australian followers are growing.
+From early January 2027 (after about three weeks of both slots), compare reach and engagement by `slot`: Instagram `GET /{ig-media-id}/insights?metric=reach,likes,comments,saved,shares`, Facebook (with the Page token) `GET /{fb-post-id}/insights?metric=post_total_media_view_unique,post_media_view,post_clicks` (`post_impressions_unique` is gone). Compare posts at the same age (for example 7 days after `posted_at`) and by post type, and put the readout in the Marketing run and the Monday brief. Instagram's `GET /{ig-user-id}/insights?metric=follower_demographics&metric_type=total_value&breakdown=country` shows whether UK and Australian followers are growing.

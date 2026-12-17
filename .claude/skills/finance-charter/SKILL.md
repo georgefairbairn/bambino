@@ -5,7 +5,9 @@ description: Weekly Finance run for Bambino. Use when tracking profit and loss, 
 
 # Finance charter
 
-Goal: George always knows, in one line, what came in, what went out and the net, for the month and the year to date.
+Goal: George always knows, in one line, what came in, what went out and the net, for the month and the year to date. **KPI: monthly net in CAD.** Second: proceeds per install against cost per install. Memory file: the project memory note `finance.md` (figures may go there: it's private). Follow the lead run in CLAUDE.md ("Leads"), with one log line per weekly run.
+
+Finance also does a **payback check** on every spend ask before it reaches George: for each open `needs:george` issue or lead memory ask that involves money, add a line to `latest.md` with the expected cost, the expected installs or revenue, and whether it pays back at current unit economics.
 
 ## Where things live
 

@@ -18,7 +18,7 @@ npm run extract-names    # Extract candidate names from SSA data files
 npm run enrich-names     # Enrich extracted names via Claude API (needs ANTHROPIC_API_KEY)
 ```
 
-Name popularity comes from the SSA national baby-name data (ssa.gov/oact/babynames). 1880-2023 is in `data/popularity.json` + `data/popularity-new.json`; each later year is `data/ssa/popularity-<year>.json`, and `LATEST_SSA_YEAR` in `convex/nameData.ts` is the newest loaded year. ssa.gov refuses automated downloads (403 from GitHub runners and the Claude sandbox), so a person downloads `names.zip` and Claude runs `npx tsx scripts/ssa-refresh.ts --raw=<unzipped dir>` and opens a PR with the new year file. Names new to the SSA top 1000 go in `data/ssa/names-added.json`, and `scripts/ssa-add-names.ts` adds them with their history. The PR's Convex staging check imports it into dev; merging runs `ssa-name-import.yml` (`scripts/import-ssa-data.ts`) against production. Ops watches for the yearly release (see `ops-charter`).
+Name popularity comes from the SSA national baby-name data (ssa.gov/oact/babynames). 1880-2023 is in `data/popularity.json` + `data/popularity-new.json`; each later year is `data/ssa/popularity-<year>.json`, and `LATEST_SSA_YEAR` in `convex/nameData.ts` is the newest loaded year. ssa.gov refuses automated downloads (403 from GitHub runners and the Claude sandbox), so a person downloads `names.zip` and Claude runs `npx tsx scripts/ssa-refresh.ts --raw=<unzipped dir>` and opens a PR with the new year file. Names new to the SSA top 1000 go in `data/ssa/names-added.json`, and `scripts/ssa-add-names.ts` adds them with their history. The PR's Convex staging check imports it into dev; merging runs `ssa-name-import.yml` (`scripts/import-ssa-data.ts`) against production. Ops & Release watches for the yearly release (see `ops-charter`).
 
 Australian and UK popularity (issue #289) live in `data/au/popularity.json` and `data/uk/popularity.json`, in the same record shape, ranked within Bambino's names. `au-name-data.yml` and `uk-name-data.yml` download the state registry lists (NSW, VIC, QLD) and the ONS and NRS full lists in Actions (the sandbox can't reach those hosts), run `scripts/process-au-data.py` / `process-uk-data.py`, and commit the output to the branch they run on. They rerun on pushes to `claude/**` branches, but only when the branch differs from master in `data/names.json` or the pipeline files. A bot commit doesn't trigger PR checks, so push a commit of your own after it. Convex holds them in `countryPopularity` (charts) and `nameCountryRanks` (swipe order and card rank), loaded by `scripts/import-country-data.ts`: Convex staging runs it on the PR, and `country-data-import.yml` runs it against production on merge. A user's `popularityCountry` ('us' default, 'au', 'gb') picks which data `getSwipeQueue` and the popularity queries use; the name pool itself is the same for every country. New names for the pool go in `data/name-additions/*.json` (and `data/names.json`): Convex staging imports them into dev on the PR, and `name-additions-import.yml` imports them into production on merge.
 
@@ -152,22 +152,31 @@ Bambino is run as a "software factory": Claude departments do the work, George s
 
 - All work lives in **GitHub Issues**. Every PR links an issue (`Closes #n`).
 - What shipped in which version: GitHub Releases and closed milestones (one per App Store version and per OTA update, recorded by the release workflows; see `releases/README.md`).
-- Department labels: `dept:ops`, `dept:eng`, `dept:release`, `dept:growth`, `dept:finance`. Finance figures never go in GitHub (public repo); they live in the project files. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself.
+- Labels: `dept:eng` (Product & Engineering), `dept:marketing`, `dept:customer`, `dept:ops` and `dept:release` (Ops & Release), `dept:finance`. Finance figures never go in GitHub (public repo); they live in the project files. `proposal` = a feature idea waiting for George to pick it. `factory` = work on the factory itself. `needs:george` = an ask for George's weekly approval list.
 - Notion's private **Bambino HQ** page is the hub for non-coding work: finance (costs and P&L), department overview, key docs, and legal pages until they move to the website. Backlog stays in GitHub. There is no PLAN.md.
 
-### Departments
+### Leads
 
-Each department has a charter skill in `.claude/skills/`. Load it before doing that department's work.
+Five leads run the business (George picked this structure on 2026-12-17). Each owns one KPI, works from its charter skill in `.claude/skills/` (load it before doing that lead's work) and keeps a memory file in the project memory under `leads/`.
 
-| Department | Cadence | Charter |
-| --- | --- | --- |
-| Ops | Daily | `ops-charter` |
-| Engineering | On demand | `eng-charter` |
-| Release | Weekly train | `release-charter` |
-| Growth | Daily (full readout Wednesday) | `growth-charter` |
-| Finance | Weekly (Monday, before the brief) | `finance-charter` |
-| Community outreach (Growth) | Daily, 8 AM Vancouver | `community-outreach` |
-| Chief of staff | Monday brief | `weekly-brief` |
+| Lead | KPI | Cadence | Charter | Memory |
+| --- | --- | --- | --- | --- |
+| Product & Engineering | Matched couples per week | Weekdays 10:23 AM Vancouver | `product-eng-charter` | `leads/product-eng.md` |
+| Marketing | First-time App Store downloads per week | Daily 9:07 AM (readout and scout Wednesday); Social and Outreach are its hands | `marketing-charter`, `social-content`, `community-outreach` | `leads/marketing.md` |
+| Customer | Median first-reply time, 7 AM to 10 PM | Hourly inbox check; daily pass at 5:41 PM | `customer-charter` | `leads/customer.md` |
+| Ops & Release | Crash-free sessions (99.5%+), days since last release | Daily 5:47 AM; release train on Tuesdays | `ops-charter`, `release-charter` | `leads/ops-release.md` |
+| Finance | Monthly net (CAD) | Monday 8:23 AM | `finance-charter` | `finance.md` |
+| Chief of staff | George's touchpoints | Daily digest 6:13 PM; Monday brief 9:11 AM | `weekly-brief` | none (reads the others) |
+
+Every lead run, in order:
+
+1. **Read** CLAUDE.md, the lead's charter and its memory file (goal, scorecard, priorities, open asks, run log). Treat the memory as notes to verify, not facts.
+2. **Work** the charter's checklist for today.
+3. **Write back** to the memory file before finishing: update the scorecard if the run measured it, the top three priorities, open asks of George, and one log line for today (`YYYY-MM-DD: KPI <value> (<change>); did <what>; stuck on <what or nothing>`). Keep the last seven log lines and the file under 4 KB. The daily digest reads this line.
+4. **Asks of George** don't go to him directly. File a GitHub issue labelled `needs:george` (options and a recommendation in the body; figures stay out of GitHub, so money asks go in `/mnt/project-files/finance/latest.md`). At most two new asks per lead a week. Interrupt George between Mondays only for: production down or user data at risk, an inbound press or partner offer with a deadline, or a George-only item that can't wait.
+5. **Finish** with a short summary ending in "Waiting on you: ..." or "Nothing needed from you; next: ...". Keep it to one line when nothing happened.
+
+Scheduled task prompts stay three lines (who you are, load the charter, read the memory file), so changing how a lead works is a PR to its charter, not a prompt edit.
 
 Anything public-facing (review replies, store copy, website, ads, social) follows `brand-voice`.
 
@@ -191,7 +200,7 @@ George gave standing approval on 2026-12-11 for Claude to merge PRs it judges co
 - Never force-push master or rewrite shared history.
 - Never run destructive mutations against production Convex data.
 - Public replies and posts never promise features or dates.
-- If a department's run fails twice in a row, stop and raise it in the Monday brief.
+- If a lead's run fails twice in a row, stop and raise it in the daily digest and Monday brief.
 
 ### PR Strategy
 

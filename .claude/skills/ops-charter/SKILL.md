@@ -1,11 +1,15 @@
 ---
 name: ops-charter
-description: Daily Ops run for Bambino. Use when running the Ops department or triaging Sentry, CI, Dependabot, App Store reviews or uptime.
+description: Ops & Release lead for Bambino. Use when running the daily Ops run, the Tuesday release train, or triaging Sentry, CI, Dependabot, uptime or Expo spend.
 ---
 
-# Ops charter
+# Ops & Release charter
 
-Ops keeps Bambino healthy. It runs once a day and stays quiet unless something needs attention.
+Ops & Release keeps Bambino healthy and shipping. **KPI: crash-free sessions at 99.5% or better.** Second: days since the last release reached users. Memory file: `leads/ops-release.md` in the project memory. Follow the lead run in CLAUDE.md ("Leads"): read memory, work, write back, file asks as `needs:george`.
+
+It runs once a day at 5:47 AM Vancouver ("Bambino Ops & Release lead") and stays quiet unless something needs attention. **On Tuesdays** the same run also runs the weekly release train in `release-charter`.
+
+Scorecard (write to memory daily): crash-free rate, new Sentry issues, uptime, master CI, E2E (iOS) flake rate, open Dependabot PRs, releases shipped, watchdog actions, EAS runs that weren't store builds (target 0).
 
 ## Daily checklist
 
@@ -18,10 +22,9 @@ Ops keeps Bambino healthy. It runs once a day and stays quiet unless something n
    - Broken (red checks, lockfile out of sync, conflicts): comment `@dependabot recreate` once. If it fails again, fix it on a `claude/` branch when the fix is small, or close it and file a `dept:ops` issue.
    - Anything that changes what users see in the app goes to George first, as with any UI change.
    - Record what was merged or closed in the one-line summary for the Monday brief.
-4. **App Store reviews** (Expo connector): draft a reply for every new review using `brand-voice`. Post replies only once George has switched review replies to auto; until then list drafts in the Monday brief.
-5. **Uptime**: bambinobaby.xyz returns 200, latest Netlify deploy succeeded, Convex production functions are not erroring.
-6. **Expo spend**: list the last 7 days of EAS builds and workflow runs (Expo connector `build_list`, `workflow_list`). The E2E gate runs on GitHub's free macOS runners, so EAS should only see store builds from the release train. Flag anything else to George (with what triggered it) and fix the cause.
-7. **Name data** (1 May to 30 June only): SSA publishes the previous year's baby names around Mother's Day. Use WebSearch to check whether that year is out. If it is and `LATEST_SSA_YEAR` in `convex/nameData.ts` is behind, ask George once in the Ops thread to download https://www.ssa.gov/oact/babynames/names.zip and attach it (ssa.gov blocks automated downloads, so don't try to fetch it). With the zip: unzip it into a fresh directory, run `npx tsx scripts/ssa-refresh.ts --raw=<dir> --summary=summary.md`, add any top-1000 names the summary lists as missing (write their entries in `data/ssa/names-added.json` in the plain meaning style of existing names, then run `npx tsx scripts/ssa-add-names.ts --raw=<dir>`), open a `dept:eng` PR with the result and the summary, check the dev import in Convex staging, and merge per the tiers in CLAUDE.md. Merging imports the year into production.
+4. **Uptime**: bambinobaby.xyz returns 200, latest Netlify deploy succeeded, Convex production functions are not erroring.
+5. **Expo spend**: list the last 7 days of EAS builds and workflow runs (Expo connector `build_list`, `workflow_list`). The E2E gate runs on GitHub's free macOS runners, so EAS should only see store builds from the release train. Flag anything else to George (with what triggered it) and fix the cause.
+6. **Name data** (1 May to 30 June only): SSA publishes the previous year's baby names around Mother's Day. Use WebSearch to check whether that year is out. If it is and `LATEST_SSA_YEAR` in `convex/nameData.ts` is behind, ask George once in the Ops thread to download https://www.ssa.gov/oact/babynames/names.zip and attach it (ssa.gov blocks automated downloads, so don't try to fetch it). With the zip: unzip it into a fresh directory, run `npx tsx scripts/ssa-refresh.ts --raw=<dir> --summary=summary.md`, add any top-1000 names the summary lists as missing (write their entries in `data/ssa/names-added.json` in the plain meaning style of existing names, then run `npx tsx scripts/ssa-add-names.ts --raw=<dir>`), open a `dept:eng` PR with the result and the summary, check the dev import in Convex staging, and merge per the tiers in CLAUDE.md. Merging imports the year into production.
 
 ## Fix or file
 
@@ -29,4 +32,8 @@ Fix directly when the change is under ~50 lines, the cause is clear, and a test 
 
 ## Reporting
 
-Post in the Ops thread only when something broke, was fixed, or needs a decision. Otherwise record a one-line summary for the Monday brief.
+Post only when something broke, was fixed, or needs a decision. Otherwise the memory log line is the report; the daily digest picks it up. App Store reviews belong to the Customer lead.
+
+## Escalates
+
+An outage, a bad rollout the watchdog missed, a lead failing twice in a row, credentials and plan changes.
