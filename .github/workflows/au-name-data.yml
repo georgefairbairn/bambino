@@ -52,15 +52,16 @@ jobs:
                 get "$u" "data/au-raw/vic/$y.xlsx"
               done
 
-          echo "--- QLD datasets ---"
-          curl -sSf --max-time 60 "https://www.data.qld.gov.au/api/3/action/package_search?q=baby%20names&rows=20" \
-            | jq -r '.result.results[] | "\(.name)\t\(.title)\t\(.license_id)"'
-          curl -sSf --max-time 60 "https://www.data.qld.gov.au/api/3/action/package_search?q=baby%20names&rows=20" \
-            | jq -r '.result.results[] | select(.title|test("baby names";"i")) | .resources[] | "\(.format)\t\(.name)\t\(.url)"' \
-            | tee /tmp/qld.tsv | head -60
-          awk -F'\t' 'tolower($1) ~ /csv|xlsx/ && tolower($2) ~ /top 100/ {print $3}' /tmp/qld.tsv | head -40 | while read -r u; do
-            get "$u" "data/au-raw/qld/$(basename "${u%%\?*}")" || echo "skip $u"
+          # QLD: the "top-100-baby-names" dataset (mirrored on data.gov.au), one
+          # CSV per year plus 1960-2005. Downloaded fresh into a new folder that
+          # replaces data/au-raw/qld only if it got files, so a renamed file
+          # can't be counted twice.
+          qld=$(ckan https://www.data.qld.gov.au top-100-baby-names || ckan https://data.gov.au/data top-100-baby-names)
+          rm -rf /tmp/qld && mkdir -p /tmp/qld
+          jq -r '.result.resources[] | select(.format|test("csv";"i")) | .url' <<<"$qld" | while read -r u; do
+            get "$u" "/tmp/qld/$(basename "${u%%\?*}")" || echo "skip $u"
           done
+          if ls /tmp/qld/*.csv >/dev/null 2>&1; then rm -rf data/au-raw/qld && cp -r /tmp/qld data/au-raw/qld; else echo "::warning::No QLD files downloaded"; fi
           du -sh data/au-raw/*
       - name: Build popularity
         if: steps.check.outputs.run == 'true'
