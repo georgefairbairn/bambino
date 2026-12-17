@@ -1991,6 +1991,10 @@ section {
   color: var(--ink-soft);
 }
 
+.names-page .app-cta.also-liked .chips {
+  margin: 12px 0;
+}
+
 .names-page .app-cta .app-store-badge img {
   width: 150px;
 }
