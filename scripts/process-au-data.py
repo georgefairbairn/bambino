@@ -22,6 +22,14 @@ A name that is top 100 in one state but not another only counts that state's
 births, so ranks below the top few dozen are approximate. Names in the latest
 year's lists that Bambino doesn't have yet are reported, not added.
 
+Each state's own top 100 for its last few years also goes to
+data/au/states.json, with the registry's counts and ranks (every name, not
+just Bambino's), for the state ranking pages on the website:
+
+    {"nsw": {"2025": {"F": [["Charlotte", 1, 501], ...], "M": [...]}}, ...}
+
+Each entry is [name, rank, count], ranked by count with ties sharing a rank.
+
 Needs openpyxl (pip install openpyxl).
 """
 import csv
@@ -131,8 +139,10 @@ def main():
     counts = defaultdict(int)  # (year, sex, lower name) -> births
     spelled = {}  # lower name -> registry spelling, for the missing-names report
     states_by_year = defaultdict(set)
+    by_state = defaultdict(lambda: defaultdict(int))  # (state, year, sex) -> {lower name: births}
     for source in (nsw, vic, qld):
         for state, year, name, sex, count in source(raw):
+            by_state[(state, year, sex)][name.lower()] += count
             key = name.lower()
             if key not in pool:
                 # Registries occasionally add accents (VIC 2024 has "Nóra").
@@ -158,6 +168,9 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, 'popularity.json'), 'w', encoding='utf-8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in records) + '\n]\n')
+
+    with open(os.path.join(out_dir, 'states.json'), 'w', encoding='utf-8') as f:
+        f.write(regional_json(by_state, lambda k: pool.get(k) or spelled.get(k) or k.title()))
 
     latest = years[-1]
     lines = [
@@ -197,6 +210,32 @@ def main():
             ensure_ascii=False,
         )
         f.write('\n')
+
+
+def regional_json(by_region, spell, top=100, keep=6):
+    """Each region's top `top` names per sex for its last `keep` years, as
+    {region: {year: {sex: [[name, rank, count], ...]}}}, one year per line.
+    Ranks go by count, with tied names sharing a rank (as the registries do)."""
+    out = defaultdict(dict)
+    for region in sorted({r for r, _, _ in by_region}):
+        region_years = sorted({y for r, y, _ in by_region if r == region})[-keep:]
+        for year in region_years:
+            out[region][year] = {}
+            for sex in ('F', 'M'):
+                entries = sorted(by_region.get((region, year, sex), {}).items(), key=lambda e: (-e[1], e[0]))
+                rows, rank = [], 0
+                for i, (key, count) in enumerate(entries, 1):
+                    if not rows or count != rows[-1][2]:
+                        rank = i
+                    if rank > top:
+                        break
+                    rows.append([spell(key), rank, count])
+                out[region][year][sex] = rows
+    lines = []
+    for region, by_year in out.items():
+        body = ',\n'.join(f'  "{y}": ' + json.dumps(v, ensure_ascii=False) for y, v in sorted(by_year.items()))
+        lines.append(f'"{region}": {{\n{body}\n}}')
+    return '{\n' + ',\n'.join(lines) + '\n}\n'
 
 
 def _spans(years, states_by_year):

@@ -6,6 +6,7 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { StyledInput } from '@/components/ui/styled-input';
 import { Doc } from '@/convex/_generated/dataModel';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface ProposeSheetProps {
   visible: boolean;
@@ -40,7 +41,7 @@ export function ProposeSheet({ visible, name, onPropose, onClose }: ProposeSheet
     <AnimatedBottomSheet visible={visible} onClose={handleClose} maxHeight="50%">
       <View style={styles.content}>
         <Text style={styles.title}>Propose This Name?</Text>
-        <Text style={styles.name}>{name.name}</Text>
+        <Text style={styles.name}>{nameLabel(name)}</Text>
         <Text style={styles.subtitle}>Your partner will be asked to accept or decline.</Text>
 
         <StyledInput
