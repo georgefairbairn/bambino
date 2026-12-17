@@ -16,6 +16,7 @@ import { Confetti } from '@/components/ui/confetti';
 import * as Haptics from 'expo-haptics';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface MatchCelebrationModalProps {
   visible: boolean;
@@ -137,7 +138,7 @@ export function MatchCelebrationModal({
             </Animated.View>
 
             {/* Name */}
-            <Animated.Text style={[styles.name, nameStyle]}>{name.name}</Animated.Text>
+            <Animated.Text style={[styles.name, nameStyle]}>{nameLabel(name)}</Animated.Text>
 
             {/* Description */}
             <Animated.Text style={[styles.description, descStyle]}>

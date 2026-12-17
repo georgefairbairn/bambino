@@ -10,8 +10,9 @@ import { join } from 'path';
  * origin change (see convex/names.ts).
  *
  * The corrections file is a JSON array of:
- *   { "name": string, "origin"?: string, "meaning"?: string }
- * Each entry must include at least one of `origin` or `meaning`.
+ *   { "name": string, "origin"?: string, "meaning"?: string, "displayName"?: string }
+ * Each entry must include at least one of `origin`, `meaning` or `displayName`
+ * (the accented spelling shown in the app, #697; it must fold back to `name`).
  *
  * Usage:
  *   npm run apply:name-corrections -- <correctionsFile.json>
@@ -23,6 +24,7 @@ interface Correction {
   name: string;
   origin?: string;
   meaning?: string;
+  displayName?: string;
 }
 
 async function main() {
@@ -51,8 +53,10 @@ async function main() {
     const c: Correction = { name: entry.name };
     if (typeof entry.origin === 'string' && entry.origin.length > 0) c.origin = entry.origin;
     if (typeof entry.meaning === 'string' && entry.meaning.length > 0) c.meaning = entry.meaning;
-    if (c.origin === undefined && c.meaning === undefined) {
-      console.error(`Skipping ${entry.name}: no origin or meaning provided`);
+    if (typeof entry.displayName === 'string' && entry.displayName.length > 0)
+      c.displayName = entry.displayName;
+    if (c.origin === undefined && c.meaning === undefined && c.displayName === undefined) {
+      console.error(`Skipping ${entry.name}: no origin, meaning or displayName provided`);
       continue;
     }
     corrections.push(c);
@@ -67,6 +71,8 @@ async function main() {
     notFound: 0,
     meaningChanges: 0,
     originChanges: 0,
+    displayNameChanges: 0,
+    badDisplayName: 0,
   };
   const notFoundNames: string[] = [];
 
@@ -89,6 +95,8 @@ async function main() {
       totals.notFound += s.notFound;
       totals.meaningChanges += s.meaningChanges;
       totals.originChanges += s.originChanges;
+      totals.displayNameChanges += s.displayNameChanges ?? 0;
+      totals.badDisplayName += s.badDisplayName ?? 0;
       for (const r of parsed.results as { name: string; status: string }[]) {
         if (r.status === 'not_found') notFoundNames.push(r.name);
       }
@@ -113,8 +121,13 @@ async function main() {
     `Applied ${totals.applied} (origins ${totals.originChanges}, meanings ${totals.meaningChanges}), ` +
       `noop ${totals.noop}, notFound ${totals.notFound}`,
   );
+  console.log(`Spellings set ${totals.displayNameChanges}, rejected ${totals.badDisplayName}`);
   if (notFoundNames.length > 0) {
     console.log(`Not found: ${notFoundNames.join(', ')}`);
+  }
+  if (totals.badDisplayName > 0) {
+    console.error('Some displayName values do not fold back to their name.');
+    process.exit(1);
   }
 }
 
