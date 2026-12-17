@@ -69,8 +69,26 @@
   color-scheme: light;
 }
 
+:root[data-theme='dark'] {
+  --mint: #34d399;
+  --mint-deep: #6ee7b7;
+  --mint-soft: #123b2c;
+  --mint-wash: #0c2a20;
+  --ink: #f1ecf8;
+  --ink-soft: #b7abc6;
+  --bg: #0b1612;
+  --surface: #12211b;
+  --border: #1f3a2f;
+  --border-strong: #2c5444;
+  --glow: rgba(52, 211, 153, 0.14);
+  --badge-bg: #ffffff;
+  --badge-fg: #000000;
+  color-scheme: dark;
+}
+
+/* Without JavaScript, follow the device setting. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --mint: #34d399;
     --mint-deep: #6ee7b7;
     --mint-soft: #123b2c;
@@ -1782,14 +1800,116 @@ section {
   color: var(--bg);
 }
 
-@media (max-width: 420px) {
+/* Sun/moon theme switch: the sun's rays fold away and a bite turns it into a moon. */
+.theme-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .theme-btn:hover {
+    background: var(--mint-wash);
+  }
+}
+
+.theme-btn svg {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+
+.theme-core,
+.theme-bite,
+.theme-rays {
+  transition:
+    r 0.45s cubic-bezier(0.5, 1.5, 0.5, 1),
+    cx 0.45s ease,
+    cy 0.45s ease,
+    transform 0.45s cubic-bezier(0.5, 1.5, 0.5, 1),
+    opacity 0.3s ease;
+  transform-origin: 12px 12px;
+}
+
+:root[data-theme='dark'] .theme-core {
+  r: 9px;
+}
+
+:root[data-theme='dark'] .theme-bite {
+  cx: 17px;
+  cy: 7px;
+}
+
+:root[data-theme='dark'] .theme-rays {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+:root[data-theme='dark'] .theme-btn svg {
+  transform: rotate(-30deg);
+}
+
+.theme-btn svg {
+  transition: transform 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-core,
+  .theme-bite,
+  .theme-rays,
+  .theme-btn svg {
+    transition: none;
+  }
+}
+
+.nav-short {
+  display: none;
+}
+
+@media (max-width: 440px) {
+  .theme-btn {
+    width: 30px;
+    height: 30px;
+    margin: 0 -4px;
+  }
+
+  .theme-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 440px) {
   .site-nav {
-    gap: 10px;
+    gap: 8px;
     font-size: 14px;
+  }
+
+  .nav-long {
+    display: none;
+  }
+
+  .nav-short {
+    display: inline;
   }
 
   .site-nav .nav-cta {
     padding: 7px 11px;
+  }
+}
+
+/* Smallest phones: the app icon stands in for the wordmark. */
+@media (max-width: 370px) {
+  .brand-word {
+    display: none;
   }
 }
 
