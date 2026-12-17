@@ -391,22 +391,39 @@ for l in lists:
     l['rows'] = rows
     del l['names']
 
-# State and nation rankings (NSW, VIC, QLD; England and Wales, Scotland): each
+# State and nation rankings (NSW, VIC, QLD; England and Wales, Scotland; US states): each
 # registry's own top 100 girls and boys for its newest year, with the official ranks
 # and counts, and the move since the year before. Every name in the list is shown;
 # names with a page link to it. Registries publish the previous year in January
-# (Australian states), March (Scotland) and the second half of the year (ONS).
+# (Australian states), March (Scotland), May (SSA, US states) and the second half of
+# the year (ONS).
 REGIONS = [
     ('nsw', 'au', 'nsw-baby-names', 'New South Wales', 'NSW', 'the NSW Registry of Births, Deaths and Marriages'),
     ('vic', 'au', 'victoria-baby-names', 'Victoria', 'Victoria', 'Births, Deaths and Marriages Victoria'),
     ('qld', 'au', 'queensland-baby-names', 'Queensland', 'Queensland', 'the Queensland Registry of Births, Deaths and Marriages'),
     ('ew', 'uk', 'england-and-wales-baby-names', 'England and Wales', 'England and Wales', 'the Office for National Statistics'),
     ('sco', 'uk', 'scotland-baby-names', 'Scotland', 'Scotland', 'National Records of Scotland'),
+] + [
+    # US states, from the SSA's state data (data/us/states.json, scripts/process-us-states.py).
+    # The ten states with the most births first; adding a state is one line here.
+    (code, 'us', f'{slug}-baby-names', place, place, 'the Social Security Administration')
+    for code, slug, place in (
+        ('ca', 'california', 'California'),
+        ('tx', 'texas', 'Texas'),
+        ('fl', 'florida', 'Florida'),
+        ('ny', 'new-york', 'New York'),
+        ('pa', 'pennsylvania', 'Pennsylvania'),
+        ('il', 'illinois', 'Illinois'),
+        ('oh', 'ohio', 'Ohio'),
+        ('ga', 'georgia', 'Georgia'),
+        ('nc', 'north-carolina', 'North Carolina'),
+        ('mi', 'michigan', 'Michigan'),
+    )
 ]
 # Names never put in a highlighted spot (George's calls): no Arabic names, never Wren.
 NOT_HIGHLIGHTED = {'Wren'}
 regional = {}
-for path in ('au/states.json', 'uk/nations.json'):
+for path in ('au/states.json', 'uk/nations.json', 'us/states.json'):
     if os.path.exists(os.path.join(DATA, path)):
         regional.update(read(path))
 regions = []
