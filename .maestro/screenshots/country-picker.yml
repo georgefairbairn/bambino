@@ -124,7 +124,6 @@ appId: xyz.bambinobaby.app
     speed: 60
     visibilityPercentage: 100
     timeout: 30000
-- scroll
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: settings-popularity-row
