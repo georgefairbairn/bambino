@@ -82,6 +82,10 @@ decide() {
     if grep -q "iOS driver not ready in time" "$f" && ! grep -qE '\.\.\. FAILED' "$f"; then
       reasons="$reasons iOS driver not ready in ${jname};"; continue
     fi
+    # The emulator never booted: the runner's SDK download broke off, so no flow ran.
+    if grep -qE "preparing SDK package Android Emulator: Premature EOF|could not connect to TCP port 5554" "$f" && ! grep -qE '\.\.\. FAILED' "$f"; then
+      reasons="$reasons Android emulator didn't start in ${jname};"; continue
+    fi
     local anr; anr=$(grep "isn't responding" "$f" | grep -vi bambino || true)
     if [ -n "$anr" ]; then
       reasons="$reasons $(sed -n '1{s/^[0-9TZ:.-]* //; s/ isn'"'"'t responding.*/ isn'"'"'t responding/; p}' <<<"$anr") in ${jname};"
