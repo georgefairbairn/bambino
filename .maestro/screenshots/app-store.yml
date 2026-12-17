@@ -121,9 +121,11 @@ env:
 - takeScreenshot: store-filters
 - tapOn:
     id: 'filters-back'
-# Two-player moments (#723): Sam has liked the two names left in the deck,
-# so liking the top one shows "It's a Match!", and Sam has proposed Hazel
-# with a note, so Matches shows the proposal to accept, then the chosen name.
+# Two-player moments (#723): Sam has liked NAME and Henry, the top two cards
+# (Jack sits under them), and has proposed Hazel with a note. The first match
+# brings up the "Don't miss a match" notification sheet; after Not Now it
+# stays away, so the second like shows "It's a Match!" on its own. Then
+# Matches shows Sam's proposal to accept, and the chosen name.
 - tapOn: 'Settings'
 - extendedWaitUntil:
     visible: '.*\+clerk_test@example\.com'
@@ -134,7 +136,7 @@ env:
     env:
       EMAIL: ${maestro.copiedText}
       NAME: ${NAME}
-      ALSO: 'Henry'
+      ALSO: 'Henry,Jack'
 - runScript:
     file: ../scripts/seed-store-two-player.js
     env:
@@ -155,7 +157,22 @@ env:
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
-# The deck has no Like button, so swipe the card right (as the core journey does).
+# The deck has no Like button, so swipe right (as the core journey does).
+- swipe:
+    direction: RIGHT
+    duration: 400
+- extendedWaitUntil:
+    visible: "Don't miss a match"
+    timeout: 10000
+    optional: true
+- tapOn:
+    text: 'Not Now'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: 'Henry'
+    timeout: 10000
 - swipe:
     direction: RIGHT
     duration: 400
