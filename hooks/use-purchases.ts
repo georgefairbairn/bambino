@@ -27,6 +27,31 @@ const OFFER_CODE_REDEEM_URL = 'https://apps.apple.com/redeem?ctx=offercodes&id=6
 
 const OFFERINGS_ATTEMPTS = 3;
 
+/** Waits between tries of syncPremium, in ms. Four tries over about 10 seconds. */
+const SYNC_RETRY_DELAYS = [1000, 3000, 6000];
+
+/**
+ * Tells the server about a purchase the store has already granted (#398).
+ * A failure here must never look like a failed purchase: the person has paid,
+ * and the RevenueCat webhook grants Premium on the server anyway. So it
+ * retries a few times, reports the last failure to Sentry and never throws.
+ * Not awaited by callers, so the success screen shows straight away.
+ */
+async function syncPremiumWithRetry(syncPremium: () => Promise<unknown>): Promise<void> {
+  for (let attempt = 0; attempt <= SYNC_RETRY_DELAYS.length; attempt++) {
+    try {
+      await syncPremium();
+      return;
+    } catch (error) {
+      if (attempt === SYNC_RETRY_DELAYS.length) {
+        Sentry.captureException(error, { tags: { area: 'premium_sync' } });
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, SYNC_RETRY_DELAYS[attempt]));
+    }
+  }
+}
+
 /** Resolves once RevenueCat knows who is signed in, so purchases land on their account. */
 let identified: Promise<void> = Promise.resolve();
 
@@ -141,7 +166,7 @@ export function usePurchases() {
       if (hasPremium) {
         setIsPremium(true);
         // The server checks with RevenueCat before granting premium.
-        await syncPremium();
+        void syncPremiumWithRetry(syncPremium);
       }
 
       return hasPremium;
@@ -161,7 +186,7 @@ export function usePurchases() {
       const hasPremium = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
 
       setIsPremium(hasPremium);
-      await syncPremium();
+      void syncPremiumWithRetry(syncPremium);
 
       return hasPremium;
     } catch (error) {
@@ -200,7 +225,7 @@ export function usePurchases() {
       const hasPremium = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
       if (hasPremium) {
         setIsPremium(true);
-        await syncPremium();
+        void syncPremiumWithRetry(syncPremium);
       }
       return hasPremium;
     } catch (error) {
