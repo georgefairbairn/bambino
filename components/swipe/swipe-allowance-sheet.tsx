@@ -37,7 +37,7 @@ function useMidnightCountdown(active: boolean): string {
 
 /**
  * Shown when a free user runs out of today's swipes (#394). Without a partner
- * it leads with their code (#725): the same code, Copy and Share as Settings,
+ * it leads with their code (#735): the same code, Copy and Share as Settings,
  * in a green box, so a partner sitting next to them can type it straight in
  * and a remote one gets the invite. Premium sits under it. With a partner,
  * the only way on today is Premium, which opens the full Premium page.
@@ -62,7 +62,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
     setIsSharing(true);
     const shared = await shareInvite(partnerInfo.shareCode, 'swipe_allowance');
     setIsSharing(false);
-    // Without notifications they never hear that their partner joined (#725).
+    // Without notifications they never hear that their partner joined (#735).
     if (shared) await promptForPush('invite');
   };
 
