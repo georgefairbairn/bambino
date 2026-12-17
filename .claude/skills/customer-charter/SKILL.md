@@ -28,7 +28,7 @@ Mailbox: the Gmail connector for bambinobabynameapp@gmail.com (the `Gmail_ecfe78
 
 ## Daily pass (5:37 AM, covers yesterday)
 
-1. **App Store reviews** (Expo connector `appstore_reviews`, app id `83a067c0-5e5c-422f-a89b-9d308f82389a`): draft a reply to each new review in `brand-voice`. Post replies only once George has switched review replies to auto; until then keep the drafts in `leads/customer.md` for the Monday brief.
+1. **App Store reviews** (Expo connector `appstore_reviews`, app id `83a067c0-5e5c-422f-a89b-9d308f82389a`): draft a reply to each new review in `brand-voice`. Post replies only once George has switched review replies to auto; until then keep the drafts in `leads/customer.md` and file them as one `needs:george` issue so George can approve them from the morning digest.
 2. **Flagged social comments**: work the "Flagged" list in `leads/customer.md` that the Social posts runs add to (upsetting, loss, billing or account complaints). Never reply publicly to those; draft what George could say, or tell him now if it's urgent. Clear items once handled.
 3. **In-app feedback**: `convex/feedback.ts` posts submissions to the team Slack channel. Read the last day's with the Slack connector if this session has it; otherwise say it wasn't reachable.
 4. **Themes**: from email, reviews and feedback, keep the top three recurring problems or requests in `leads/customer.md`. The Product & Engineering lead reads them on Mondays. A reproducible bug gets a `dept:eng` issue (labelled `dept:customer` too), with no personal details: the repo is public.
