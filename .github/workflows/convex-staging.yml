@@ -48,11 +48,11 @@ jobs:
           if echo "$changed" | grep -qE '^(data/name-corrections/|scripts/apply-name-corrections\.ts$)'; then
             echo "corrections=true" >> "$GITHUB_OUTPUT"
           fi
-          # Australian and UK popularity (data/au, data/uk) are imported into dev too.
-          if echo "$changed" | grep -qE '^(data/au/popularity\.json$|data/uk/popularity\.json$|scripts/import-country-data\.ts$|convex/countries\.ts$)'; then
+          # Australian, UK and Canadian popularity (data/au, data/uk, data/ca) are imported into dev too.
+          if echo "$changed" | grep -qE '^(data/au/popularity\.json$|data/uk/popularity\.json$|data/ca/popularity\.json$|scripts/import-country-data\.ts$|convex/countries\.ts$)'; then
             echo "countries=true" >> "$GITHUB_OUTPUT"
           fi
-          if echo "$changed" | grep -qE '^(convex/|data/ssa/|data/name-additions/|data/name-corrections/|scripts/apply-name-corrections\.ts$|data/au/popularity\.json$|data/uk/popularity\.json$|scripts/import-ssa-data\.ts$|scripts/import-name-additions\.ts$|scripts/import-country-data\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
+          if echo "$changed" | grep -qE '^(convex/|data/ssa/|data/name-additions/|data/name-corrections/|scripts/apply-name-corrections\.ts$|data/au/popularity\.json$|data/uk/popularity\.json$|data/ca/popularity\.json$|scripts/import-ssa-data\.ts$|scripts/import-name-additions\.ts$|scripts/import-country-data\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
             echo "convex=true" >> "$GITHUB_OUTPUT"
           else
             echo "No backend changes; nothing to stage."

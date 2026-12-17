@@ -1,6 +1,6 @@
 name: Country data import
 
-# Loads Australian and UK popularity (data/au, data/uk) into Convex production
+# Loads Australian, UK and Canadian popularity (data/au, data/uk, data/ca) into Convex production
 # and rebuilds the per-country swipe order and ranks (#449). On the PR, the
 # "Convex staging" job loads them into dev first. The import upserts, so
 # re-running only writes what changed.
@@ -11,6 +11,7 @@ on:
     paths:
       - "data/au/popularity.json"
       - "data/uk/popularity.json"
+      - "data/ca/popularity.json"
       - "scripts/import-country-data.ts"
       - "convex/countries.ts"
   workflow_dispatch: {}

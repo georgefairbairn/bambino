@@ -3,8 +3,8 @@ import { BUTTON_TEXT } from '@/constants/theme';
 import { SUPPORTED_COUNTRIES, type PopularityCountry } from '@/constants/countries';
 import { useTheme } from '@/contexts/theme-context';
 
-// US, UK, Australia: the order in the design George picked.
-const TAB_ORDER: PopularityCountry[] = ['us', 'gb', 'au'];
+// US, UK, Australia: the order in the design George picked; Canada after (#696).
+const TAB_ORDER: PopularityCountry[] = ['us', 'gb', 'au', 'ca'];
 
 interface CountryTabsProps {
   selected: PopularityCountry;
@@ -46,9 +46,7 @@ export function CountryTabs({ selected, available, onSelect }: CountryTabsProps)
             testID={`popularity-country-tab-${c.code}`}
           >
             <Text style={styles.flag}>{c.flag}</Text>
-            <Text style={[styles.label, isSelected && styles.labelSelected]}>
-              {c.code === 'au' ? 'AU' : c.short}
-            </Text>
+            <Text style={[styles.label, isSelected && styles.labelSelected]}>{c.tab}</Text>
           </Pressable>
         );
       })}

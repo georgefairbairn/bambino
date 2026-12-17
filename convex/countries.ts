@@ -4,24 +4,31 @@ import type { Doc, Id } from './_generated/dataModel';
 import { convexError } from './errors';
 
 // Country-specific popularity data (#449). The US data lives in namePopularity
-// and on the names table; Australia and the UK live in countryPopularity and
-// nameCountryRanks. The name pool is the same everywhere: the country only
+// and on the names table; Australia, the UK and Canada (#696) live in
+// countryPopularity and nameCountryRanks. The name pool is the same everywhere: the country only
 // changes the swipe order and the ranks and charts a user sees.
 
 export const popularityCountryValidator = v.union(
   v.literal('us'),
   v.literal('au'),
   v.literal('gb'),
+  v.literal('ca'),
 );
-export const dataCountryValidator = v.union(v.literal('au'), v.literal('gb'));
+export const dataCountryValidator = v.union(v.literal('au'), v.literal('gb'), v.literal('ca'));
 
-export type PopularityCountry = 'us' | 'au' | 'gb';
-export type DataCountry = 'au' | 'gb';
+export type PopularityCountry = 'us' | 'au' | 'gb' | 'ca';
+export type DataCountry = 'au' | 'gb' | 'ca';
+/** Countries with their own data, in the order the app lists them. */
+export const DATA_COUNTRIES: readonly DataCountry[] = ['au', 'gb', 'ca'];
+
+export function isDataCountry(c: string | undefined | null): c is DataCountry {
+  return (DATA_COUNTRIES as readonly string[]).includes(c ?? '');
+}
 
 /** The country whose data a user sees, or null for the US (the default). */
 export function dataCountryFor(user: Doc<'users'> | null): DataCountry | null {
   const c = user?.popularityCountry;
-  return c === 'au' || c === 'gb' ? c : null;
+  return isDataCountry(c) ? c : null;
 }
 
 /** A name's popularity series in one country and one gender, oldest first. */
@@ -84,17 +91,29 @@ async function getCurrentUserOrThrow(ctx: MutationCtx) {
 }
 
 /**
- * Choose whose popularity data ranks names. `auto` is the app's first guess
- * from the storefront or device region: it only fills an empty setting, so it
- * never overrides a country the user picked.
+ * Choose whose popularity data ranks names. `auto` is the app's guess from the
+ * storefront or device region: it fills an empty setting, and it may move a
+ * US setting that was never picked by hand to a country we've since added
+ * (Canadians were set to US before Canada had data, #696). It never overrides
+ * a country the user picked.
  */
 export const setPopularityCountry = mutation({
   args: { country: popularityCountryValidator, auto: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
     const user = await getCurrentUserOrThrow(ctx);
-    if (args.auto && user.popularityCountry !== undefined) return user.popularityCountry;
-    if (user.popularityCountry !== args.country) {
+    if (args.auto) {
+      const current = user.popularityCountry;
+      const upgradable = current === 'us' && !user.popularityCountryChosen && args.country !== 'us';
+      if (current !== undefined && !upgradable) return current;
       await ctx.db.patch(user._id, { popularityCountry: args.country, updatedAt: Date.now() });
+      return args.country;
+    }
+    if (user.popularityCountry !== args.country || !user.popularityCountryChosen) {
+      await ctx.db.patch(user._id, {
+        popularityCountry: args.country,
+        popularityCountryChosen: true,
+        updatedAt: Date.now(),
+      });
     }
     return args.country;
   },

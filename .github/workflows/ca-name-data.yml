@@ -1,0 +1,82 @@
+# Downloads Canadian provincial baby-name lists into data/ca-raw/, rebuilds
+# data/ca/popularity.json with scripts/process-ca-data.py, and commits the
+# output (not the 25 MB of raw files) to the branch it runs on (issue #696).
+# Provinces publish the previous year in spring; run it then on a fresh branch
+# and open a PR. Canada has no national list, so the
+# provinces are summed, as Australia's states are. Sources (all open data,
+# found through the federal CKAN catalogue at open.canada.ca):
+#   Retraite Québec, Banque de prénoms (CC BY 4.0, names given 5+ times, 1980-)
+#   Ontario top baby names (Open Government Licence - Ontario, names 5+, 1917-)
+#   Alberta frequency and ranking of baby names (Open Government Licence - Alberta, 1980-)
+#   BC most popular names for the past 100 years (Open Government Licence - BC)
+# Our cloud sandbox can't reach these hosts, so the download runs here.
+name: Canadian name data
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    # Ranks are taken within Bambino's names, so a change to the pool rebuilds them.
+    paths: [.github/workflows/ca-name-data.yml, scripts/process-ca-data.py, data/names.json]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check for relevant changes
+        id: check
+        run: |
+          base=$(git merge-base HEAD origin/master)
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || ! git diff --quiet "$base" HEAD -- .github/workflows/ca-name-data.yml scripts/process-ca-data.py data/names.json; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing relevant differs from master; skipping."
+          fi
+      - name: Download provincial lists
+        if: steps.check.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          rm -rf data/ca-raw
+          get() { curl -sSfL --retry 3 --max-time 180 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
+          # province, sex (or "all"), CKAN API, dataset id. Files are saved as
+          # data/ca-raw/<province>/<sex>-<n>.<format>.
+          while read -r prov sex api id; do
+            mkdir -p "data/ca-raw/$prov"
+            curl -sSf --max-time 60 "$api/package_show?id=$id" > /tmp/pkg.json
+            echo "--- $prov $sex: $(jq -r '.result.title_translated.en // .result.title' /tmp/pkg.json) [$(jq -r .result.license_id /tmp/pkg.json)]"
+            n=0
+            jq -r '.result.resources[] | select(.format|test("^(csv|xlsx?)$";"i")) | "\(.format|ascii_downcase)\t\(.url)"' /tmp/pkg.json \
+              | while IFS=$'\t' read -r fmt u; do
+                  n=$((n+1)); get "$u" "data/ca-raw/$prov/$sex-$n.$fmt"
+                done
+          done <<'LIST'
+          qc F https://open.canada.ca/data/api/action 13db2583-427a-4e5f-b679-8532d3df571f
+          qc M https://open.canada.ca/data/api/action 93d640ec-d059-4768-b7ed-388604b278aa
+          on F https://data.ontario.ca/api/3/action ontario-top-baby-names-female
+          on M https://data.ontario.ca/api/3/action ontario-top-baby-names-male
+          ab all https://open.canada.ca/data/api/action 11245675-b047-49fc-8bd1-cc2ce8314a6d
+          bc M https://open.canada.ca/data/api/action bfcdd4d7-056b-4069-a09e-5dbda4d11841
+          bc F https://open.canada.ca/data/api/action db803d65-bcfa-44e8-b98d-76e7b02f3500
+          LIST
+          du -sh data/ca-raw/*
+      - name: Build popularity
+        if: steps.check.outputs.run == 'true'
+        run: |
+          pip install --quiet openpyxl
+          python3 scripts/process-ca-data.py --summary="$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: steps.check.outputs.run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/ca
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "data: Canadian provincial baby-name lists and popularity (#696)"
+          for i in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
+            sleep 5
+          done
+          exit 1

@@ -278,10 +278,14 @@ function ListPopularity({ name, gender }: { name: string; gender: 'male' | 'fema
 }
 
 // "the UK" / "the US" / "Australia", for sentences about a country.
-function countryPhrase(c: { code: PopularityCountry; name: string; short: string }, start = false) {
-  const phrase = c.code === 'au' ? 'Australia' : `the ${c.short}`;
-  if (!start) return phrase;
-  return c.code === 'au' ? 'The Australian' : `The ${c.short}`;
+function countryPhrase(
+  c: { code: PopularityCountry; phrase: string; short: string },
+  start = false,
+) {
+  if (!start) return c.phrase;
+  if (c.code === 'au') return 'The Australian';
+  if (c.code === 'ca') return 'The Canadian';
+  return `The ${c.short}`;
 }
 
 function listCountries(codes: PopularityCountry[]) {
