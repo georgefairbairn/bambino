@@ -119,13 +119,6 @@
     return location.origin + '/do-we-agree/#' + encode(game);
   }
 
-  function rankLine(card) {
-    var bits = [];
-    if (card[5] && card[5] <= 1000) bits.push('#' + card[5] + ' in the US');
-    if (card[6] && card[6] <= 1000) bits.push('#' + card[6] + ' in the UK');
-    return bits.join(' · ');
-  }
-
   // The better of the US and UK ranks, for the match list.
   function bestRank(card) {
     var us = card[5] && card[5] <= 1000 ? card[5] : null;
@@ -168,6 +161,128 @@
     }, 2000);
   }
 
+  // ---- The app's swipe card ----------------------------------------------
+  // Same markup and swipe physics as the homepage deck (deck.js), which copies
+  // the app's card (components/swipe/swipe-card.tsx, constants/swipe.ts).
+
+  var THRESHOLD = 120;
+  var ROT_RANGE = 200;
+  var MAX_ROT = 12;
+  var EXIT_X = 493;
+  var EXIT_Y = -200;
+  var HEART =
+    '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 4.6 2.6 1-1.5 2.5-2.6 4.6-2.6 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/>';
+  var BROKEN =
+    '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c1.9 0 3.3.9 4.3 2.2L9.5 10l3 2-1.5 3.5L14 11l-3-2 1.7-2.6c1-1.2 2.3-1.9 3.3-1.9 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/>';
+  var SPEAKER =
+    '<svg viewBox="0 0 24 24" fill="#2d1b4e"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+  var details = {};
+
+  function lerp(x, a, b) {
+    if (x <= a[0]) return b[0];
+    for (var k = 1; k < a.length; k++)
+      if (x <= a[k]) return b[k - 1] + ((x - a[k - 1]) / (a[k] - a[k - 1])) * (b[k] - b[k - 1]);
+    return b[b.length - 1];
+  }
+
+  // x in the app's points (the card is 361 points wide).
+  function paint(el, x) {
+    var k = el.parentNode ? el.parentNode.offsetWidth / 361 : 1;
+    var p = x / THRESHOLD;
+    var a = Math.abs(p);
+    var y = EXIT_Y * -0.3 * Math.min(1, Math.abs(x) / EXIT_X);
+    var rot = lerp(x, [-ROT_RANGE, 0, ROT_RANGE], [MAX_ROT, 0, -MAX_ROT]);
+    el.style.transform = 'translate(' + x * k + 'px, ' + y * k + 'px) rotate(' + rot + 'deg)';
+    el.style.borderWidth = lerp(a, [0, 0.5], [5, 0]) * k + 'px';
+    el.querySelector('.deck-body').style.opacity = lerp(a, [0, 0.5], [1, 0]);
+    el.querySelector('.deck-wash.like').style.opacity = lerp(p, [0, 0.3, 1], [0, 0.5, 1]);
+    el.querySelector('.deck-wash.nope').style.opacity = lerp(-p, [0, 0.3, 1], [0, 0.5, 1]);
+    el.querySelector('.deck-stamp.like').style.opacity = lerp(p, [0, 0.1, 0.25], [0, 0.5, 1]);
+    el.querySelector('.deck-stamp.nope').style.opacity = lerp(-p, [0, 0.1, 0.25], [0, 0.5, 1]);
+  }
+
+  function spark(ranks, color) {
+    if (ranks.length < 2) return '';
+    var max = Math.max.apply(null, ranks);
+    var min = Math.min.apply(null, ranks);
+    var pts = ranks.map(function (r, i) {
+      return (
+        ((i / (ranks.length - 1)) * 106 + 2).toFixed(1) +
+        ',' +
+        (max === min ? 14 : 2 + ((r - min) / (max - min)) * 24).toFixed(1)
+      );
+    });
+    return (
+      '<svg viewBox="0 0 110 28" fill="none"><polyline points="' +
+      pts.join(' ') +
+      '" stroke="' +
+      color +
+      '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    );
+  }
+
+  function cardEl(c) {
+    var d = details[c[0]] || [c[3], 'US', c[5], []];
+    var girl = c[2] === 'F';
+    var color = girl ? '#ff8fb1' : '#60a5fa';
+    var el = document.createElement('div');
+    el.className = 'deck-card';
+    el.innerHTML =
+      '<div class="deck-wash like"></div><div class="deck-wash nope"></div>' +
+      '<div class="deck-stamp like"><svg viewBox="0 0 24 24" fill="currentColor">' +
+      HEART +
+      '</svg>LIKE</div>' +
+      '<div class="deck-stamp nope"><svg viewBox="0 0 24 24" fill="currentColor">' +
+      BROKEN +
+      '</svg>NOPE</div>' +
+      '<div class="deck-body">' +
+      '<span class="deck-gender ' +
+      (girl ? 'f">👧 Girl' : 'm">👦 Boy') +
+      '</span>' +
+      '<div class="deck-name">' +
+      esc(c[1]) +
+      '</div>' +
+      '<div class="deck-line" style="background:' +
+      color +
+      ';--w:' +
+      Math.min(300, c[1].length * 27 + 10) +
+      '"></div>' +
+      '<div class="deck-origin"><span>' +
+      esc(d[0]) +
+      '</span>' +
+      ('speechSynthesis' in window
+        ? '<button class="deck-speak" aria-label="Hear ' + esc(c[1]) + '">' + SPEAKER + '</button>'
+        : '') +
+      '</div>' +
+      '<div class="deck-meaning">' +
+      esc(d[4] || c[4] || c[3] + ' origin.') +
+      '</div>' +
+      (d[2]
+        ? '<div class="deck-stats"><div><b>RANK</b><strong>#' +
+          d[2] +
+          '</strong></div><div><b>10 YEAR TREND</b><span class="dwa-cc">' +
+          (d[1] === 'US' ? '🇺🇸 US' : '🇬🇧 UK') +
+          '</span>' +
+          spark(d[3], color) +
+          '</div></div>'
+        : '') +
+      '</div>';
+    var speak = el.querySelector('.deck-speak');
+    if (speak) {
+      speak.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+      });
+      speak.onclick = function () {
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(c[1]);
+        u.lang = 'en-US';
+        u.rate = 0.9;
+        speechSynthesis.speak(u);
+      };
+    }
+    return el;
+  }
+
   // ---- Screens -------------------------------------------------------------
 
   var pool = null;
@@ -175,7 +290,8 @@
 
   function render(html) {
     root.innerHTML = html;
-    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+    var top = root.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight / 2) window.scrollTo(0, window.scrollY + top - 12);
   }
 
   function deckWords(deck) {
@@ -275,96 +391,99 @@
     var liked = 0;
 
     render(
-      '<div class="dwa-pad dwa-play">' +
-        '<div class="dwa-prog"><span id="dwa-count"></span><span id="dwa-liked"></span></div>' +
-        '<div class="dwa-track"><i id="dwa-bar"></i></div>' +
+      '<div class="dwa-play">' +
+        '<div class="dwa-head">' +
+        '<span class="deck-pill" id="dwa-count"></span>' +
+        '<span class="deck-pill deck-count"><b id="dwa-liked">0</b>' +
+        '<svg viewBox="0 0 24 24" fill="currentColor">' +
+        HEART +
+        '</svg></span>' +
+        '</div>' +
         '<div class="dwa-stack" id="dwa-stack"></div>' +
         '<div class="dwa-acts">' +
-        '<button class="dwa-no" id="dwa-no" aria-label="Pass">✕</button>' +
-        '<button class="dwa-yes" id="dwa-yes" aria-label="Like">♥</button>' +
+        '<button class="dwa-pass" id="dwa-no">Pass</button>' +
+        '<button class="dwa-like" id="dwa-yes">Like</button>' +
         '</div>' +
-        '<p class="dwa-small">Swipe right to like, left to pass. Arrow keys work too.</p>' +
+        '<p class="dwa-small dwa-keys">Swipe right to like, left to pass. Arrow keys work too.</p>' +
         '</div>',
     );
     var stack = document.getElementById('dwa-stack');
 
-    function cardHtml(c) {
-      var sex = c[2] === 'F' ? 'Girl' : 'Boy';
-      return (
-        '<div class="dwa-card">' +
-        '<span class="dwa-sex dwa-sex-' +
-        c[2] +
-        '">' +
-        sex +
-        '</span>' +
-        '<span class="dwa-stamp dwa-stamp-yes">Like</span><span class="dwa-stamp dwa-stamp-no">Pass</span>' +
-        '<div class="dwa-name">' +
-        esc(c[1]) +
-        '</div>' +
-        '<p class="dwa-mean">' +
-        esc(c[4] || c[3] + ' origin.') +
-        '</p>' +
-        '<p class="dwa-meta">' +
-        esc(rankLine(c)) +
-        '</p>' +
-        '</div>'
-      );
-    }
-
     function show() {
       document.getElementById('dwa-count').textContent = 'Name ' + (i + 1) + ' of ' + cards.length;
-      document.getElementById('dwa-liked').textContent = liked + ' liked';
-      document.getElementById('dwa-bar').style.width = (i / cards.length) * 100 + '%';
-      stack.innerHTML =
-        (cards[i + 1] ? '<div class="dwa-card dwa-next" aria-hidden="true"></div>' : '') +
-        cardHtml(cards[i]);
-      bindDrag(stack.lastChild);
+      document.getElementById('dwa-liked').textContent = liked;
+      stack.innerHTML = '';
+      if (cards[i + 1]) {
+        var next = cardEl(cards[i + 1]);
+        next.classList.add('dwa-peek');
+        next.setAttribute('aria-hidden', 'true');
+        stack.appendChild(next);
+      }
+      var top = cardEl(cards[i]);
+      stack.appendChild(top);
+      bindDrag(top);
     }
 
     var busy = false;
-    function decide(like) {
+    function decide(like, fromX) {
       if (busy) return;
       busy = true;
       var el = stack.lastChild;
-      el.classList.add(like ? 'dwa-out-yes' : 'dwa-out-no');
       if (like) {
         mask |= 1 << i;
         liked++;
+        var pill = stack.parentNode.querySelector('.deck-count');
+        pill.classList.remove('is-pop');
+        void pill.offsetWidth;
+        pill.classList.add('is-pop');
       }
-      setTimeout(function () {
+      var peek = el.previousSibling;
+      if (peek) {
+        peek.style.transition = 'transform 0.3s ease';
+        peek.style.transform = 'none';
+      }
+      var start = fromX || 0;
+      var end = like ? EXIT_X : -EXIT_X;
+      var t0 = performance.now();
+      var ms = 280;
+      (function step(now) {
+        var t = Math.min(1, (now - t0) / ms);
+        paint(el, start + (end - start) * (1 - Math.pow(1 - t, 3)));
+        if (t < 1) return requestAnimationFrame(step);
         busy = false;
         i++;
         if (i < cards.length) show();
         else finish();
-      }, 260);
+      })(t0);
     }
 
     function bindDrag(el) {
       var startX = null;
       var dx = 0;
+      var scale = 1;
       el.addEventListener('pointerdown', function (e) {
+        if (busy) return;
         startX = e.clientX;
         dx = 0;
+        scale = 361 / stack.offsetWidth;
         el.setPointerCapture(e.pointerId);
-        el.classList.add('dwa-drag');
       });
       el.addEventListener('pointermove', function (e) {
         if (startX == null) return;
-        dx = e.clientX - startX;
-        el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 18 + 'deg)';
-        el.style.setProperty('--yes', Math.max(0, Math.min(1, dx / 90)));
-        el.style.setProperty('--no', Math.max(0, Math.min(1, -dx / 90)));
+        dx = (e.clientX - startX) * scale;
+        paint(el, dx);
       });
       function end() {
         if (startX == null) return;
         startX = null;
-        el.classList.remove('dwa-drag');
-        if (Math.abs(dx) > 90) decide(dx > 0);
-        else {
-          el.style.transform = '';
-          el.style.setProperty('--yes', 0);
-          el.style.setProperty('--no', 0);
-        }
+        if (Math.abs(dx) > THRESHOLD) return decide(dx > 0, dx);
+        var from = dx;
+        var t0 = performance.now();
+        (function back(now) {
+          var t = Math.min(1, (now - t0) / 420);
+          paint(el, from * (1 - (1 - Math.cos(t * Math.PI * 2.5) * Math.exp(-t * 6))));
+          if (t < 1) requestAnimationFrame(back);
+        })(t0);
       }
       el.addEventListener('pointerup', end);
       el.addEventListener('pointercancel', end);
@@ -496,7 +615,9 @@
                 return (
                   '<li><a href="/names/' +
                   c[0] +
-                  '/"><span class="dwa-heart">♥</span>' +
+                  '/"><span class="dwa-emoji" aria-hidden="true">' +
+                  (c[2] === 'F' ? '👧' : '👦') +
+                  '</span>' +
                   esc(c[1]) +
                   '<small>' +
                   esc(bestRank(c)) +
@@ -678,12 +799,20 @@
     partnerLanding(game);
   }
 
-  fetch('/do-we-agree/pool-v' + POOL_VERSION + '.json')
-    .then(function (r) {
+  var getJson = function (url) {
+    return fetch(url).then(function (r) {
       return r.json();
-    })
+    });
+  };
+  Promise.all([
+    getJson('/do-we-agree/pool-v' + POOL_VERSION + '.json'),
+    getJson('/do-we-agree/cards.json').catch(function () {
+      return {};
+    }),
+  ])
     .then(function (data) {
-      pool = data;
+      pool = data[0];
+      details = data[1];
       route();
       window.addEventListener('hashchange', route);
     })
