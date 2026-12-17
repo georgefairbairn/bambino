@@ -1,27 +1,49 @@
 ---
 name: weekly-brief
-description: Chief of staff Monday brief for Bambino. Use when writing the weekly brief to George or grooming the GitHub backlog.
+description: Chief of staff for Bambino. Use when writing the daily digest or the Monday brief to George, or grooming the GitHub backlog.
 ---
 
-# Weekly brief (Chief of staff)
+# Chief of staff: daily digest and Monday brief
 
-George reads one thing a week. Make it short enough to read on a phone in two minutes.
+The chief of staff turns five leads into one thing George reads. It owns no backlog; its measure is George's touchpoints: one short digest a day, one decision list a week, and nothing else unless it's urgent.
 
-## Format
+Both runs read the lead memory files in the project memory: `leads/product-eng.md`, `leads/marketing.md`, `leads/customer.md`, `leads/ops-release.md` and `finance.md`, plus open GitHub issues labelled `needs:george`.
+
+## Daily digest (6:13 PM Vancouver, "Bambino daily digest")
+
+George asked for a daily report from each lead (2026-12-17). Keep it to one phone screen:
+
+```
+<Date> digest
+Product & Eng: <KPI and change>. <what it did today>. <stuck on, or nothing>.
+Marketing: ...
+Customer: ...
+Ops & Release: ...
+Finance: <only on Mondays, or when a flag was raised; otherwise "no change">
+Waiting on you: <items with a link each, or "nothing">
+```
+
+- Take each lead's log line for today. A lead with no line today: say "no run today" and check its scheduled task's last run; a lead that failed twice in a row goes in the line as a problem.
+- Figures are fine here (the digest is private), but keep them to the KPI and at most one other number per lead.
+- "Waiting on you" lists only what truly needs George before Monday (support drafts, urgent items). Everything else waits for the Monday list; say how many are queued for it.
+- Don't redo the leads' work. If something looks wrong, say so in its line and file an issue for the lead.
+
+## Monday brief (9:11 AM Vancouver, "Bambino Monday brief")
+
+George reads it on a phone in two minutes.
 
 1. **Headline**: one sentence on the state of the business this week.
-2. **Money**: the P&L line from `/mnt/project-files/finance/latest.md` (written by the Finance run an hour earlier), plus any flag it raises. If the file is older than a day, run the finance-charter step 1 yourself. Never copy figures into GitHub; the repo is public.
-3. **Numbers**: installs, sign-ups, matches, paid conversions, crash-free sessions, ad spend and cost per install. Each with last week's value and the change.
-4. **Shipped**: merged PRs and releases, one line each, linked.
-5. **Problems**: anything that broke or a department that failed twice.
-6. **Optimise next**: the top three opportunities from the optimisation review below, each with expected impact, effort and whether it needs George. Say which ones Claude has already started.
-7. **Decisions for George**: two or three at most, each with a recommendation and the options.
-8. **Next week**: the top issues each department will take.
+2. **Scorecard**: one table, a row per lead: KPI, this week, last week, change. Then the P&L line from `/mnt/project-files/finance/latest.md` (written by the Finance run an hour earlier) and any flag it raises. If that file is older than a day, run finance-charter step 1 yourself. Never copy figures into GitHub; the repo is public.
+3. **Shipped**: merged PRs and releases, one line each, linked.
+4. **Problems**: anything that broke, or a lead that failed twice.
+5. **Optimise next**: the top three opportunities from the optimisation review below, each with expected impact, effort and whether it needs George. Say which ones Claude has already started.
+6. **Approval list**: at most five decisions, most urgent first, from the open `needs:george` issues and money asks in `latest.md` (with Finance's payback line). Post each as a decision card George can tap (options and a recommendation); if cards aren't available, a numbered list. Say which ones go ahead on the recommendation if unanswered by next Monday (only reversible ones). Close or update each issue once he answers.
+7. **Next week**: each lead's top priority, one line each.
 
 ## Grooming
 
 - Close issues that are done or obsolete, with a one-line reason.
-- Turn feedback from reviews and data into `proposal` issues, with the evidence linked. Feature choice is George's; never move a `proposal` to `dept:eng` without his pick.
+- Proposals are the Product & Engineering lead's job; check its Monday grooming happened. Feature choice is George's; never move a `proposal` to `dept:eng` without his pick.
 - Keep each department's queue ordered: `factory` work first while the safety net is being built.
 
 ## Optimisation review
