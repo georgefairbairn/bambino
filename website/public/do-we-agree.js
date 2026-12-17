@@ -443,6 +443,8 @@
     var b = game.picks[1];
     var both = a & b;
     var n = count(both);
+    // Names you both liked plus names you both passed on.
+    var agree = cards.length - count((a ^ b) & ((1 << cards.length) - 1));
     var me = justPlayed ? 1 : 0;
     var other = 1 - me;
     var otherName = game.names[other] || 'your partner';
@@ -479,6 +481,11 @@
         '<h1 class="dwa-big">' +
         headline +
         '</h1>' +
+        '<p class="dwa-score"><strong>' +
+        agree +
+        ' of ' +
+        cards.length +
+        '</strong>You agreed on these names, counting the ones you both passed on.</p>' +
         '<p class="dwa-lede">' +
         summary +
         '</p>' +
@@ -544,6 +551,7 @@
       role: justPlayed ? 'second' : 'first',
       deck: DECKS[game.deck],
       matches: n,
+      agree: agree,
     });
 
     var back = document.getElementById('dwa-back');
@@ -553,7 +561,11 @@
         var text =
           n === 0
             ? 'Our "Do we agree?" result is in.'
-            : 'We matched on ' + n + (n === 1 ? ' name' : ' names') + '. See which ones:';
+            : 'We agreed on ' +
+              agree +
+              ' of 20 baby names and matched on ' +
+              n +
+              '. See which ones:';
         shareOrCopy({ title: 'Do we agree?', text: text, url: url }, function (how) {
           track('game_result_sent', { method: how, matches: n });
           if (how === 'copy') flash(back, 'Link copied');
@@ -562,7 +574,7 @@
     var share = document.getElementById('dwa-share');
     if (share)
       share.onclick = function () {
-        shareImage(game, matches, function (how) {
+        shareImage(game, matches, agree, function (how) {
           track('game_result_shared', { method: how, matches: n });
         });
       };
@@ -574,7 +586,7 @@
   }
 
   // A 1080x1920 image of the matches, for Stories or a message.
-  function shareImage(game, matches, onDone) {
+  function shareImage(game, matches, agree, onDone) {
     var c = document.createElement('canvas');
     c.width = 1080;
     c.height = 1920;
@@ -589,7 +601,8 @@
       var pair = game.names[0] && game.names[1] ? game.names[0] + ' and ' + game.names[1] : 'We';
       x.font = '700 56px Gabarito, system-ui, sans-serif';
       x.fillStyle = '#6b5b7b';
-      x.fillText(pair + ' agree on', 540, 430);
+      x.fillText(pair + ' agreed on ' + agree + ' of 20 names', 540, 380);
+      x.fillText('and both liked', 540, 450);
       var shown = matches.slice(0, 6);
       var top = 560;
       var step = 150;

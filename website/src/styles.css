@@ -2721,3 +2721,22 @@ section {
   line-height: 1.4;
   color: var(--ink-soft);
 }
+
+.dwa-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--mint-soft);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.dwa-score strong {
+  flex: none;
+  font: 800 24px var(--font-title);
+  color: var(--mint-deep);
+}
