@@ -38,8 +38,8 @@ function useMidnightCountdown(active: boolean): string {
 /**
  * Shown when a free user runs out of today's swipes (#394). Without a partner
  * it leads with their code (#735): the same code, Copy and Share as Settings,
- * in a green box, so a partner sitting next to them can type it straight in
- * and a remote one gets the invite. Premium sits under it. With a partner,
+ * in a green box, readable for a partner sitting nearby
+ * and one tap from the invite. Premium sits under it. With a partner,
  * the only way on today is Premium, which opens the full Premium page.
  */
 export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetProps) {
@@ -150,9 +150,6 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
                 )}
               </Pressable>
             </View>
-            <Text style={styles.codeHint}>
-              Partner next to you? They can enter this code in Bambino.
-            </Text>
           </View>
         ) : null}
 
@@ -260,14 +257,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   codeActionText: BUTTON_TEXT.pill,
-  codeHint: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: Fonts?.sans,
-    color: '#6B5B7B',
-    textAlign: 'center',
-    marginTop: 10,
-  },
   pressed: {
     opacity: 0.7,
   },

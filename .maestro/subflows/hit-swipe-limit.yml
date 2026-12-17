@@ -43,7 +43,6 @@ appId: xyz.bambinobaby.app
 - assertVisible: 'Free swipes reset in.*'
 - assertVisible: 'Swipe limit reached'
 - assertVisible: 'Link with your partner.*'
-- assertVisible: 'Partner next to you.*'
 - assertVisible:
     id: 'swipe-allowance-share'
 - takeScreenshot: swipe-allowance-sheet
