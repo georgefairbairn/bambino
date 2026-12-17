@@ -304,17 +304,15 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         <p>${esc(story(n))}</p>
         ${chart(n, esc)}
         <p class="source">${SOURCES}</p>
-      </div>
-      ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${
+      </div>${
         liked.length
-          ? `<aside class="app-cta also-liked"><img src="/icon.png" alt="" width="56" height="56"><div><h2>People who like ${esc(n.name)} also like</h2><p>From swipes in the Bambino app. Each name here was liked by 5 or more people who liked ${esc(n.name)}.</p>${chips(liked.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}<p>See which ones your partner likes too.</p></div>${badge}</aside>`
-          : appCta({
-              title: `Like ${n.name}? See if your partner does too.`,
-              text: `Swipe through names like ${n.name} and find matches with your partner.`,
-              badge,
-              esc,
-            })
+          ? `
+      <div class="block"><h2>People who like ${esc(n.name)} also like</h2><p class="muted">From swipes in the Bambino app. Each name here was liked by 5 or more people who liked ${esc(n.name)}.</p>
+        ${chips(liked.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
+      </div>`
+          : ''
       }
+      ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} and find matches with your partner.`, badge, esc })}
       <div class="block"><h2>Names with a similar story</h2><p class="muted">Names whose popularity has followed the same path as ${esc(n.name)}.</p>
         ${chips(n.similar.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
       </div>
