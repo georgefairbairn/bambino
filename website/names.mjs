@@ -13,6 +13,29 @@ const DATA = JSON.parse(
 );
 const { latest: LATEST, rankLimit: RANK_LIMIT, names: NAMES, lists: LISTS } = DATA;
 const LIST_BY_SLUG = Object.fromEntries(LISTS.map((l) => [l.slug, l]));
+const SLUG_BY_NAME = Object.fromEntries(Object.entries(NAMES).map(([slug, n]) => [n.name, slug]));
+
+// "People who like X also like": co-likes from the swipe study
+// (insights:swipeStudy alsoLiked; every pair liked by 5+ people). Refresh with
+// scripts/website-also-liked.mjs after a study run.
+const ALSO_LIKED = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'also-liked.json'), 'utf8'),
+);
+const ALSO_LIKED_MIN = 3;
+const ALSO_LIKED_MAX = 6;
+// George (2026-12-14): never suggest Wren.
+const NEVER_SUGGEST = new Set(['Wren']);
+
+/** Slugs of names people who liked n also liked: pages we have, same gender or neutral. */
+export function alsoLiked(n) {
+  const out = (ALSO_LIKED.names[n.name] ?? [])
+    .filter((name) => !NEVER_SUGGEST.has(name))
+    .map((name) => SLUG_BY_NAME[name])
+    .filter((s) => s && NAMES[s].name !== n.name)
+    .filter((s) => n.gender === 'N' || NAMES[s].gender === n.gender || NAMES[s].gender === 'N')
+    .slice(0, ALSO_LIKED_MAX);
+  return out.length >= ALSO_LIKED_MIN ? out : [];
+}
 
 const COUNTRY = {
   us: { label: 'US', place: 'the US', css: 'us', color: '#059669' },
@@ -268,6 +291,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       })
       .join('');
     const best = bestRank(n);
+    const liked = alsoLiked(n);
     const description = `${n.name} is a ${genderWord} name of ${n.origin} origin. ${firstSentence(n.meaning)}${best ? ` Ranked #${best[1]} in ${COUNTRY[best[0]].place} in ${LATEST[best[0]]}.` : ''}`;
     const body = `    <article class="wrap names-page">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${esc(n.name)}</nav>
@@ -280,7 +304,14 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         <p>${esc(story(n))}</p>
         ${chart(n, esc)}
         <p class="source">${SOURCES}</p>
-      </div>
+      </div>${
+        liked.length
+          ? `
+      <div class="block"><h2>People who like ${esc(n.name)} also like</h2><p class="muted">From swipes in the Bambino app. Each name here was liked by 5 or more people who liked ${esc(n.name)}.</p>
+        ${chips(liked.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
+      </div>`
+          : ''
+      }
       ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} and find matches with your partner.`, badge, esc })}
       <div class="block"><h2>Names with a similar story</h2><p class="muted">Names whose popularity has followed the same path as ${esc(n.name)}.</p>
         ${chips(n.similar.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
