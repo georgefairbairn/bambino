@@ -86,7 +86,7 @@ from_other_branch() {
   field=$(grep -oE 'extra field `[A-Za-z0-9_]+`' "$1" | head -1 | tr -d '`' | awk '{print $3}' || true)
   value=$(grep -oE '^Value: "[A-Za-z0-9_-]+"$' "$1" | head -1 | cut -d'"' -f2 || true)
   grep -q 'Schema validation failed' "$1" || return 1
-  git fetch -q --depth 1 origin master 2>/dev/null || true
+  git fetch -q origin master 2>/dev/null || true
   local ref=FETCH_HEAD
   git rev-parse -q --verify FETCH_HEAD >/dev/null || ref=origin/master
   if [ -n "$field" ] && grep -q 'Object contains extra field' "$1"; then
