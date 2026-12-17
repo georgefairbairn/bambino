@@ -46,3 +46,18 @@ from Claude's sandbox, so the keys live only in Netlify). The
 `newsletter.yml` workflow only previews issues.
 
 Preview any issue: `node website/newsletter/send.mjs --dry-run --issue=3`.
+
+## Android waitlist
+
+Issue #623. `bambinobaby.xyz/app` (the link in partner invites) sends Android
+phones to `/android/` (`netlify/edge-functions/app-link.js`); everyone else
+still goes to the App Store. The page's form posts `list=android` to the same
+subscribe function: its own confirm email and pages under `/android/`, and
+confirmed people join the Resend segment "Android waitlist" without changing
+whether they get the weekly email.
+
+The form promises one email, then deletion. On Google Play launch day: point
+`app-link.js` at the Play listing, send each contact in "Android waitlist" one
+email with the Play link (a plain `sendEmail` per contact, not a broadcast),
+then remove them from the segment and delete any contact that isn't also in
+"Name ideas".
