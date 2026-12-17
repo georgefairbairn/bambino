@@ -2289,6 +2289,10 @@ section {
 }
 
 /* Android waitlist (/android/): the button sits under the email field. */
+.wl-page h1 {
+  line-height: 1.1;
+}
+
 .wl-page .wl-lead {
   font-size: 18px;
   color: var(--ink-soft);
