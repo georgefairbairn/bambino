@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   View,
@@ -46,17 +46,20 @@ export function NameConfirmationModal({
   const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Reset state when modal becomes visible
-  useEffect(() => {
+  // Reset state when the modal opens or the saved name changes. Keyed on the
+  // primitive name fields (not the `user` object identity) so a new Clerk
+  // user ref doesn't re-trigger the reset.
+  const resetKey = visible && user ? `${user.firstName ?? ''}|${user.lastName ?? ''}` : null;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
     if (visible && user) {
       setFirstName(user.firstName || '');
       setLastName(user.lastName || '');
       setError(null);
       setIsConfirming(false);
     }
-    // Keyed on the primitive name fields (not the `user` object identity) so a
-    // new Clerk user ref doesn't re-trigger the reset. eslint-disable-line below.
-  }, [visible, user?.firstName, user?.lastName]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   const handleConfirm = async () => {
     const trimmedFirst = firstName.trim();

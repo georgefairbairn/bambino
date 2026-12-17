@@ -266,11 +266,9 @@ export function useGracefulLoading(isLoaded: boolean, graceMs = DEFAULT_GRACE_MS
     return () => clearTimeout(timeout);
   }, [phase, graceMs]);
 
-  useEffect(() => {
-    if (isLoaded && (phase === 'grace' || phase === 'loading')) {
-      setPhase(phase === 'grace' ? 'done' : 'exiting');
-    }
-  }, [isLoaded, phase]);
+  if (isLoaded && (phase === 'grace' || phase === 'loading')) {
+    setPhase(phase === 'grace' ? 'done' : 'exiting');
+  }
 
   const onFinished = useCallback(() => setPhase('done'), []);
 

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { useQuery } from 'convex/react';
@@ -44,25 +44,22 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
   const { colors: themeColors } = useTheme();
   const [yearRange, setYearRange] = useState<YearRange>('50');
   const [tooltipData, setTooltipData] = useState<{ year: number; rank: number } | null>(null);
-  const chartOpacity = useRef(new Animated.Value(1)).current;
-  const isFirstLoad = useRef(true);
-  const cachedData = useRef<{ year: number; rank: number; count: number }[]>([]);
+  // Picking a range clears the tooltip (it pointed at a year in the old range).
+  const selectRange = (range: YearRange) => {
+    setYearRange(range);
+    setTooltipData(null);
+  };
+  const [chartOpacity] = useState(() => new Animated.Value(1));
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [cachedData, setCachedData] = useState<{ year: number; rank: number; count: number }[]>([]);
   // Tracks whether we've auto-widened the range for this name because the
   // narrower default returned no data. Prevents fighting the user if they
   // later choose a narrow range manually.
-  const hasAutoExpanded = useRef(false);
+  const [hasAutoExpanded, setHasAutoExpanded] = useState(false);
   // Set once 'all' comes back empty: the name has no data here at all, so the
   // year buttons go away (#534). Switching years then could only flicker
   // between a spinner and the same empty state.
   const [noDataAtAll, setNoDataAtAll] = useState(false);
-
-  // Reset when the name or the country being looked at changes
-  useEffect(() => {
-    hasAutoExpanded.current = false;
-    cachedData.current = [];
-    setNoDataAtAll(false);
-    setYearRange('50');
-  }, [name, gender, country]);
 
   const startYear = getStartYear(yearRange);
 
@@ -74,31 +71,36 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
     ...(country ? { country } : {}),
   });
 
-  // If the default narrow window returned nothing, auto-widen to 'all' once
-  // so names whose data ends before the 50-year window still show a chart.
-  useEffect(() => {
-    if (
-      !hasAutoExpanded.current &&
-      popularityData !== undefined &&
-      popularityData.length === 0 &&
-      yearRange !== 'all'
-    ) {
-      hasAutoExpanded.current = true;
+  // State is adjusted during render (not in effects) so the chart never
+  // paints a frame with stale state (#508).
+  const subject = `${name}|${gender}|${country ?? ''}`;
+  const [prevSubject, setPrevSubject] = useState(subject);
+  if (prevSubject !== subject) {
+    // Reset when the name or the country being looked at changes
+    setPrevSubject(subject);
+    setHasAutoExpanded(false);
+    setCachedData([]);
+    setNoDataAtAll(false);
+    setYearRange('50');
+    setTooltipData(null);
+  } else if (popularityData !== undefined) {
+    if (!hasLoaded) setHasLoaded(true);
+    if (popularityData.length > 0) {
+      // Cache the latest valid data so we can keep rendering during transitions
+      if (popularityData !== cachedData) setCachedData(popularityData);
+    } else if (!hasAutoExpanded && yearRange !== 'all') {
+      // If the default narrow window returned nothing, auto-widen to 'all'
+      // once so names whose data ends before the 50-year window still show a chart.
+      setHasAutoExpanded(true);
       setYearRange('all');
-    }
-    if (popularityData !== undefined && popularityData.length === 0 && yearRange === 'all') {
+    } else if (yearRange === 'all' && !noDataAtAll) {
       setNoDataAtAll(true);
     }
-  }, [popularityData, yearRange]);
-
-  // Cache the latest valid data so we can keep rendering during transitions
-  if (popularityData !== undefined && popularityData.length > 0) {
-    cachedData.current = popularityData;
   }
 
   // Fade out when range changes, fade in when data arrives
   useEffect(() => {
-    if (popularityData === undefined && !isFirstLoad.current) {
+    if (popularityData === undefined && hasLoaded) {
       // Data is loading after a range change — fade out
       Animated.timing(chartOpacity, {
         toValue: 0.3,
@@ -107,30 +109,13 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
       }).start();
     } else if (popularityData !== undefined) {
       // Data arrived — fade in
-      isFirstLoad.current = false;
       Animated.timing(chartOpacity, {
         toValue: 1,
         duration: 250,
         useNativeDriver: true,
       }).start();
     }
-  }, [popularityData, chartOpacity]);
-
-  // Clear tooltip when range changes
-  useEffect(() => {
-    setTooltipData(null);
-  }, [yearRange]);
-
-  const handleDataPointPress = useCallback(
-    (item: { value: number; label?: string }, index: number) => {
-      const activeData = popularityData ?? cachedData.current;
-      if (activeData && activeData[index]) {
-        const d = activeData[index];
-        setTooltipData({ year: d.year, rank: d.rank });
-      }
-    },
-    [popularityData],
-  );
+  }, [popularityData, hasLoaded, chartOpacity]);
 
   // Don't render for neutral gender
   if (gender === 'neutral') {
@@ -156,16 +141,13 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
   const aboutToWiden =
     popularityData !== undefined &&
     popularityData.length === 0 &&
-    !hasAutoExpanded.current &&
+    !hasAutoExpanded &&
     yearRange !== 'all';
-  if (
-    aboutToWiden ||
-    (popularityData === undefined && (isFirstLoad.current || cachedData.current.length === 0))
-  ) {
+  if (aboutToWiden || (popularityData === undefined && (!hasLoaded || cachedData.length === 0))) {
     return (
       <View style={[styles.container, { backgroundColor: themeColors.surfaceSubtle }]}>
         <Text style={styles.title}>Popularity Over Time</Text>
-        <YearRangeSelector selected={yearRange} onSelect={setYearRange} />
+        <YearRangeSelector selected={yearRange} onSelect={selectRange} />
         <View style={styles.chartArea}>
           <LoadingIndicator size="small" />
         </View>
@@ -178,7 +160,7 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
     return (
       <View style={[styles.container, { backgroundColor: themeColors.surfaceSubtle }]}>
         <Text style={styles.title}>Popularity Over Time</Text>
-        <YearRangeSelector selected={yearRange} onSelect={setYearRange} />
+        <YearRangeSelector selected={yearRange} onSelect={selectRange} />
         <View style={styles.chartArea}>
           <Ionicons name="analytics" size={32} color="#A89BB5" />
           <Text style={styles.emptyText}>No data for these years</Text>
@@ -188,7 +170,7 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
   }
 
   // Use current data, fall back to cached data during transitions
-  const rawData = popularityData && popularityData.length > 0 ? popularityData : cachedData.current;
+  const rawData = popularityData && popularityData.length > 0 ? popularityData : cachedData;
   if (rawData.length === 0) return null;
 
   // Downsample large datasets (All Time) to ~50 points for readable labels
@@ -212,6 +194,12 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
     label: index % labelInterval === 0 || index === data.length - 1 ? String(d.year) : '',
   }));
 
+  // The chart reports the index into what it draws (the downsampled data).
+  const handleDataPointPress = (_item: { value: number; label?: string }, index: number) => {
+    const d = data[index];
+    if (d) setTooltipData({ year: d.year, rank: d.rank });
+  };
+
   // Calculate spacing based on data length and available width
   const chartWidth = 280;
   const spacing = chartData.length > 1 ? chartWidth / (chartData.length - 1) : chartWidth;
@@ -220,7 +208,7 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
   // subtitle so the user understands why they're seeing older data.
   const latestDataYear = data[data.length - 1]?.year;
   const showAutoExpandSubtitle =
-    hasAutoExpanded.current &&
+    hasAutoExpanded &&
     yearRange === 'all' &&
     latestDataYear !== undefined &&
     latestDataYear < END_YEAR - 19;
@@ -232,7 +220,7 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
         <Text style={styles.subtitle}>Most recent data: {latestDataYear}</Text>
       ) : null}
 
-      <YearRangeSelector selected={yearRange} onSelect={setYearRange} />
+      <YearRangeSelector selected={yearRange} onSelect={selectRange} />
 
       {/* Fixed-height tooltip area to prevent layout shift */}
       <View style={styles.tooltipContainer}>

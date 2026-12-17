@@ -81,6 +81,11 @@ export function usePurchases() {
   const [isLoading, setIsLoading] = useState(true);
   const syncPremium = useAction(api.revenuecat.syncPremium);
 
+  const checkEntitlement = useCallback((customerInfo: CustomerInfo) => {
+    const hasPremium = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
+    setIsPremium(hasPremium);
+  }, []);
+
   useEffect(() => {
     async function init() {
       if (!configurePurchases()) {
@@ -122,11 +127,6 @@ export function usePurchases() {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const checkEntitlement = useCallback((customerInfo: CustomerInfo) => {
-    const hasPremium = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
-    setIsPremium(hasPremium);
   }, []);
 
   const purchasePremium = useCallback(async () => {

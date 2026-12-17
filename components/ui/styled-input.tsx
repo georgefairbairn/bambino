@@ -71,11 +71,11 @@ export function StyledInput({
           placeholderTextColor={CandyColors.textMuted}
           value={value}
           onFocus={(e) => {
-            focused.value = withTiming(error ? 2 : 1, { duration: 200 });
+            focused.set(withTiming(error ? 2 : 1, { duration: 200 }));
             onFocus?.(e);
           }}
           onBlur={(e) => {
-            focused.value = withTiming(error ? 2 : 0, { duration: 200 });
+            focused.set(withTiming(error ? 2 : 0, { duration: 200 }));
             onBlur?.(e);
           }}
           {...props}

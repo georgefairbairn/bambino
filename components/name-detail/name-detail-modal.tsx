@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
@@ -18,6 +18,7 @@ import { usePopularityCountry } from '@/hooks/use-popularity-country';
 import { CountryTabs } from '@/components/popularity/country-tabs';
 import { supportedCountry, type PopularityCountry } from '@/constants/countries';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { useLastDefined } from '@/hooks/use-last-defined';
 
 function ordinalSuffix(n: number): string {
   const mod100 = n % 100;
@@ -131,11 +132,7 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
   });
 
   // Cache last valid summary to prevent flash of empty state during gender transitions
-  const cachedSummary = useRef(rawPopularitySummary);
-  if (rawPopularitySummary !== undefined) {
-    cachedSummary.current = rawPopularitySummary;
-  }
-  const popularitySummary = rawPopularitySummary ?? cachedSummary.current;
+  const popularitySummary = useLastDefined(rawPopularitySummary);
 
   const currentRank = popularitySummary?.currentRank ?? null;
   const tier = getPopularityTier(currentRank);

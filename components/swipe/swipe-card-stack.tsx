@@ -28,6 +28,7 @@ import {
 } from '@/hooks/use-review-prompt';
 import { localDayKey } from '@/lib/local-day';
 import { SwipeAllowanceSheet } from './swipe-allowance-sheet';
+import { useLatestRef } from '@/hooks/use-latest-ref';
 
 interface SwipeCardStackProps {
   // Fired once per successfully-recorded swipe. Used by the filter-discovery
@@ -58,7 +59,7 @@ export function SwipeCardStack({
   // load, never mid-session. (Rotating the seed would churn the args and
   // flash the loading state — don't.) Component remounts via the key in
   // explore/index when filters change, giving a fresh seed then.
-  const randomSeed = useMemo(() => Math.random(), []);
+  const [randomSeed] = useState(() => Math.random());
 
   const serverQueue = useQuery(api.selections.getSwipeQueue, {
     limit: 50,
@@ -104,13 +105,11 @@ export function SwipeCardStack({
 
   // Local state for optimistic updates
   const [localQueue, setLocalQueue] = useState<Doc<'names'>[]>([]);
-  const localQueueRef = useRef(localQueue);
-  localQueueRef.current = localQueue;
+  const localQueueRef = useLatestRef(localQueue);
   // Mirror serverQueue into a ref so the focus effect can read it without
   // taking it as a dependency (which would re-run the effect on every
   // swipe and create a seed-rotation feedback loop).
-  const serverQueueRef = useRef(serverQueue);
-  serverQueueRef.current = serverQueue;
+  const serverQueueRef = useLatestRef(serverQueue);
   // Track which name IDs are already in localQueue so the reactive query's
   // re-runs (which return overlapping results) only append genuinely new
   // names rather than duplicating what's already shown.
@@ -175,8 +174,7 @@ export function SwipeCardStack({
     renderedNameIds.length > 0 ? { nameIds: renderedNameIds } : 'skip',
   );
   const partnerLikedSet = useMemo(() => new Set(partnerLikedIds ?? []), [partnerLikedIds]);
-  const partnerLikedSetRef = useRef(partnerLikedSet);
-  partnerLikedSetRef.current = partnerLikedSet;
+  const partnerLikedSetRef = useLatestRef(partnerLikedSet);
 
   // Append newly-eligible names from the reactive query to localQueue. The
   // query re-runs on every swipe (and whenever selections change), returning
@@ -214,7 +212,7 @@ export function SwipeCardStack({
           setLocalQueue(current);
         }
       }
-    }, []),
+    }, [localQueueRef, serverQueueRef]),
   );
 
   // Handle recording a selection — uses ref to avoid recreating on every queue change
@@ -296,7 +294,7 @@ export function SwipeCardStack({
         setShowErrorToast(true);
       }
     },
-    [recordSelection, onSwipeResult],
+    [recordSelection, onSwipeResult, localQueueRef, partnerLikedSetRef],
   );
 
   // Check for empty state

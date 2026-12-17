@@ -39,12 +39,14 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
   const deleteMatch = useMutation(api.matches.deleteMatch);
 
   // Reset form when match changes
-  useEffect(() => {
+  const [prevMatch, setPrevMatch] = useState(match);
+  if (match !== prevMatch) {
+    setPrevMatch(match);
     if (match) {
       setNotes(match.notes ?? '');
       setRank(match.rank ? String(match.rank) : '');
     }
-  }, [match]);
+  }
 
   // Fire match_viewed when the modal opens with a match
   useEffect(() => {

@@ -15,6 +15,8 @@ import { SlotCounter } from '@/components/ui/slot-counter';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
+import { useLatestRef } from '@/hooks/use-latest-ref';
+import { useLastDefined } from '@/hooks/use-last-defined';
 
 type GenderFilter = 'boy' | 'girl' | 'both';
 
@@ -28,12 +30,13 @@ export default function Filters() {
   // First visit to this screen → show the explanatory banner. Capture the
   // decision once, BEFORE markFiltersOpened flips the flag, so a re-read of
   // `user` doesn't make the banner vanish on mount.
-  const [showBanner, setShowBanner] = useState(false);
-  const bannerDecided = useRef(false);
+  // null = not decided yet (user still loading).
+  const [showBanner, setShowBanner] = useState<boolean | null>(null);
+  if (showBanner === null && user) setShowBanner(user.hasOpenedFilters !== true);
+  const markedOpened = useRef(false);
   useEffect(() => {
-    if (bannerDecided.current || !user) return;
-    bannerDecided.current = true;
-    if (user.hasOpenedFilters !== true) setShowBanner(true);
+    if (markedOpened.current || !user) return;
+    markedOpened.current = true;
     void markFiltersOpened();
   }, [user, markFiltersOpened]);
 
@@ -56,12 +59,9 @@ export default function Filters() {
   }, [user]);
 
   // Refs track latest state so saveFilters can read current values
-  const genderRef = useRef(genderFilter);
-  const originRef = useRef(originFilter);
-  const categoryRef = useRef(categoryFilter);
-  genderRef.current = genderFilter;
-  originRef.current = originFilter;
-  categoryRef.current = categoryFilter;
+  const genderRef = useLatestRef(genderFilter);
+  const originRef = useLatestRef(originFilter);
+  const categoryRef = useLatestRef(categoryFilter);
 
   // Save explicitly — called by interaction handlers, never by effects
   const saveFilters = useCallback(
@@ -105,23 +105,25 @@ export default function Filters() {
   );
 
   // Flush a pending save when leaving the screen so a quick exit (back button)
-  // doesn't drop the last change.
+  // doesn't drop the last change. The cleanup reads the refs' latest values on
+  // purpose (they hold state, not DOM nodes), hence the disable below.
   useEffect(() => {
     return () => {
       if (saveTimerRef.current) {
         clearTimeout(saveTimerRef.current);
         saveTimerRef.current = null;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         saveFilters(genderRef.current, originRef.current, categoryRef.current);
       }
     };
-  }, [saveFilters]);
+  }, [saveFilters, genderRef, originRef, categoryRef]);
 
   const handleGenderChange = useCallback(
     (value: GenderFilter) => {
       setGenderFilter(value);
       queueSave(value, originRef.current, categoryRef.current);
     },
-    [queueSave],
+    [queueSave, originRef, categoryRef],
   );
 
   const handleOriginChange = useCallback(
@@ -129,7 +131,7 @@ export default function Filters() {
       setOriginFilter(value);
       queueSave(genderRef.current, value, categoryRef.current);
     },
-    [queueSave],
+    [queueSave, genderRef, categoryRef],
   );
 
   const handleCategoryChange = useCallback(
@@ -137,7 +139,7 @@ export default function Filters() {
       setCategoryFilter(value);
       queueSave(genderRef.current, originRef.current, value);
     },
-    [queueSave],
+    [queueSave, genderRef, originRef],
   );
 
   // Live names count based on current filter state
@@ -150,11 +152,7 @@ export default function Filters() {
 
   // Keep previous count alive during query transitions so SlotCounter
   // never unmounts (which would reset its animation refs)
-  const lastCount = useRef<number | undefined>(undefined);
-  if (nameCount !== undefined) {
-    lastCount.current = nameCount;
-  }
-  const displayCount = nameCount ?? lastCount.current;
+  const displayCount = useLastDefined(nameCount);
 
   // Counter sublabel — "no filters" only when nothing narrows the list:
   // gender Both, all origins (null), and all categories (null).

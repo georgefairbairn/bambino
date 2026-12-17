@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, AppState } from 'react-native';
 import { usePurchases } from '@/hooks/use-purchases';
 import { Events, trackEvent } from '@/lib/analytics';
+import { useLatestRef } from '@/hooks/use-latest-ref';
 
 /**
  * The buying side of every paywall layout: purchase, restore and Apple offer
@@ -32,8 +33,7 @@ export function usePaywallActions({
   // Set while the person is in the App Store redeeming a code (#658).
   const awaitingCode = useRef(false);
   // The latest callback, so the AppState listener never calls a stale one.
-  const purchasedRef = useRef(onPurchased);
-  purchasedRef.current = onPurchased;
+  const purchasedRef = useLatestRef(onPurchased);
 
   // No hardcoded fallback: priceString is region-localized (e.g. CA$9.99), so
   // show no price until the real one resolves.
