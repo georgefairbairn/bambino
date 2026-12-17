@@ -16,7 +16,9 @@ these PRs (see the `release-charter` skill).
   on Apple's 7-day phased release (off by default, George 2026-12-14).
   `store-locales.json` lists extra listing languages (es-MX, fr-CA) that exist
   only for their keyword slots; each release creates or updates them with the
-  primary listing's text and their own keywords.
+  primary listing's text and their own keywords. Optional listing sections:
+  `## Description`, `## Promotional text`, `## Keywords` and `## Subtitle`
+  (30 characters, set for every locale); a section left out keeps the live text.
 
 ## What shipped in which version
 
