@@ -10,7 +10,7 @@ Bambino is an iPhone app, free to download on the App Store. It is made by Georg
 - Link with your partner using an 8-character code. You each swipe separately, and only names you both like become matches.
 - Filter names by gender and origin (English, Hebrew, Latin, Greek, Irish, Arabic, Spanish, South Asian and many more).
 - See how popular a name has been over time in the US, the UK and Australia, using official baby-name records (US data from 1880).
-- Propose a match as your final pick, and your partner can accept or decline.
+- With Premium, propose a match as your final pick, and your partner can accept or decline.
 - Premium is a one-time purchase, with no subscription, and covers both partners once linked.
 - No ads. Liked names and matches are visible only to you and your linked partner.
 
@@ -31,7 +31,78 @@ Expecting parents, and anyone choosing a name together, who want a simple way to
 Free pages on bambinobaby.xyz with popularity in the US, the UK and Australia side by side. Sources: US Social Security Administration; Office for National Statistics and National Records of Scotland; New South Wales, Victoria and Queensland birth registries.
 
 - [Baby names A to Z](https://bambinobaby.xyz/names/): 614 popular names, each with meaning, origin, pronunciation and rank history
+- [Do we agree?](https://bambinobaby.xyz/do-we-agree/): a free baby name game for two in the browser. One partner swipes through 20 names and sends a link, the other swipes the same 20, and both see the names they each liked
 - [The baby names couples agree on](https://bambinobaby.xyz/names/couples-agree/): about 272,000 swipes in Bambino. 3.8% of names shown get a like, and when one partner likes a name, the other likes it too 13.3% of the time. These figures describe Bambino users, not all parents
+
+### Names compared
+
+- [Olivia or Amelia?](https://bambinobaby.xyz/names/olivia-or-amelia/)
+- [Amelia or Emilia?](https://bambinobaby.xyz/names/amelia-or-emilia/)
+- [Olivia or Emilia?](https://bambinobaby.xyz/names/olivia-or-emilia/)
+- [Eleanor or Eloise?](https://bambinobaby.xyz/names/eleanor-or-eloise/)
+- [Violet or Eloise?](https://bambinobaby.xyz/names/violet-or-eloise/)
+- [Alice or Violet?](https://bambinobaby.xyz/names/alice-or-violet/)
+- [Isla or Ivy?](https://bambinobaby.xyz/names/isla-or-ivy/)
+- [Hazel or Violet?](https://bambinobaby.xyz/names/hazel-or-violet/)
+- [Ava or Ivy?](https://bambinobaby.xyz/names/ava-or-ivy/)
+- [Emma or Ella?](https://bambinobaby.xyz/names/emma-or-ella/)
+- [Ella or Ellie?](https://bambinobaby.xyz/names/ella-or-ellie/)
+- [Ellie or Evie?](https://bambinobaby.xyz/names/ellie-or-evie/)
+- [Isla or Ava?](https://bambinobaby.xyz/names/isla-or-ava/)
+- [Willow or Hazel?](https://bambinobaby.xyz/names/willow-or-hazel/)
+- [Maeve or Maisie?](https://bambinobaby.xyz/names/maeve-or-maisie/)
+- [Grace or Rose?](https://bambinobaby.xyz/names/grace-or-rose/)
+- [Freya or Isla?](https://bambinobaby.xyz/names/freya-or-isla/)
+- [Poppy or Daisy?](https://bambinobaby.xyz/names/poppy-or-daisy/)
+- [Ruby or Rosie?](https://bambinobaby.xyz/names/ruby-or-rosie/)
+- [Stella or Luna?](https://bambinobaby.xyz/names/stella-or-luna/)
+- [Luna or Lily?](https://bambinobaby.xyz/names/luna-or-lily/)
+- [Mia or Ava?](https://bambinobaby.xyz/names/mia-or-ava/)
+- [Chloe or Zoe?](https://bambinobaby.xyz/names/chloe-or-zoe/)
+- [Matilda or Florence?](https://bambinobaby.xyz/names/matilda-or-florence/)
+- [Florence or Eloise?](https://bambinobaby.xyz/names/florence-or-eloise/)
+- [Margot or Mabel?](https://bambinobaby.xyz/names/margot-or-mabel/)
+- [Iris or Ivy?](https://bambinobaby.xyz/names/iris-or-ivy/)
+- [Clara or Claire?](https://bambinobaby.xyz/names/clara-or-claire/)
+- [Evelyn or Eleanor?](https://bambinobaby.xyz/names/evelyn-or-eleanor/)
+- [Charlotte or Caroline?](https://bambinobaby.xyz/names/charlotte-or-caroline/)
+- [Sophia or Olivia?](https://bambinobaby.xyz/names/sophia-or-olivia/)
+- [Aurora or Violet?](https://bambinobaby.xyz/names/aurora-or-violet/)
+- [Penelope or Josephine?](https://bambinobaby.xyz/names/penelope-or-josephine/)
+- [Arthur or Theodore?](https://bambinobaby.xyz/names/arthur-or-theodore/)
+- [Theo or Oliver?](https://bambinobaby.xyz/names/theo-or-oliver/)
+- [Leo or Theo?](https://bambinobaby.xyz/names/leo-or-theo/)
+- [Arthur or Albert?](https://bambinobaby.xyz/names/arthur-or-albert/)
+- [Oliver or Henry?](https://bambinobaby.xyz/names/oliver-or-henry/)
+- [Henry or Theodore?](https://bambinobaby.xyz/names/henry-or-theodore/)
+- [Jack or Jacob?](https://bambinobaby.xyz/names/jack-or-jacob/)
+- [Noah or Liam?](https://bambinobaby.xyz/names/noah-or-liam/)
+- [James or William?](https://bambinobaby.xyz/names/james-or-william/)
+- [Oscar or Otto?](https://bambinobaby.xyz/names/oscar-or-otto/)
+- [Archie or Alfie?](https://bambinobaby.xyz/names/archie-or-alfie/)
+- [Freddie or Frankie?](https://bambinobaby.xyz/names/freddie-or-frankie/)
+- [Ezra or Elijah?](https://bambinobaby.xyz/names/ezra-or-elijah/)
+- [Milo or Miles?](https://bambinobaby.xyz/names/milo-or-miles/)
+- [Louis or Luca?](https://bambinobaby.xyz/names/louis-or-luca/)
+- [Harry or Henry?](https://bambinobaby.xyz/names/harry-or-henry/)
+- [Rory or Rowan?](https://bambinobaby.xyz/names/rory-or-rowan/)
+- [Felix or Oscar?](https://bambinobaby.xyz/names/felix-or-oscar/)
+- [George or Arthur?](https://bambinobaby.xyz/names/george-or-arthur/)
+- [Teddy or Freddie?](https://bambinobaby.xyz/names/teddy-or-freddie/)
+- [Luca or Leo?](https://bambinobaby.xyz/names/luca-or-leo/)
+- [Hudson or Hugo?](https://bambinobaby.xyz/names/hudson-or-hugo/)
+- [Jude or Jack?](https://bambinobaby.xyz/names/jude-or-jack/)
+- [Jasper or Felix?](https://bambinobaby.xyz/names/jasper-or-felix/)
+- [Ezra or Asher?](https://bambinobaby.xyz/names/ezra-or-asher/)
+- [Sebastian or Samuel?](https://bambinobaby.xyz/names/sebastian-or-samuel/)
+- [Lucas or Luca?](https://bambinobaby.xyz/names/lucas-or-luca/)
+- [Theo or Teddy?](https://bambinobaby.xyz/names/theo-or-teddy/)
+- [Isaac or Ethan?](https://bambinobaby.xyz/names/isaac-or-ethan/)
+- [Charlie or Archie?](https://bambinobaby.xyz/names/charlie-or-archie/)
+- [Max or Milo?](https://bambinobaby.xyz/names/max-or-milo/)
+- [Elliot or Ellis?](https://bambinobaby.xyz/names/elliot-or-ellis/)
+- [Finn or Finley?](https://bambinobaby.xyz/names/finn-or-finley/)
+- [Harrison or Hudson?](https://bambinobaby.xyz/names/harrison-or-hudson/)
 
 ### For 2027
 
