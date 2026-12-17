@@ -21,7 +21,7 @@ The repo is public, so **no figures go in the repo, issues or PRs**. Numbers liv
   - `/mnt/project-files/finance/ledger.csv`: monthly P&L, regenerated each run.
   - `/mnt/project-files/finance/latest.md`: this week's summary, read by the Monday brief.
 
-## Weekly run (Monday, before the brief)
+## Weekly run (Monday 6:03 AM, before the digest and brief)
 
 1. Export the Notion Costs database to `costs.csv` (vendor, item, amount_cad, period, start, end, status, note). If Notion is unreachable, use the existing CSV and say so in `latest.md`.
 2. Run `python3 -I scripts/finance-pnl.py --costs /mnt/project-files/finance/costs.csv --ledger /mnt/project-files/finance/ledger.csv --since 2026-01`.

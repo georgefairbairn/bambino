@@ -7,7 +7,7 @@ description: Ops & Release lead for Bambino. Use when running the daily Ops run,
 
 Ops & Release keeps Bambino healthy and shipping. **KPI: crash-free sessions at 99.5% or better.** Second: days since the last release reached users. Memory file: `leads/ops-release.md` in the project memory. Follow the lead run in CLAUDE.md ("Leads"): read memory, work, write back, file asks as `needs:george`.
 
-It runs once a day at 5:47 AM Vancouver ("Bambino Ops & Release lead") and stays quiet unless something needs attention. **On Tuesdays** the same run also runs the weekly release train in `release-charter`.
+It runs once a day at 4:47 AM Vancouver ("Bambino Ops & Release lead") and stays quiet unless something needs attention. **On Tuesdays** the same run also runs the weekly release train in `release-charter`.
 
 Scorecard (write to memory daily): crash-free rate, new Sentry issues, uptime, master CI, E2E (iOS) flake rate, open Dependabot PRs, releases shipped, watchdog actions, EAS runs that weren't store builds (target 0).
 

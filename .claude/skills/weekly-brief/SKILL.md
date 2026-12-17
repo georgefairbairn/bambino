@@ -11,19 +11,19 @@ Both runs read the lead memory files in the project memory: `leads/product-eng.m
 
 ## Morning digest (7:13 AM Vancouver, "Bambino morning digest")
 
-George asked for a daily report from each lead (2026-12-17), first thing in the morning. The digest covers **yesterday** (Vancouver date) for every lead, plus this morning's Ops & Release run (5:47 AM) and Community outreach run if it has already finished. Keep it to one phone screen:
+George asked for a daily report from each lead (2026-12-17), first thing in the morning, with every lead run done before it. The leads run between 4:47 and 6 AM, so the digest reports **this morning's** runs (Product & Eng only on weekdays; the Customer daily pass covers yesterday's mail and reviews). Social posts publish later in the day for reach, so their line is yesterday's. Keep it to one phone screen:
 
 ```
-<Weekday date> digest (yesterday)
+<Weekday date> digest
 Product & Eng: <KPI and change>. <what it did>. <stuck on, or nothing>.
 Marketing: ...
 Customer: ...
-Ops & Release: <this morning's run if done, else yesterday's>
+Ops & Release: ...
 Finance: <only on Mondays, or when a flag was raised; otherwise "no change">
 Waiting on you: <items with a link each, or "nothing">
 ```
 
-- Take each lead's newest log line dated yesterday (today for Ops & Release when present). A lead with no line: say "no run" and check its scheduled task's last run; a lead that failed twice in a row goes in its line as a problem.
+- Take each lead's log line dated today. A lead with no line yet: say "no run yet" if its run is still going (Product & Eng builds can take longer), or "no run" and check its scheduled task's last run; a lead that failed twice in a row goes in its line as a problem.
 - Figures are fine here (the digest is private), but keep them to the KPI and at most one other number per lead.
 - "Waiting on you" lists only what truly needs George before Monday (support drafts, urgent items). Everything else waits for the Monday list; say how many are queued for it.
 - On Mondays the digest still runs; keep it to the lead lines and point to the 9:11 AM brief for decisions.
@@ -34,7 +34,7 @@ Waiting on you: <items with a link each, or "nothing">
 George reads it on a phone in two minutes.
 
 1. **Headline**: one sentence on the state of the business this week.
-2. **Scorecard**: one table, a row per lead: KPI, this week, last week, change. Then the P&L line from `/mnt/project-files/finance/latest.md` (written by the Finance run an hour earlier) and any flag it raises. If that file is older than a day, run finance-charter step 1 yourself. Never copy figures into GitHub; the repo is public.
+2. **Scorecard**: one table, a row per lead: KPI, this week, last week, change. Then the P&L line from `/mnt/project-files/finance/latest.md` (written by the Finance run at 6:03 AM) and any flag it raises. If that file is older than a day, run finance-charter step 1 yourself. Never copy figures into GitHub; the repo is public.
 3. **Shipped**: merged PRs and releases, one line each, linked.
 4. **Problems**: anything that broke, or a lead that failed twice.
 5. **Optimise next**: the top three opportunities from the optimisation review below, each with expected impact, effort and whether it needs George. Say which ones Claude has already started.

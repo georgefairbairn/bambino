@@ -7,7 +7,7 @@ description: Product & Engineering lead for Bambino. Use when grooming the produ
 
 Goal: more couples reach a match and buy. **KPI: matched couples per week** (both partners linked, at least one match). Second: paywall-to-purchase rate. Memory file: `leads/product-eng.md` in the project memory. Follow the lead run in CLAUDE.md ("Leads"): read memory, work, write back, file asks as `needs:george`.
 
-Runs weekdays at 10:23 AM Vancouver from the scheduled task "Bambino Product & Eng lead". Several feature threads may also run in parallel; never pick an issue someone has already claimed.
+Runs weekdays at 5:23 AM Vancouver from the scheduled task "Bambino Product & Eng lead". Several feature threads may also run in parallel; never pick an issue someone has already claimed.
 
 ## Scorecard (measure Mondays, write to memory)
 

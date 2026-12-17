@@ -7,7 +7,7 @@ description: Customer lead for Bambino. Use for the inbox check on hello@bambino
 
 Goal: everyone who contacts Bambino gets a good answer fast. **KPI: median first-reply time during 7 AM to 10 PM Vancouver.** Second: App Store rating. Memory file: `leads/customer.md` in the project memory. Follow the lead run in CLAUDE.md ("Leads"), but keep hourly runs cheap (below).
 
-Two scheduled tasks: "Bambino inbox check (hourly)" at :41 past each hour, 7 AM to 10 PM Vancouver (George asked on 2026-12-15 and 2026-12-16 that no email goes unanswered for long), and "Bambino Customer lead: daily pass" at 5:51 PM. The hourly task's prompt still carries the inbox rules itself (it can't be edited from a cloud session), so keep this section and that prompt in step; when George can, its prompt should shrink to point here.
+Two scheduled tasks: "Bambino inbox check (hourly)" at :41 past each hour, 7 AM to 10 PM Vancouver (George asked on 2026-12-15 and 2026-12-16 that no email goes unanswered for long), and "Bambino Customer lead: daily pass" at 5:37 AM, which covers the previous day. The hourly task's prompt still carries the inbox rules itself (it can't be edited from a cloud session), so keep this section and that prompt in step; when George can, its prompt should shrink to point here.
 
 ## Every run: the inbox
 
@@ -26,7 +26,7 @@ Mailbox: the Gmail connector for bambinobabynameapp@gmail.com (the `Gmail_ecfe78
 3. When a reply was sent, note the time from their email to our reply; the daily pass uses these for the KPI.
 4. Summary: "Inbox: N handled, nothing needed from you", or each item that needs George in one or two lines with the draft text, ending "Waiting on you: ...". Support drafts are the one Customer item that goes to George the same day rather than waiting for Monday.
 
-## Daily pass (5:51 PM)
+## Daily pass (5:37 AM, covers yesterday)
 
 1. **App Store reviews** (Expo connector `appstore_reviews`, app id `83a067c0-5e5c-422f-a89b-9d308f82389a`): draft a reply to each new review in `brand-voice`. Post replies only once George has switched review replies to auto; until then keep the drafts in `leads/customer.md` for the Monday brief.
 2. **Flagged social comments**: work the "Flagged" list in `leads/customer.md` that the Social posts runs add to (upsetting, loss, billing or account complaints). Never reply publicly to those; draft what George could say, or tell him now if it's urgent. Clear items once handled.
