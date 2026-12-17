@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
-import { ChoiceRow } from '@/components/ui/choice-row';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { PlainButton } from '@/components/ui/plain-button';
 import { Paywall } from '@/components/paywall';
@@ -157,16 +157,14 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
         ) : null}
 
         <View style={styles.choices}>
-          <ChoiceRow
-            icon="star"
-            title="Get Premium"
-            detail="Unlimited swipes for you both"
-            // The green Premium badge's star, as on the Premium page.
-            iconColor="#FFFFFF"
-            iconBackground={colors.primary}
+          {/* Opens the full Premium page, so it explores rather than buys. */}
+          <GradientButton
+            title="Explore Premium"
             onPress={handleSeePremium}
+            shimmer
             testID="swipe-allowance-premium"
           />
+          <Text style={styles.premiumDetail}>Unlimited swipes for you both and more</Text>
         </View>
 
         <PlainButton title="Not Now" onPress={handleDismiss} />
@@ -273,8 +271,14 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
+  premiumDetail: {
+    fontSize: 14,
+    fontFamily: Fonts?.sans,
+    color: '#6B5B7B',
+    textAlign: 'center',
+  },
   choices: {
-    gap: 10,
+    gap: 6,
     marginBottom: 12,
   },
 });
