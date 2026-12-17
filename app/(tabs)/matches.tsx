@@ -41,6 +41,7 @@ import type { FunctionReturnType } from 'convex/server';
 import * as Haptics from 'expo-haptics';
 
 import type { MatchSortOption } from '@/components/matches/matches-header';
+import { nameLabel } from '@/convex/nameSpelling';
 
 // Inferred from the server so the client can't silently drift from the actual
 // getMatches return shape (#179). Adding/removing/renaming a field there now
@@ -186,7 +187,7 @@ export default function Matches() {
         chosenName.proposedBy === currentUser?._id &&
         chosenName.proposalStatus === 'accepted'
       ) {
-        setCelebrationName(chosenName.name.name);
+        setCelebrationName(nameLabel(chosenName.name));
         setShowCelebration(true);
       }
       lastSeenChosenId.current = chosenId;
@@ -270,7 +271,7 @@ export default function Matches() {
 
   const handleClearChosen = useCallback(() => {
     if (!chosenName || !chosenName.name) return;
-    const nameName = chosenName.name.name;
+    const nameName = nameLabel(chosenName.name);
     Alert.alert(
       'Clear your chosen name?',
       `${nameName} will no longer be your chosen name. You can choose again at any time.`,
@@ -387,7 +388,7 @@ export default function Matches() {
           proposeLocked={!isPremium}
           onWithdraw={
             item.proposalStatus === 'pending' && item.proposedBy === currentUser?._id
-              ? () => handleWithdrawProposal(item._id, item.name.name)
+              ? () => handleWithdrawProposal(item._id, nameLabel(item.name))
               : undefined
           }
         />
@@ -552,7 +553,7 @@ export default function Matches() {
         {pendingProposal && pendingProposal.name && (
           <ProposalBanner
             proposerName={pendingProposal.proposerName}
-            nameName={pendingProposal.name.name}
+            nameName={nameLabel(pendingProposal.name)}
             message={pendingProposal.proposalMessage}
             isCurrentUserProposer={pendingProposal.isCurrentUserProposer}
             onAccept={handleAcceptProposal}
@@ -577,7 +578,7 @@ export default function Matches() {
             <Text style={[styles.chosenBannerText, { color: colors.tabActive }]}>
               Chosen:{' '}
               <Text style={[styles.chosenName, { color: colors.tabActive }]}>
-                {chosenName.name.name}
+                {nameLabel(chosenName.name)}
               </Text>
             </Text>
             <Pressable
@@ -598,7 +599,7 @@ export default function Matches() {
         {!chosenName && !pendingProposal && declinedNote && declinedNote.name && (
           <DeclinedNoteBanner
             declinerName={declinedNote.declinerName}
-            nameName={declinedNote.name.name}
+            nameName={nameLabel(declinedNote.name)}
             message={declinedNote.declineMessage}
             onDismiss={handleDismissDeclinedNote}
           />
@@ -672,7 +673,7 @@ export default function Matches() {
         {/* Decline sheet */}
         <DeclineSheet
           visible={showDeclineSheet}
-          nameName={pendingProposal?.name?.name ?? ''}
+          nameName={pendingProposal?.name ? nameLabel(pendingProposal.name) : ''}
           onDecline={handleDeclineProposal}
           onClose={() => setShowDeclineSheet(false)}
         />
