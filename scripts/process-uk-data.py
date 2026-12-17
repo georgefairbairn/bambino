@@ -17,6 +17,13 @@ starts (Scotland alone, about 8% of UK births) are left out. Northern Ireland
 (about 3%) isn't included yet. Names in the latest year's top 1000 that Bambino
 doesn't have go to data/uk/missing-names.json.
 
+Each nation's own top 100 for its last few years also goes to
+data/uk/nations.json ("ew" England and Wales, "sco" Scotland), with the
+official counts and ranks (every name, not just Bambino's), for the ranking
+pages on the website. Same shape as data/au/states.json:
+
+    {"ew": {"2025": {"F": [["Olivia", 1, 2834], ...], "M": [...]}}, ...}
+
 Needs openpyxl (pip install openpyxl).
 """
 import csv
@@ -29,6 +36,12 @@ import unicodedata
 from collections import defaultdict
 
 import openpyxl
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from importlib import import_module
+
+regional_json = import_module('process-au-data').regional_json
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
@@ -83,8 +96,10 @@ def main():
     counts = defaultdict(int)  # (year, sex, lower name) -> births
     spelled = {}
     countries = defaultdict(set)
+    by_nation = defaultdict(lambda: defaultdict(int))  # (nation, year, sex) -> {lower name: births}
     for source in (ons, nrs):
         for country, year, name, sex, count in source(raw):
+            by_nation[(country, year, sex)][name.lower()] += count
             key = name.lower()
             if key not in pool and fold(key) in pool:
                 key = fold(key)
@@ -111,6 +126,9 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, 'popularity.json'), 'w', encoding='utf-8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in records) + '\n]\n')
+
+    with open(os.path.join(out_dir, 'nations.json'), 'w', encoding='utf-8') as f:
+        f.write(regional_json(by_nation, lambda k: pool.get(k) or spelled.get(k) or k.title()))
 
     latest = years[-1]
     missing = []

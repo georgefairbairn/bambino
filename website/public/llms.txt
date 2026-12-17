@@ -10,7 +10,7 @@ Bambino is an iPhone app, free to download on the App Store. It is made by Georg
 - Link with your partner using an 8-character code. You each swipe separately, and only names you both like become matches.
 - Filter names by gender and origin (English, Hebrew, Latin, Greek, Irish, Arabic, Spanish, South Asian and many more).
 - See how popular a name has been over time in the US, the UK and Australia, using official baby-name records (US data from 1880).
-- Propose a match as your final pick, and your partner can accept or decline.
+- With Premium, propose a match as your final pick, and your partner can accept or decline.
 - Premium is a one-time purchase, with no subscription, and covers both partners once linked.
 - No ads. Liked names and matches are visible only to you and your linked partner.
 
@@ -32,6 +32,12 @@ Free pages on bambinobaby.xyz with popularity in the US, the UK and Australia si
 
 - [Baby names A to Z](https://bambinobaby.xyz/names/): 614 popular names, each with meaning, origin, pronunciation and rank history
 - [The baby names couples agree on](https://bambinobaby.xyz/names/couples-agree/): about 272,000 swipes in Bambino. 3.8% of names shown get a like, and when one partner likes a name, the other likes it too 13.3% of the time. These figures describe Bambino users, not all parents
+
+### By state and nation
+
+- [Most popular baby names in New South Wales, 2025](https://bambinobaby.xyz/names/nsw-baby-names/): the official top 100 girl and boy names, from the NSW Registry of Births, Deaths and Marriages
+- [Most popular baby names in Victoria, 2025](https://bambinobaby.xyz/names/victoria-baby-names/): the official top 100 girl and boy names, from Births, Deaths and Marriages Victoria
+- [Most popular baby names in Queensland, 2025](https://bambinobaby.xyz/names/queensland-baby-names/): the official top 100 girl and boy names, from the Queensland Registry of Births, Deaths and Marriages
 
 ### For 2027
 
