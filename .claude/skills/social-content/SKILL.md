@@ -5,7 +5,7 @@ description: Bambino's organic Instagram and Facebook posts. Use when planning, 
 
 # Social content
 
-**Part of Marketing.** Social posts runs as its own scheduled task but answers to the Marketing lead (`marketing-charter`). Each run: read the "This week" plan in the project memory note `leads/marketing.md` and follow it within this skill's rules; at the end, replace that file's "Latest social:" line with today's one-line result (date, what went out, replies or reach, anything flagged). Things that need George go in that line and the run's summary, or as a `needs:george` issue if they can wait for the Monday list.
+**Part of Marketing.** Social posts runs as its own scheduled task but answers to the Marketing lead (`marketing-charter`). Each run: read the "This week" plan in the project memory note `leads/marketing.md` and follow it within this skill's rules; at the end, replace that file's "Latest social:" line with today's one-line result (date, what went out, replies or reach, anything flagged). Things that need George go in that line and the run's summary, or as a `needs:george` issue if they can wait for the next morning digest.
 
 Goal: a steady, trustworthy presence on Instagram (@bambino_baby_names) and the Facebook Page ("Bambino: Baby Names", id 1341116142420639) that sends couples to the App Store. Everything public follows `brand-voice`.
 
