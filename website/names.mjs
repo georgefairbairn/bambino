@@ -11,7 +11,13 @@ import { signupForm } from './newsletter/site.mjs';
 const DATA = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'names.json'), 'utf8'),
 );
-const { latest: LATEST, rankLimit: RANK_LIMIT, names: NAMES, lists: LISTS } = DATA;
+const {
+  latest: LATEST,
+  rankLimit: RANK_LIMIT,
+  names: NAMES,
+  lists: LISTS,
+  regions: REGIONS = [],
+} = DATA;
 const LIST_BY_SLUG = Object.fromEntries(LISTS.map((l) => [l.slug, l]));
 const SLUG_BY_NAME = Object.fromEntries(Object.entries(NAMES).map(([slug, n]) => [n.name, slug]));
 
@@ -350,6 +356,12 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
     )
       .slice(0, 8)
       .map((l) => [`/names/${l.slug}/`, esc(l.title)]);
+    more.unshift(
+      ...REGIONS.filter((r) => r.country === list.country).map((r) => [
+        `/names/${r.slug}/`,
+        esc(regionTitle(r)),
+      ]),
+    );
     const body = `    <article class="wrap names-page">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${esc(list.title)}</nav>
       <h1 class="list-title">${esc(list.title)}</h1>
@@ -377,6 +389,8 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
     );
   }
 
+  writeRegions({ layout, write, esc, badge, siteUrl });
+
   const groups = [...new Set(LISTS.map((l) => l.group))];
   const byLetter = {};
   for (const [slug, n] of Object.entries(NAMES).sort((a, b) =>
@@ -396,6 +410,14 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
             )}</div>`,
         )
         .join('\n      ')}
+      ${
+        REGIONS.length
+          ? `<div class="block"><h2>By state and nation</h2>${chips(
+              REGIONS.map((r) => [`/names/${r.slug}/`, esc(regionTitle(r))]),
+              'plain',
+            )}</div>`
+          : ''
+      }
       <div class="block"><h2>Names compared</h2>${chips(comparisonChips(esc), 'plain')}</div>
       <div class="block"><h2>From Bambino</h2>${chips(
         [
@@ -421,6 +443,105 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       body,
     }),
   );
+}
+
+const regionTitle = (r) => `Most popular baby names in ${r.place}`;
+const WORD = { girls: 'girl', boys: 'boy' };
+
+function moveText(r, row) {
+  if (row.isNew) return 'new';
+  if (row.prev == null || row.prev === row.rank) return '';
+  return row.prev > row.rank ? `up ${row.prev - row.rank}` : `down ${row.rank - row.prev}`;
+}
+
+function regionRow(r, row, esc) {
+  const move = moveText(r, row);
+  const inner = `<div class="row-main"><h3>${esc(row.name)}</h3><p>${esc(row.meaning ? firstSentence(row.meaning) : '')}</p></div><div class="row-rank"><strong>#${row.rank}</strong><span>${fmt(row.count)} babies${move ? ` · ${move}` : ''}</span></div>`;
+  return `<li>${row.slug ? `<a href="/names/${row.slug}/" class="row">${inner}</a>` : `<div class="row">${inner}</div>`}</li>`;
+}
+
+function regionIntro(r) {
+  const [g, b] = [r.girls[0], r.boys[0]];
+  const held = (row) => row.prev === 1;
+  const tops =
+    held(g) && held(b)
+      ? `${g.name} and ${b.name} stayed the most popular names`
+      : `${g.name} was the most popular girl name${held(g) ? ' again' : ''} and ${b.name} the most popular boy name${held(b) ? ' again' : ''}`;
+  return `The 100 most popular girl and boy names registered in ${r.place} in ${r.year}, from ${r.source}. ${tops}${r.prevYear ? `, and the list shows how each name moved since ${r.prevYear}` : ''}.`;
+}
+
+/** Writes a page per state and nation (/names/nsw-baby-names/ and so on). */
+function writeRegions({ layout, write, esc, badge, siteUrl }) {
+  for (const r of REGIONS) {
+    const path = `/names/${r.slug}/`;
+    const title = `${regionTitle(r)}, ${r.year}`;
+    const country = r.country === 'au' ? 'australia' : 'uk';
+    const national = LISTS.filter((l) => l.slug.startsWith('top-') && l.slug.endsWith(`-names-${country}`));
+    const others = REGIONS.filter((o) => o !== r).map((o) => [`/names/${o.slug}/`, esc(regionTitle(o))]);
+    const tiles = [
+      ['#1 girl name', r.girls[0]],
+      ['#1 boy name', r.boys[0]],
+    ]
+      .map(
+        ([label, row]) =>
+          `<div class="stat"><strong>${esc(row.name)}</strong><span>${label} in ${esc(r.short)}, ${r.year}</span><small>${fmt(row.count)} babies</small></div>`,
+      )
+      .join('');
+    const climber = r.climber
+      ? `<div class="stat"><strong>${esc(r.climber.name)}</strong><span>biggest climber in the top 50</span><small>up ${r.climber.up} places since ${r.prevYear}</small></div>`
+      : '';
+    const section = (field) =>
+      `<div class="block"><h2>Top 100 ${WORD[field]} names in ${esc(r.place)}, ${r.year}</h2><ol class="rows">${r[field].map((row) => regionRow(r, row, esc)).join('')}</ol></div>`;
+    const note =
+      r.country === 'au'
+        ? `Source: ${r.source}, ${r.year} top 100 names. Ranks and counts are the registry's own; names with the same count share a rank, so a list can run a little past 100. Moves compare with the registry's ${r.prevYear} list. For Australia as a whole, see our combined New South Wales, Victoria and Queensland rankings.`
+        : `Source: ${r.source}, ${r.year} baby names. Ranks are by the number of babies given each name, and names with the same count share a rank. Spellings are counted separately, as in the official figures. Moves compare with ${r.prevYear}.`;
+    const body = `    <article class="wrap names-page">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${esc(regionTitle(r))}</nav>
+      <h1 class="list-title">${esc(title)}</h1>
+      <p class="lede">${esc(regionIntro(r))}</p>
+      <div class="block stats">${tiles}${climber}</div>
+      ${section('girls')}
+      ${signupForm({ variant: 'card', source: `region:${r.slug}`, esc })}
+      ${section('boys')}
+      ${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      <div class="block"><h2>More rankings</h2>${chips(
+        [...national.map((l) => [`/names/${l.slug}/`, esc(l.title)]), ...others],
+        'plain',
+      )}</div>
+      <p class="source">${esc(note)}</p>
+    </article>`;
+    const description = `The top 100 girl and boy names in ${r.place} in ${r.year}, with official ranks, the number of babies and how each name moved since ${r.prevYear ?? 'the year before'}. #1: ${r.girls[0].name} and ${r.boys[0].name}.`;
+    const list = (field) => ({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: `Top 100 ${WORD[field]} names in ${r.place}, ${r.year}`,
+      numberOfItems: r[field].length,
+      itemListElement: r[field].map((row, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: row.name,
+        ...(row.slug ? { url: `${siteUrl}/names/${row.slug}/` } : {}),
+      })),
+    });
+    write(
+      `names/${r.slug}`,
+      layout({
+        title: `${title} | Bambino`,
+        description,
+        path,
+        body,
+        structuredData: [
+          breadcrumbs(siteUrl, [
+            ['Baby names', '/names/'],
+            [regionTitle(r), path],
+          ]),
+          list('girls'),
+          list('boys'),
+        ],
+      }),
+    );
+  }
 }
 
 const STUDY = JSON.parse(
@@ -511,6 +632,11 @@ export function llmsGuides(siteUrl) {
     `- [Do we agree?](${siteUrl}/do-we-agree/): a free baby name game for two in the browser. One partner swipes through 20 names and sends a link, the other swipes the same 20, and both see the names they each liked`,
     `- [The baby names couples agree on](${siteUrl}/names/couples-agree/): about ${swipes} swipes in Bambino. ${t.likePct}% of names shown get a like, and when one partner likes a name, the other likes it too ${t.partnerAlsoLikedPct}% of the time. These figures describe Bambino users, not all parents`,
   ];
+  if (REGIONS.length) {
+    lines.push('', '### By state and nation', '');
+    for (const r of REGIONS)
+      lines.push(`- [${regionTitle(r)}, ${r.year}](${siteUrl}/names/${r.slug}/): the official top 100 girl and boy names, from ${r.source}`);
+  }
   lines.push('', '### Names compared', '');
   for (const p of PAIRS) lines.push(`- [${pairTitle(p)}?](${siteUrl}/names/${pairSlug(p)}/)`);
   for (const group of groups) {
