@@ -8,6 +8,7 @@ import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { getGenderEmoji } from '@/constants/skin-tone';
 import { Doc, Id } from '@/convex/_generated/dataModel';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface MatchCardProps {
   match: {
@@ -85,7 +86,7 @@ function MatchCardImpl({
       <View style={styles.mainContent}>
         <View style={styles.nameRow}>
           <Text style={styles.genderEmoji}>{genderEmoji}</Text>
-          <Text style={styles.name}>{name.name}</Text>
+          <Text style={styles.name}>{nameLabel(name)}</Text>
         </View>
 
         <View style={styles.metaRow}>

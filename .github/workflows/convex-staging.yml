@@ -116,6 +116,10 @@ jobs:
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: |
+          # Dev is shared by every PR, and another PR's run may have deployed
+          # its own functions during the long steps above. Put this PR's back
+          # first, so the corrections run against the validators they need.
+          npx convex deploy
           for f in data/name-corrections/*.json; do
             npx tsx scripts/apply-name-corrections.ts "$f"
           done

@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
 import { Events, identifyUser, trackEvent } from '@/lib/analytics';
 import { isAccountDeletionInProgress } from '@/lib/account-deletion';
+import { deviceLanguageProperties } from '@/lib/device-locale';
 import { logMetaRegistration } from '@/lib/meta';
 import { identifyPurchaser } from '@/hooks/use-purchases';
 
@@ -59,6 +60,7 @@ export function useStoreUser() {
     Sentry.setUser({ id: user.id, email });
     identifyUser(user.id, {
       ...(email ? { email } : {}),
+      ...deviceLanguageProperties(),
     });
     identifyPurchaser({ id: user.id, email, name });
 
