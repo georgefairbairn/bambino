@@ -1,4 +1,4 @@
-# Review-only (#449, Canada #696): the "Popularity data" section in Filters, the country
+# Review-only (#449, Canada #696, Ireland #698): the "Popularity data" section in Filters, the country
 # sheet, "Request your country", and the country chip on the swipe card and
 # name detail. Runs after core-journey.yml and reuses its signed-in account
 # (no clearState), so it doesn't sign up again.
@@ -61,7 +61,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Done'
 - waitForAnimationToEnd:
     timeout: 3000
-# Switch to Canada and check the deck and ranks follow.
+# Switch to Ireland (#698) and check the deck and ranks follow.
 - tapOn:
     id: 'popularity-country-row'
 - extendedWaitUntil:
@@ -69,11 +69,11 @@ appId: xyz.bambinobaby.app
       id: 'popularity-country-sheet'
     timeout: 10000
 - tapOn:
-    id: 'country-option-ca'
+    id: 'country-option-ie'
 - waitForAnimationToEnd:
     timeout: 3000
-- assertVisible: 'Popularity data: Canada.*'
-- takeScreenshot: country-filters-ca
+- assertVisible: 'Popularity data: Ireland.*'
+- takeScreenshot: country-filters-ie
 - tapOn:
     id: 'filters-back'
 - extendedWaitUntil:
@@ -89,11 +89,28 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Popularity and ranking'
 - extendedWaitUntil:
     visible:
-      id: 'popularity-country-tab-ca'
+      id: 'popularity-country-picker'
     timeout: 15000
+- assertVisible: 'Popularity in Ireland.*'
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: country-chip-detail
+# The country list George picked (option B): each country with this name's rank.
+- tapOn:
+    id: 'popularity-country-picker'
+- extendedWaitUntil:
+    visible:
+      id: 'popularity-country-list'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: country-picker-list
+- tapOn:
+    id: 'popularity-country-option-us'
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: 'Popularity in United States.*'
+- takeScreenshot: country-picker-us
 # The same setting from Settings (#702).
 - tapOn:
     id: 'name-detail-close'

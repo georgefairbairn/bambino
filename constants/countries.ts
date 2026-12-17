@@ -1,7 +1,6 @@
 // Countries with popularity data in Bambino (#449), and the list people can
 // request from. Keys match users.popularityCountry in convex/schema.ts.
 
-// 'ie' (#698) has data on the server; the app lists it once its picker ships.
 export type PopularityCountry = 'us' | 'au' | 'gb' | 'ca' | 'ie';
 
 export interface SupportedCountry {
@@ -45,6 +44,15 @@ export const SUPPORTED_COUNTRIES: SupportedCountry[] = [
     phrase: 'Canada',
     flag: '🇨🇦',
     source: 'Provincial birth registries',
+  },
+  {
+    code: 'ie',
+    name: 'Ireland',
+    short: 'Ireland',
+    tab: 'IE',
+    phrase: 'Ireland',
+    flag: '🇮🇪',
+    source: 'Central Statistics Office',
   },
   {
     code: 'gb',
@@ -94,7 +102,6 @@ export const REQUESTABLE_COUNTRIES: { code: string; name: string }[] = [
   { code: 'IS', name: 'Iceland' },
   { code: 'IN', name: 'India' },
   { code: 'ID', name: 'Indonesia' },
-  { code: 'IE', name: 'Ireland' },
   { code: 'IL', name: 'Israel' },
   { code: 'IT', name: 'Italy' },
   { code: 'JM', name: 'Jamaica' },
@@ -135,6 +142,7 @@ const ALPHA3_TO_SUPPORTED: Record<string, PopularityCountry> = {
   AUS: 'au',
   GBR: 'gb',
   CAN: 'ca',
+  IRL: 'ie',
 };
 const ALPHA2_TO_SUPPORTED: Record<string, PopularityCountry> = {
   US: 'us',
@@ -142,6 +150,7 @@ const ALPHA2_TO_SUPPORTED: Record<string, PopularityCountry> = {
   GB: 'gb',
   UK: 'gb',
   CA: 'ca',
+  IE: 'ie',
 };
 
 /**
