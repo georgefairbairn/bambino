@@ -80,17 +80,21 @@ def main():
         pool.setdefault(fold(n['name']), n['name'])
 
     counts = defaultdict(int)  # (year, sex, key) -> births
-    spelled = {}
+    by_spelling = defaultdict(int)  # (key, spelling) -> births since 2015
     labels = set()
     years = set()
     for table, sex in TABLES.items():
         for year, name, s, count in read_table(os.path.join(raw, f'{table}.csv'), sex, labels):
             key = fold(name)
             counts[(year, s, key)] += count
-            # Prefer the accented spelling when the CSO lists both.
-            if key not in spelled or (name != fold(name).title() and spelled[key] == fold(name).title()):
-                spelled[key] = name
+            if year >= 2015:
+                by_spelling[(key, name)] += count
             years.add(year)
+
+    # The spelling most parents used recently (Caoimhe, not the rarer Caoímhe).
+    spelled = {}
+    for (key, name), c in sorted(by_spelling.items(), key=lambda e: -e[1]):
+        spelled.setdefault(key, name)
 
     years = sorted(years)
     records = []
@@ -129,15 +133,26 @@ def main():
         '',
         f'Names given 50+ times in {latest - 4}-{latest} that Bambino lacks '
         f'({sum(1 for _, c in missing if c >= 50)}): '
-        + ', '.join(f'{spelled[k]} ({s})' for (s, k), c in missing if c >= 50),
+        + ', '.join(f'{spelled.get(k, k)} ({s})' for (s, k), c in missing if c >= 50),
     ]
+    # Pool names Irish parents mostly spell with a fada (Oisin -> Oisín): a
+    # starting list for data/name-corrections displayName entries.
+    accented = sorted(
+        {pool[k]: spelled[k] for k in spelled if k in pool and spelled[k] != pool[k] and fold(spelled[k]) == k
+         and spelled[k].lower() != pool[k].lower()}.items()
+    )
+    with open(os.path.join(out_dir, 'accented-spellings.json'), 'w', encoding='utf-8') as f:
+        json.dump([{'name': a, 'displayName': b} for a, b in accented], f, indent=1, ensure_ascii=False)
+        f.write('\n')
+    lines += ['', f'Pool names usually spelled with a fada in Ireland ({len(accented)}): '
+              + ', '.join(b for _, b in accented)]
     md = '\n'.join(lines)
     print(md)
     if arg('summary'):
         open(arg('summary'), 'w', encoding='utf-8').write(md + '\n')
     with open(os.path.join(out_dir, 'missing-names.json'), 'w', encoding='utf-8') as f:
         json.dump(
-            [{'name': spelled[k], 'gender': s, 'births': c} for (s, k), c in missing if c >= 10],
+            [{'name': spelled.get(k, k), 'gender': s, 'births': c} for (s, k), c in missing if c >= 10],
             f,
             indent=1,
             ensure_ascii=False,
