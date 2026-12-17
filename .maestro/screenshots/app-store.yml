@@ -73,11 +73,10 @@ env:
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: store-matches
-# The match card groups its children into one accessibility element, so
-# the Propose button has no label of its own here. Tap Hazel's button by
-# position (first card, right side).
+# Hazel's card sorts first; its Propose button has its own label since #557.
 - tapOn:
-    point: '80%,30%'
+    text: 'Propose name'
+    index: 0
 - waitForAnimationToEnd:
     timeout: 3000
 - extendedWaitUntil:
