@@ -627,7 +627,7 @@
               .join('') +
             '</ul>'
           : '') +
-        upsell(otherName, 'card') +
+        upsell(otherName, 'card', game) +
         (justPlayed
           ? '<button class="dwa-btn" id="dwa-back">Send ' +
             esc(game.names[0] || 'your partner') +
@@ -703,7 +703,7 @@
     if (!sheetShown) {
       sheetShown = true;
       setTimeout(function () {
-        if (document.getElementById('dwa-again')) openSheet(otherName);
+        if (document.getElementById('dwa-again')) openSheet(otherName, game);
       }, 1400);
     }
   }
@@ -712,30 +712,72 @@
 
   var sheetShown = false;
 
-  function upsell(partner, where) {
-    var who =
-      partner && partner !== 'your partner' ? 'You and ' + esc(partner) : 'You and your partner';
+  // Three well-known names this round didn't deal, shown as a fanned stack of app cards.
+  function nextNames(game) {
+    var dealt = {};
+    dealDeck(pool, game.deck, game.seed).forEach(function (c) {
+      dealt[c[0]] = 1;
+    });
+    var rand = rng(game.seed + 1);
+    var want =
+      game.deck === 'g' ? ['F', 'F', 'F'] : game.deck === 'b' ? ['M', 'M', 'M'] : ['F', 'M', 'F'];
+    var picked = [];
+    want.forEach(function (sex) {
+      var opts = pool.filter(function (p) {
+        return (
+          p[2] === sex &&
+          !dealt[p[0]] &&
+          picked.indexOf(p) < 0 &&
+          p[1].length <= 7 &&
+          ((p[5] && p[5] <= 60) || (p[6] && p[6] <= 40))
+        );
+      });
+      if (opts.length) picked.push(opts[Math.floor(rand() * opts.length)]);
+    });
+    return picked;
+  }
+
+  function miniCard(c) {
+    var d = details[c[0]] || [c[3]];
+    var girl = c[2] === 'F';
+    return (
+      '<div class="dwa-mini">' +
+      '<span class="deck-gender ' +
+      (girl ? 'f">👧 Girl' : 'm">👦 Boy') +
+      '</span><b>' +
+      esc(c[1]) +
+      '</b><i style="background:' +
+      (girl ? '#ff8fb1' : '#60a5fa') +
+      '"></i><span class="dwa-mini-o">' +
+      esc(d[0]) +
+      '</span></div>'
+    );
+  }
+
+  function upsell(partner, where, game) {
+    var who = partner && partner !== 'your partner' ? esc(partner) : 'your partner';
     return (
       '<div class="dwa-up dwa-up-' +
       where +
       '">' +
-      '<div class="dwa-up-shot"><img src="/tour-match.jpg" alt="" width="300" height="650"></div>' +
-      '<h2 class="dwa-up-h">That was 20 names. There are 13,000 more.</h2>' +
-      '<p class="dwa-up-p">Keep going in the Bambino app. ' +
+      '<div class="dwa-fan" aria-hidden="true">' +
+      nextNames(game).map(miniCard).join('') +
+      '</div>' +
+      '<h2 class="dwa-up-h">20 down. 13,000 to go.</h2>' +
+      '<p class="dwa-up-p">Keep matching with ' +
       who +
-      ' swipe in your own time, and every name you both like shows up in Matches.</p>' +
-      '<ul class="dwa-up-list"><li>Filters for girls, boys and origin</li><li>Popularity in the US, UK and Australia</li><li>Shortlist your favourites and choose the one together</li></ul>' +
+      ' in the app.</p>' +
       '<a class="dwa-up-btn dwa-up-btn-' +
       where +
       '" href="' +
       esc(root.getAttribute('data-app') || 'https://apps.apple.com/app/id6773164657') +
       '">Get Bambino free</a>' +
-      '<p class="dwa-up-rev"><span aria-label="5 out of 5 stars">★★★★★</span>“Really easy to use, a great selection of names with helpful filters &amp; a fun way to find a match with your partner” <em>BellaK22, App Store review</em></p>' +
+      '<p class="dwa-up-rev"><span aria-label="5 out of 5 stars">★★★★★</span> “A fun way to find a match with your partner” <em>BellaK22, App Store</em></p>' +
       '</div>'
     );
   }
 
-  function openSheet(partner) {
+  function openSheet(partner, game) {
     var wrap = document.createElement('div');
     wrap.className = 'dwa-sheet-wrap';
     wrap.innerHTML =
@@ -743,7 +785,7 @@
       '<div class="dwa-sheet" role="dialog" aria-modal="true" aria-label="Get the Bambino app">' +
       '<div class="dwa-grab"></div>' +
       '<button class="dwa-x" aria-label="Close">✕</button>' +
-      upsell(partner, 'sheet') +
+      upsell(partner, 'sheet', game) +
       '<button class="dwa-later">Back to our matches</button>' +
       '</div>';
     document.body.appendChild(wrap);
