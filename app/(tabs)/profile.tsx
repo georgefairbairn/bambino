@@ -48,6 +48,7 @@ import { useOnboarding } from '@/hooks/use-onboarding';
 import { useTheme } from '@/contexts/theme-context';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
 import { useProfilePhoto } from '@/hooks/use-profile-photo';
+import { PopularityCountrySection } from '@/components/country/popularity-country-section';
 
 function formatTimeRemaining(endsAt: number): string {
   const remaining = Math.max(0, endsAt - Date.now());
@@ -666,6 +667,7 @@ export default function Profile() {
           style={styles.section}
         >
           <Text style={styles.sectionTitle}>Settings</Text>
+          <PopularityCountrySection variant="settings" />
           <ThemePickerSection />
           <SkinToneSection />
           <VoiceSettingsSection />

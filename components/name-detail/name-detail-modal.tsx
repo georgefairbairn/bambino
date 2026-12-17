@@ -348,6 +348,7 @@ export function NameDetailModal({
           hitSlop={8}
           accessibilityLabel="Close"
           accessibilityRole="button"
+          testID="name-detail-close"
         >
           <Ionicons name="close" size={24} color="#6B5B7B" />
         </Pressable>

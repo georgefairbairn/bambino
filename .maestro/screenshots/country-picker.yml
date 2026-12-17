@@ -94,3 +94,29 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: country-chip-detail
+# The same setting from Settings (#702).
+- tapOn:
+    id: 'name-detail-close'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element:
+      id: 'settings-popularity-country-row'
+    direction: DOWN
+    speed: 60
+    visibilityPercentage: 100
+    timeout: 30000
+- scroll
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: settings-popularity-row
+- tapOn:
+    id: 'settings-popularity-country-row'
+- extendedWaitUntil:
+    visible:
+      id: 'popularity-country-sheet'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: settings-popularity-sheet
