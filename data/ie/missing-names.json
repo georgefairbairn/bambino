@@ -20,12 +20,12 @@
   "births": 810
  },
  {
-  "name": "Caoímhe",
+  "name": "Caoimhe",
   "gender": "F",
   "births": 803
  },
  {
-  "name": "Roisín",
+  "name": "Róisín",
   "gender": "F",
   "births": 779
  },
@@ -40,12 +40,12 @@
   "births": 669
  },
  {
-  "name": "Odhrán",
+  "name": "Odhran",
   "gender": "M",
   "births": 655
  },
  {
-  "name": "Senán",
+  "name": "Senan",
   "gender": "M",
   "births": 650
  },
@@ -55,7 +55,7 @@
   "births": 572
  },
  {
-  "name": "Clódagh",
+  "name": "Clodagh",
   "gender": "F",
   "births": 562
  },
@@ -85,12 +85,12 @@
   "births": 394
  },
  {
-  "name": "Cáthal",
+  "name": "Cathal",
   "gender": "M",
   "births": 372
  },
  {
-  "name": "Dáire",
+  "name": "Daire",
   "gender": "M",
   "births": 354
  },
@@ -100,7 +100,7 @@
   "births": 284
  },
  {
-  "name": "Íarlaith",
+  "name": "Iarlaith",
   "gender": "M",
   "births": 282
  },
@@ -110,7 +110,7 @@
   "births": 271
  },
  {
-  "name": "Tádgh",
+  "name": "Tadgh",
   "gender": "M",
   "births": 271
  },
@@ -120,12 +120,12 @@
   "births": 265
  },
  {
-  "name": "Eóghan",
+  "name": "Eoghan",
   "gender": "M",
   "births": 261
  },
  {
-  "name": "Cádhla",
+  "name": "Cadhla",
   "gender": "F",
   "births": 252
  },
@@ -150,17 +150,17 @@
   "births": 201
  },
  {
-  "name": "Íarla",
+  "name": "Iarla",
   "gender": "M",
   "births": 199
  },
  {
-  "name": "Fíachra",
+  "name": "Fiachra",
   "gender": "M",
   "births": 197
  },
  {
-  "name": "Aoibhínn",
+  "name": "Aoibhinn",
   "gender": "F",
   "births": 193
  },
@@ -285,7 +285,7 @@
   "births": 110
  },
  {
-  "name": "Líadh",
+  "name": "Liadh",
   "gender": "F",
   "births": 108
  },
@@ -295,7 +295,7 @@
   "births": 105
  },
  {
-  "name": "Éimear",
+  "name": "Eimear",
   "gender": "F",
   "births": 104
  },
@@ -315,7 +315,7 @@
   "births": 102
  },
  {
-  "name": "Rúadh",
+  "name": "Ruadh",
   "gender": "M",
   "births": 102
  },
@@ -410,7 +410,7 @@
   "births": 72
  },
  {
-  "name": "Béibhinn",
+  "name": "Beibhinn",
   "gender": "F",
   "births": 72
  },
@@ -420,7 +420,7 @@
   "births": 72
  },
  {
-  "name": "Rúa",
+  "name": "Rua",
   "gender": "M",
   "births": 71
  },
@@ -430,7 +430,7 @@
   "births": 71
  },
  {
-  "name": "Tiarnán",
+  "name": "Tiarnan",
   "gender": "M",
   "births": 70
  },
@@ -440,12 +440,12 @@
   "births": 68
  },
  {
-  "name": "Brónagh",
+  "name": "Bronagh",
   "gender": "F",
   "births": 67
  },
  {
-  "name": "Saorlá",
+  "name": "Saorla",
   "gender": "F",
   "births": 65
  },
@@ -480,7 +480,7 @@
   "births": 58
  },
  {
-  "name": "Eibhlín",
+  "name": "Eibhlin",
   "gender": "F",
   "births": 58
  },
@@ -545,7 +545,7 @@
   "births": 46
  },
  {
-  "name": "Ruán",
+  "name": "Ruan",
   "gender": "M",
   "births": 45
  },
@@ -585,7 +585,7 @@
   "births": 43
  },
  {
-  "name": "Féidhlim",
+  "name": "Feidhlim",
   "gender": "M",
   "births": 42
  },
@@ -605,12 +605,12 @@
   "births": 41
  },
  {
-  "name": "Cónal",
+  "name": "Conal",
   "gender": "M",
   "births": 40
  },
  {
-  "name": "Artúr",
+  "name": "Artur",
   "gender": "M",
   "births": 39
  },
@@ -625,7 +625,7 @@
   "births": 39
  },
  {
-  "name": "Ultán",
+  "name": "Ultan",
   "gender": "M",
   "births": 37
  },
@@ -650,7 +650,7 @@
   "births": 36
  },
  {
-  "name": "Dáire",
+  "name": "Daire",
   "gender": "F",
   "births": 36
  },
@@ -695,7 +695,7 @@
   "births": 33
  },
  {
-  "name": "Rúa",
+  "name": "Rua",
   "gender": "F",
   "births": 33
  },
@@ -755,12 +755,12 @@
   "births": 31
  },
  {
-  "name": "Dómhnall",
+  "name": "Domhnall",
   "gender": "M",
   "births": 30
  },
  {
-  "name": "Lúgh",
+  "name": "Lugh",
   "gender": "M",
   "births": 30
  },
@@ -1095,7 +1095,7 @@
   "births": 17
  },
  {
-  "name": "Eilís",
+  "name": "Eilis",
   "gender": "F",
   "births": 17
  },
@@ -1155,7 +1155,7 @@
   "births": 15
  },
  {
-  "name": "Bébhinn",
+  "name": "Bebhinn",
   "gender": "F",
   "births": 15
  },
@@ -1325,7 +1325,7 @@
   "births": 11
  },
  {
-  "name": "Lughán",
+  "name": "Lughan",
   "gender": "M",
   "births": 11
  },
@@ -1425,7 +1425,7 @@
   "births": 10
  },
  {
-  "name": "Fáelán",
+  "name": "Faelan",
   "gender": "M",
   "births": 10
  },
