@@ -121,3 +121,56 @@ env:
 - takeScreenshot: store-filters
 - tapOn:
     id: 'filters-back'
+# Two-player moments (#723): Sam has liked the two names left in the deck,
+# so liking the top one shows "It's a Match!", and Sam has proposed Hazel
+# with a note, so Matches shows the proposal to accept, then the chosen name.
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 15000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/show-name-first.js
+    env:
+      EMAIL: ${maestro.copiedText}
+      NAME: ${NAME}
+      ALSO: 'Henry'
+- runScript:
+    file: ../scripts/seed-store-two-player.js
+    env:
+      EMAIL: ${maestro.copiedText}
+      LIKES: '${NAME},Henry'
+      PROPOSE: 'Hazel'
+      MESSAGE: 'This is the one'
+- stopApp
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- tapOn:
+    text: 'Not Now'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Like'
+# The toast stays up for about 3 seconds; catch it once the card has flown.
+- extendedWaitUntil:
+    visible: "It's a Match!"
+    timeout: 5000
+- waitForAnimationToEnd:
+    timeout: 800
+- takeScreenshot: store-match
+- tapOn: 'Partner matches'
+- extendedWaitUntil:
+    visible: 'Accept'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-proposal
+- tapOn: 'Accept'
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: store-chosen
