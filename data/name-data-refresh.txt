@@ -1,0 +1,8 @@
+Change this file on a claude/ branch to make the Australian and UK name-data
+workflows (au-name-data.yml, uk-name-data.yml) download the newest registry
+lists and commit the rebuilt data to that branch. Then run
+`python3 scripts/website-names-data.py && node website/build.mjs` on the
+branch, commit, push, and open a PR. The "New baby-name lists" issue that
+name-lists-watch.yml opens says which lists are out.
+
+Last refresh requested: 2026-12-17 (state and nation ranking pages)
