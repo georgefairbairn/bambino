@@ -18,7 +18,8 @@ these PRs (see the `release-charter` skill).
   only for their keyword slots; each release creates or updates them with the
   primary listing's text and their own keywords. Optional listing sections:
   `## Description`, `## Promotional text`, `## Keywords` and `## Subtitle`
-  (30 characters, set for every locale); a section left out keeps the live text.
+  (30 characters, set for every locale); a section left out keeps the live text,
+  except subtitle and keywords, which fall back to `primary` in `store-locales.json`.
 
 ## What shipped in which version
 
