@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Modal, Platform, Share } from 'react-native';
+import { Modal, Platform } from 'react-native';
 import { useMutation, useQuery } from 'convex/react';
 import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
-import { buildInviteMessage } from '@/constants/links';
 import { Events, trackEvent } from '@/lib/analytics';
 import { getPendingPartnerCode } from '@/lib/first-launch';
+import { markInvitePushPending, shareInvite } from '@/lib/share-invite';
 import { OnboardingScreens } from './onboarding-screens';
 import { NameIdeasOffer } from './name-ideas-offer';
 import { PremiumOffer } from './premium-offer';
@@ -41,14 +41,9 @@ export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
   const handleInvite = useCallback(async () => {
     const shareCode = partnerInfo?.shareCode;
     if (!shareCode) return;
-    try {
-      const result = await Share.share({ message: buildInviteMessage(shareCode) });
-      if (result.action === Share.sharedAction) {
-        trackEvent(Events.PARTNER_CODE_SHARED, { source: 'onboarding' });
-      }
-    } catch (error) {
-      Sentry.captureException(error);
-    }
+    // Onboarding sits outside the push-priming sheet, so remember the invite
+    // and ask for notifications once the tabs open (#725).
+    if (await shareInvite(shareCode, 'onboarding')) markInvitePushPending();
   }, [partnerInfo?.shareCode]);
 
   // Onboarding already showed "Find a name you both love", so a link made

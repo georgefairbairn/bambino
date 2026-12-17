@@ -3,7 +3,7 @@
  * The page is static; the script deals names from data/game-pool-v1.json,
  * which is copied next to it (see kit/game/make-pool.mjs).
  */
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -95,4 +95,30 @@ export function writeGame({ layout, write, esc, badge, siteUrl, outDir, appLink 
     join(SITE, 'data', 'game-pool-v1.json'),
     join(outDir, 'do-we-agree', 'pool-v1.json'),
   );
+  writeFileSync(join(outDir, 'do-we-agree', 'cards.json'), JSON.stringify(cardDetails()));
+}
+
+// The app card's extras for each pool name, rebuilt every deploy (unlike the
+// frozen pool): origin with the app's flag, rank and ten-year trend.
+// { slug: [origin label, country, rank, [ten ranks, oldest first], meaning] }
+function cardDetails() {
+  const flags = {};
+  const src = readFileSync(join(SITE, '..', 'constants', 'origins.ts'), 'utf8');
+  for (const [, key, value] of src.matchAll(/^\s*'?([A-Za-z ]+?)'?: '([^']+)',$/gm))
+    flags[key] = value.replace(/\\u\{([0-9A-F]+)\}/gi, (_, hex) =>
+      String.fromCodePoint(parseInt(hex, 16)),
+    );
+  const { names } = JSON.parse(readFileSync(join(SITE, 'data', 'names.json'), 'utf8'));
+  const pool = JSON.parse(readFileSync(join(SITE, 'data', 'game-pool-v1.json'), 'utf8'));
+  const out = {};
+  for (const [slug] of pool) {
+    const n = names[slug];
+    if (!n) continue;
+    const usRank = n.us?.rank.at(-1);
+    const [country, series] = usRank && usRank <= 1000 ? ['US', n.us] : ['UK', n.uk];
+    const ranks = (series?.rank ?? []).slice(-10);
+    const label = `${flags[n.origin] ? `${flags[n.origin]} ` : ''}${n.origin}`;
+    out[slug] = [label, country, ranks.at(-1) ?? null, ranks, n.meaning ?? ''];
+  }
+  return out;
 }
