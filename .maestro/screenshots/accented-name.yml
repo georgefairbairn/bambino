@@ -1,5 +1,5 @@
 # Review-only (#697): an accented name's swipe card, showing
-# the proper spelling (José) with "Also written Jose". Sorts first among the
+# the proper spelling (José). Sorts first among the
 # screenshot flows, so it runs straight after core-journey.yml and reuses its
 # signed-in account. A dev-only hook puts the name at the top of the deck.
 appId: xyz.bambinobaby.app
@@ -24,8 +24,6 @@ env:
 - extendedWaitUntil:
     visible: 'José'
     timeout: 30000
-- assertVisible:
-    id: 'also-written'
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: accented-card

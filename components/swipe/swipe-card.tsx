@@ -510,15 +510,6 @@ export function SwipeCard({
             </Animated.View>
           )}
 
-          {/* Accented names (#697): note the plain spelling records use */}
-          {name.displayName && (
-            <Animated.View style={isTop && meaningAnimatedStyle}>
-              <Text style={styles.alsoWritten} testID="also-written">
-                Also written <Text style={styles.alsoWrittenName}>{name.name}</Text>
-              </Text>
-            </Animated.View>
-          )}
-
           {/* Swipe hint — vertically centered in the whitespace between content and rank row */}
           {isTop && (
             <Animated.View style={[styles.swipeHint, hintContainerStyle]} pointerEvents="none">
@@ -732,18 +723,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     flexShrink: 1,
     minHeight: 0,
-  },
-  alsoWritten: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#6B5B7B',
-    fontFamily: Fonts?.sans,
-    marginTop: -6,
-    marginBottom: 16,
-  },
-  alsoWrittenName: {
-    fontWeight: '600',
-    color: '#2D1B4E',
   },
   meaningText: {
     fontSize: 17,

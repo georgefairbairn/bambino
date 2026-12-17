@@ -371,14 +371,7 @@ export function NameDetailModal({
             </View>
 
             {/* Name */}
-            <Text style={[styles.name, name.displayName ? styles.nameWithAlt : null]}>
-              {nameLabel(name)}
-            </Text>
-            {name.displayName && (
-              <Text style={styles.alsoWritten}>
-                Also written <Text style={styles.alsoWrittenName}>{name.name}</Text>
-              </Text>
-            )}
+            <Text style={styles.name}>{nameLabel(name)}</Text>
 
             {/* Propose action (match context) */}
             {context === 'match' && onPropose && (
@@ -481,20 +474,6 @@ const styles = StyleSheet.create({
     color: '#2D1B4E',
     textAlign: 'center',
     marginBottom: 24,
-  },
-  nameWithAlt: {
-    marginBottom: 4,
-  },
-  alsoWritten: {
-    fontSize: 15,
-    fontFamily: Fonts?.sans,
-    color: '#6B5B7B',
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  alsoWrittenName: {
-    fontWeight: '600',
-    color: '#2D1B4E',
   },
   proposeButton: {
     marginBottom: 16,
