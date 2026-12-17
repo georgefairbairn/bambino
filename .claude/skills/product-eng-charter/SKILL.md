@@ -13,6 +13,10 @@ Runs weekdays at 5:23 AM Vancouver from the scheduled task "Bambino Product & En
 
 Matched couples, link rate, paywall views and purchases (PostHog project 441382, test accounts filtered: exclude `+clerk_test` emails, `$device_name` 'Simulator iOS', `$app_build` '1'), PRs merged, median days from PR open to merge, E2E (iOS) flake rate, `proposal` issues and mockups waiting on George.
 
+## Every run: paywall watch
+
+Read the two saved PostHog insights for the two-player paywall (app 1.5.0 and later, test accounts, simulators and George excluded): "Paywall to purchase, 1.5.0+ (daily, real users)" (`MJxZW7ny`) and "Paywall to purchase by trigger, 1.5.0+" (`udajZisZ`). Put yesterday's viewers, buy taps and purchases in the run's log line. Cross-check purchases against RevenueCat (`REVENUECAT_API_KEY`). Counts are tiny, so judge the rate only once 30 or more people have seen the paywall; until then, flag only a zero-tap streak with 15 or more viewers, which points at a paywall bug rather than price.
+
 ## Monday: groom
 
 1. Measure the scorecard and compare with last week.
