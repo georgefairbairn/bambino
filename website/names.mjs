@@ -468,7 +468,8 @@ function regionIntro(r) {
     held(g) && held(b)
       ? `${g.name} and ${b.name} stayed the most popular names`
       : `${g.name} was the most popular girl name${held(g) ? ' again' : ''} and ${b.name} the most popular boy name${held(b) ? ' again' : ''}`;
-  return `The 100 most popular girl and boy names registered in ${r.place} in ${r.year}, from ${r.source}. ${tops}${r.prevYear ? `, and the list shows how each name moved since ${r.prevYear}` : ''}.`;
+  const given = r.country === 'us' ? 'given to babies born' : 'registered';
+  return `The 100 most popular girl and boy names ${given} in ${r.place} in ${r.year}, from ${r.source}. ${tops}${r.prevYear ? `, and the list shows how each name moved since ${r.prevYear}` : ''}.`;
 }
 
 /** Writes a page per state and nation (/names/nsw-baby-names/ and so on). */
@@ -476,11 +477,14 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
   for (const r of REGIONS) {
     const path = `/names/${r.slug}/`;
     const title = `${regionTitle(r)}, ${r.year}`;
-    const country = r.country === 'au' ? 'australia' : 'uk';
+    const country = { au: 'australia', uk: 'uk', us: 'us' }[r.country];
     const national = LISTS.filter(
       (l) => l.slug.startsWith('top-') && l.slug.endsWith(`-names-${country}`),
     );
-    const others = REGIONS.filter((o) => o !== r).map((o) => [
+    // US state pages link the other US states; the Australian and UK pages link each other.
+    const others = REGIONS.filter(
+      (o) => o !== r && (o.country === 'us') === (r.country === 'us'),
+    ).map((o) => [
       `/names/${o.slug}/`,
       esc(regionTitle(o)),
     ]);
@@ -499,7 +503,9 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
     const section = (field) =>
       `<div class="block"><h2>Top 100 ${WORD[field]} names in ${esc(r.place)}, ${r.year}</h2><ol class="rows">${r[field].map((row) => regionRow(r, row, esc)).join('')}</ol></div>`;
     const note =
-      r.country === 'au'
+      r.country === 'us'
+        ? `Source: ${r.source}, ${r.year} baby names by state, from applications for Social Security cards. Ranks are by the number of babies given each name in ${r.place}, and names with the same count share a rank. Spellings are counted separately, as in the official figures. Moves compare with ${r.prevYear}. For the whole country, see the US top 100.`
+        : r.country === 'au'
         ? `Source: ${r.source}, ${r.year} top 100 names. Ranks and counts are the registry's own; names with the same count share a rank, so a list can run a little past 100. Moves compare with the registry's ${r.prevYear} list. For Australia as a whole, see our combined New South Wales, Victoria and Queensland rankings.`
         : `Source: ${r.source}, ${r.year} baby names. Ranks are by the number of babies given each name, and names with the same count share a rank. Spellings are counted separately, as in the official figures. Moves compare with ${r.prevYear}.`;
     const body = `    <article class="wrap names-page">

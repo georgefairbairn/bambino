@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
 import * as Sentry from '@sentry/react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { pushPlatform } from '@/hooks/use-push-registration';
 
 const STATE_KEY = 'bambino_push_priming_state';
 // How long to wait before re-priming after a "Not now". The user only sees
@@ -60,14 +61,14 @@ export function usePushPriming() {
 
   const shouldPrime = useCallback(async () => {
     if (!isReady) return false;
-    if (Platform.OS !== 'ios') return false;
+    if (!pushPlatform()) return false;
     const { asked, dismissedAt } = stateRef.current;
     if (asked) return false;
     if (dismissedAt && Date.now() - dismissedAt < DISMISS_COOLDOWN_MS) return false;
     try {
       const { status } = await Notifications.getPermissionsAsync();
-      // Only show if iOS hasn't decided yet — granted/denied are permanent
-      // and the system won't re-prompt.
+      // Only show if the system hasn't decided yet. On iOS granted/denied are
+      // permanent; Android below 13 grants without asking.
       return status === Notifications.PermissionStatus.UNDETERMINED;
     } catch (error) {
       Sentry.captureException(error);
