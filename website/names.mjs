@@ -285,6 +285,11 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       <div class="block"><h2>Names with a similar story</h2><p class="muted">Names whose popularity has followed the same path as ${esc(n.name)}.</p>
         ${chips(n.similar.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
       </div>
+      ${
+        pairsFor(slug).length
+          ? `<div class="block"><h2>Often weighed up against</h2>${chips(pairsFor(slug).map((p) => [`/names/${pairSlug(p)}/`, esc(pairTitle(p))]))}</div>`
+          : ''
+      }
       <div class="block"><h2>Found in</h2>
         ${chips(
           n.lists.map((l) => [`/names/${l}/`, esc(LIST_BY_SLUG[l].title)]),
@@ -360,6 +365,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
             )}</div>`,
         )
         .join('\n      ')}
+      <div class="block"><h2>Names compared</h2>${chips(comparisonChips(esc), 'plain')}</div>
       <div class="block"><h2>From Bambino</h2>${chips([['/names/couples-agree/', 'The names couples agree on']], 'plain')}</div>
       ${appCta({ title: 'Choosing a name together?', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
       <div class="block"><h2>Popular names A to Z</h2>
@@ -466,10 +472,246 @@ export function llmsGuides(siteUrl) {
     `- [Baby names A to Z](${siteUrl}/names/): ${Object.keys(NAMES).length} popular names, each with meaning, origin, pronunciation and rank history`,
     `- [The baby names couples agree on](${siteUrl}/names/couples-agree/): about ${swipes} swipes in Bambino. ${t.likePct}% of names shown get a like, and when one partner likes a name, the other likes it too ${t.partnerAlsoLikedPct}% of the time. These figures describe Bambino users, not all parents`,
   ];
+  lines.push('', '### Names compared', '');
+  for (const p of PAIRS) lines.push(`- [${pairTitle(p)}?](${siteUrl}/names/${pairSlug(p)}/)`);
   for (const group of groups) {
     lines.push('', `### ${group}`, '');
     for (const l of LISTS.filter((x) => x.group === group))
       lines.push(`- [${l.title}](${siteUrl}/names/${l.slug}/)`);
   }
   return `${lines.join('\n')}\n`;
+}
+
+// ---------------------------------------------------------------------------
+// "X or Y?" comparison pages (/names/<a>-or-<b>/), from website/data/compare-pairs.json.
+
+const PAIRS = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'compare-pairs.json'), 'utf8'),
+).pairs;
+const PAIR_COLORS = ['#2d1b4e', '#ff5c8a'];
+const STUDY_BY_NAME = Object.fromEntries(
+  ['agree', 'girls', 'boys', 'divisive', 'underrated'].flatMap((k) =>
+    STUDY[k].map((r) => [r.name, r]),
+  ),
+);
+const pairSlug = ([a, b]) => `${a}-or-${b}`;
+const pairTitle = ([a, b]) => `${NAMES[a].name} or ${NAMES[b].name}`;
+const placeTitle = (c) => COUNTRY[c].place.replace(/^the/, 'The');
+
+function joinAnd(items) {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+/** Which of the two names ranks higher in a country, or null if neither is ranked. */
+function leader(pair, c) {
+  const [ra, rb] = pair.map((s) => at(NAMES[s], c)[0]);
+  const okA = ranked(c, ra);
+  const okB = ranked(c, rb);
+  if (!okA && !okB) return null;
+  if (okA && (!okB || ra < rb)) return pair[0];
+  if (okB && (!okA || rb < ra)) return pair[1];
+  return null;
+}
+
+/** The plain answer that opens the page: which name is more popular where, and the US trend. */
+function compareAnswer(pair) {
+  const wins = { [pair[0]]: [], [pair[1]]: [] };
+  for (const c of ['us', 'uk', 'au']) {
+    const w = leader(pair, c);
+    if (w) wins[w].push(COUNTRY[c].place);
+  }
+  const order = [...pair].sort((x, y) => wins[y].length - wins[x].length);
+  let answer;
+  if (!wins[order[1]].length) {
+    const where = wins[order[0]];
+    answer =
+      where.length === 3
+        ? `${NAMES[order[0]].name} is the more popular name in the US, the UK and Australia.`
+        : `${NAMES[order[0]].name} is more popular in ${joinAnd(where)}.`;
+  } else {
+    answer = `${NAMES[order[0]].name} is more popular in ${joinAnd(wins[order[0]])}; ${NAMES[order[1]].name} is more popular in ${joinAnd(wins[order[1]])}.`;
+  }
+  const since = LATEST.us - 10;
+  const moves = pair.map((s) => {
+    const n = NAMES[s];
+    const [then] = at(n, 'us', since);
+    const [now] = at(n, 'us');
+    if (!ranked('us', now) || !ranked('us', then)) return null;
+    const dir = then / now > 1.3 ? 'climbed' : now / then > 1.3 ? 'fallen' : 'steady';
+    return { name: n.name, then, now, dir };
+  });
+  let trend = '';
+  if (moves.every(Boolean)) {
+    const [m0, m1] = moves;
+    if (m0.dir === m1.dir && m0.dir !== 'steady') {
+      trend = ` Both have ${m0.dir} in the US since ${since}: ${m0.name} from #${m0.then} to #${m0.now}, and ${m1.name} from #${m1.then} to #${m1.now}.`;
+    } else {
+      const say = (m) =>
+        m.dir === 'steady'
+          ? `${m.name} has held fairly steady (#${m.then} in ${since}, #${m.now} now)`
+          : `${m.name} has ${m.dir} from #${m.then} to #${m.now}`;
+      trend = ` In the US since ${since}, ${say(m0)}, and ${say(m1)}.`;
+    }
+  }
+  return { answer: `${answer.replace(/\.$/, '')} (${LATEST.us} figures).`, trend };
+}
+
+function pairChart(pair, c, esc) {
+  const W = 880;
+  const H = 380;
+  const [L, R, T, B] = [72, 16, 14, 40];
+  const x0 = 1996;
+  const x1 = LATEST[c];
+  const X = (y) => L + ((y - x0) / (x1 - x0)) * (W - L - R);
+  const Y = (r) => T + (Math.log10(Math.min(r, 1000)) / 3) * (H - T - B);
+  const parts = [];
+  for (const r of [1, 10, 100, 1000]) {
+    parts.push(
+      `<line x1="${L}" x2="${W - R}" y1="${Y(r).toFixed(1)}" y2="${Y(r).toFixed(1)}" class="grid"/>`,
+      `<text x="${L - 8}" y="${(Y(r) + 4).toFixed(1)}" text-anchor="end" class="axis">#${r}</text>`,
+    );
+  }
+  for (let y = 2000; y <= x1; y += 10) {
+    parts.push(
+      `<text x="${X(y).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="axis">${y}</text>`,
+    );
+  }
+  pair.forEach((s, i) => {
+    let seg = [];
+    const segs = [];
+    for (let y = x0; y <= x1; y++) {
+      const r = at(NAMES[s], c, y)[0];
+      if (r != null && r <= 1000) seg.push([X(y), Y(r)]);
+      else if (seg.length) {
+        segs.push(seg);
+        seg = [];
+      }
+    }
+    if (seg.length) segs.push(seg);
+    const color = PAIR_COLORS[i];
+    for (const sg of segs) {
+      if (sg.length > 1) {
+        parts.push(
+          `<polyline points="${sg.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`,
+        );
+      }
+    }
+    const last = segs.at(-1)?.at(-1);
+    if (last) {
+      parts.push(
+        `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" fill="${color}"/>`,
+      );
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(`Rank of ${pairTitle(pair).replace(' or ', ' and ')} in ${COUNTRY[c].place} by year`)}">${parts.join('')}</svg>`;
+}
+
+function pairStudy(pair, esc) {
+  const [sa, sb] = pair.map((s) => STUDY_BY_NAME[NAMES[s].name]);
+  if (!sa || !sb) return '';
+  const oneIn = (p) => Math.max(2, Math.round(100 / p));
+  const [na, nb] = pair.map((s) => NAMES[s].name);
+  let text = `On Bambino, ${na} is liked by about 1 in ${oneIn(sa.likePct)} people who swipe past it, and ${nb} by about 1 in ${oneIn(sb.likePct)}. The average name gets a like from about 1 in ${oneIn(STUDY.totals.likePct)}.`;
+  if (Math.abs(sa.bothLikePct - sb.bothLikePct) >= 5) {
+    text += ` When both partners in a couple saw them, they agreed on ${sa.bothLikePct > sb.bothLikePct ? na : nb} more often.`;
+  }
+  return `<div class="block compare-study"><h2>On Bambino</h2><p>${esc(text)}</p>
+        <p class="source">From about ${Math.round(STUDY.totals.swipesRounded / 1000)},000 swipes in the Bambino app, up to ${STUDY.generatedAt.slice(0, 10)}. Shown only for names with enough swipes. These figures describe Bambino users, not all parents. <a href="/names/couples-agree/">More from the swipe study</a></p></div>`;
+}
+
+/** Pairs a name appears in, for links from name pages. */
+export function pairsFor(slug) {
+  return PAIRS.filter((p) => p.includes(slug));
+}
+
+export function writeComparisons({ layout, write, esc, badge, siteUrl }) {
+  for (const pair of PAIRS) {
+    const [a, b] = pair.map((s) => NAMES[s]);
+    const slug = pairSlug(pair);
+    const path = `/names/${slug}/`;
+    const title = pairTitle(pair);
+    const kind = a.series === 'F' ? 'girl' : 'boy';
+    const { answer, trend } = compareAnswer(pair);
+    const card = (n, s, i) =>
+      `<div class="compare-card"><div class="bar" style="background:${PAIR_COLORS[i]}"></div><h2>${esc(n.name)}</h2><p class="say"><strong>${esc(n.phonetic)}</strong></p><p>${esc(n.origin)} origin. ${esc(firstSentence(n.meaning))}</p><a href="/names/${s}/">More about ${esc(n.name)} ›</a></div>`;
+    const rows = ['us', 'uk', 'au']
+      .map((c) => {
+        const w = leader(pair, c);
+        const cell = (n, s) => {
+          const [r] = at(n, c);
+          return `<td${w === s ? ' class="lead"' : ''}>${ranked(c, r) ? `#${r}` : '—'}</td>`;
+        };
+        return `<tr><th scope="row">${placeTitle(c)}</th>${cell(a, pair[0])}${cell(b, pair[1])}</tr>`;
+      })
+      .join('');
+    const charts = ['us', 'uk', 'au']
+      // Skip a country where neither name has spent a few years in the top 500: its chart would be empty.
+      .filter((c) =>
+        pair.some((s) => years(NAMES[s], c).filter(([y, r]) => y >= 1996 && r <= 500).length >= 5),
+      )
+      .map((c) => `<div><h3>${placeTitle(c)}</h3>${pairChart(pair, c, esc)}</div>`)
+      .join('');
+    const others = [
+      ...PAIRS.filter((p) => p !== pair && p.some((s) => pair.includes(s))),
+      ...PAIRS.filter(
+        (p) => p !== pair && !p.some((s) => pair.includes(s)) && NAMES[p[0]].series === a.series,
+      ),
+    ].slice(0, 8);
+    const faq = [
+      [`Which is more popular, ${title}?`, `${answer}${trend}`],
+      [`What does ${a.name} mean?`, a.meaning],
+      [`What does ${b.name} mean?`, b.meaning],
+    ];
+    const body = `    <article class="wrap names-page compare">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${esc(title)}</nav>
+      <p class="eyebrow">${kind === 'girl' ? 'Girl' : 'Boy'} names compared</p>
+      <h1 class="list-title">${esc(title)}?</h1>
+      <p class="lede">${esc(answer + trend)}</p>
+      <div class="compare-pair">${card(a, pair[0], 0)}${card(b, pair[1], 1)}</div>
+      <div class="block"><h2>Popularity in ${LATEST.us}</h2>
+        <table class="compare-table"><thead><tr><td></td><th scope="col">${esc(a.name)}</th><th scope="col">${esc(b.name)}</th></tr></thead><tbody>${rows}</tbody></table>
+        <p class="source">Rank among baby ${kind}s born in ${LATEST.us}. Australia covers NSW, VIC and QLD.</p>
+      </div>
+      <div class="block trend"><h2>Since 1996</h2>
+        <div class="legend">${[a, b].map((n, i) => `<span><i style="background:${PAIR_COLORS[i]}"></i>${esc(n.name)}</span>`).join('')}</div>
+        <div class="compare-charts">${charts}</div>
+        <p class="source">${SOURCES}</p>
+      </div>
+      ${pairStudy(pair, esc)}
+      ${appCta({ title: `Torn between ${title.replace(' or ', ' and ')}?`, text: 'Swipe through both with your partner on Bambino and see which one you match on.', badge, esc })}
+      ${others.length ? `<div class="block"><h2>Other names people weigh up</h2>${chips(others.map((p) => [`/names/${pairSlug(p)}/`, esc(pairTitle(p))]))}</div>` : ''}
+      <div class="block compare-faq"><h2>Questions</h2>${faq.map(([q, t]) => `<h3>${esc(q)}</h3><p>${esc(t)}</p>`).join('')}</div>
+    </article>`;
+    write(
+      `names/${slug}`,
+      layout({
+        title: `${title}? Baby names compared | Bambino`,
+        description: `${title}? ${answer} Meanings, origins and popularity in the US, UK and Australia side by side.`,
+        path,
+        body,
+        structuredData: [
+          breadcrumbs(siteUrl, [
+            ['Baby names', '/names/'],
+            [title, path],
+          ]),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faq.map(([q, t]) => ({
+              '@type': 'Question',
+              name: q,
+              acceptedAnswer: { '@type': 'Answer', text: t },
+            })),
+          },
+        ],
+      }),
+    );
+  }
+}
+
+/** Hub chips for /names/: every comparison, girls first. */
+export function comparisonChips(esc) {
+  return [...PAIRS]
+    .sort((p, q) => NAMES[p[0]].series.localeCompare(NAMES[q[0]].series))
+    .map((p) => [`/names/${pairSlug(p)}/`, esc(pairTitle(p))]);
 }
