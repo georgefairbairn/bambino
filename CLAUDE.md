@@ -163,7 +163,7 @@ Five leads run the business (George picked this structure on 2026-12-17). Each o
 | --- | --- | --- | --- | --- |
 | Product & Engineering | Matched couples per week | Weekdays 10:23 AM Vancouver | `product-eng-charter` | `leads/product-eng.md` |
 | Marketing | First-time App Store downloads per week | Daily 9:07 AM (readout and scout Wednesday); Social and Outreach are its hands | `marketing-charter`, `social-content`, `community-outreach` | `leads/marketing.md` |
-| Customer | Median first-reply time, 7 AM to 10 PM | Hourly inbox check; daily pass at 5:41 PM | `customer-charter` | `leads/customer.md` |
+| Customer | Median first-reply time, 7 AM to 10 PM | Hourly inbox check; daily pass at 5:51 PM | `customer-charter` | `leads/customer.md` |
 | Ops & Release | Crash-free sessions (99.5%+), days since last release | Daily 5:47 AM; release train on Tuesdays | `ops-charter`, `release-charter` | `leads/ops-release.md` |
 | Finance | Monthly net (CAD) | Monday 8:23 AM | `finance-charter` | `finance.md` |
 | Chief of staff | George's touchpoints | Daily digest 6:13 PM; Monday brief 9:11 AM | `weekly-brief` | none (reads the others) |
