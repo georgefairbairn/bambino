@@ -2288,130 +2288,126 @@ section {
   }
 }
 
-/* "Do we agree?" name game (/do-we-agree/, src/do-we-agree.js). */
+/* "Do we agree?" name game (/do-we-agree/, src/do-we-agree.js). Styled like
+   the app: the swipe card and its pills reuse the homepage deck's .deck-*
+   rules, sized by --pt (one app point); buttons copy the app's Pass/Like and
+   GradientButton (mint theme). */
 .dwa-page {
   padding-top: 24px;
 }
 
 .dwa {
-  max-width: 440px;
+  max-width: 430px;
   margin: 0 auto;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 28px;
-  background: var(--bg);
+  border-radius: 32px;
+  background: linear-gradient(#e3f9ee, #f3fcf7 40%, #f7fdf9);
   box-shadow: 0 18px 44px rgba(45, 27, 78, 0.1);
+  color: #2d1b4e;
   overflow: hidden;
 }
 
 .dwa-pad {
   display: flex;
   flex-direction: column;
-  padding: 26px 24px 24px;
+  padding: 28px 20px 22px;
 }
 
 .dwa-page h1.dwa-title {
-  margin: 0 0 10px;
-  font-size: 36px;
+  margin: 0 0 8px;
+  font-size: 34px;
 }
 
 .dwa-page h1.dwa-big {
-  margin: 0 0 6px;
-  color: var(--mint-deep);
-  font-size: 46px;
+  margin: 0 0 12px;
+  font-size: 40px;
 }
 
 .dwa-kicker {
   margin: 0 0 4px;
   font-weight: 600;
   font-size: 15px;
-  color: var(--ink-soft);
+  color: #6b5b7b;
 }
 
 .dwa-lede {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font-size: 16px;
   line-height: 1.5;
-  color: var(--ink-soft);
+  color: #6b5b7b;
 }
 
 .dwa-label {
   display: block;
-  margin: 2px 0 6px;
-  font-size: 13px;
+  margin: 0 0 8px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  color: #2d1b4e;
 }
 
 .dwa-seg {
   display: flex;
-  gap: 4px;
-  margin-bottom: 16px;
-  padding: 4px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 14px;
-  background: var(--surface);
+  gap: 8px;
+  margin-bottom: 18px;
 }
 
 .dwa-seg button {
   flex: 1;
-  padding: 10px 0;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--ink-soft);
-  font: 600 15px var(--font-sans);
+  padding: 12px 0;
+  border: 1.5px solid #d1fae5;
+  border-radius: 14px;
+  background: #fff;
+  color: #2d1b4e;
+  font: 600 16px var(--font-sans);
   cursor: pointer;
 }
 
 .dwa-seg button.on {
-  background: var(--mint-soft);
-  color: var(--mint-deep);
+  border-color: #34d399;
+  background: #ecfdf5;
+  color: #059669;
 }
 
 .dwa-field {
-  padding: 12px 14px;
-  border: 1.5px solid var(--border-strong);
+  padding: 14px 16px;
+  border: 1.5px solid transparent;
   border-radius: 14px;
-  background: var(--surface);
-  color: var(--ink);
+  background: #fff;
+  color: #2d1b4e;
   font: 16px var(--font-sans);
+  box-shadow: 0 1px 4px rgba(45, 27, 78, 0.06);
 }
 
+.dwa-field:focus {
+  outline: none;
+  border-color: #34d399;
+}
+
+/* GradientButton (primary) and its secondary variant */
 .dwa-btn {
   display: block;
   width: 100%;
   margin-top: 12px;
-  padding: 14px;
+  padding: 16px;
   border: 0;
-  border-radius: 16px;
-  background: var(--mint-deep);
+  border-radius: 14px;
+  background: linear-gradient(#6ee7b7, #34d399);
+  box-shadow: 0 4px 8px rgba(52, 211, 153, 0.25);
   color: #fff;
-  font: 700 17px var(--font-title);
+  font: 600 16px var(--font-sans);
   cursor: pointer;
 }
 
-@media (prefers-color-scheme: dark) {
-  .dwa-btn {
-    background: #059669;
-  }
-}
-
 .dwa-btn.dwa-ghost {
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
+  border: 1.5px solid #34d399;
+  background: #fff;
+  box-shadow: none;
+  color: #34d399;
 }
 
 .dwa-row {
   display: flex;
-  gap: 8px;
-}
-
-.dwa-row .dwa-btn {
-  font-size: 15px;
+  gap: 12px;
 }
 
 .dwa-small {
@@ -2419,207 +2415,181 @@ section {
   text-align: center;
   font-size: 13px;
   line-height: 1.4;
-  color: var(--ink-soft);
+  color: #6b5b7b;
 }
 
-.dwa-prog {
+@media (hover: none) {
+  .dwa-keys {
+    display: none;
+  }
+}
+
+/* Swiping */
+.dwa-play {
+  container-type: inline-size;
+  padding: 16px 16px 4px;
+}
+
+.dwa-head {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
-.dwa-track {
-  height: 6px;
-  margin-bottom: 16px;
-  border-radius: 9px;
-  background: var(--border);
-  overflow: hidden;
-}
-
-.dwa-track i {
-  display: block;
-  height: 100%;
-  background: var(--mint);
-  transition: width 0.25s;
+  margin-bottom: 14px;
+  --pt: 1px;
 }
 
 .dwa-stack {
+  --pt: 1px;
+  --pt: calc(100cqw / 361);
   position: relative;
-  height: 400px;
+  /* The app card's shape, but short enough that Pass and Like stay on screen */
+  height: calc(500 * var(--pt));
+  max-height: calc(100vh - 260px);
+  max-height: calc(100svh - 250px);
+  min-height: 380px;
 }
 
-.dwa-card {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 24px 22px 20px;
-  border: 1.5px solid var(--border);
-  border-radius: 26px;
-  background: var(--surface);
-  box-shadow: 0 10px 26px rgba(45, 27, 78, 0.08);
+.dwa .deck-card {
   touch-action: pan-y;
   user-select: none;
-  cursor: grab;
-  transition: transform 0.26s ease, opacity 0.26s ease;
+  -webkit-user-select: none;
 }
 
-.dwa-card.dwa-drag {
-  transition: none;
-  cursor: grabbing;
+.dwa .deck-card.dwa-peek {
+  transform: translateY(calc(8 * var(--pt))) scale(0.95);
+  pointer-events: none;
 }
 
-.dwa-card.dwa-next {
-  transform: scale(0.95) translateY(10px);
-  box-shadow: none;
-}
-
-.dwa-card.dwa-out-yes {
-  transform: translateX(130%) rotate(16deg);
-  opacity: 0;
-}
-
-.dwa-card.dwa-out-no {
-  transform: translateX(-130%) rotate(-16deg);
-  opacity: 0;
-}
-
-.dwa-sex {
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.dwa-sex-F {
-  background: #ffe4ec;
-  color: #d6336c;
-}
-
-.dwa-sex-M {
-  background: #dbeafe;
-  color: #2563eb;
-}
-
-.dwa-stamp {
-  position: absolute;
-  top: 22px;
-  padding: 4px 12px;
-  border: 3px solid;
-  border-radius: 10px;
-  font: 800 22px var(--font-title);
-  text-transform: uppercase;
-  opacity: 0;
-}
-
-.dwa-stamp-yes {
-  right: 22px;
-  color: var(--pink);
-  opacity: var(--yes, 0);
-}
-
-.dwa-stamp-no {
-  right: 22px;
-  color: #9b8fb0;
-  opacity: var(--no, 0);
-}
-
-.dwa-name {
-  margin: auto 0 8px;
-  font: 800 52px/1 var(--font-title);
-  overflow-wrap: anywhere;
-}
-
-.dwa-mean {
-  margin: 0 0 8px;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
-.dwa-meta {
-  margin: 4px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.dwa-acts {
-  display: flex;
-  justify-content: center;
-  gap: 34px;
-  margin-top: 18px;
-}
-
-.dwa-acts button {
-  width: 64px;
-  height: 64px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 6px 14px rgba(45, 27, 78, 0.08);
-  font-size: 26px;
+.dwa .deck-speak {
+  padding: 0;
+  border: 0;
   cursor: pointer;
 }
 
-.dwa-acts .dwa-no {
-  color: #9b8fb0;
+.dwa .deck-meaning {
+  -webkit-line-clamp: 4;
+  margin-bottom: calc(12 * var(--pt));
 }
 
-.dwa-acts .dwa-yes {
-  border-color: var(--pink);
-  background: var(--pink);
+.dwa .deck-stats > div:last-child {
+  position: relative;
+}
+
+.dwa-cc {
+  position: absolute;
+  top: calc(8 * var(--pt));
+  right: calc(10 * var(--pt));
+  padding: calc(2 * var(--pt)) calc(8 * var(--pt));
+  border: 1px solid #e6f5ec;
+  border-radius: 999px;
+  background: #fff;
+  font-size: calc(11 * var(--pt));
+  font-weight: 600;
+}
+
+/* The app's Pass and Like buttons */
+.dwa-acts {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dwa-acts button {
+  flex: 1;
+  padding: 16px;
+  border-radius: 14px;
+  font: 600 16px var(--font-sans);
+  cursor: pointer;
+}
+
+.dwa-pass {
+  border: 1.5px solid #34d399;
+  background: #fff;
+  color: #34d399;
+}
+
+.dwa-like {
+  border: 0;
+  background: linear-gradient(#6ee7b7, #34d399);
+  box-shadow: 0 4px 8px rgba(52, 211, 153, 0.25);
   color: #fff;
 }
 
+/* Send and result */
 .dwa-linkbox {
   margin-bottom: 4px;
-  padding: 12px 14px;
-  border: 1.5px dashed var(--border-strong);
+  padding: 14px 16px;
   border-radius: 14px;
-  background: var(--surface);
-  color: var(--mint-deep);
+  background: #fff;
+  color: #059669;
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
+  box-shadow: 0 1px 4px rgba(45, 27, 78, 0.06);
+}
+
+.dwa-badge {
+  align-self: flex-start;
+  margin-bottom: 10px;
+  padding: 8px 16px;
+  border: 3px solid #34d399;
+  border-radius: 12px;
+  background: #fff;
+  color: #059669;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.dwa-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #6b5b7b;
+  box-shadow: 0 1px 4px rgba(45, 27, 78, 0.06);
+}
+
+.dwa-score strong {
+  flex: none;
+  font: 800 24px var(--font-title);
+  color: #059669;
 }
 
 .dwa-matches {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin: 0 0 6px;
   padding: 0;
   list-style: none;
 }
 
+/* Like the app's match card */
 .dwa-matches a {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--ink);
-  font: 700 19px var(--font-title);
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(45, 27, 78, 0.1);
+  color: #2d1b4e;
+  font: 800 22px var(--font-title);
   text-decoration: none;
 }
 
 .dwa-matches small {
   margin-left: auto;
-  font: 400 13px var(--font-sans);
-  color: var(--ink-soft);
+  font: 600 13px var(--font-sans);
+  color: #6b5b7b;
 }
 
-.dwa-heart {
-  color: var(--pink);
-  font-size: 16px;
+.dwa-emoji {
+  font-size: 20px;
 }
 
 .dwa-all {
@@ -2628,7 +2598,7 @@ section {
 }
 
 .dwa-all summary {
-  color: var(--mint-deep);
+  color: #059669;
   font-weight: 600;
   cursor: pointer;
 }
@@ -2643,11 +2613,36 @@ section {
   display: flex;
   justify-content: space-between;
   padding: 6px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #e6f5ec;
 }
 
 .dwa-all li span {
-  color: var(--ink-soft);
+  color: #6b5b7b;
+}
+
+.dwa-cta {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(45, 27, 78, 0.08);
+}
+
+.dwa-cta > img {
+  border-radius: 10px;
+}
+
+.dwa-cta strong {
+  font: 800 17px var(--font-title);
+}
+
+.dwa-cta p {
+  margin: 2px 0 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #6b5b7b;
 }
 
 .dwa-about {
@@ -2687,56 +2682,9 @@ section {
 
 @media (max-width: 480px) {
   .dwa-page {
-    padding: 12px 12px 40px;
+    padding: 8px 8px 40px;
   }
   .dwa {
-    border-radius: 24px;
+    border-radius: 26px;
   }
-  .dwa-stack {
-    height: 360px;
-  }
-}
-
-.dwa-cta {
-  display: flex;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 14px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 18px;
-  background: var(--mint-wash);
-}
-
-.dwa-cta > img {
-  border-radius: 10px;
-}
-
-.dwa-cta strong {
-  font: 800 17px var(--font-title);
-}
-
-.dwa-cta p {
-  margin: 2px 0 10px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--ink-soft);
-}
-
-.dwa-score {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 12px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: var(--mint-soft);
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--ink);
-}
-
-.dwa-score strong {
-  flex: none;
-  font: 800 24px var(--font-title);
-  color: var(--mint-deep);
 }
