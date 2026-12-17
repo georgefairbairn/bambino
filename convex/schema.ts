@@ -86,6 +86,9 @@ export default defineSchema({
 
   names: defineTable({
     name: v.string(),
+    // Proper spelling with accents (José, Oisín), shown in the app when set
+    // (#697). Same name, same card and popularity; "Also written <name>".
+    displayName: v.optional(v.string()),
     gender: v.string(),
     origin: v.string(),
     meaning: v.string(),
