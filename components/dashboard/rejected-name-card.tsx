@@ -8,6 +8,7 @@ import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { getGenderEmoji } from '@/constants/skin-tone';
 import { Doc } from '@/convex/_generated/dataModel';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface RejectedNameCardProps {
   name: Doc<'names'>;
@@ -37,8 +38,8 @@ function RejectedNameCardImpl({
 
   const handleRestore = () => {
     Alert.alert(
-      `Swipe on ${name.name} again?`,
-      `${name.name} will go back into your swipes so you can decide again.`,
+      `Swipe on ${nameLabel(name)} again?`,
+      `${nameLabel(name)} will go back into your swipes so you can decide again.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Restore', onPress: onRestore },
@@ -47,7 +48,7 @@ function RejectedNameCardImpl({
   };
 
   const handleHide = () => {
-    Alert.alert(`Hide ${name.name} for good?`, `You won't see ${name.name} again.`, [
+    Alert.alert(`Hide ${nameLabel(name)} for good?`, `You won't see ${nameLabel(name)} again.`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Hide', style: 'destructive', onPress: onHide },
     ]);
@@ -74,7 +75,7 @@ function RejectedNameCardImpl({
       <View style={styles.mainContent}>
         <View style={styles.nameRow}>
           <Text style={styles.genderEmoji}>{genderEmoji}</Text>
-          <Text style={styles.name}>{name.name}</Text>
+          <Text style={styles.name}>{nameLabel(name)}</Text>
         </View>
 
         <View style={styles.metaRow}>
