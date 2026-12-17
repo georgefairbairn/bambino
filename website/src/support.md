@@ -36,6 +36,8 @@ Refunds for in-app purchases are handled by Apple. Visit [reportaproblem.apple.c
 
 Profile tab → **Delete Account**. This deletes your account, your liked names, your matches and your partner link. You can't undo this.
 
+Can't open the app? Email hello@bambinobaby.xyz from the address you signed up with and ask us to delete your account. We'll delete it and all its data within 30 days and confirm by email.
+
 ### Is my data private?
 
 Yes. The only people who can see your liked names, matches, notes, and proposals are you and your linked partner. We don't sell data, don't show ads, and don't track you across other apps. See our [Privacy Policy](/privacy/) for details.
