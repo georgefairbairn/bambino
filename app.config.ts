@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import type { ExpoConfig } from 'expo/config';
 
 const APP_ENV = process.env.APP_ENV ?? 'development';
@@ -13,6 +14,14 @@ if (isE2E && isProduction) {
 // stay out of Meta's numbers.
 const META_APP_ID = '1440578105795075';
 const META_CLIENT_TOKEN = 'cf4ca6a301387f47bb261d100be120fb';
+
+// Android push goes through Firebase Cloud Messaging, which needs the Firebase
+// project's google-services.json (#573). EAS builds can pass it as the file
+// env var GOOGLE_SERVICES_JSON; otherwise it's the committed file. Until one
+// exists, Android builds leave push off instead of failing to get a token.
+const GOOGLE_SERVICES_FILE =
+  process.env.GOOGLE_SERVICES_JSON ??
+  (existsSync('./google-services.json') ? './google-services.json' : undefined);
 
 const config: ExpoConfig = {
   name: 'Bambino',
@@ -168,6 +177,7 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: 'xyz.bambinobaby.app',
+    ...(GOOGLE_SERVICES_FILE ? { googleServicesFile: GOOGLE_SERVICES_FILE } : {}),
   },
   plugins: [
     'expo-router',
@@ -241,6 +251,10 @@ const config: ExpoConfig = {
   },
   extra: {
     router: {},
+    // Read by hooks/use-push-registration.ts: Android push needs FCM (#573).
+    // Only set when there is a file: extra is part of the OTA fingerprint, and
+    // an always-present key changed iOS's runtime from the 1.5.0 build's.
+    ...(GOOGLE_SERVICES_FILE ? { androidPush: true } : {}),
     eas: {
       projectId: '83a067c0-5e5c-422f-a89b-9d308f82389a',
     },

@@ -14,7 +14,8 @@ import { Events, trackEvent, trackScreen } from '@/lib/analytics';
 import { LockedMatchRows } from '@/components/matches/locked-match-rows';
 import { PartnerLinkModal } from '@/components/partner/partner-link-modal';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
-import { buildChosenNameShare, buildInviteMessage, shareCardUrl } from '@/constants/links';
+import { buildChosenNameShare, shareCardUrl } from '@/constants/links';
+import { shareInvite } from '@/lib/share-invite';
 import { alertMatchMutationError } from '@/components/matches/match-error-alert';
 import { Paywall } from '@/components/paywall';
 import {
@@ -114,13 +115,7 @@ export default function Matches() {
   const shareCode = partnerInfo?.shareCode;
   const handleShareCode = useCallback(async () => {
     if (!shareCode) return;
-    try {
-      const result = await Share.share({ message: buildInviteMessage(shareCode) });
-      trackEvent(Events.PARTNER_CODE_SHARED, { source: 'matches_empty' });
-      if (result.action === Share.sharedAction) await promptForPush('invite');
-    } catch (error) {
-      Sentry.captureException(error);
-    }
+    if (await shareInvite(shareCode, 'matches_empty')) await promptForPush('invite');
   }, [shareCode, promptForPush]);
 
   // Fire MATCH_WALL_SHOWN once per screen visit when locked rows first appear.
