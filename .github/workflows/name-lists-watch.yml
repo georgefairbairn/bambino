@@ -48,7 +48,7 @@ jobs:
           note vic "Victoria" "$(have data/au/states.json vic)" "$vic"
 
           qld=$( (ckan https://www.data.qld.gov.au top-100-baby-names || ckan https://data.gov.au/data top-100-baby-names) \
-            | jq -r '.result.resources[] | select(.format|test("csv";"i")) | .name' | maxyear)
+            | jq -r '.result.resources[] | .name' | maxyear)
           note qld "Queensland" "$(have data/au/states.json qld)" "$qld"
 
           sco_have=$(have data/uk/nations.json sco)

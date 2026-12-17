@@ -57,8 +57,10 @@ jobs:
           # replaces data/au-raw/qld only if it got files, so a renamed file
           # can't be counted twice.
           qld=$(ckan https://www.data.qld.gov.au top-100-baby-names || ckan https://data.gov.au/data top-100-baby-names)
+          echo "QLD dataset: $(head -c 300 <<<"$qld")"
+          jq -r '.result.resources[] | "\(.format)\t\(.name)\t\(.url)"' <<<"$qld" || true
           rm -rf /tmp/qld && mkdir -p /tmp/qld
-          jq -r '.result.resources[] | select(.format|test("csv";"i")) | .url' <<<"$qld" | while read -r u; do
+          jq -r '.result.resources[] | select((.format // "") + (.url // "") | test("csv";"i")) | .url' <<<"$qld" | while read -r u; do
             get "$u" "/tmp/qld/$(basename "${u%%\?*}")" || echo "skip $u"
           done
           if ls /tmp/qld/*.csv >/dev/null 2>&1; then rm -rf data/au-raw/qld && cp -r /tmp/qld data/au-raw/qld; else echo "::warning::No QLD files downloaded"; fi
