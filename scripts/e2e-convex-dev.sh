@@ -75,18 +75,33 @@ unlock() {
   npx convex run e2eLock:release "{\"holder\":\"$holder\"}" >/dev/null 2>&1 || true
 }
 
-# True when a failed deploy only tripped over a field that neither this
-# branch's schema nor master's has: data another unmerged branch wrote to dev.
-# A field master has (this branch removes it) is a real break, since
-# production holds it too, so that still fails.
+# True when a failed deploy only tripped over data another unmerged branch
+# wrote to dev: a field (extra field `x`) or a string value (Value: "x", say a
+# new country code) that neither this branch's convex/ nor master's knows.
+# Something master has (this branch removes it) is a real break, since
+# production can hold it too, so that still fails. Sets $what and $table.
 from_other_branch() {
-  field=$(grep -oE 'extra field `[A-Za-z0-9_]+`' "$1" | head -1 | tr -d '`' | awk '{print $3}' || true)
+  local field value
   table=$(grep -oE 'in table "[A-Za-z0-9_]+"' "$1" | head -1 | cut -d'"' -f2 || true)
-  [ -n "$field" ] || return 1
-  grep -q 'does not match the schema: Object contains extra field' "$1" || return 1
+  field=$(grep -oE 'extra field `[A-Za-z0-9_]+`' "$1" | head -1 | tr -d '`' | awk '{print $3}' || true)
+  value=$(grep -oE '^Value: "[A-Za-z0-9_-]+"$' "$1" | head -1 | cut -d'"' -f2 || true)
+  grep -q 'Schema validation failed' "$1" || return 1
   git fetch -q --depth 1 origin master 2>/dev/null || true
-  master_schema=$(git show FETCH_HEAD:convex/schema.ts 2>/dev/null || git show origin/master:convex/schema.ts 2>/dev/null) || return 1
-  ! grep -qE "^[[:space:]]*${field}:" <<<"$master_schema" && ! grep -qE "^[[:space:]]*${field}:" convex/schema.ts
+  local ref=FETCH_HEAD
+  git rev-parse -q --verify FETCH_HEAD >/dev/null || ref=origin/master
+  if [ -n "$field" ] && grep -q 'Object contains extra field' "$1"; then
+    what="field $field"
+    git show "$ref:convex/schema.ts" >/dev/null 2>&1 || return 1
+    ! git show "$ref:convex/schema.ts" | grep -qE "^[[:space:]]*${field}:" &&
+      ! grep -qE "^[[:space:]]*${field}:" convex/schema.ts
+  elif [ -n "$value" ] && grep -q 'Value does not match validator' "$1"; then
+    what="value \"$value\""
+    git rev-parse -q --verify "$ref" >/dev/null || return 1
+    ! git grep -qE "['\"]${value}['\"]" "$ref" -- convex/ &&
+      ! grep -rqE "['\"]${value}['\"]" convex/
+  else
+    return 1
+  fi
 }
 
 run_deploy() {
@@ -103,13 +118,13 @@ run_deploy() {
     sleep $((attempt * 20))
   done
   if [ "$status" != 0 ] && from_other_branch "$log"; then
-    # Another branch's run wrote documents with a field its own schema adds
-    # into dev's shared data, and neither this branch nor master knows that
-    # field. That says nothing about this branch (production can't hold such
+    # Another branch's run wrote documents with a field or value its own
+    # schema adds into dev's shared data, and neither this branch nor master
+    # knows it. That says nothing about this branch (production can't hold such
     # documents), so deploy with schema validation off for this CI run rather
     # than fail the check. The Convex tests and the production deploy still
     # validate the schema, and any other schema failure still fails here.
-    echo "::warning::Convex dev holds documents with a field from another branch's schema ($field in $table); deploying with schema validation off for this run."
+    echo "::warning::Convex dev holds documents from another branch's schema ($what in $table); deploying with schema validation off for this run."
     cp convex/schema.ts /tmp/schema.ts.orig
     node -e "
       const fs=require('fs');const p='convex/schema.ts';const s=fs.readFileSync(p,'utf8');
