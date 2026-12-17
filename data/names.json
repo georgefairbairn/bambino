@@ -816,7 +816,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Adan is the Spanish form of Adam, sharing its Hebrew meaning of 'earth,' 'ground,' or 'red earth,' referring to the first man created in the Book of Genesis. It is a widely used name across Latin American and Spanish-speaking cultures, giving the ancient biblical name a beautiful Romance language adaptation. Adan is simple, strong, and carries the full weight of one of history's most enduring names.",
-    "phonetic": "ah-DAHN"
+    "phonetic": "ah-DAHN",
+    "displayName": "Adán"
   },
   {
     "name": "Adara",
@@ -1537,7 +1538,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "The Spanish form of Augustine, derived from the Roman family name 'Augustinus,' meaning 'belonging to Augustus,' which itself comes from 'augere,' meaning 'to increase' or 'to be venerable.' Saint Augustine of Hippo, the great 4th-5th century theologian and philosopher, is the most famous bearer of this name's lineage, making it one of the most intellectually and spiritually storied names in history. A magnificent choice rooted in Roman grandeur and Christian thought.",
-    "phonetic": "ah-goos-TEEN"
+    "phonetic": "ah-goos-TEEN",
+    "displayName": "Agustín"
   },
   {
     "name": "Agustina",
@@ -3847,7 +3849,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Alvaro is a Spanish name of Visigothic or Old Norse origin, derived from elements meaning 'all' and 'guard' or 'cautious,' suggesting a vigilant protector of all. It has been a beloved name in Spain and Latin America for centuries and carries a confident, classic masculinity. A strong and distinguished Iberian name with an air of noble protection.",
-    "phonetic": "AL-vah-ro"
+    "phonetic": "AL-vah-ro",
+    "displayName": "Álvaro"
   },
   {
     "name": "Alven",
@@ -5240,7 +5243,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Andres is the Spanish form of Andrew, derived from the Greek 'Andreas' meaning 'manly,' 'strong,' and 'courageous.' It honors Saint Andrew the Apostle and is widely used across Spain and Latin America as a timeless and dependable name. Its strong sound and rich cultural heritage make it a perennial favorite in Spanish-speaking communities.",
-    "phonetic": "ahn-DRES"
+    "phonetic": "ahn-DRES",
+    "displayName": "Andrés"
   },
   {
     "name": "Andrew",
@@ -5401,7 +5405,8 @@
     "gender": "female",
     "origin": "Spanish",
     "meaning": "Angeles is a Spanish feminine name meaning 'angels,' derived from the Greek 'angelos' meaning 'messengers of God.' It is used in Spanish-speaking Catholic cultures, often as part of the compound name María de los Ángeles, honoring the Virgin Mary. Los Angeles, the famous California city, takes its name from this same Spanish word.",
-    "phonetic": "AHN-heh-les"
+    "phonetic": "AHN-heh-les",
+    "displayName": "Ángeles"
   },
   {
     "name": "Angelia",
@@ -5562,7 +5567,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Anibal is the Spanish and Portuguese form of Hannibal, the great Carthaginian general, derived from the Phoenician elements meaning 'grace of Baal,' with Baal being an important deity in ancient Semitic religions. Hannibal Barca is one of history's most celebrated military strategists, known for crossing the Alps with war elephants. This name carries an air of strength, brilliance, and historical grandeur.",
-    "phonetic": "ah-NEE-bal"
+    "phonetic": "ah-NEE-bal",
+    "displayName": "Aníbal"
   },
   {
     "name": "Anice",
@@ -10273,7 +10279,8 @@
     "gender": "female",
     "origin": "Spanish",
     "meaning": "Belen is the Spanish form of Bethlehem, the biblical city whose name in Hebrew means 'house of bread' or 'house of meat.' It is a deeply revered name in Spanish-speaking Catholic cultures, as Bethlehem is the birthplace of Jesus Christ. The name carries a spiritual warmth and is widely used throughout Latin America and Spain.",
-    "phonetic": "beh-LEN"
+    "phonetic": "beh-LEN",
+    "displayName": "Belén"
   },
   {
     "name": "Belford",
@@ -10658,7 +10665,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Bernabe is the Spanish form of Barnabas, derived from the Aramaic 'Bar Nabas,' meaning 'son of consolation' or 'son of encouragement.' In the New Testament, Barnabas was a beloved companion of the apostle Paul, known for his generous, encouraging spirit. This name carries a beautiful spiritual meaning and is deeply rooted in Christian tradition.",
-    "phonetic": "ber-NAH-beh"
+    "phonetic": "ber-NAH-beh",
+    "displayName": "Bernabé"
   },
   {
     "name": "Bernadean",
@@ -14620,7 +14628,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "The masculine Spanish and Italian form of Candida, from the Latin 'candidus,' meaning 'white,' 'pure,' or 'glowing.' The name is perhaps most widely known through Voltaire's satirical novella 'Candide,' featuring a famously optimistic protagonist. It carries connotations of brightness and innocence, making it a name of hopeful, radiant character.",
-    "phonetic": "KAN-dee-doh"
+    "phonetic": "KAN-dee-doh",
+    "displayName": "Cándido"
   },
   {
     "name": "Candie",
@@ -17896,7 +17905,8 @@
     "gender": "male",
     "origin": "Irish",
     "meaning": "The masculine form of 'ciar,' meaning 'dark one' or 'little dark one,' with the diminutive suffix '-an.' Two important Irish saints bore this name — Saint Ciarán of Clonmacnoise and Saint Ciarán of Saighir — making it a name with rich spiritual heritage. It is a strong, classic Irish name with timeless appeal.",
-    "phonetic": "KEER-awn"
+    "phonetic": "KEER-awn",
+    "displayName": "Ciarán"
   },
   {
     "name": "Ciarra",
@@ -19296,7 +19306,8 @@
     "gender": "neutral",
     "origin": "Spanish",
     "meaning": "From the Spanish 'concepción,' referring to the Immaculate Conception of the Virgin Mary in Catholic theology, honoring the doctrine that Mary was conceived without original sin. It is a deeply devotional name, widely used in Spanish-speaking Catholic communities as a tribute to the Virgin Mary. The name carries profound spiritual meaning and a rich tradition of faith and reverence.",
-    "phonetic": "kon-sep-SYON"
+    "phonetic": "kon-sep-SYON",
+    "displayName": "Concepción"
   },
   {
     "name": "Conception",
@@ -20269,7 +20280,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Cristobal is the Spanish form of Christopher, derived from the Greek 'Christophoros,' meaning 'bearer of Christ.' It combines 'Christos' (anointed one) and 'phoros' (bearer), creating a name with deep spiritual meaning. This name was borne by the Spanish rendering of Christopher Columbus (Cristóbal Colón), lending it a historic, exploratory spirit.",
-    "phonetic": "kris-TOH-bal"
+    "phonetic": "kris-TOH-bal",
+    "displayName": "Cristóbal"
   },
   {
     "name": "Cristofer",
@@ -27619,7 +27631,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "The Spanish form of Ephraim, from the Hebrew 'Efrayim,' meaning 'fruitful' or 'very fertile,' the name of one of Joseph's sons who became the patriarch of one of the twelve tribes of Israel. It is widely beloved throughout Latin American communities.",
-    "phonetic": "eh-FRAH-een"
+    "phonetic": "eh-FRAH-een",
+    "displayName": "Efraín"
   },
   {
     "name": "Efrem",
@@ -27633,7 +27646,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "A Spanish variant of Ephraim, rooted in the Hebrew 'Efrayim,' meaning 'fruitful' or 'abundant,' the biblical name of Joseph's son and a patriarch of one of the twelve tribes of Israel. It carries deep scriptural significance and is popular throughout the Spanish-speaking world.",
-    "phonetic": "EH-fren"
+    "phonetic": "EH-fren",
+    "displayName": "Efrén"
   },
   {
     "name": "Egbert",
@@ -29663,7 +29677,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "A Spanish name from the Latin 'incarnatio', meaning 'incarnation', given in honor of the Incarnation of Christ. A devout Catholic name, it is traditionally bestowed on children born near religious feast days.",
-    "phonetic": "en-kar-nah-see-OHN"
+    "phonetic": "en-kar-nah-see-OHN",
+    "displayName": "Encarnación"
   },
   {
     "name": "Ender",
@@ -31945,7 +31960,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Derived from the Latin 'Firminus,' meaning firm, steadfast, or resolute, Fermin is best known as the name of Saint Fermín, the patron saint of Pamplona, Spain, whose feast day is celebrated with the famous Running of the Bulls festival. The name carries connotations of strength and unwavering character, deeply embedded in Spanish Catholic tradition. It is a name of great cultural pride in the Navarra region of Spain.",
-    "phonetic": "fer-MEEN"
+    "phonetic": "fer-MEEN",
+    "displayName": "Fermín"
   },
   {
     "name": "Fern",
@@ -37559,7 +37575,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Hernan is the contracted Spanish form of Hernando and Fernando, derived from the Visigothic 'Ferdinandus,' combining 'frithu' (peace) and 'nand' (bold, daring), meaning 'bold for peace' or 'daring adventurer.' It is most famously associated with Hernán Cortés, the Spanish conquistador who led the expedition that caused the fall of the Aztec Empire, making it a name tied to one of history's most consequential and controversial figures. It carries a strong, adventurous spirit and is beloved across Latin America.",
-    "phonetic": "ehr-NAHN"
+    "phonetic": "ehr-NAHN",
+    "displayName": "Hernán"
   },
   {
     "name": "Hernando",
@@ -37902,7 +37919,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "The Spanish form of Hippolytus, derived from the Greek elements 'hippos,' meaning 'horse,' and 'lyein,' meaning 'to loosen' or 'to free,' together meaning 'freer of horses.' In Greek mythology, Hippolytus was the son of Theseus and a virtuous young man associated with Artemis. The name carries historical depth and a heroic quality that resonates in many Latin American cultures.",
-    "phonetic": "ee-POH-lee-toh"
+    "phonetic": "ee-POH-lee-toh",
+    "displayName": "Hipólito"
   },
   {
     "name": "Hira",
@@ -44475,7 +44493,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Jeronimo is the Spanish and Portuguese form of Jerome, derived from the Greek 'Hieronymos,' meaning 'sacred name' or 'holy name.' It is associated with the Apache leader Geronimo, whose name was an adaptation of Jeronimo, as well as Saint Jerome, the beloved biblical scholar. The name carries both spiritual depth and bold historical resonance.",
-    "phonetic": "heh-ROH-nee-moh"
+    "phonetic": "heh-ROH-nee-moh",
+    "displayName": "Jerónimo"
   },
   {
     "name": "Jerrad",
@@ -44811,7 +44830,8 @@
     "gender": "neutral",
     "origin": "Hebrew",
     "meaning": "The Greek and Latin form of the Hebrew Yeshua, meaning 'God saves' or 'salvation.' As the central figure of Christianity, this name carries profound religious and cultural weight, and it is widely used as a given name in Spanish-speaking communities as an act of devotion. It is a name of deep faith, hope, and spiritual significance across the world.",
-    "phonetic": "HEY-soos (Spanish) / JEE-zus (English)"
+    "phonetic": "HEY-soos (Spanish) / JEE-zus (English)",
+    "displayName": "Jesús"
   },
   {
     "name": "Jesusa",
@@ -45224,14 +45244,16 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "João is the Portuguese form of John, derived from the Hebrew Yohanan meaning 'God is gracious.' It is one of the most common and beloved names in Portugal and Brazil, carried by kings, saints, and countless generations of families. Rendered without its traditional tilde in some contexts, Joao retains the same regal, gracious spirit of one of history's most enduring names.",
-    "phonetic": "ZHWOW"
+    "phonetic": "ZHWOW",
+    "displayName": "João"
   },
   {
     "name": "Joaquin",
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Joaquin is the Spanish form of Joachim, derived from the Hebrew Yehoyaqim meaning 'established by God' or 'God will judge.' In Christian tradition, Joachim was the name of the father of the Virgin Mary, giving the name deep religious reverence. It is widely used across Spanish-speaking cultures and has gained broad international appeal, famously associated with actor Joaquin Phoenix.",
-    "phonetic": "wah-KEEN"
+    "phonetic": "wah-KEEN",
+    "displayName": "Joaquín"
   },
   {
     "name": "Job",
@@ -46155,7 +46177,8 @@
     "gender": "neutral",
     "origin": "Spanish",
     "meaning": "Jose is the Spanish form of Joseph, from the Hebrew Yosef meaning 'God will add' or 'God will increase,' reflecting a prayer for blessing and abundance. It is one of the most popular names in the Spanish-speaking world and holds deep significance in Christian tradition as the name of the earthly father of Jesus. Jose is a name of warmth, faith, and cultural pride, cherished across generations.",
-    "phonetic": "ho-SEH"
+    "phonetic": "ho-SEH",
+    "displayName": "José"
   },
   {
     "name": "Josef",
@@ -46365,7 +46388,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Josue is the Spanish and French form of Joshua, from the Hebrew Yehoshua, meaning 'God is salvation' or 'the Lord saves.' It is the name by which Joshua is known throughout much of the Spanish-speaking world and in the French Catholic tradition, where it appears in biblical texts. Josue is a vibrant, culturally rich name that honors a heroic biblical figure with a melodious Latin flair.",
-    "phonetic": "ho-SWEH"
+    "phonetic": "ho-SWEH",
+    "displayName": "Josué"
   },
   {
     "name": "Jourdan",
@@ -55738,7 +55762,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Lazaro is the Spanish and Italian form of Lazarus, derived from the Hebrew name Eleazar, meaning 'God has helped' or 'God is my helper.' The name is deeply significant in Christian tradition, borne by the man Jesus raised from the dead in the Gospel of John. It carries powerful themes of faith, divine grace, and miraculous renewal.",
-    "phonetic": "lah-ZAH-roh"
+    "phonetic": "lah-ZAH-roh",
+    "displayName": "Lázaro"
   },
   {
     "name": "Lazarus",
@@ -63774,7 +63799,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Matias is the Spanish and Portuguese form of Matthias, from the Greek rendering of the Hebrew Mattityahu meaning 'gift of God.' It was the name of the apostle chosen to replace Judas, giving it strong New Testament significance. Popular across Latin America and Iberia, Matias is a bold, warm name with deep spiritual roots and broad international appeal.",
-    "phonetic": "mah-TEE-ahs"
+    "phonetic": "mah-TEE-ahs",
+    "displayName": "Matías"
   },
   {
     "name": "Matilda",
@@ -64068,7 +64094,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "The Spanish and Italian form of Maximus, derived from the Latin word meaning 'the greatest.' This form of the name has been used throughout the Spanish-speaking world for centuries and carries the same powerful, confident energy as the original Latin. It's a strong, vibrant name with a wonderful cross-cultural appeal.",
-    "phonetic": "MAK-see-mo"
+    "phonetic": "MAK-see-mo",
+    "displayName": "Máximo"
   },
   {
     "name": "Maximos",
@@ -66616,7 +66643,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Moises is the Spanish and Portuguese form of Moses, derived from the Hebrew Moshe, meaning 'drawn out of the water' — a reference to the biblical account of the infant Moses being rescued from the Nile River. Moses is one of the most towering figures in the Hebrew Bible and Abrahamic tradition, revered as a prophet and lawgiver by Jewish, Christian, and Muslim communities. The name carries extraordinary spiritual weight and historical significance.",
-    "phonetic": "moy-SES"
+    "phonetic": "moy-SES",
+    "displayName": "Moisés"
   },
   {
     "name": "Moishe",
@@ -68415,7 +68443,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Neftali is the Spanish rendering of Naphtali, a biblical Hebrew name meaning 'my struggle' or 'wrestler,' from the root 'pathal' meaning 'to wrestle' or 'to twist.' In the Old Testament, Naphtali was one of the twelve sons of Jacob and founder of one of the twelve tribes of Israel. This name carries profound biblical heritage and is widely used in Latin American communities.",
-    "phonetic": "nef-TAH-lee"
+    "phonetic": "nef-TAH-lee",
+    "displayName": "Neftalí"
   },
   {
     "name": "Neha",
@@ -68436,7 +68465,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Nehemias is the Greek and Latin form of the Hebrew Nehemiah, meaning 'comforted by God' or 'God is my comfort.' This form of the name is especially common in Spanish-speaking and Portuguese-speaking communities with strong biblical traditions. It carries the same powerful Old Testament legacy as Nehemiah, with a slightly more international flair.",
-    "phonetic": "neh-heh-MEE-ahs"
+    "phonetic": "neh-heh-MEE-ahs",
+    "displayName": "Nehemías"
   },
   {
     "name": "Neida",
@@ -69549,7 +69579,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Noe is the Spanish and French form of Noah, from the Hebrew 'Noach,' meaning 'rest' or 'comfort.' In the Bible, Noah is the righteous man chosen by God to build the ark and preserve life during the great flood, making the name rich with themes of faith, resilience, and new beginnings. Noe is compact and strong, with a deep spiritual heritage.",
-    "phonetic": "NOH-ay"
+    "phonetic": "NOH-ay",
+    "displayName": "Noé"
   },
   {
     "name": "Noel",
@@ -70382,7 +70413,8 @@
     "gender": "male",
     "origin": "Irish",
     "meaning": "An Irish name meaning little deer, borne by Oisín, the poet-son of Fionn mac Cumhaill. It is popular in Ireland.",
-    "phonetic": "uh-SHEEN"
+    "phonetic": "uh-SHEEN",
+    "displayName": "Oisín"
   },
   {
     "name": "Okema",
@@ -73959,7 +73991,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Ramon is the Spanish form of Raymond, from the Old High German Raginmund, combining 'ragin' meaning 'counsel' and 'mund' meaning 'protector,' together meaning 'wise protector' or 'protecting counsel.' It has been a beloved name across Spain and Latin America for centuries, carried by saints, artists, and cultural figures. Ramon has a warm, distinguished charm that is unmistakably rooted in Hispanic heritage.",
-    "phonetic": "rah-MOHN"
+    "phonetic": "rah-MOHN",
+    "displayName": "Ramón"
   },
   {
     "name": "Ramona",
@@ -74372,7 +74405,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Raul is the Spanish form of Ralph and Raoul, ultimately derived from the Germanic 'Radulf,' composed of 'rad' (counsel) and 'wulf' (wolf), meaning 'wise wolf' or 'wolf counsel.' It has been used throughout Spain and Latin America for centuries and carries a strong, masculine warmth characteristic of Hispanic naming traditions. Raul is elegant in its simplicity and widely recognized across cultures.",
-    "phonetic": "rah-OOL"
+    "phonetic": "rah-OOL",
+    "displayName": "Raúl"
   },
   {
     "name": "Raun",
@@ -76318,7 +76352,8 @@
     "gender": "female",
     "origin": "Spanish",
     "meaning": "Rocío is a beautiful and deeply meaningful Spanish name meaning 'dew' or 'dewdrops,' evoking the image of fresh morning dew on flowers. It is strongly associated with the Virgen del Rocío, Our Lady of the Dew, one of the most venerated Marian apparitions in Spain, particularly in Andalusia, where the famous Romería del Rocío pilgrimage draws hundreds of thousands of devotees each year. The name carries profound religious devotion and natural beauty in Spanish culture.",
-    "phonetic": "roh-SEE-oh"
+    "phonetic": "roh-SEE-oh",
+    "displayName": "Rocío"
   },
   {
     "name": "Rock",
@@ -80021,7 +80056,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Serafin is the Spanish form of Seraphinus, derived from the Hebrew 'seraphim,' the highest order of angels described in the Book of Isaiah as radiant, fiery beings surrounding the throne of God. The name carries profound spiritual significance, evoking divine light, purity, and celestial devotion. It is a deeply meaningful name for families with strong faith traditions.",
-    "phonetic": "seh-rah-FEEN"
+    "phonetic": "seh-rah-FEEN",
+    "displayName": "Serafín"
   },
   {
     "name": "Serafina",
@@ -83045,7 +83081,8 @@
     "gender": "female",
     "origin": "Irish",
     "meaning": "The Irish Gaelic form of Jane or Janet, which traces back through Old French and Latin to the Hebrew name Yochanan, meaning 'God is gracious.' It is a quintessentially Irish name with a rich cultural heritage, made internationally famous by the acclaimed Irish singer Sinéad O'Connor. Its spelling reflects the beauty of the Irish language.",
-    "phonetic": "shin-AYD"
+    "phonetic": "shin-AYD",
+    "displayName": "Sinéad"
   },
   {
     "name": "Siobhan",
@@ -88015,7 +88052,8 @@
     "gender": "male",
     "origin": "Spanish",
     "meaning": "Tomas is the Spanish, Czech, Lithuanian, and broader European form of Thomas, from the Aramaic Ta'oma meaning 'twin.' It is the given name of many notable figures across Hispanic and Central European cultures, and carries the deep spiritual legacy of Saint Thomas the Apostle, known for his searching faith. Tomas feels cosmopolitan and timeless, bridging cultures with ease.",
-    "phonetic": "toh-MAHS"
+    "phonetic": "toh-MAHS",
+    "displayName": "Tomás"
   },
   {
     "name": "Tomasa",

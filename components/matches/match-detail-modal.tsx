@@ -13,6 +13,7 @@ import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { Events, trackEvent } from '@/lib/analytics';
 import { alertMatchMutationError } from '@/components/matches/match-error-alert';
 import { decodeConvexError } from '@/lib/convex-errors';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface MatchDetailModalProps {
   visible: boolean;
@@ -91,8 +92,8 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
 
   const handleChoose = async () => {
     Alert.alert(
-      `Choose ${name.name}?`,
-      `This marks ${name.name} as the name you've chosen. You can change it later.`,
+      `Choose ${nameLabel(name)}?`,
+      `This marks ${nameLabel(name)} as the name you've chosen. You can change it later.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -116,7 +117,7 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
   };
 
   const handleRemoveMatch = () => {
-    Alert.alert(`Remove ${name.name} from your matches?`, "You can't undo this.", [
+    Alert.alert(`Remove ${nameLabel(name)} from your matches?`, "You can't undo this.", [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',
@@ -172,7 +173,7 @@ export function MatchDetailModal({ visible, match, onClose }: MatchDetailModalPr
             <Ionicons name="heart" size={16} color="#fff" />
             <Text style={styles.matchBadgeText}>{"It's a Match!"}</Text>
           </View>
-          <Text style={styles.name}>{name.name}</Text>
+          <Text style={styles.name}>{nameLabel(name)}</Text>
           <View style={styles.badges}>
             <GenderBadge gender={name.gender as 'boy' | 'girl' | 'unisex'} />
             <View style={[styles.originBadge, { backgroundColor: colors.primaryLight }]}>

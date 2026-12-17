@@ -6,6 +6,7 @@ import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { getGenderEmoji } from '@/constants/skin-tone';
 import { Doc } from '@/convex/_generated/dataModel';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface SearchResultCardProps {
   name: Doc<'names'>;
@@ -56,12 +57,12 @@ export function SearchResultCard({
       style={[styles.card, { shadowColor: colors.secondary }]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`View ${name.name}`}
+      accessibilityLabel={`View ${nameLabel(name)}`}
     >
       <View style={styles.mainContent}>
         <View style={styles.nameRow}>
           <Text style={styles.genderEmoji}>{genderEmoji}</Text>
-          <Text style={styles.name}>{name.name}</Text>
+          <Text style={styles.name}>{nameLabel(name)}</Text>
         </View>
 
         <View style={styles.metaRow}>
@@ -80,7 +81,7 @@ export function SearchResultCard({
           onPress={onAdd}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel={`Add ${name.name}`}
+          accessibilityLabel={`Add ${nameLabel(name)}`}
         >
           <Ionicons name="add-circle-outline" size={24} color={colors.primary} />
         </Pressable>
@@ -90,7 +91,7 @@ export function SearchResultCard({
           onPress={onRemove}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel={`Remove ${name.name}`}
+          accessibilityLabel={`Remove ${nameLabel(name)}`}
         >
           <Ionicons name="trash-outline" size={24} color="#FF6B6B" />
         </Pressable>
@@ -102,7 +103,7 @@ export function SearchResultCard({
             onPress={onRestore}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Restore ${name.name}`}
+            accessibilityLabel={`Restore ${nameLabel(name)}`}
           >
             <Ionicons name="refresh-outline" size={24} color={colors.primary} />
           </Pressable>
@@ -111,7 +112,7 @@ export function SearchResultCard({
             onPress={onHide}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Hide ${name.name} permanently`}
+            accessibilityLabel={`Hide ${nameLabel(name)} permanently`}
           >
             <Ionicons name="eye-off-outline" size={24} color="#FF6B6B" />
           </Pressable>

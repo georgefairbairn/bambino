@@ -35,6 +35,7 @@ import { BubblePillsBackground } from '@/components/ui/bubble-pills-background';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
 import { Doc, Id } from '@/convex/_generated/dataModel';
 import { useHasMounted } from '@/hooks/use-has-mounted';
+import { nameLabel } from '@/convex/nameSpelling';
 
 type TabType = 'liked' | 'rejected';
 type SelectionType = 'like' | 'reject' | 'skip' | 'hidden';
@@ -362,36 +363,36 @@ export default function Dashboard() {
   // 🗑 on a liked search row → remove (mirrors LikedNameCard).
   const handleRemoveSearchResult = (name: Doc<'names'>) =>
     runSearchRowAction(name, {
-      title: `Remove ${name.name}?`,
-      message: `${name.name} will come back later while you're swiping.`,
+      title: `Remove ${nameLabel(name)}?`,
+      message: `${nameLabel(name)} will come back later while you're swiping.`,
       confirmText: 'Remove',
       destructive: true,
       optimisticType: null,
       run: (selectionId) => removeFromLiked({ selectionId }),
-      errorMessage: `Couldn't remove ${name.name}. Try again.`,
+      errorMessage: `Couldn't remove ${nameLabel(name)}. Try again.`,
     });
 
   // Restore on a rejected search row → back to the swipe queue (mirrors RejectedNameCard).
   const handleRestoreSearchResult = (name: Doc<'names'>) =>
     runSearchRowAction(name, {
-      title: `Swipe on ${name.name} again?`,
-      message: `${name.name} will go back into your swipes so you can decide again.`,
+      title: `Swipe on ${nameLabel(name)} again?`,
+      message: `${nameLabel(name)} will go back into your swipes so you can decide again.`,
       confirmText: 'Restore',
       optimisticType: null,
       run: (selectionId) => restoreToQueue({ selectionId }),
-      errorMessage: `Couldn't restore ${name.name}. Try again.`,
+      errorMessage: `Couldn't restore ${nameLabel(name)}. Try again.`,
     });
 
   // Hide on a rejected search row → permanently hidden (mirrors RejectedNameCard).
   const handleHideSearchResult = (name: Doc<'names'>) =>
     runSearchRowAction(name, {
-      title: `Hide ${name.name} for good?`,
-      message: `You won't see ${name.name} again.`,
+      title: `Hide ${nameLabel(name)} for good?`,
+      message: `You won't see ${nameLabel(name)} again.`,
       confirmText: 'Hide',
       destructive: true,
       optimisticType: 'hidden',
       run: (selectionId) => hidePermanently({ selectionId }),
-      errorMessage: `Couldn't hide ${name.name}. Try again.`,
+      errorMessage: `Couldn't hide ${nameLabel(name)}. Try again.`,
     });
 
   // Tapping the body of a search row opens the read-only detail sheet.

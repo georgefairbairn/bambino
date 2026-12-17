@@ -23,6 +23,7 @@ interface Addition {
   origin: string;
   meaning: string;
   phonetic: string;
+  displayName?: string;
 }
 
 const dir = path.join(repoRoot, 'data/name-additions');

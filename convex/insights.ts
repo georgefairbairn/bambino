@@ -18,10 +18,16 @@ import { internalAction, internalQuery } from './_generated/server';
 // so no figure can be traced back to a handful of people.
 export const MIN_USERS = 25;
 export const MIN_COUPLES = 8;
-// "Also liked" pairs: a name needs MIN_USERS people who liked it, and each
-// suggested name must have been liked by at least MIN_COLIKERS of them.
+// "Also liked" pairs: a name needs MIN_ALSO_LIKED_LIKERS people who liked it,
+// and each suggested name must have been liked by at least MIN_COLIKERS of
+// them. The pair count is what keeps a suggestion from pointing at a few
+// people, so the base can sit below MIN_USERS (no like rate is published).
+export const MIN_ALSO_LIKED_LIKERS = 10;
 export const MIN_COLIKERS = 5;
-const ALSO_LIKED_PER_NAME = 8;
+// The website keeps only names it has pages for (and of the right gender),
+// so return more than it shows.
+const ALSO_LIKED_PER_NAME = 12;
+const COVERAGE_STEPS = [5, 10, 15, 20, 25];
 const PAGE = 6000;
 
 export const selectionsPage = internalQuery({
@@ -157,7 +163,7 @@ export const swipeStudy = internalAction({
     }
     const alsoLikedIds = new Map<string, string[]>();
     for (const [nameId, likers] of likedBy) {
-      if (likers.length < MIN_USERS) continue;
+      if (likers.length < MIN_ALSO_LIKED_LIKERS) continue;
       const shared = new Map<string, number>();
       for (const u of likers)
         for (const other of userLikes.get(u)!)
@@ -207,7 +213,17 @@ export const swipeStudy = internalAction({
 
     return {
       generatedAt: new Date().toISOString(),
-      thresholds: { minUsers: MIN_USERS, minCouples: MIN_COUPLES },
+      thresholds: {
+        minUsers: MIN_USERS,
+        minCouples: MIN_COUPLES,
+        minAlsoLikedLikers: MIN_ALSO_LIKED_LIKERS,
+        minCoLikers: MIN_COLIKERS,
+      },
+      // How many names have at least N people who liked them (counts only),
+      // to judge how far "also liked" can reach at each threshold.
+      namesWithLikers: Object.fromEntries(
+        COVERAGE_STEPS.map((n) => [n, [...likedBy.values()].filter((l) => l.length >= n).length]),
+      ),
       totals: {
         swipesRounded: Math.round(swipes / 1000) * 1000,
         likePct: swipes ? pct(likes / swipes) : 0,

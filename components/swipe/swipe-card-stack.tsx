@@ -29,6 +29,7 @@ import {
 import { localDayKey } from '@/lib/local-day';
 import { SwipeAllowanceSheet } from './swipe-allowance-sheet';
 import { useLatestRef } from '@/hooks/use-latest-ref';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface SwipeCardStackProps {
   // Fired once per successfully-recorded swipe. Used by the filter-discovery
@@ -241,7 +242,7 @@ export function SwipeCardStack({
       const optimisticMatch =
         selectionType === 'like' && partnerLikedSetRef.current.has(currentName._id);
       if (optimisticMatch) {
-        setMatchToastName(currentName.name);
+        setMatchToastName(nameLabel(currentName));
         setShowMatchToast(true);
         trackEvent(Events.MATCH_FOUND, source ? { source } : undefined);
         void queueMatchReview();
@@ -269,7 +270,7 @@ export function SwipeCardStack({
           // didn't already (e.g. the prediction query hadn't caught up).
           if (!optimisticMatch) {
             const matchName = result.match.name as Doc<'names'>;
-            setMatchToastName(matchName.name);
+            setMatchToastName(nameLabel(matchName));
             setShowMatchToast(true);
             trackEvent(Events.MATCH_FOUND, source ? { source } : undefined);
             void queueMatchReview();

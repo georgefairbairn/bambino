@@ -19,6 +19,7 @@ import { CountryTabs } from '@/components/popularity/country-tabs';
 import { supportedCountry, type PopularityCountry } from '@/constants/countries';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { useLastDefined } from '@/hooks/use-last-defined';
+import { nameLabel } from '@/convex/nameSpelling';
 
 function ordinalSuffix(n: number): string {
   const mod100 = n % 100;
@@ -367,7 +368,7 @@ export function NameDetailModal({
             </View>
 
             {/* Name */}
-            <Text style={styles.name}>{name.name}</Text>
+            <Text style={styles.name}>{nameLabel(name)}</Text>
 
             {/* Propose action (match context) */}
             {context === 'match' && onPropose && (
@@ -424,7 +425,7 @@ export function NameDetailModal({
             {/* Quick action buttons */}
             <QuickActionButtons
               context={context}
-              nameName={name.name}
+              nameName={nameLabel(name)}
               onLike={onLike}
               onReject={onReject}
               onRemove={onRemove}
