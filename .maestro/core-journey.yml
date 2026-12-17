@@ -8,3 +8,15 @@ appId: xyz.bambinobaby.app
 - runFlow: sign-up-and-swipe.yml
 - runFlow: subflows/hit-swipe-limit.yml
 - runFlow: subflows/buy-premium.yml
+# Google sign-in ends on bambino://sso-callback. On Android that link also
+# reaches the router, which must ignore it rather than show "Unmatched Route"
+# (#574). iOS's auth session swallows the link, so this is Android only.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - openLink: 'bambino://sso-callback?e2e=1'
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - assertNotVisible: '.*Unmatched Route.*'
+      - assertVisible: 'Premium Active'

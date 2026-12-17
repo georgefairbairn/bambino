@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
-import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { ChoiceRow } from '@/components/ui/choice-row';
@@ -10,7 +9,8 @@ import { PlainButton } from '@/components/ui/plain-button';
 import { Paywall } from '@/components/paywall';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
-import { buildInviteMessage } from '@/constants/links';
+import { shareInvite } from '@/lib/share-invite';
+import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
 import { Events, trackEvent } from '@/lib/analytics';
 import { formatCountdown, msUntilLocalMidnight } from '@/lib/local-day';
 import { FREE_DAILY_SWIPES, LINK_BONUS_SWIPES } from '@/constants/purchases';
@@ -42,6 +42,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
   const { colors } = useTheme();
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
   const [isSharing, setIsSharing] = useState(false);
+  const promptForPush = usePushPrimingPrompt();
   const [showPaywall, setShowPaywall] = useState(false);
   const countdown = useMidnightCountdown(visible);
   const allowance = FREE_DAILY_SWIPES;
@@ -55,16 +56,10 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
     if (!partnerInfo?.shareCode) return;
     trackEvent(Events.SWIPE_ALLOWANCE_ACTION, { action: 'invite' });
     setIsSharing(true);
-    try {
-      const result = await Share.share({ message: buildInviteMessage(partnerInfo.shareCode) });
-      if (result.action === Share.sharedAction) {
-        trackEvent(Events.PARTNER_CODE_SHARED, { source: 'swipe_allowance' });
-      }
-    } catch (error) {
-      Sentry.captureException(error);
-    } finally {
-      setIsSharing(false);
-    }
+    const shared = await shareInvite(partnerInfo.shareCode, 'swipe_allowance');
+    setIsSharing(false);
+    // Without notifications they never hear that their partner joined (#725).
+    if (shared) await promptForPush('invite');
   };
 
   const handleSeePremium = () => {
