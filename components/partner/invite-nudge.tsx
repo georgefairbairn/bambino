@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
-import * as Sentry from '@sentry/react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
@@ -8,7 +7,7 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
-import { buildInviteMessage } from '@/constants/links';
+import { shareInvite } from '@/lib/share-invite';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { Events, trackEvent } from '@/lib/analytics';
 import { PlainButton } from '@/components/ui/plain-button';
@@ -76,17 +75,9 @@ export function InviteNudge({ suppressed = false }: InviteNudgeProps) {
   const handleShare = async () => {
     if (!partnerInfo?.shareCode) return;
     setIsSharing(true);
-    let shared = false;
-    try {
-      const result = await Share.share({ message: buildInviteMessage(partnerInfo.shareCode) });
-      trackEvent(Events.PARTNER_CODE_SHARED, { source: 'invite_nudge' });
-      shared = result.action === Share.sharedAction;
-    } catch (error) {
-      Sentry.captureException(error);
-    } finally {
-      setIsSharing(false);
-      close();
-    }
+    const shared = await shareInvite(partnerInfo.shareCode, 'invite_nudge');
+    setIsSharing(false);
+    close();
     // After close(): the provider waits for this sheet to animate out.
     if (shared) await promptForPush('invite');
   };
