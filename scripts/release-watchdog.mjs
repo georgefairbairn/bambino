@@ -112,12 +112,14 @@ async function checkOta() {
     return;
   }
   const updates = JSON.parse(eas(['update:view', latest.group]));
-  const ios = updates.find((u) => u.platform === 'ios');
-  if (!ios) {
-    log(`OTA: group ${latest.group} has no iOS update`);
+  // One update per platform in the group: iOS, and Android once it ships on
+  // Google Play (#575).
+  const platformUpdates = updates.filter((u) => u.platform === 'ios' || u.platform === 'android');
+  if (platformUpdates.length === 0) {
+    log(`OTA: group ${latest.group} has no iOS or Android update`);
     return;
   }
-  const age = hoursSince(ios.createdAt);
+  const age = hoursSince(platformUpdates[0].createdAt);
   if (age > WINDOW_HOURS) {
     log(`OTA: latest update ${latest.group} is ${Math.round(age)}h old, outside the watch window`);
     return;
@@ -127,31 +129,35 @@ async function checkOta() {
     `OTA: watching ${latest.group} ("${latest.message}"), ${Math.round(age)}h old, rollout ${isRollout ? latest.rolloutPercentage + '%' : '100%'}`,
   );
 
-  const insights = JSON.parse(
-    eas(['update:insights', latest.group, '--platform', 'ios', '--days', '3']),
-  );
-  const totals = insights.platforms?.[0]?.totals ?? {};
-  const installs = (totals.installs ?? 0) + (totals.failedInstalls ?? 0);
-  const users = totals.uniqueUsers ?? 0;
-  log(
-    `OTA: ${installs} launches, ${users} users, ${(totals.crashRatePercent ?? 0).toFixed(2)}% failed to launch`,
-  );
-  if (installs >= MIN_INSTALLS && totals.crashRatePercent > FAILED_LAUNCH_MAX_PERCENT) {
-    findings.push(
-      `OTA update ${latest.group}: ${totals.crashRatePercent.toFixed(1)}% of ${installs} launches failed (limit ${FAILED_LAUNCH_MAX_PERCENT}%).`,
+  for (const update of platformUpdates) {
+    const { platform } = update;
+    const insights = JSON.parse(
+      eas(['update:insights', latest.group, '--platform', platform, '--days', '3']),
     );
-  }
+    const totals = insights.platforms?.[0]?.totals ?? {};
+    const installs = (totals.installs ?? 0) + (totals.failedInstalls ?? 0);
+    const users = totals.uniqueUsers ?? 0;
+    log(
+      `OTA ${platform}: ${installs} launches, ${users} users, ${(totals.crashRatePercent ?? 0).toFixed(2)}% failed to launch`,
+    );
+    if (installs >= MIN_INSTALLS && totals.crashRatePercent > FAILED_LAUNCH_MAX_PERCENT) {
+      findings.push(
+        `OTA update ${latest.group} (${platform}): ${totals.crashRatePercent.toFixed(1)}% of ${installs} launches failed (limit ${FAILED_LAUNCH_MAX_PERCENT}%).`,
+      );
+    }
 
-  if (env.SENTRY_AUTH_TOKEN) {
-    for (const issue of await newIssues(`expo-update-id:${ios.id}`)) {
-      log(`OTA: new issue ${issue.id} "${issue.title}" — ${issue.users} users`);
-      if (tooManyUsers(issue, users)) {
-        findings.push(
-          `OTA update ${latest.group}: new error ${issue.id} "${issue.title}" hit ${issue.users} users (${issue.link}).`,
-        );
+    if (env.SENTRY_AUTH_TOKEN) {
+      for (const issue of await newIssues(`expo-update-id:${update.id}`)) {
+        log(`OTA ${platform}: new issue ${issue.id} "${issue.title}" — ${issue.users} users`);
+        if (tooManyUsers(issue, users)) {
+          findings.push(
+            `OTA update ${latest.group} (${platform}): new error ${issue.id} "${issue.title}" hit ${issue.users} users (${issue.link}).`,
+          );
+        }
       }
     }
-  } else {
+  }
+  if (!env.SENTRY_AUTH_TOKEN) {
     log('::warning::SENTRY_AUTH_TOKEN is not set, so the OTA check only covers failed launches.');
   }
 
@@ -178,15 +184,17 @@ async function checkOta() {
     eas(['update:revert-update-rollout', '--group', latest.group, '--message', message]);
     actions.push(`Reverted the rollout of ${latest.group}; users are back on the previous update.`);
   } else {
-    eas([
-      'update:roll-back-to-embedded',
-      '--channel',
-      'production',
-      '--platform',
-      'ios',
-      '--message',
-      message,
-    ]);
+    for (const { platform } of platformUpdates) {
+      eas([
+        'update:roll-back-to-embedded',
+        '--channel',
+        'production',
+        '--platform',
+        platform,
+        '--message',
+        message,
+      ]);
+    }
     actions.push('Rolled every user back to the JS embedded in their store build.');
   }
 }
