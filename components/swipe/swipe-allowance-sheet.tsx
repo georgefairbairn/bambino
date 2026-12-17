@@ -62,7 +62,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
     setIsSharing(true);
     const shared = await shareInvite(partnerInfo.shareCode, 'swipe_allowance');
     setIsSharing(false);
-    // Without notifications they never hear that their partner joined (#735).
+    // Without notifications they never hear that their partner joined (#725).
     if (shared) await promptForPush('invite');
   };
 

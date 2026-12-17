@@ -8,6 +8,7 @@ import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { getGenderEmoji } from '@/constants/skin-tone';
 import { Doc } from '@/convex/_generated/dataModel';
+import { nameLabel } from '@/convex/nameSpelling';
 
 interface LikedNameCardProps {
   name: Doc<'names'>;
@@ -34,10 +35,14 @@ function LikedNameCardImpl({
   const relativeTime = getRelativeTime(likedAt);
 
   const handleRemove = () => {
-    Alert.alert(`Remove ${name.name}?`, `${name.name} will come back later while you're swiping.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: onRemove },
-    ]);
+    Alert.alert(
+      `Remove ${nameLabel(name)}?`,
+      `${nameLabel(name)} will come back later while you're swiping.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: onRemove },
+      ],
+    );
   };
 
   return (
@@ -61,7 +66,7 @@ function LikedNameCardImpl({
       <View style={styles.mainContent}>
         <View style={styles.nameRow}>
           <Text style={styles.genderEmoji}>{genderEmoji}</Text>
-          <Text style={styles.name}>{name.name}</Text>
+          <Text style={styles.name}>{nameLabel(name)}</Text>
         </View>
 
         <View style={styles.metaRow}>
