@@ -129,4 +129,11 @@ jobs:
         timeout-minutes: 90
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
-        run: npx tsx scripts/import-country-data.ts
+        run: |
+          # Dev is shared, and each country takes minutes, so another PR can
+          # deploy its own validators in between (one rejected 'ie' mid-run).
+          # Put this PR's functions back before each country.
+          for c in au gb ca ie; do
+            npx convex deploy
+            npx tsx scripts/import-country-data.ts "$c"
+          done

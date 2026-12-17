@@ -50,8 +50,12 @@ function run(fn: string, args: unknown): any {
   }
 }
 
+// Optional country codes (e.g. `ie gb`) limit the run to those countries.
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+
 console.log(`Target: ${prod ? 'PRODUCTION' : 'dev'}`);
 for (const { country, file } of SOURCES) {
+  if (only.length > 0 && !only.includes(country)) continue;
   const full = path.join(repoRoot, file);
   if (!fs.existsSync(full)) {
     console.log(`${file} not found; skipping ${country}.`);
