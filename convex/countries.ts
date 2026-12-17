@@ -13,13 +13,25 @@ export const popularityCountryValidator = v.union(
   v.literal('au'),
   v.literal('gb'),
   v.literal('ca'),
+  v.literal('ie'),
 );
-export const dataCountryValidator = v.union(v.literal('au'), v.literal('gb'), v.literal('ca'));
+export const dataCountryValidator = v.union(
+  v.literal('au'),
+  v.literal('gb'),
+  v.literal('ca'),
+  v.literal('ie'),
+);
 
-export type PopularityCountry = 'us' | 'au' | 'gb' | 'ca';
-export type DataCountry = 'au' | 'gb' | 'ca';
+export type PopularityCountry = 'us' | 'au' | 'gb' | 'ca' | 'ie';
+export type DataCountry = 'au' | 'gb' | 'ca' | 'ie';
 /** Countries with their own data, in the order the app lists them. */
-export const DATA_COUNTRIES: readonly DataCountry[] = ['au', 'gb', 'ca'];
+export const DATA_COUNTRIES: readonly DataCountry[] = ['au', 'gb', 'ca', 'ie'];
+/**
+ * Countries the tabbed popularity sheet in app builds before #698 knows. Those
+ * builds show any other code as the US, so getNameDataCountries leaves 'ie'
+ * out for them; getNameCountryRanks covers every country.
+ */
+export const LEGACY_DATA_COUNTRIES: readonly Exclude<DataCountry, 'ie'>[] = ['au', 'gb', 'ca'];
 
 export function isDataCountry(c: string | undefined | null): c is DataCountry {
   return (DATA_COUNTRIES as readonly string[]).includes(c ?? '');

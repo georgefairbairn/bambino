@@ -67,7 +67,7 @@ export default defineSchema({
     // not chosen yet, treated as 'us'. The app sets it once from the App Store
     // storefront or device region; the user can change it in Filters.
     popularityCountry: v.optional(
-      v.union(v.literal('us'), v.literal('au'), v.literal('gb'), v.literal('ca')),
+      v.union(v.literal('us'), v.literal('au'), v.literal('gb'), v.literal('ca'), v.literal('ie')),
     ),
     // True once the user picks a country by hand; until then the app's
     // automatic guess may still change it (#696).
@@ -142,7 +142,7 @@ export default defineSchema({
   // Quebec, Ontario, Alberta and BC summed) and 'ie' (#698: CSO, all of Ireland). Same shape as
   // namePopularity, ranked within Bambino's own names. Kept separate so every
   // US query on namePopularity stays as it is. Loaded by
-  // scripts/import-country-data.ts from data/au, data/uk and data/ca.
+  // scripts/import-country-data.ts from data/au, data/uk, data/ca and data/ie.
   countryPopularity: defineTable({
     country: v.union(v.literal('au'), v.literal('gb'), v.literal('ca'), v.literal('ie')),
     name: v.string(),

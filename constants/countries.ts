@@ -1,7 +1,8 @@
 // Countries with popularity data in Bambino (#449), and the list people can
 // request from. Keys match users.popularityCountry in convex/schema.ts.
 
-export type PopularityCountry = 'us' | 'au' | 'gb' | 'ca';
+// 'ie' (#698) has data on the server; the app lists it once its picker ships.
+export type PopularityCountry = 'us' | 'au' | 'gb' | 'ca' | 'ie';
 
 export interface SupportedCountry {
   code: PopularityCountry;

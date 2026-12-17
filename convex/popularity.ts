@@ -4,8 +4,10 @@ import { LATEST_SSA_YEAR } from './nameData';
 import {
   countrySeries,
   DATA_COUNTRIES,
+  LEGACY_DATA_COUNTRIES,
   dataCountryFor,
   isDataCountry,
+  pickSeries,
   popularityCountryValidator,
   type DataCountry,
   type PopularityCountry,
@@ -577,6 +579,36 @@ export const getNamePopularitySummary = query({
  * popularity sheet can offer only those. Gender as in getNamePopularity:
  * 'male'/'female', anything else checks both series.
  */
+/**
+ * A name's newest rank in every country with data for it (#698), for the
+ * country list on the popularity sheet: "#12 in 2025". Countries with no data
+ * for the name are left out. Uses the same series choice as
+ * getNamePopularitySummary, so the list and the sheet agree.
+ */
+export const getNameCountryRanks = query({
+  args: { name: v.string(), gender: v.string() },
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{ country: PopularityCountry; rank: number; year: number }[]> => {
+    await requireAuth(ctx);
+    const out: { country: PopularityCountry; rank: number; year: number }[] = [];
+    for (const country of [null, ...DATA_COUNTRIES]) {
+      const get = (g: 'M' | 'F') =>
+        args.gender === (g === 'M' ? 'female' : 'male')
+          ? Promise.resolve([])
+          : seriesFor(ctx, country, args.name, g);
+      const series = pickSeries(args.gender, await get('M'), await get('F'));
+      const newest = series.reduce<(typeof series)[number] | null>(
+        (best, r) => (best === null || r.year > best.year ? r : best),
+        null,
+      );
+      if (newest) out.push({ country: country ?? 'us', rank: newest.rank, year: newest.year });
+    }
+    return out;
+  },
+});
+
 export const getNameDataCountries = query({
   args: { name: v.string(), gender: v.string() },
   handler: async (ctx, args): Promise<PopularityCountry[]> => {
@@ -584,7 +616,7 @@ export const getNameDataCountries = query({
     const genders: ('M' | 'F')[] =
       args.gender === 'male' ? ['M'] : args.gender === 'female' ? ['F'] : ['M', 'F'];
     const out: PopularityCountry[] = [];
-    for (const country of [null, ...DATA_COUNTRIES]) {
+    for (const country of [null, ...LEGACY_DATA_COUNTRIES]) {
       for (const g of genders) {
         const row = country
           ? await ctx.db

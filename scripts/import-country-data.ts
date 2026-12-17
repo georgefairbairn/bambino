@@ -24,6 +24,7 @@ const SOURCES = [
   { country: 'au', file: 'data/au/popularity.json' },
   { country: 'gb', file: 'data/uk/popularity.json' },
   { country: 'ca', file: 'data/ca/popularity.json' },
+  { country: 'ie', file: 'data/ie/popularity.json' },
 ] as const;
 
 interface PopRecord {
