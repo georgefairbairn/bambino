@@ -92,7 +92,16 @@ from_other_branch() {
 run_deploy() {
   local log status=0
   log=$(mktemp)
-  npx convex deploy 2>&1 | tee "$log" || status=$?
+  # A job without the lease (an older branch) can push at the same moment,
+  # and Convex then refuses ours ("Schema was overwritten by another push").
+  # That's a race, not a problem with this branch, so try again.
+  for attempt in 1 2 3; do
+    status=0
+    npx convex deploy 2>&1 | tee "$log" || status=$?
+    [ "$status" != 0 ] && grep -q "overwritten by another push" "$log" || break
+    echo "::warning::Another job pushed to Convex dev at the same time; deploying again (attempt $((attempt + 1)))."
+    sleep $((attempt * 20))
+  done
   if [ "$status" != 0 ] && from_other_branch "$log"; then
     # Another branch's run wrote documents with a field its own schema adds
     # into dev's shared data, and neither this branch nor master knows that
