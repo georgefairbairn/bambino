@@ -40,12 +40,12 @@
   <main>
     <article class="wrap nl-page wl-page">
       <p class="nl-eyebrow">Your partner invited you</p>
-      <h1>Find a name you both love.</h1>
+      <h1 class="wl-title">Find a name you <em>both love.</em></h1>
       <p class="wl-lead">Swipe through baby names and find matches with your partner. Bambino is on iPhone now, and we’re making the Android app.</p>
       <form class="nl-form wl-form" method="post" action="/api/newsletter/subscribe" data-done="Nearly done. We’ve sent a link to {email}. Tap it to confirm, and we’ll email you when Bambino is on Google Play.">
         <input type="hidden" name="list" value="android">
         <input type="hidden" name="source" value="android-page">
-        <label class="nl-label" for="wl-email">Get the Google Play link by email</label>
+        <label class="nl-label wl-play" for="wl-email"><img src="/google-play-icon.svg" alt="" width="22" height="22">Get the Google Play link by email</label>
         <div class="nl-row">
           <input id="wl-email" class="nl-input" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
           <button class="nl-button" type="submit">Notify me</button>

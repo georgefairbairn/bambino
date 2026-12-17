@@ -2289,8 +2289,23 @@ section {
 }
 
 /* Android waitlist (/android/): the button sits under the email field. */
-.wl-page h1 {
-  line-height: 1.1;
+.wl-page .wl-title {
+  max-width: 14ch;
+  font-size: clamp(40px, 7vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.wl-page .wl-title em {
+  font-style: normal;
+  color: var(--mint);
+}
+
+.wl-play {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .wl-page .wl-lead {
