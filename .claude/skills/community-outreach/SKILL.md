@@ -5,7 +5,7 @@ description: Daily community outreach for Bambino. Use when finding prenatal and
 
 # Community outreach
 
-**Part of Marketing.** Community outreach runs as its own scheduled task but answers to the Marketing lead (`marketing-charter`). Each run: read the "This week" plan in the project memory note `leads/marketing.md` and follow it within this skill's rules; at the end, replace that file's "Latest outreach:" line with today's one-line result (date, what went out, replies or reach, anything flagged). Things that need George go in that line and the run's summary, or as a `needs:george` issue if they can wait for the Monday list.
+**Part of Marketing.** Community outreach runs as its own scheduled task but answers to the Marketing lead (`marketing-charter`). Each run: read the "This week" plan in the project memory note `leads/marketing.md` and follow it within this skill's rules; at the end, replace that file's "Latest outreach:" line with today's one-line result (date, what went out, replies or reach, anything flagged). Things that need George go in that line and the run's summary, or as a `needs:george` issue if they can wait for the next morning digest.
 
 Goal (George, 2026-12-14): keep finding small prenatal and parent groups and offer their families a half-price Premium code. "There must be hundreds of these groups." No paid placements, ever.
 
