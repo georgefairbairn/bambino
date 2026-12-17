@@ -12,6 +12,8 @@ Inputs (all in data/):
   popularity.json, popularity-new.json, ssa/popularity-<year>.json   US (SSA)
   uk/popularity.json          England and Wales (ONS) + Scotland (NRS)
   au/popularity.json          NSW + VIC + QLD top-100 lists summed
+  au/states.json, uk/nations.json   each state's or nation's own top 100s,
+                              with official ranks, for the regional pages
 
 Ranks in these files are within Bambino's names. The pool holds every name in
 the US and UK top 1000, so ranks up to 1000 match the official ones (US 2024
@@ -129,7 +131,16 @@ def add_list(slug, title, intro, names_, gender, country='us', group='Popular'):
     )
 
 
-chosen = set()
+# A page, once published, stays: a data refresh that drops a name or list from the
+# picks below must not turn an indexed URL into a 404.
+PUBLISHED_NAMES, PUBLISHED_LISTS = set(), set()
+if os.path.exists(OUT):
+    with open(OUT) as f:
+        _prev = json.load(f)
+    PUBLISHED_NAMES = {v['name'] for v in _prev['names'].values()}
+    PUBLISHED_LISTS = {l['slug'] for l in _prev['lists']}
+
+chosen = set(n for n in PUBLISHED_NAMES if n in NAMES)
 for G in 'FM':
     w = GENDER_WORD[G]
     us_top, uk_top, au_top = top('us', G, US_TOP), top('uk', G, UK_TOP), top('au', G, AU_TOP)
@@ -232,7 +243,7 @@ for origin, by_gender in sorted(origins.items(), key=lambda kv: -sum(len(x) for 
     for G, pool in by_gender.items():
         ranked = sorted((popularity_score(n), n) for n in pool)
         ranked = [n for s, n in ranked if s <= 1000][:40]
-        if len(ranked) < 12:
+        if len(ranked) < 12 and f'{slugify(origin)}-{GENDER_WORD[G]}-names' not in PUBLISHED_LISTS:
             continue
         w = GENDER_WORD[G]
         add_list(f'{slugify(origin)}-{w}-names', f'{origin} {w} names',
@@ -300,7 +311,7 @@ for G in 'FM':
             by_letter[n[0].upper()].append(n)
     for letter in sorted(by_letter):
         ranked = [n for s, n in sorted((popularity_score(n), n) for n in by_letter[letter])][:40]
-        if len(ranked) < 12:
+        if len(ranked) < 12 and f'{w}-names-starting-with-{letter.lower()}' not in PUBLISHED_LISTS:
             continue
         add_list(f'{w}-names-starting-with-{letter.lower()}', f'{w.capitalize()} names starting with {letter}',
                  f"Popular {w} names beginning with {letter}, ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
@@ -380,9 +391,57 @@ for l in lists:
     l['rows'] = rows
     del l['names']
 
+# State and nation rankings (NSW, VIC, QLD; England and Wales, Scotland): each
+# registry's own top 100 girls and boys for its newest year, with the official ranks
+# and counts, and the move since the year before. Every name in the list is shown;
+# names with a page link to it. Registries publish the previous year in January
+# (Australian states), March (Scotland) and the second half of the year (ONS).
+REGIONS = [
+    ('nsw', 'au', 'nsw-baby-names', 'New South Wales', 'NSW', 'the NSW Registry of Births, Deaths and Marriages'),
+    ('vic', 'au', 'victoria-baby-names', 'Victoria', 'Victoria', 'Births, Deaths and Marriages Victoria'),
+    ('qld', 'au', 'queensland-baby-names', 'Queensland', 'Queensland', 'the Queensland Registry of Births, Deaths and Marriages'),
+    ('ew', 'uk', 'england-and-wales-baby-names', 'England and Wales', 'England and Wales', 'the Office for National Statistics'),
+    ('sco', 'uk', 'scotland-baby-names', 'Scotland', 'Scotland', 'National Records of Scotland'),
+]
+# Names never put in a highlighted spot (George's calls): no Arabic names, never Wren.
+NOT_HIGHLIGHTED = {'Wren'}
+regional = {}
+for path in ('au/states.json', 'uk/nations.json'):
+    if os.path.exists(os.path.join(DATA, path)):
+        regional.update(read(path))
+regions = []
+for key, country, slug, place, short, source in REGIONS:
+    if key not in regional:
+        continue
+    by_year = regional[key]
+    year = max(by_year, key=int)
+    prev = by_year.get(str(int(year) - 1), {})
+    out = {'slug': slug, 'key': key, 'country': country, 'place': place, 'short': short,
+           'source': source, 'year': int(year), 'girls': [], 'boys': []}
+    climbers_ = []
+    for sex, field in (('F', 'girls'), ('M', 'boys')):
+        before = {n: r for n, r, _ in prev.get(sex, [])}
+        for n, r, c in by_year[year][sex]:
+            pool_name = NAMES.get(n)
+            row = {'name': n, 'rank': r, 'count': c,
+                   'prev': before.get(n) if prev else None, 'isNew': bool(prev) and n not in before,
+                   'slug': slugify(n) if n in chosen_set else None,
+                   'meaning': pool_name['meaning'] if pool_name else ''}
+            out[field].append(row)
+            if (row['prev'] and pool_name and pool_name['origin'] != 'Arabic'
+                    and n not in NOT_HIGHLIGHTED and r <= 50):
+                climbers_.append((row['prev'] - r, n, sex))
+    out['climber'] = None
+    if climbers_:
+        up, n, sex = max(climbers_)
+        if up >= 5:
+            out['climber'] = {'name': n, 'up': up, 'gender': sex}
+    out['prevYear'] = int(year) - 1 if prev else None
+    regions.append(out)
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, 'w') as f:
-    json.dump({'latest': LATEST, 'rankLimit': RANK_LIMIT, 'names': out_names, 'lists': lists}, f,
-              separators=(',', ':'))
-print(f'{len(out_names)} names, {len(lists)} lists -> {os.path.relpath(OUT, ROOT)} '
-      f'({os.path.getsize(OUT) // 1024} KB)')
+    json.dump({'latest': LATEST, 'rankLimit': RANK_LIMIT, 'names': out_names, 'lists': lists,
+               'regions': regions}, f, separators=(',', ':'))
+print(f'{len(out_names)} names, {len(lists)} lists, {len(regions)} state/nation rankings -> '
+      f'{os.path.relpath(OUT, ROOT)} ({os.path.getsize(OUT) // 1024} KB)')
