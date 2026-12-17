@@ -36,9 +36,18 @@ appId: xyz.bambinobaby.app
 
 # Two likes (the left swipe is a pass) land in the Shortlist. iOS's late
 # "Save Password?" alert can cover the tab bar here, so clear it first.
+# On slow runners the tab tap is sometimes dropped while the last swipe
+# settles, so tap again (only while still on Explore) until it shows.
 - runFlow: subflows/dismiss-save-password.yml
-- tapOn: 'Shortlist'
-- extendedWaitUntil:
-    visible: '2 names'
-    timeout: 15000
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            notVisible: '2 names'
+          commands:
+            - tapOn: 'Shortlist'
+      - extendedWaitUntil:
+          visible: '2 names'
+          timeout: 15000
 - takeScreenshot: shortlist
