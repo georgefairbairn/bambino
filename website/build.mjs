@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signupForm, writeNewsletterPages } from './newsletter/site.mjs';
 import { writeGame } from './game.mjs';
-import { llmsGuides, writeNames, writeStudy } from './names.mjs';
+import { llmsGuides, writeComparisons, writeNames, writeStudy } from './names.mjs';
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const SRC = join(SITE_DIR, 'src');
@@ -262,6 +262,7 @@ write('share/flyer', readFileSync(join(SRC, 'flyer.html'), 'utf8'), { sitemap: f
 // Baby name pages and lists (/names/), from website/data/names.json.
 writeNames({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
 writeStudy({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
+writeComparisons({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
 
 // "Do we agree?", the two-player name game (/do-we-agree/).
 writeGame({
