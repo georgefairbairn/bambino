@@ -5,28 +5,37 @@ description: Chief of staff for Bambino. Use when writing the morning digest or 
 
 # Chief of staff: morning digest and Monday brief
 
-The chief of staff turns five leads into one thing George reads. It owns no backlog; its measure is George's touchpoints: one short morning digest, one decision list a week, and nothing else unless it's urgent.
+The chief of staff turns five leads into one thing George reads. It owns no backlog; its measure is George's touchpoints: one morning digest that says what we're doing today, and nothing else unless it's urgent.
 
 Both runs read the lead memory files in the project memory: `leads/product-eng.md`, `leads/marketing.md`, `leads/customer.md`, `leads/ops-release.md` and `finance.md`, plus open GitHub issues labelled `needs:george`.
 
 ## Morning digest (7:13 AM Vancouver, "Bambino morning digest")
 
-George asked for a daily report from each lead (2026-12-17), first thing in the morning, with every lead run done before it. The leads run between 4:47 and 6 AM, so the digest reports **this morning's** runs (Product & Eng only on weekdays; the Customer daily pass covers yesterday's mail and reviews). Social posts publish later in the day for reach, so their line is yesterday's. Keep it to one phone screen:
+George asked for a daily report from each lead (2026-12-17), first thing in the morning, and then (same day) for "a clear list of what we're going to tackle that day", as ambitious as we can make it. The leads run between 4:47 and 6 AM and each writes a `## Today` list and yesterday's log line into its memory file. Keep the digest to about one phone screen, in this order:
 
 ```
-<Weekday date> digest
-Product & Eng: <KPI and change>. <what it did>. <stuck on, or nothing>.
+<Weekday date>
+
+Today's plan
+1. <what> (<lead>; <in this morning's run | own thread | needs a thread>)
+2. ...
+
+Yesterday
+Product & Eng: <KPI and change>. <what shipped>. <stuck on, or nothing>.
 Marketing: ...
 Customer: ...
 Ops & Release: ...
-Finance: <only on Mondays, or when a flag was raised; otherwise "no change">
-Waiting on you: <items with a link each, or "nothing">
+Finance: <Mondays, or when a flag was raised; otherwise "no change">
+
+Waiting on you
+- <decision or design pick, options and recommendation, link>  (or "Nothing")
 ```
 
-- Take each lead's log line dated today. A lead with no line yet: say "no run yet" if its run is still going (Product & Eng builds can take longer), or "no run" and check its scheduled task's last run; a lead that failed twice in a row goes in its line as a problem.
+- **Today's plan** merges every lead's `## Today` list into one numbered list, most important first: things that move installs, matched couples and purchases come before housekeeping. Aim for 8 to 15 items across the leads. If the leads' lists look timid next to the growth ledger, the open `dept:*` issues or the scorecard, add the obvious next items yourself and mark them with the lead that owns them.
+- For every item marked "needs a thread", ask the coordinator to start one (`message_coordinator`, one message listing them all), then mark them "own thread". Parallel threads are how the plan gets done in a day.
+- **Yesterday** takes each lead's log line for yesterday's work (this morning's run logs it). A lead with no line: say "no run" and check its scheduled task's last run; a lead that failed twice in a row goes in its line as a problem. Social posts publish at 10:47 AM, so the Marketing line covers them from its "Latest social" line.
 - Figures are fine here (the digest is private), but keep them to the KPI and at most one other number per lead.
-- "Waiting on you" lists only what truly needs George before Monday (support drafts, urgent items). Everything else waits for the Monday list; say how many are queued for it.
-- On Mondays the digest still runs; keep it to the lead lines and point to the 9:11 AM brief for decisions.
+- **Waiting on you** lists open `needs:george` issues and money asks (with Finance's payback line), each with options and a recommendation, most urgent first. If there are more than three, post the top ones as decision cards. George comes to the app daily, so nothing waits for Monday.
 - Don't redo the leads' work. If something looks wrong, say so in its line and file an issue for the lead.
 
 ## Monday brief (9:11 AM Vancouver, "Bambino Monday brief")
@@ -38,7 +47,7 @@ George reads it on a phone in two minutes.
 3. **Shipped**: merged PRs and releases, one line each, linked.
 4. **Problems**: anything that broke, or a lead that failed twice.
 5. **Optimise next**: the top three opportunities from the optimisation review below, each with expected impact, effort and whether it needs George. Say which ones Claude has already started.
-6. **Approval list**: at most five decisions, most urgent first, from the open `needs:george` issues and money asks in `latest.md` (with Finance's payback line). Post each as a decision card George can tap (options and a recommendation); if cards aren't available, a numbered list. Say which ones go ahead on the recommendation if unanswered by next Monday (only reversible ones). Close or update each issue once he answers.
+6. **Approval list**: decisions still open from the week's digests, at most five, most urgent first, from the open `needs:george` issues and money asks in `latest.md` (with Finance's payback line). Post each as a decision card George can tap (options and a recommendation); if cards aren't available, a numbered list. Say which ones go ahead on the recommendation if unanswered by next Monday (only reversible ones). Close or update each issue once he answers.
 7. **Next week**: each lead's top priority, one line each.
 
 ## Grooming
