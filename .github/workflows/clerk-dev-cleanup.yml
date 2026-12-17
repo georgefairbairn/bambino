@@ -1,0 +1,32 @@
+name: Clean up E2E accounts (Clerk dev)
+
+# Each E2E flow signs up a fresh +clerk_test account, and Clerk development
+# instances refuse sign-ups past 500 users ("user quota exceeded"), which fails
+# every E2E run. Daily, delete E2E accounts older than 6 hours from the dev
+# instance only (see scripts/clerk-dev-e2e-cleanup.mjs for the guards).
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List what would be deleted without deleting
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Delete old E2E accounts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Delete E2E accounts older than 6 hours
+        env:
+          CLERK_SECRET_KEY_DEV: ${{ secrets.CLERK_SECRET_KEY_DEV }}
+        run: node scripts/clerk-dev-e2e-cleanup.mjs ${{ inputs.dry_run && '--dry-run' || '' }}

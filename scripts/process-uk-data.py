@@ -8,7 +8,7 @@ Inputs, downloaded by .github/workflows/uk-name-data.yml:
     ons/babynames.xlsx           England and Wales, 1996-. Table_1 girls,
                                  Table_2 boys: Name, then "<year> Rank",
                                  "<year> Count" pairs; [x] = fewer than 3.
-    nrs/full-list-1974-<y>.csv   Scotland: Year,Sex,Name,Number,Rank
+    nrs/**/*.csv                 Scotland: Year,Sex,Name,Number,Rank (full list)
 
 Each year's counts are summed across England and Wales and Scotland, then
 ranked within Bambino's own names (the same way the SSA data is ranked), and
@@ -16,6 +16,13 @@ written one record per line to data/uk/popularity.json. Years before ONS data
 starts (Scotland alone, about 8% of UK births) are left out. Northern Ireland
 (about 3%) isn't included yet. Names in the latest year's top 1000 that Bambino
 doesn't have go to data/uk/missing-names.json.
+
+Each nation's own top 100 for its last few years also goes to
+data/uk/nations.json ("ew" England and Wales, "sco" Scotland), with the
+official counts and ranks (every name, not just Bambino's), for the ranking
+pages on the website. Same shape as data/au/states.json:
+
+    {"ew": {"2025": {"F": [["Olivia", 1, 2834], ...], "M": [...]}}, ...}
 
 Needs openpyxl (pip install openpyxl).
 """
@@ -29,6 +36,12 @@ import unicodedata
 from collections import defaultdict
 
 import openpyxl
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from importlib import import_module
+
+regional_json = import_module('process-au-data').regional_json
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
@@ -62,13 +75,25 @@ def ons(raw):
 
 
 def nrs(raw):
-    paths = sorted(glob.glob(os.path.join(raw, 'nrs/full-list-1974-*.csv')))
-    if not paths:
-        return
-    with open(paths[-1], newline='', encoding='utf-8-sig', errors='replace') as f:
+    """The newest full-list CSV anywhere under nrs/ (NRS renamed its files in
+    2026, so find it by its columns rather than its name)."""
+    found = []
+    for path in glob.glob(os.path.join(raw, 'nrs/**/*.csv'), recursive=True):
+        with open(path, newline='', encoding='utf-8-sig', errors='replace') as f:
+            header = [h.strip().lower() for h in next(csv.reader(f), [])]
+        if {'year', 'sex', 'name'} <= set(header) and ({'number'} & set(header) or {'count'} & set(header)):
+            years = [int(y) for y in re.findall(r'(?:19|20)\d{2}', os.path.basename(path))]
+            found.append((max(years or [0]), path))
+    if not found:
+        files = [os.path.relpath(p, raw) for p in glob.glob(os.path.join(raw, 'nrs/**/*'), recursive=True)]
+        raise SystemExit(f'No NRS full-list CSV found under nrs/ (files: {files})')
+    path = max(found)[1]
+    print(f'NRS list: {os.path.relpath(path, raw)}')
+    with open(path, newline='', encoding='utf-8-sig', errors='replace') as f:
         for r in csv.DictReader(f):
-            sex = {'boy': 'M', 'girl': 'F'}[r['Sex'].strip().lower()]
-            yield 'sco', int(r['Year']), r['Name'].strip(), sex, int(r['Number'])
+            r = {k.strip().lower(): v for k, v in r.items() if k}
+            sex = {'boy': 'M', 'girl': 'F', 'male': 'M', 'female': 'F', 'm': 'M', 'f': 'F'}[r['sex'].strip().lower()]
+            yield 'sco', int(r['year']), r['name'].strip(), sex, int(r.get('number') or r['count'])
 
 
 def fold(s):
@@ -83,8 +108,10 @@ def main():
     counts = defaultdict(int)  # (year, sex, lower name) -> births
     spelled = {}
     countries = defaultdict(set)
+    by_nation = defaultdict(lambda: defaultdict(int))  # (nation, year, sex) -> {lower name: births}
     for source in (ons, nrs):
         for country, year, name, sex, count in source(raw):
+            by_nation[(country, year, sex)][name.lower()] += count
             key = name.lower()
             if key not in pool and fold(key) in pool:
                 key = fold(key)
@@ -111,6 +138,9 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, 'popularity.json'), 'w', encoding='utf-8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in records) + '\n]\n')
+
+    with open(os.path.join(out_dir, 'nations.json'), 'w', encoding='utf-8') as f:
+        f.write(regional_json(by_nation, lambda k: pool.get(k) or spelled.get(k) or k.title()))
 
     latest = years[-1]
     missing = []

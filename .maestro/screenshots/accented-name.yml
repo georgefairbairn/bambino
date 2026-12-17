@@ -1,0 +1,29 @@
+# Review-only (#697): an accented name's swipe card, showing
+# the proper spelling (José). Sorts first among the
+# screenshot flows, so it runs straight after core-journey.yml and reuses its
+# signed-in account. A dev-only hook puts the name at the top of the deck.
+appId: xyz.bambinobaby.app
+env:
+  NAME: 'Jose'
+---
+- launchApp
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 30000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/show-name-first.js
+    env:
+      EMAIL: ${maestro.copiedText}
+- stopApp
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: 'José'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: accented-card

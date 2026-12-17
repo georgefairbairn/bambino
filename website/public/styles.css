@@ -2287,3 +2287,527 @@ section {
     flex-direction: column;
   }
 }
+
+/* "X or Y?" comparison pages (/names/<a>-or-<b>/) */
+.compare .lede {
+  margin-top: 12px;
+}
+.compare-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 28px;
+}
+.compare-card {
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.compare-card .bar {
+  height: 5px;
+  margin: -16px -16px 14px;
+}
+.names-page .compare-card h2 {
+  margin: 0;
+  font-size: 30px;
+}
+.compare-card .say {
+  font-size: 14px;
+}
+.compare-card p {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.compare-card a {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mint-deep);
+  text-decoration: none;
+}
+.compare-table {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-spacing: 0;
+  border-collapse: separate;
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: 16px;
+}
+.compare-table th,
+.compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.compare-table thead th {
+  font-family: var(--font-title);
+  font-size: 18px;
+}
+.compare-table tbody th {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.compare-table td.lead {
+  font-weight: 800;
+}
+.compare-table td.lead::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+  vertical-align: 2px;
+}
+.compare-charts h3 {
+  margin: 18px 0 6px;
+  font-size: 16px;
+}
+@media (min-width: 760px) {
+  .compare-charts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+}
+.compare-study {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.compare-study p {
+  margin: 0;
+}
+.compare-study .source a {
+  color: var(--ink-soft);
+}
+.compare-faq h3 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+}
+.compare-faq p {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .names-page .compare-card h2 {
+    font-size: 24px;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 10px;
+    font-size: 15px;
+  }
+}
+
+/* "Do we agree?" name game (/do-we-agree/, src/do-we-agree.js). Styled like
+   the app: the swipe card and its pills reuse the homepage deck's .deck-*
+   rules, sized by --pt (one app point); buttons copy the app's Pass/Like and
+   GradientButton (mint theme). */
+.dwa-page {
+  padding-top: 24px;
+}
+
+.dwa {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 0;
+  border-radius: 32px;
+  background: linear-gradient(#e3f9ee, #f3fcf7 40%, #f7fdf9);
+  box-shadow: 0 18px 44px rgba(45, 27, 78, 0.1);
+  color: #2d1b4e;
+  overflow: hidden;
+}
+
+.dwa-pad {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 20px 22px;
+}
+
+.dwa-page h1.dwa-title {
+  margin: 0 0 8px;
+  font-size: 34px;
+}
+
+.dwa-page h1.dwa-big {
+  margin: 0 0 12px;
+  font-size: 40px;
+}
+
+.dwa-kicker {
+  margin: 0 0 4px;
+  font-weight: 600;
+  font-size: 15px;
+  color: #6b5b7b;
+}
+
+.dwa-lede {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #6b5b7b;
+}
+
+.dwa-label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2d1b4e;
+}
+
+.dwa-seg {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.dwa-seg button {
+  flex: 1;
+  padding: 12px 0;
+  border: 1.5px solid #d1fae5;
+  border-radius: 14px;
+  background: #fff;
+  color: #2d1b4e;
+  font: 600 16px var(--font-sans);
+  cursor: pointer;
+}
+
+.dwa-seg button.on {
+  border-color: #34d399;
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.dwa-field {
+  padding: 14px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: #fff;
+  color: #2d1b4e;
+  font: 16px var(--font-sans);
+  box-shadow: 0 1px 4px rgba(45, 27, 78, 0.06);
+}
+
+.dwa-field:focus {
+  outline: none;
+  border-color: #34d399;
+}
+
+/* GradientButton (primary) and its secondary variant */
+.dwa-btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(#6ee7b7, #34d399);
+  box-shadow: 0 4px 8px rgba(52, 211, 153, 0.25);
+  color: #fff;
+  font: 600 16px var(--font-sans);
+  cursor: pointer;
+}
+
+.dwa-btn.dwa-ghost {
+  border: 1.5px solid #34d399;
+  background: #fff;
+  box-shadow: none;
+  color: #34d399;
+}
+
+.dwa-row {
+  display: flex;
+  gap: 12px;
+}
+
+.dwa-small {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #6b5b7b;
+}
+
+@media (hover: none) {
+  .dwa-keys {
+    display: none;
+  }
+}
+
+/* Swiping */
+.dwa-play {
+  container-type: inline-size;
+  padding: 16px 16px 4px;
+}
+
+.dwa-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  --pt: 1px;
+}
+
+.dwa-stack {
+  --pt: 1px;
+  --pt: calc(100cqw / 361);
+  position: relative;
+  /* The app card's shape, but short enough that Pass and Like stay on screen */
+  height: calc(500 * var(--pt));
+  max-height: calc(100vh - 260px);
+  max-height: calc(100svh - 250px);
+  min-height: 380px;
+}
+
+.dwa .deck-card {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dwa .deck-card.dwa-peek {
+  transform: translateY(calc(8 * var(--pt))) scale(0.95);
+  pointer-events: none;
+}
+
+.dwa .deck-speak {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.dwa .deck-meaning {
+  -webkit-line-clamp: 4;
+  margin-bottom: calc(12 * var(--pt));
+}
+
+.dwa .deck-stats > div:last-child {
+  position: relative;
+}
+
+.dwa-cc {
+  position: absolute;
+  top: calc(8 * var(--pt));
+  right: calc(10 * var(--pt));
+  padding: calc(2 * var(--pt)) calc(8 * var(--pt));
+  border: 1px solid #e6f5ec;
+  border-radius: 999px;
+  background: #fff;
+  font-size: calc(11 * var(--pt));
+  font-weight: 600;
+}
+
+/* The app's Pass and Like buttons */
+.dwa-acts {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dwa-acts button {
+  flex: 1;
+  padding: 16px;
+  border-radius: 14px;
+  font: 600 16px var(--font-sans);
+  cursor: pointer;
+}
+
+.dwa-pass {
+  border: 1.5px solid #34d399;
+  background: #fff;
+  color: #34d399;
+}
+
+.dwa-like {
+  border: 0;
+  background: linear-gradient(#6ee7b7, #34d399);
+  box-shadow: 0 4px 8px rgba(52, 211, 153, 0.25);
+  color: #fff;
+}
+
+/* Send and result */
+.dwa-linkbox {
+  margin-bottom: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #059669;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 4px rgba(45, 27, 78, 0.06);
+}
+
+.dwa-badge {
+  align-self: flex-start;
+  margin-bottom: 10px;
+  padding: 8px 16px;
+  border: 3px solid #34d399;
+  border-radius: 12px;
+  background: #fff;
+  color: #059669;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.dwa-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #6b5b7b;
+  box-shadow: 0 1px 4px rgba(45, 27, 78, 0.06);
+}
+
+.dwa-score strong {
+  flex: none;
+  font: 800 24px var(--font-title);
+  color: #059669;
+}
+
+.dwa-matches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Like the app's match card */
+.dwa-matches a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(45, 27, 78, 0.1);
+  color: #2d1b4e;
+  font: 800 22px var(--font-title);
+  text-decoration: none;
+}
+
+.dwa-matches small {
+  margin-left: auto;
+  font: 600 13px var(--font-sans);
+  color: #6b5b7b;
+}
+
+.dwa-emoji {
+  font-size: 20px;
+}
+
+.dwa-all {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.dwa-all summary {
+  color: #059669;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dwa-all ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dwa-all li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #e6f5ec;
+}
+
+.dwa-all li span {
+  color: #6b5b7b;
+}
+
+.dwa-cta {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(45, 27, 78, 0.08);
+}
+
+.dwa-cta > img {
+  border-radius: 10px;
+}
+
+.dwa-cta strong {
+  font: 800 17px var(--font-title);
+}
+
+.dwa-cta p {
+  margin: 2px 0 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #6b5b7b;
+}
+
+.dwa-about {
+  max-width: 640px;
+  margin: 48px auto 0;
+  padding: 0;
+}
+
+.dwa-about h2 {
+  margin-top: 32px;
+}
+
+.dwa-about h3 {
+  margin: 20px 0 4px;
+  font: 700 18px var(--font-title);
+}
+
+.dwa-about p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.dwa-steps {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 16px;
+}
+
+.dwa-steps li {
+  margin-bottom: 8px;
+}
+
+.dwa-more {
+  margin-top: 28px !important;
+}
+
+@media (max-width: 480px) {
+  .dwa-page {
+    padding: 8px 8px 40px;
+  }
+  .dwa {
+    border-radius: 26px;
+  }
+}

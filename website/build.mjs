@@ -20,7 +20,8 @@ import {
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signupForm, writeNewsletterPages } from './newsletter/site.mjs';
-import { llmsGuides, writeNames, writeStudy } from './names.mjs';
+import { writeGame } from './game.mjs';
+import { llmsGuides, writeComparisons, writeNames, writeStudy } from './names.mjs';
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const SRC = join(SITE_DIR, 'src');
@@ -112,7 +113,20 @@ const jsonLd = (data) =>
     )
     .join('\n  ');
 
-function layout({ title, description, path, body, structuredData, noindex = false }) {
+const DEFAULT_OG = {
+  src: '/og-image.jpg',
+  alt: 'Bambino: Find a name you both love. A swipe card for the name Ivy in the app.',
+};
+
+function layout({
+  title,
+  description,
+  path,
+  body,
+  structuredData,
+  noindex = false,
+  ogImage = DEFAULT_OG,
+}) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -132,10 +146,10 @@ function layout({ title, description, path, body, structuredData, noindex = fals
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${SITE_URL}${path}">
-  <meta property="og:image" content="${SITE_URL}/og-image.jpg">
+  <meta property="og:image" content="${SITE_URL}${ogImage.src}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Bambino: Find a name you both love. A swipe card for the name Ivy in the app.">
+  <meta property="og:image:alt" content="${escapeHtml(ogImage.alt)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
@@ -248,6 +262,19 @@ write('share/flyer', readFileSync(join(SRC, 'flyer.html'), 'utf8'), { sitemap: f
 // Baby name pages and lists (/names/), from website/data/names.json.
 writeNames({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
 writeStudy({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
+writeComparisons({ layout, write, esc: escapeHtml, badge: APP_STORE_BADGE, siteUrl: SITE_URL });
+
+// "Do we agree?", the two-player name game (/do-we-agree/).
+writeGame({
+  layout,
+  write,
+  esc: escapeHtml,
+  badge: APP_STORE_BADGE,
+  siteUrl: SITE_URL,
+  outDir: OUT,
+  // Its own App Store campaign, so installs from the game show up separately.
+  appLink: APP_STORE_LINK.replace('ct=website', 'ct=do-we-agree'),
+});
 
 // Weekly name-ideas email: confirm and thank-you pages (only with NEWSLETTER=on).
 writeNewsletterPages({ layout, write });
