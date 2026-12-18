@@ -38,11 +38,14 @@ recorder=$!
 
 status=0
 # Then any Android screenshot flows (.maestro/screenshots/play-*.yml) this PR
-# adds or changes, for Google Play listing shots. They reuse the journey's
-# signed-in account, so they run only after it passes.
+# adds or changes, for Google Play listing shots, and any Android review flows
+# (.maestro/screenshots/android-*.yml), which exist to put a screen on the
+# recording for a design review (#773). They reuse the journey's signed-in
+# account, so they run only after it passes. They aren't gate checks: one
+# that fails is reported but doesn't fail the job.
 shots=""
 if [ -n "${BASE_SHA:-}" ]; then
-  shots=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- '.maestro/screenshots/play-*.yml' | tr '\n' ' ')
+  shots=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- '.maestro/screenshots/play-*.yml' '.maestro/screenshots/android-*.yml' | tr '\n' ' ')
 fi
 echo "Android screenshot flows changed by this PR: ${shots:-none}"
 for flow in .maestro/core-journey.yml $shots; do
@@ -51,7 +54,14 @@ for flow in .maestro/core-journey.yml $shots; do
   scripts/e2e-convex-dev.sh ensure || true
   if ! maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" \
     --test-output-dir "e2e-artifacts/logs/$name" 2>&1 | tee "e2e-artifacts/logs/$name.log"; then
-    status=1
+    case "$name" in
+      android-*)
+        echo "::endgroup::"
+        echo "::warning::Review flow $flow failed (not a gate check)."
+        continue
+        ;;
+      *) status=1 ;;
+    esac
   fi
   echo "::endgroup::"
   if [ "$status" != 0 ]; then
