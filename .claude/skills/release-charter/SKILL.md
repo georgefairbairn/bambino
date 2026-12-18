@@ -37,6 +37,8 @@ PR bumps `version` in `app.config.ts` (semver: patch for fixes, minor for featur
 3. **Reset the App Review demo accounts:** runs `admin:resetAppReviewDemo` on prod, so the reviewer, partner and IAP accounts start clean.
 4. **Submit:** waits for Apple to process the build, creates the version, attaches the build, and sets What's New for every locale. It writes the review details: `docs/app-review-notes.md` with the demo login copied from the live version. Then it submits for review. Phased release is off by default (George, 2026-12-14: go to 100% until there are more users); a `Phased release: on` line in the release file turns on Apple's 7-day rollout of automatic updates. The version releases automatically after approval.
 
+5. **Android (once on Google Play):** with the repository variable `ANDROID_RELEASES` set to `on`, a parallel job builds Android on EAS (versionCode auto-increments) and submits it to the Play production track, live after Google's review. OTA updates then publish both platforms in one update group, and the watchdog checks and rolls back each. Until Play launches the variable is unset and everything is iOS only. Google only accepts API uploads once the app has had one release, so the first Android build is uploaded by hand in Play Console (#575).
+
 The release documentation is `docs/app-review-notes.md`, and it must match the app. Before a store release, read it against what shipped since the last one: pricing, the paywall, the demo account's state, sign-in, deletion, UGC and privacy. Fix it in the same release PR. If Apple rejects the build, read the rejection in App Store Connect, fix the cause or the notes, and ship a new patch version.
 
 ## Featuring nominations
