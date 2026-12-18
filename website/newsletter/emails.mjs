@@ -269,6 +269,20 @@ ${lead('Tap the button to start getting five baby name ideas from Bambino every 
   };
 }
 
+/** The confirm email for the Android waitlist (bambinobaby.xyz/android/). */
+export function androidConfirmEmail({ link, address }) {
+  const body = `${h1('Confirm your email')}
+${lead('Tap the button and we’ll email you the Google Play link once Bambino is on Android. That’s the only email you’ll get from this list.')}
+<p style="margin:0 0 24px">${button(link, 'Confirm my email')}</p>
+<p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:${INK_SOFT}">If you didn’t sign up, ignore this email and you won’t hear from us. The link works for 7 days.</p>`;
+  const footer = footerHtml(address, { unsubscribe: false });
+  return {
+    subject: 'Confirm your email for Bambino on Android',
+    html: shell({ preheader: 'One tap and we’ll let you know.', body, footer }),
+    text: `Confirm your email\n\nOpen this link and we'll email you the Google Play link once Bambino is on Android. That's the only email you'll get from this list:\n${link}\n\nIf you didn't sign up, ignore this email and you won't hear from us. The link works for 7 days.\n\nBambino · ${address} · hello@bambinobaby.xyz\n`,
+  };
+}
+
 /** Issue n of the weekly email: { subject, previewText, html, text, theme, names }. */
 export function buildIssue(n, { address }) {
   const { names: all } = data();

@@ -79,7 +79,9 @@ decide() {
     if [ "$no_runner" = true ] && grep -qE "The simulator app build failed \((cancelled|abandoned)\)" "$f" && ! grep -qE '\.\.\. FAILED' "$f"; then
       continue
     fi
-    if grep -q "iOS driver not ready in time" "$f" && ! grep -qE '\.\.\. FAILED' "$f"; then
+    # The workflow's own script (echoed into the log, with ANSI colour codes)
+    # mentions this message too, so only count lines Maestro printed.
+    if grep -v $'\e\[36;1m' "$f" | grep -q "iOS driver not ready in time" && ! grep -qE '\.\.\. FAILED' "$f"; then
       reasons="$reasons iOS driver not ready in ${jname};"; continue
     fi
     local anr; anr=$(grep "isn't responding" "$f" | grep -vi bambino || true)

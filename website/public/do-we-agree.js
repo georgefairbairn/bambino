@@ -627,6 +627,7 @@
               .join('') +
             '</ul>'
           : '') +
+        upsell(otherName, 'card', game) +
         (justPlayed
           ? '<button class="dwa-btn" id="dwa-back">Send ' +
             esc(game.names[0] || 'your partner') +
@@ -638,11 +639,6 @@
           : '') +
         '<button class="dwa-btn dwa-ghost" id="dwa-again">New round</button>' +
         '</div>' +
-        '<div class="dwa-cta"><img src="/icon.png" alt="" width="44" height="44"><div><strong>Find a name you both love.</strong>' +
-        '<p>Swipe through baby names and find matches with your partner. More than 13,000 names in the Bambino app.</p>' +
-        '<a class="app-store-badge" href="' +
-        esc(root.getAttribute('data-app') || 'https://apps.apple.com/app/id6773164657') +
-        '"><img src="/app-store-badge.svg" alt="Download on the App Store" width="135" height="45"></a></div></div>' +
         '<details class="dwa-all"><summary>See all 20 names</summary><ul>' +
         cards
           .map(function (c, i) {
@@ -704,6 +700,74 @@
       state.deckChoice = game.deck;
       startScreen();
     };
+    track('game_upsell_shown', {});
+  }
+
+  // ---- The end-of-game upsell: a card under the matches ----
+
+  // Three well-known names this round didn't deal, shown as a fanned stack of app cards.
+  function nextNames(game) {
+    var dealt = {};
+    dealDeck(pool, game.deck, game.seed).forEach(function (c) {
+      dealt[c[0]] = 1;
+    });
+    var rand = rng(game.seed + 1);
+    var want =
+      game.deck === 'g' ? ['F', 'F', 'F'] : game.deck === 'b' ? ['M', 'M', 'M'] : ['F', 'M', 'F'];
+    var picked = [];
+    want.forEach(function (sex) {
+      var opts = pool.filter(function (p) {
+        return (
+          p[2] === sex &&
+          !dealt[p[0]] &&
+          picked.indexOf(p) < 0 &&
+          p[1].length <= 7 &&
+          ((p[5] && p[5] <= 60) || (p[6] && p[6] <= 40))
+        );
+      });
+      if (opts.length) picked.push(opts[Math.floor(rand() * opts.length)]);
+    });
+    return picked;
+  }
+
+  function miniCard(c) {
+    var d = details[c[0]] || [c[3]];
+    var girl = c[2] === 'F';
+    return (
+      '<div class="dwa-mini">' +
+      '<span class="deck-gender ' +
+      (girl ? 'f">👧 Girl' : 'm">👦 Boy') +
+      '</span><b>' +
+      esc(c[1]) +
+      '</b><i style="background:' +
+      (girl ? '#ff8fb1' : '#60a5fa') +
+      '"></i><span class="dwa-mini-o">' +
+      esc(d[0]) +
+      '</span></div>'
+    );
+  }
+
+  function upsell(partner, where, game) {
+    var who = partner && partner !== 'your partner' ? esc(partner) : 'your partner';
+    return (
+      '<div class="dwa-up dwa-up-' +
+      where +
+      '">' +
+      '<div class="dwa-fan" aria-hidden="true">' +
+      nextNames(game).map(miniCard).join('') +
+      '</div>' +
+      '<h2 class="dwa-up-h">20 down. 13,000 to go.</h2>' +
+      '<p class="dwa-up-p">Keep matching with ' +
+      who +
+      ' in the app.</p>' +
+      '<a class="dwa-up-btn dwa-up-btn-' +
+      where +
+      '" href="' +
+      esc(root.getAttribute('data-app') || 'https://apps.apple.com/app/id6773164657') +
+      '">Get Bambino free</a>' +
+      '<p class="dwa-up-rev"><span aria-label="5 out of 5 stars">★★★★★</span> “A fun way to find a match with your partner” <em>BellaK22</em></p>' +
+      '</div>'
+    );
   }
 
   // A 1080x1920 image of the matches, for Stories or a message.
