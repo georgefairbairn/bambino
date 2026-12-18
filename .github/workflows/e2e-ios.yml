@@ -27,11 +27,24 @@ name: E2E (iOS)
 #
 # PRs that don't touch the app pass straight through; the job always reports,
 # so it can be a required check.
+#
+# Android is the per-PR gate (George, 2026-12-18, #766): "E2E (Android)" in
+# android-build.yml runs the core journey on every app PR on free Linux
+# runners, which don't queue. The iOS flows run on a PR only when it changes
+# native code (no cached app for its fingerprint), the Maestro flows or this
+# workflow, or adds iOS-only files; otherwise the job passes on Linux. They
+# also run nightly on master and on demand (workflow_dispatch), and a green
+# iOS run on the release commit is required before any release
+# (release-charter).
 
 on:
   pull_request:
   push:
     branches: [master]
+  schedule:
+    # Nightly, 2:17 AM Vancouver (10:17 UTC): the iOS journey on master.
+    - cron: '17 10 * * *'
+  workflow_dispatch:
 
 concurrency:
   group: e2e-ios-${{ github.event.pull_request.number || github.ref }}
@@ -51,6 +64,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       app: ${{ steps.changes.outputs.app }}
+      # Whether the iOS flows run (see the top of this file).
+      ios: ${{ steps.ios.outputs.ios }}
       shots: ${{ steps.changes.outputs.shots }}
       hash: ${{ steps.fingerprint.outputs.hash }}
       cached: ${{ steps.cache.outputs.cache-hit == 'true' }}
@@ -73,13 +88,13 @@ jobs:
             shots=$(git diff --name-only --diff-filter=AM HEAD^1 HEAD -- '.maestro/screenshots/*.yml' | tr '\n' ' ')
             echo "shots=$shots" >> "$GITHUB_OUTPUT"
           fi
-          if [ "$GITHUB_EVENT_NAME" = push ]; then
-            # Master pushes keep the simulator app cached for master's current
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            # Master pushes, nightly and manual runs. Master pushes keep the simulator app cached for master's current
             # fingerprint, whatever the push changed, so PRs repack (~1.5 min)
             # instead of rebuilding (~25 min). PRs can only restore caches made
             # on master.
             echo "app=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
+          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|releases/|\.github/workflows/e2e-ios\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the simulator run."
@@ -124,12 +139,38 @@ jobs:
           key: e2e-ios-app-v2-${{ steps.fingerprint.outputs.hash }}
           lookup-only: true
 
+      - name: Decide whether the iOS flows run
+        id: ios
+        env:
+          APP: ${{ steps.changes.outputs.app }}
+          CACHED: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          if [ "$APP" != true ]; then
+            ios=false
+          elif [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            # Nightly and manual runs test master; master pushes only keep
+            # the simulator app cached (the test job doesn't run on push).
+            ios=true
+          elif [ "$CACHED" != true ]; then
+            echo "Native code changed (no cached app for this fingerprint): running the iOS flows."
+            ios=true
+          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(releases/|\.maestro/|\.github/workflows/e2e-ios\.yml$|scripts/e2e-convex-dev\.sh$)|\.ios\.[jt]sx?$'; then
+            # releases/: a release PR (OTA or store build) must pass the iOS
+            # journey on exactly what ships (release-charter).
+            echo "A release file, Maestro flows, this workflow or iOS-only files changed: running the iOS flows."
+            ios=true
+          else
+            echo "JS-only change: E2E (Android) gates this PR; iOS runs nightly and before releases (#766)."
+            ios=false
+          fi
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build simulator app
     needs: changes
     # Only when the native code changed: a cached app for this fingerprint
     # gets repacked with the new JS in the test job instead.
-    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.cached != 'true'
+    if: needs.changes.outputs.ios == 'true' && needs.changes.outputs.cached != 'true'
     runs-on: macos-26
     timeout-minutes: 60
     outputs:
@@ -218,11 +259,11 @@ jobs:
     name: E2E (iOS)
     needs: [changes, build]
     # always(): a failed build must fail this required check, not skip it.
-    if: always() && github.event_name == 'pull_request'
+    if: always() && github.event_name != 'push'
     # macos-15 simulators (iOS 26.2) reach Clerk, RevenueCat and Facebook;
     # macos-26 ones didn't (see the top of this file).
-    # No app change: nothing to run, so pass on Linux instead of waiting for a Mac.
-    runs-on: ${{ needs.changes.outputs.app == 'true' && 'macos-15' || 'ubuntu-latest' }}
+    # No iOS run needed: pass on Linux instead of waiting for a Mac.
+    runs-on: ${{ needs.changes.outputs.ios == 'true' && 'macos-15' || 'ubuntu-latest' }}
     # Includes up to 45 minutes waiting for the Convex dev lease (#403).
     timeout-minutes: 100
     # For CONVEX_DEPLOY_KEY_DEV: the job deploys its own backend to the shared
@@ -233,13 +274,13 @@ jobs:
     steps:
       - name: Check the build
         # The build job is skipped when the app was already cached.
-        if: needs.changes.result != 'success' || (needs.changes.outputs.app == 'true' && needs.changes.outputs.cached != 'true' && needs.build.result != 'success')
+        if: needs.changes.result != 'success' || (needs.changes.outputs.ios == 'true' && needs.changes.outputs.cached != 'true' && needs.build.result != 'success')
         run: |
           echo "::error::The simulator app build failed (${{ needs.changes.result }}/${{ needs.build.result }}); see the Detect app changes and Build simulator app jobs."
           exit 1
 
       - name: Select Xcode 26
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         run: |
           # macos-15 defaults to Xcode 16.4; its newest Xcode 26 has the
           # iOS 26 simulators.
@@ -262,7 +303,7 @@ jobs:
       # and the repack run (#762). "Install the app and wait for the
       # simulator" below waits for it.
       - name: Boot a simulator and warm up Maestro's driver (background)
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         env:
           # Pinned so a new Maestro release can't change the gate under us
           # (#444). Bump it on purpose, in its own PR.
@@ -302,28 +343,28 @@ jobs:
           echo "Simulator setup started in the background."
 
       - name: Checkout repository
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         uses: actions/checkout@v6
 
       - name: Setup Node
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         run: npm ci
 
       - name: Load the e2e-test profile env
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         run: |
           node -e "const e=require('./eas.json').build['e2e-test'].env; for (const [k,v] of Object.entries(e)) console.log(k+'='+v)" >> "$GITHUB_ENV"
           echo "SENTRY_DISABLE_AUTO_UPLOAD=true" >> "$GITHUB_ENV"
 
       - name: Restore the simulator app
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         uses: actions/cache/restore@v4
         with:
           path: e2e-build/Bambino.app
@@ -332,14 +373,14 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Repack the cached app with this commit's JS
-        if: needs.changes.outputs.app == 'true' && needs.build.outputs.built != 'true'
+        if: needs.changes.outputs.ios == 'true' && needs.build.outputs.built != 'true'
         run: |
           npx -y @expo/repack-app --platform ios --source-app e2e-build/Bambino.app --output e2e-build/Repacked.app
           rm -rf e2e-build/Bambino.app
           mv e2e-build/Repacked.app e2e-build/Bambino.app
 
       - name: Install the app and wait for the simulator
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         run: |
           mkdir -p e2e-artifacts
           # Boot normally finishes before npm ci and the repack do; allow
@@ -364,7 +405,7 @@ jobs:
       # backend uses the shared dev deployment. Jobs with the same convex/
       # code share it.
       - name: Take the Convex dev lease
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: |
@@ -376,7 +417,7 @@ jobs:
       # deployment, so deploy this commit's backend right before the flows and
       # check it is still there before each one (#526).
       - name: Deploy this commit's backend to Convex dev
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: |
@@ -394,7 +435,7 @@ jobs:
           scripts/e2e-convex-dev.sh deploy
 
       - name: Run Maestro flows
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.ios == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
           # Screenshot flows this PR adds or changes (#549), found by the
@@ -496,7 +537,7 @@ jobs:
           done
 
       - name: Give the Convex dev lease back
-        if: always() && needs.changes.outputs.app == 'true'
+        if: always() && needs.changes.outputs.ios == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: |
@@ -504,7 +545,7 @@ jobs:
           scripts/e2e-convex-dev.sh unlock
 
       - name: Collect screenshots
-        if: always() && needs.changes.outputs.app == 'true'
+        if: always() && needs.changes.outputs.ios == 'true'
         run: |
           mkdir -p e2e-artifacts/screenshots
           # takeScreenshot writes next to where maestro ran; gather every PNG.
@@ -515,7 +556,7 @@ jobs:
       # Publishing to the e2e-screenshots branch happens in the next job, on
       # Linux, so the Mac is free for the next PR as soon as the flows end.
       - name: Upload screenshots for publishing
-        if: always() && needs.changes.outputs.app == 'true'
+        if: always() && needs.changes.outputs.ios == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: e2e-ios-screenshots
@@ -524,7 +565,7 @@ jobs:
           retention-days: 3
 
       - name: Upload Maestro results
-        if: failure() && needs.changes.outputs.app == 'true'
+        if: failure() && needs.changes.outputs.ios == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: maestro-results
@@ -537,7 +578,7 @@ jobs:
   publish:
     name: Publish E2E screenshots
     needs: [changes, e2e]
-    if: always() && github.event_name == 'pull_request' && needs.changes.outputs.app == 'true' && needs.e2e.result != 'skipped'
+    if: always() && github.event_name == 'pull_request' && needs.changes.outputs.ios == 'true' && needs.e2e.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
