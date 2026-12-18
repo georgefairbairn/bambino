@@ -23,18 +23,21 @@
   <meta property="og:image:alt" content="Bambino: Find a name you both love. A swipe card for the name Ivy in the app.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){}</script>
   <link rel="stylesheet" href="/styles.css">
   <script src="/stats.js" defer></script>
+  <script src="/theme.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baby names","item":"https://bambinobaby.xyz/names/"},{"@type":"ListItem","position":2,"name":"Greek girl names","item":"https://bambinobaby.xyz/names/greek-girl-names/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Greek girl names","numberOfItems":27,"itemListElement":[{"@type":"ListItem","position":1,"name":"Sophia","url":"https://bambinobaby.xyz/names/sophia/"},{"@type":"ListItem","position":2,"name":"Sofia","url":"https://bambinobaby.xyz/names/sofia/"},{"@type":"ListItem","position":3,"name":"Phoebe","url":"https://bambinobaby.xyz/names/phoebe/"},{"@type":"ListItem","position":4,"name":"Chloe","url":"https://bambinobaby.xyz/names/chloe/"},{"@type":"ListItem","position":5,"name":"Penelope","url":"https://bambinobaby.xyz/names/penelope/"},{"@type":"ListItem","position":6,"name":"Ellie","url":"https://bambinobaby.xyz/names/ellie/"},{"@type":"ListItem","position":7,"name":"Zoe","url":"https://bambinobaby.xyz/names/zoe/"},{"@type":"ListItem","position":8,"name":"Elena","url":"https://bambinobaby.xyz/names/elena/"},{"@type":"ListItem","position":9,"name":"Georgia","url":"https://bambinobaby.xyz/names/georgia/"},{"@type":"ListItem","position":10,"name":"Iris","url":"https://bambinobaby.xyz/names/iris/"},{"@type":"ListItem","position":11,"name":"Thea","url":"https://bambinobaby.xyz/names/thea/"},{"@type":"ListItem","position":12,"name":"Zoey","url":"https://bambinobaby.xyz/names/zoey/"},{"@type":"ListItem","position":13,"name":"Lyra","url":"https://bambinobaby.xyz/names/lyra/"},{"@type":"ListItem","position":14,"name":"Pippa","url":"https://bambinobaby.xyz/names/pippa/"},{"@type":"ListItem","position":15,"name":"Melody","url":"https://bambinobaby.xyz/names/melody/"},{"@type":"ListItem","position":16,"name":"Kaia","url":"https://bambinobaby.xyz/names/kaia/"},{"@type":"ListItem","position":17,"name":"Ophelia","url":"https://bambinobaby.xyz/names/ophelia/"},{"@type":"ListItem","position":18,"name":"Amara","url":"https://bambinobaby.xyz/names/amara/"},{"@type":"ListItem","position":19,"name":"Lydia","url":"https://bambinobaby.xyz/names/lydia/"},{"@type":"ListItem","position":20,"name":"Athena","url":"https://bambinobaby.xyz/names/athena/"},{"@type":"ListItem","position":21,"name":"Anastasia","url":"https://bambinobaby.xyz/names/anastasia/"},{"@type":"ListItem","position":22,"name":"Cora","url":"https://bambinobaby.xyz/names/cora/"},{"@type":"ListItem","position":23,"name":"Daphne","url":"https://bambinobaby.xyz/names/daphne/"},{"@type":"ListItem","position":24,"name":"Evangeline","url":"https://bambinobaby.xyz/names/evangeline/"},{"@type":"ListItem","position":25,"name":"Callie","url":"https://bambinobaby.xyz/names/callie/"},{"@type":"ListItem","position":26,"name":"Lena","url":"https://bambinobaby.xyz/names/lena/"},{"@type":"ListItem","position":27,"name":"Helena","url":"https://bambinobaby.xyz/names/helena/"}]}</script>
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">bambino</a>
+      <a class="brand" href="/" aria-label="Bambino home"><img src="/icon.png" alt="" width="36" height="36"><span class="brand-word">bambino</span></a>
       <nav class="site-nav" aria-label="Main">
-        <a href="/names/">Baby names</a>
+        <a href="/names/" aria-label="Baby names"><span class="nav-long">Baby names</span><span class="nav-short">Names</span></a>
         <a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=website&mt=8">Get the app</a>
+        <button class="theme-btn" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="theme-mask"><rect width="24" height="24" fill="#fff"/><circle class="theme-bite" cx="25" cy="3" r="7" fill="#000"/></mask><circle class="theme-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-mask)"/><g class="theme-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12h2.5M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg></button>
       </nav>
     </div>
   </header>
@@ -56,6 +59,7 @@
       <span>© 2026 George Fairbairn</span>
       <nav aria-label="Footer">
         <a href="/names/">Baby names</a>
+        <a href="/do-we-agree/">Do we agree? (name game)</a>
         <a href="https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=website&mt=8">App Store</a>
         <a href="/privacy/">Privacy Policy</a>
         <a href="/terms/">Terms of Service</a>

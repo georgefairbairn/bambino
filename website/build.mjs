@@ -19,7 +19,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { signupForm, writeNewsletterPages } from './newsletter/site.mjs';
+import { signupForm, writeAndroidPages, writeNewsletterPages } from './newsletter/site.mjs';
 import { writeGame } from './game.mjs';
 import { llmsGuides, writeComparisons, writeNames, writeStudy } from './names.mjs';
 
@@ -152,16 +152,19 @@ function layout({
   <meta property="og:image:alt" content="${escapeHtml(ogImage.alt)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){}</script>
   <link rel="stylesheet" href="/styles.css">
   <script src="/stats.js" defer></script>
+  <script src="/theme.js" defer></script>
 ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">bambino</a>
+      <a class="brand" href="/" aria-label="Bambino home"><img src="/icon.png" alt="" width="36" height="36"><span class="brand-word">bambino</span></a>
       <nav class="site-nav" aria-label="Main">
-        <a href="/names/">Baby names</a>
+        <a href="/names/" aria-label="Baby names"><span class="nav-long">Baby names</span><span class="nav-short">Names</span></a>
         <a class="nav-cta" href="${APP_STORE_LINK}">Get the app</a>
+        <button class="theme-btn" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="theme-mask"><rect width="24" height="24" fill="#fff"/><circle class="theme-bite" cx="25" cy="3" r="7" fill="#000"/></mask><circle class="theme-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-mask)"/><g class="theme-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12h2.5M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg></button>
       </nav>
     </div>
   </header>
@@ -173,6 +176,7 @@ ${body}
       <span>© ${new Date().getFullYear()} ${DEVELOPER}</span>
       <nav aria-label="Footer">
         <a href="/names/">Baby names</a>
+        <a href="/do-we-agree/">Do we agree? (name game)</a>
         <a href="${APP_STORE_LINK}">App Store</a>
         <a href="${PRIVACY_URL}">Privacy Policy</a>
         <a href="${TERMS_URL}">Terms of Service</a>
@@ -278,6 +282,13 @@ writeGame({
 
 // Weekly name-ideas email: confirm and thank-you pages (only with NEWSLETTER=on).
 writeNewsletterPages({ layout, write });
+
+// Android waitlist (/android/): where /app sends Android phones until Google Play.
+writeAndroidPages({
+  layout,
+  write,
+  badge: APP_STORE_BADGE.replace('ct=website', 'ct=android-page'),
+});
 
 // Just enough Markdown for the legal and support pages: headings, paragraphs,
 // bullet lists, **bold**, *italic*, [links](url), and bare email addresses.
