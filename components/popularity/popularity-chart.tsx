@@ -76,10 +76,13 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
   const subject = `${name}|${gender}|${country ?? ''}`;
   const [prevSubject, setPrevSubject] = useState(subject);
   if (prevSubject !== subject) {
-    // Reset when the name or the country being looked at changes
+    // Reset when the name or the country being looked at changes. On a
+    // country switch the old line stays up, faded, until the new country's
+    // data arrives, instead of blanking to a spinner and back (#773).
+    const sameName = prevSubject.split('|').slice(0, 2).join('|') === `${name}|${gender}`;
     setPrevSubject(subject);
     setHasAutoExpanded(false);
-    setCachedData([]);
+    if (!sameName) setCachedData([]);
     setNoDataAtAll(false);
     setYearRange('50');
     setTooltipData(null);
@@ -127,6 +130,18 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
     return (
       <View style={[styles.container, { backgroundColor: themeColors.surfaceSubtle }]}>
         <Text style={styles.title}>Popularity Over Time</Text>
+        {/* Same height as the chart, so switching country doesn't resize the sheet. */}
+        <View
+          style={styles.hidden}
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          <YearRangeSelector selected={yearRange} onSelect={() => {}} />
+        </View>
+        <View style={styles.tooltipContainer}>
+          <Text style={styles.tooltipPlaceholder}> </Text>
+        </View>
         <View style={styles.chartArea}>
           <Ionicons name="analytics" size={32} color="#A89BB5" />
           <Text style={styles.emptyText}>No historical data available</Text>
@@ -148,6 +163,9 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
       <View style={[styles.container, { backgroundColor: themeColors.surfaceSubtle }]}>
         <Text style={styles.title}>Popularity Over Time</Text>
         <YearRangeSelector selected={yearRange} onSelect={selectRange} />
+        <View style={styles.tooltipContainer}>
+          <Text style={styles.tooltipPlaceholder}> </Text>
+        </View>
         <View style={styles.chartArea}>
           <LoadingIndicator size="small" />
         </View>
@@ -161,6 +179,9 @@ export function PopularityChart({ name, gender, country }: PopularityChartProps)
       <View style={[styles.container, { backgroundColor: themeColors.surfaceSubtle }]}>
         <Text style={styles.title}>Popularity Over Time</Text>
         <YearRangeSelector selected={yearRange} onSelect={selectRange} />
+        <View style={styles.tooltipContainer}>
+          <Text style={styles.tooltipPlaceholder}> </Text>
+        </View>
         <View style={styles.chartArea}>
           <Ionicons name="analytics" size={32} color="#A89BB5" />
           <Text style={styles.emptyText}>No data for these years</Text>
@@ -343,6 +364,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts?.sans,
     color: '#2D1B4E',
     fontWeight: '600',
+  },
+  hidden: {
+    opacity: 0,
   },
   tooltipPlaceholder: {
     fontSize: 14,

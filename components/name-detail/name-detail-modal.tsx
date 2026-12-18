@@ -176,13 +176,13 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
                   <Text style={swipeStyles.tierLabel}>{tier.label}</Text>
                 </LinearGradient>
               </View>
-              {hasRank && popularitySummary?.totalRankedNames ? (
-                <Text style={swipeStyles.tierDescription}>
-                  Ranked {currentRank}
-                  {ordinalSuffix(currentRank!)} out of{' '}
-                  {popularitySummary.totalRankedNames.toLocaleString()} names
-                </Text>
-              ) : null}
+              {/* Always two lines tall, so the card keeps its height when the
+                  country (and with it the length of this line) changes. */}
+              <Text style={swipeStyles.tierDescription} numberOfLines={2}>
+                {hasRank && popularitySummary?.totalRankedNames
+                  ? `Ranked ${currentRank}${ordinalSuffix(currentRank!)} out of ${popularitySummary.totalRankedNames.toLocaleString()} names`
+                  : ''}
+              </Text>
             </View>
           </View>
 
@@ -218,12 +218,7 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
           </View>
 
           {/* Popularity chart */}
-          <PopularityChart
-            key={viewCountry}
-            name={name.name}
-            gender={displayGender}
-            country={viewCountry}
-          />
+          <PopularityChart name={name.name} gender={displayGender} country={viewCountry} />
         </>
       )}
     </>
@@ -271,7 +266,7 @@ function ListPopularity({ name, gender }: { name: string; gender: 'male' | 'fema
       {noDataHere ? (
         <NoDataCard name={name} country={viewCountry} dataCountries={dataCountries} />
       ) : (
-        <PopularityChart key={viewCountry} name={name} gender={gender} country={viewCountry} />
+        <PopularityChart name={name} gender={gender} country={viewCountry} />
       )}
     </>
   );
@@ -616,6 +611,8 @@ const swipeStyles = StyleSheet.create({
     fontFamily: Fonts?.sans,
     color: '#6B5B7B',
     textAlign: 'center',
+    lineHeight: 15,
+    minHeight: 30,
   },
   tierLabel: {
     fontSize: 11,
