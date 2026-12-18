@@ -86,7 +86,8 @@ from_other_branch() {
   field=$(grep -oE 'extra field `[A-Za-z0-9_]+`' "$1" | head -1 | tr -d '`' | awk '{print $3}' || true)
   value=$(grep -oE '^Value: "[A-Za-z0-9_-]+"$' "$1" | head -1 | cut -d'"' -f2 || true)
   grep -q 'Schema validation failed' "$1" || return 1
-  git fetch -q origin master 2>/dev/null || true
+  # Depth 1: only master's tip is read, and the checkout is shallow (#762).
+  git fetch -q --depth=1 origin master 2>/dev/null || true
   local ref=FETCH_HEAD
   git rev-parse -q --verify FETCH_HEAD >/dev/null || ref=origin/master
   if [ -n "$field" ] && grep -q 'Object contains extra field' "$1"; then
@@ -104,12 +105,12 @@ from_other_branch() {
   fi
 }
 
-run_deploy() {
-  local log status=0
-  log=$(mktemp)
-  # A job without the lease (an older branch) can push at the same moment,
-  # and Convex then refuses ours ("Schema was overwritten by another push").
-  # That's a race, not a problem with this branch, so try again.
+# Runs `npx convex deploy`, writing its output to $1. A job without the lease
+# (an older branch) can push at the same moment, and Convex then refuses ours
+# ("Schema was overwritten by another push"). That's a race, not a problem
+# with this branch, so try again.
+deploy_with_retry() {
+  local log=$1 status=0
   for attempt in 1 2 3; do
     status=0
     npx convex deploy 2>&1 | tee "$log" || status=$?
@@ -117,6 +118,13 @@ run_deploy() {
     echo "::warning::Another job pushed to Convex dev at the same time; deploying again (attempt $((attempt + 1)))."
     sleep $((attempt * 20))
   done
+  return "$status"
+}
+
+run_deploy() {
+  local log status=0
+  log=$(mktemp)
+  deploy_with_retry "$log" || status=$?
   if [ "$status" != 0 ] && from_other_branch "$log"; then
     # Another branch's run wrote documents with a field or value its own
     # schema adds into dev's shared data, and neither this branch nor master
@@ -131,8 +139,9 @@ run_deploy() {
       const i=s.lastIndexOf('});');
       if(i<0||!s.includes('export default defineSchema('))process.exit(1);
       fs.writeFileSync(p,s.slice(0,i)+'}, { schemaValidation: false });'+s.slice(i+3));"
+    # The same push race can hit this deploy too (PR 763's run did, #762).
     status=0
-    npx convex deploy || status=$?
+    deploy_with_retry "$log" || status=$?
     cp /tmp/schema.ts.orig convex/schema.ts
   fi
   rm -f "$log"
