@@ -192,6 +192,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+          # Android screenshot flows this PR changes run after the gate.
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         with:
           api-level: 34
           target: google_apis
