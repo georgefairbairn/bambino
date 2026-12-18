@@ -372,6 +372,8 @@ export function SwipeCard({
   const isSpeakingRef = useLatestRef(isSpeaking);
   useEffect(() => {
     return () => {
+      // Deliberately the value at unmount, not at mount: useLatestRef keeps it current.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       if (isSpeakingRef.current) void stopName();
     };
   }, [isSpeakingRef]);
