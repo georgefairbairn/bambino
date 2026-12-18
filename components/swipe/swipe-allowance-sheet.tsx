@@ -23,16 +23,17 @@ interface SwipeAllowanceSheetProps {
   onClose: () => void;
 }
 
-/** Ticks every 30s so the reset countdown stays current while open. */
-function useMidnightCountdown(active: boolean): string {
+/**
+ * Time until free swipes reset, ticking every 30s. The sheet's Modal mounts
+ * its content only while open, so each open starts from the current time.
+ */
+function ResetCountdown() {
   const [ms, setMs] = useState(() => msUntilLocalMidnight());
   useEffect(() => {
-    if (!active) return;
-    setMs(msUntilLocalMidnight());
     const id = setInterval(() => setMs(msUntilLocalMidnight()), 30_000);
     return () => clearInterval(id);
-  }, [active]);
-  return formatCountdown(ms);
+  }, []);
+  return <>{formatCountdown(ms)}</>;
 }
 
 /**
@@ -48,7 +49,6 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
   const [isSharing, setIsSharing] = useState(false);
   const promptForPush = usePushPrimingPrompt();
   const [showPaywall, setShowPaywall] = useState(false);
-  const countdown = useMidnightCountdown(visible);
   const allowance = FREE_DAILY_SWIPES;
   const isLinked = !!partnerInfo?.partner;
 
@@ -100,7 +100,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
           <View style={[styles.timerPill, { backgroundColor: colors.primaryLight }]}>
             <Ionicons name="hourglass" size={15} color={colors.tabActive} />
             <Text style={[styles.timerText, { color: colors.tabActive }]}>
-              Free swipes reset in {countdown}
+              Free swipes reset in <ResetCountdown />
             </Text>
           </View>
           <Text style={styles.headline}>Swipe limit reached</Text>
@@ -179,7 +179,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
           >
             <Ionicons name="hourglass" size={15} color={colors.tabActive} />
             <Text style={[styles.timerText, { color: colors.tabActive }]}>
-              Free swipes reset in {countdown}
+              Free swipes reset in <ResetCountdown />
             </Text>
           </View>
         }

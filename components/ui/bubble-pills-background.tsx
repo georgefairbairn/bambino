@@ -182,22 +182,23 @@ function BubblePillsBackgroundInner() {
 
   const spawnCount = useRef(0);
 
-  const scheduleNextSpawn = useCallback(() => {
-    if (spawnCount.current >= TOTAL_SPAWN_CAP) return; // stop after the initial wave (#182)
-    const isInitial = spawnCount.current < INITIAL_PILL_COUNT;
-    const min = isInitial ? INITIAL_SPAWN_MIN : PILL_SPAWN_MIN;
-    const max = isInitial ? INITIAL_SPAWN_MAX : PILL_SPAWN_MAX;
-    const delay = min + Math.random() * (max - min);
-    spawnTimer.current = setTimeout(() => {
-      if (!mountedRef.current) return;
-      spawnPill();
-      spawnCount.current++;
-      scheduleNextSpawn();
-    }, delay);
-  }, [spawnPill]);
-
   useEffect(() => {
     mountedRef.current = true;
+
+    const scheduleNextSpawn = () => {
+      if (spawnCount.current >= TOTAL_SPAWN_CAP) return; // stop after the initial wave (#182)
+      const isInitial = spawnCount.current < INITIAL_PILL_COUNT;
+      const min = isInitial ? INITIAL_SPAWN_MIN : PILL_SPAWN_MIN;
+      const max = isInitial ? INITIAL_SPAWN_MAX : PILL_SPAWN_MAX;
+      const delay = min + Math.random() * (max - min);
+      spawnTimer.current = setTimeout(() => {
+        if (!mountedRef.current) return;
+        spawnPill();
+        spawnCount.current++;
+        scheduleNextSpawn();
+      }, delay);
+    };
+
     spawnPill();
     spawnCount.current = 1;
     scheduleNextSpawn();
@@ -206,7 +207,7 @@ function BubblePillsBackgroundInner() {
       mountedRef.current = false;
       if (spawnTimer.current) clearTimeout(spawnTimer.current);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [spawnPill]);
 
   return (
     <View style={styles.container} pointerEvents="none">

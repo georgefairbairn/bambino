@@ -116,3 +116,32 @@ describe('country tabs on the popularity sheet (#534)', () => {
     expect(ukChart).toEqual([{ year: LATEST_SSA_YEAR, rank: 5, count: 900 }]);
   });
 });
+
+describe('country list on the popularity sheet (#698)', () => {
+  test('gives each country its newest rank, and keeps Ireland from older apps', async () => {
+    const t = newTest();
+    await seedRecords(t, 'Fiadh', 'F', [
+      [LATEST_SSA_YEAR - 1, 990],
+      [LATEST_SSA_YEAR, 980],
+    ]);
+    await t.mutation(internal.countries.upsertCountryPopularity, {
+      country: 'ie',
+      records: [
+        { name: 'Fiadh', gender: 'F', year: 2024, rank: 2, count: 500 },
+        { name: 'Fiadh', gender: 'F', year: 2025, rank: 1, count: 520 },
+        { name: 'Fiadh', gender: 'M', year: 2025, rank: 900, count: 3 },
+      ],
+    });
+    const asUser = t.withIdentity({ subject: 'clerk_user' });
+
+    expect(
+      await asUser.query(api.popularity.getNameCountryRanks, { name: 'Fiadh', gender: 'female' }),
+    ).toEqual([
+      { country: 'us', rank: 980, year: LATEST_SSA_YEAR },
+      { country: 'ie', rank: 1, year: 2025 },
+    ]);
+    expect(
+      await asUser.query(api.popularity.getNameDataCountries, { name: 'Fiadh', gender: 'female' }),
+    ).toEqual(['us']);
+  });
+});

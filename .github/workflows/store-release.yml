@@ -6,6 +6,12 @@
 # attach the build, set What's New and review notes, turn on phased release
 # if the release file asks for it ("Phased release: on"), submit for review.
 # The release watchdog watches a phased release when there is one.
+#
+# Google Play (#575): when the repository variable ANDROID_RELEASES is "on",
+# the same release also builds Android and submits it to the Play production
+# track, where it goes live once Google's review passes. Off until Play
+# launches. Google only accepts API uploads after the first release, so the
+# very first Android build is uploaded by hand in Play Console.
 name: Store release
 
 on:
@@ -115,6 +121,34 @@ jobs:
       - name: Upload to App Store Connect
         if: steps.existing.outputs.sha == ''
         run: eas submit --platform ios --latest --non-interactive
+
+  android:
+    name: Android build and Play submit
+    needs: preflight
+    if: vars.ANDROID_RELEASES == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      # The Play key for submits is stored in EAS credentials (Google Service
+      # Account Key for Play Store Submissions), not in the repo.
+      - name: Build production and submit to Google Play
+        run: eas build --platform android --profile production --non-interactive --wait --auto-submit
 
   reset-demo:
     name: Reset App Review demo accounts

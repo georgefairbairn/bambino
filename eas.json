@@ -41,7 +41,11 @@
       "ios": {
         "autoIncrement": true
       },
-      "channel": "production"
+      "channel": "production",
+      "android": {
+        "buildType": "app-bundle",
+        "autoIncrement": true
+      }
     },
     "e2e-test": {
       "withoutCredentials": true,
@@ -63,6 +67,10 @@
         "appleId": "george.fair@icloud.com",
         "ascAppId": "6773164657",
         "appleTeamId": "788KCHBRB8"
+      },
+      "android": {
+        "track": "production",
+        "releaseStatus": "completed"
       }
     }
   }

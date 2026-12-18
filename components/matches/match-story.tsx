@@ -126,14 +126,16 @@ export function MatchStory({
 
   useEffect(() => {
     if (reduceMotion) {
-      clock.value = 12 + EXTRA;
+      clock.set(12 + EXTRA);
       return;
     }
-    clock.value = start;
-    clock.value = withRepeat(
-      withTiming(LOOP, { duration: (LOOP - start) * SPEED * 1000, easing: Easing.linear }),
-      -1,
-      false,
+    clock.set(start);
+    clock.set(
+      withRepeat(
+        withTiming(LOOP, { duration: (LOOP - start) * SPEED * 1000, easing: Easing.linear }),
+        -1,
+        false,
+      ),
     );
   }, [reduceMotion, start]); // eslint-disable-line react-hooks/exhaustive-deps
 

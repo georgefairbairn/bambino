@@ -15,11 +15,6 @@
   "count": 46
  },
  {
-  "name": "Caoimhe",
-  "gender": "F",
-  "count": 42
- },
- {
   "name": "Elspeth",
   "gender": "F",
   "count": 42
@@ -110,11 +105,6 @@
   "count": 39
  },
  {
-  "name": "Darragh",
-  "gender": "M",
-  "count": 37
- },
- {
   "name": "Yousaf",
   "gender": "M",
   "count": 34
@@ -126,11 +116,6 @@
  },
  {
   "name": "Franciszek",
-  "gender": "M",
-  "count": 33
- },
- {
-  "name": "Lochlann",
   "gender": "M",
   "count": 33
  }

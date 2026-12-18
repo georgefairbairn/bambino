@@ -10,6 +10,7 @@ import Animated, {
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
+import { useLatestRef } from '@/hooks/use-latest-ref';
 
 // Drop-down distance — mirrors MatchToast/FilterNudgeBanner so all three top
 // callouts share the same motion and resting position over the card stack.
@@ -37,8 +38,7 @@ export function ListenHintBanner({ visible, onDismiss }: ListenHintBannerProps) 
   const translateY = useSharedValue(-(LISTEN_HINT_BANNER_HEIGHT + 20));
   const opacity = useSharedValue(0);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onDismissRef = useRef(onDismiss);
-  onDismissRef.current = onDismiss;
+  const onDismissRef = useLatestRef(onDismiss);
 
   const animateOut = useCallback(() => {
     if (dismissTimer.current) {
@@ -64,18 +64,20 @@ export function ListenHintBanner({ visible, onDismiss }: ListenHintBannerProps) 
 
   useEffect(() => {
     if (visible) {
-      translateY.value = withTiming(0, {
-        duration: 400,
-        easing: Easing.out(Easing.cubic),
-      });
-      opacity.value = withTiming(1, { duration: 300 });
+      translateY.set(
+        withTiming(0, {
+          duration: 400,
+          easing: Easing.out(Easing.cubic),
+        }),
+      );
+      opacity.set(withTiming(1, { duration: 300 }));
 
       dismissTimer.current = setTimeout(() => {
         animateOut();
       }, AUTO_DISMISS_MS);
     } else {
-      translateY.value = -(LISTEN_HINT_BANNER_HEIGHT + 20);
-      opacity.value = 0;
+      translateY.set(-(LISTEN_HINT_BANNER_HEIGHT + 20));
+      opacity.set(0);
     }
 
     return () => {

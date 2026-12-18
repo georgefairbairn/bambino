@@ -27,7 +27,7 @@ env:
 - tapOn: 'Popularity and ranking'
 - extendedWaitUntil:
     visible:
-      id: 'popularity-country-tab-us'
+      id: 'popularity-country-picker'
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -69,6 +69,14 @@ env:
 - extendedWaitUntil:
     visible: "Enter Partner's Code"
     timeout: 15000
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: matches-invite
+    optional: true
+# The invite buttons only show for an account with no partner. When an
+# earlier flow in the same run (join-partner.yml, app-store.yml) has linked
+# this account, there is nothing to capture, so skip the shot.
+- runFlow:
+    when:
+      visible: "Enter Partner's Code"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: matches-invite

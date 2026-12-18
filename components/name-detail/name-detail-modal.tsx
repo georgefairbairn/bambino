@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
@@ -15,9 +15,10 @@ import { QuickActionButtons } from './quick-action-buttons';
 import { RankBadge, PopularityChart } from '@/components/popularity';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { usePopularityCountry } from '@/hooks/use-popularity-country';
-import { CountryTabs } from '@/components/popularity/country-tabs';
+import { CountryPicker } from '@/components/popularity/country-picker';
 import { supportedCountry, type PopularityCountry } from '@/constants/countries';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { useLastDefined } from '@/hooks/use-last-defined';
 import { nameLabel } from '@/convex/nameSpelling';
 
 function ordinalSuffix(n: number): string {
@@ -120,10 +121,11 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
   // the tabs only change what this sheet shows, not the setting.
   const userCountry = usePopularityCountry();
   const [viewCountry, setViewCountry] = useState<PopularityCountry>(userCountry);
-  const dataCountries = useQuery(api.popularity.getNameDataCountries, {
+  const countryRanks = useQuery(api.popularity.getNameCountryRanks, {
     name: name.name,
     gender: displayGender,
   });
+  const dataCountries = countryRanks?.map((r) => r.country);
 
   const rawPopularitySummary = useQuery(api.popularity.getNamePopularitySummary, {
     name: name.name,
@@ -132,11 +134,7 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
   });
 
   // Cache last valid summary to prevent flash of empty state during gender transitions
-  const cachedSummary = useRef(rawPopularitySummary);
-  if (rawPopularitySummary !== undefined) {
-    cachedSummary.current = rawPopularitySummary;
-  }
-  const popularitySummary = rawPopularitySummary ?? cachedSummary.current;
+  const popularitySummary = useLastDefined(rawPopularitySummary);
 
   const currentRank = popularitySummary?.currentRank ?? null;
   const tier = getPopularityTier(currentRank);
@@ -149,7 +147,7 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
         <GenderPillToggle selected={selectedGender} onSelect={setSelectedGender} />
       )}
 
-      <CountryTabs selected={viewCountry} available={dataCountries} onSelect={setViewCountry} />
+      <CountryPicker selected={viewCountry} ranks={countryRanks} onSelect={setViewCountry} />
 
       {noDataHere ? (
         <NoDataCard name={name.name} country={viewCountry} dataCountries={dataCountries} />
@@ -264,11 +262,12 @@ function NoDataCard({
 function ListPopularity({ name, gender }: { name: string; gender: 'male' | 'female' }) {
   const userCountry = usePopularityCountry();
   const [viewCountry, setViewCountry] = useState<PopularityCountry>(userCountry);
-  const dataCountries = useQuery(api.popularity.getNameDataCountries, { name, gender });
+  const countryRanks = useQuery(api.popularity.getNameCountryRanks, { name, gender });
+  const dataCountries = countryRanks?.map((r) => r.country);
   const noDataHere = dataCountries !== undefined && !dataCountries.includes(viewCountry);
   return (
     <>
-      <CountryTabs selected={viewCountry} available={dataCountries} onSelect={setViewCountry} />
+      <CountryPicker selected={viewCountry} ranks={countryRanks} onSelect={setViewCountry} />
       {noDataHere ? (
         <NoDataCard name={name} country={viewCountry} dataCountries={dataCountries} />
       ) : (
@@ -286,6 +285,7 @@ function countryPhrase(
   if (!start) return c.phrase;
   if (c.code === 'au') return 'The Australian';
   if (c.code === 'ca') return 'The Canadian';
+  if (c.code === 'ie') return 'The Irish';
   return `The ${c.short}`;
 }
 
@@ -323,9 +323,16 @@ export function NameDetailModal({
   declineMessage,
 }: NameDetailModalProps) {
   const { colors } = useTheme();
-  const [listSelectedGender, setListSelectedGender] = useState<'male' | 'female'>(
-    name?.primaryGender ?? 'male',
-  );
+  // Held per name: this stays mounted while `name` changes, so a plain default
+  // would be computed once, usually before there is a name to read it from.
+  const [genderChoice, setGenderChoice] = useState<{
+    nameId: string;
+    gender: 'male' | 'female';
+  } | null>(null);
+  const listSelectedGender =
+    genderChoice && genderChoice.nameId === name?._id
+      ? genderChoice.gender
+      : (name?.primaryGender ?? 'male');
   const listDisplayGender: 'male' | 'female' =
     name?.gender === 'neutral' ? listSelectedGender : (name?.gender as 'male' | 'female');
 
@@ -361,7 +368,7 @@ export function NameDetailModal({
         contentContainerStyle={styles.scrollContainer}
       >
         {context === 'swipe' ? (
-          <PopularityDetailContent name={name} />
+          <PopularityDetailContent key={name._id} name={name} />
         ) : (
           <>
             {/* Badges */}
@@ -419,7 +426,10 @@ export function NameDetailModal({
             </View>
 
             {name.gender === 'neutral' && (
-              <GenderPillToggle selected={listSelectedGender} onSelect={setListSelectedGender} />
+              <GenderPillToggle
+                selected={listSelectedGender}
+                onSelect={(gender) => setGenderChoice({ nameId: name._id, gender })}
+              />
             )}
 
             {/* Popularity: country tabs and chart */}

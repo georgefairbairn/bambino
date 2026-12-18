@@ -16,6 +16,7 @@ import { PartnerLinkModal } from '@/components/partner/partner-link-modal';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { buildChosenNameShare, shareCardUrl } from '@/constants/links';
 import { shareInvite } from '@/lib/share-invite';
+import { rememberAwaitedProposal, takeAwaitedProposal } from '@/lib/awaited-proposal';
 import { alertMatchMutationError } from '@/components/matches/match-error-alert';
 import { Paywall } from '@/components/paywall';
 import {
@@ -42,6 +43,7 @@ import type { FunctionReturnType } from 'convex/server';
 import * as Haptics from 'expo-haptics';
 
 import type { MatchSortOption } from '@/components/matches/matches-header';
+import { useHasMounted } from '@/hooks/use-has-mounted';
 import { nameLabel } from '@/convex/nameSpelling';
 
 // Inferred from the server so the client can't silently drift from the actual
@@ -70,12 +72,7 @@ export default function Matches() {
   const [showUnlinkToast, setShowUnlinkToast] = useState(false);
 
   // Track initial mount so header animations only play once
-  const hasAnimated = useRef(false);
-  useEffect(() => {
-    hasAnimated.current = true;
-  }, []);
-
-  const lastSeenChosenId = useRef<string | null>(null);
+  const hasAnimated = useHasMounted();
 
   // Reset state when returning to this tab
   const [focusCount, setFocusCount] = useState(0);
@@ -114,10 +111,11 @@ export default function Matches() {
   // Shares directly rather than routing to Settings: the button says "Share
   // Your Code", so it should share. Sending the user to another tab to find a
   // second button with the same label costs a tap on the app's weakest funnel.
+  const shareCode = partnerInfo?.shareCode;
   const handleShareCode = useCallback(async () => {
-    if (!partnerInfo?.shareCode) return;
-    if (await shareInvite(partnerInfo.shareCode, 'matches_empty')) await promptForPush('invite');
-  }, [partnerInfo?.shareCode, promptForPush]);
+    if (!shareCode) return;
+    if (await shareInvite(shareCode, 'matches_empty')) await promptForPush('invite');
+  }, [shareCode, promptForPush]);
 
   // Fire MATCH_WALL_SHOWN once per screen visit when locked rows first appear.
   useEffect(() => {
@@ -141,9 +139,7 @@ export default function Matches() {
 
   // Close the report sheet if the proposal it targets disappears (partner
   // withdrew/accepted, or unlinked) so it can't act on a stale match. (#185)
-  useEffect(() => {
-    if (!pendingProposal) setReportMatchId(null);
-  }, [pendingProposal]);
+  if (!pendingProposal && reportMatchId !== null) setReportMatchId(null);
 
   // Tear down any partnership-bound modal if the partner unlinks mid-session
   // (#181). Their unlink propagates via the getPartnerInfo subscription; the
@@ -171,23 +167,28 @@ export default function Matches() {
   const clearChosenNameMutation = useMutation(api.matches.clearChosenName);
   const dismissDeclinedNoteMutation = useMutation(api.matches.dismissDeclinedNote);
 
-  // Task 13: Trigger celebration for proposer when partner accepts
+  // Remember the proposal I'm waiting on, so its acceptance is celebrated even
+  // if it happens while the app is closed.
+  const myPendingId = pendingProposal?.isCurrentUserProposer ? pendingProposal._id : null;
   useEffect(() => {
-    if (!chosenName || !chosenName.name) return;
+    if (myPendingId) rememberAwaitedProposal(myPendingId);
+  }, [myPendingId]);
 
-    const chosenId = chosenName._id;
-    if (chosenId !== lastSeenChosenId.current) {
-      if (
-        lastSeenChosenId.current !== null &&
-        chosenName.proposedBy === currentUser?._id &&
-        chosenName.proposalStatus === 'accepted'
-      ) {
-        setCelebrationName(nameLabel(chosenName.name));
-        setShowCelebration(true);
-      }
-      lastSeenChosenId.current = chosenId;
-    }
-  }, [chosenName, currentUser?._id]);
+  // Task 13: Trigger celebration for proposer when partner accepts
+  const chosenId = chosenName?._id;
+  const chosenLabel = chosenName?.name ? nameLabel(chosenName.name) : undefined;
+  const iProposedChosen =
+    !!chosenName &&
+    chosenName.proposalStatus === 'accepted' &&
+    chosenName.proposedBy === currentUser?._id;
+  useEffect(() => {
+    if (!chosenId || !chosenLabel || !iProposedChosen) return;
+    takeAwaitedProposal(chosenId).then((awaited) => {
+      if (!awaited) return;
+      setCelebrationName(chosenLabel);
+      setShowCelebration(true);
+    });
+  }, [chosenId, chosenLabel, iProposedChosen]);
 
   const submitProposal = useCallback(
     async (matchId: Id<'matches'>, message: string | undefined, force: boolean) => {
@@ -524,9 +525,7 @@ export default function Matches() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.flexContainer} edges={['top']}>
-        <Animated.View
-          entering={!hasAnimated.current ? FadeInDown.duration(400).springify() : undefined}
-        >
+        <Animated.View entering={!hasAnimated ? FadeInDown.duration(400).springify() : undefined}>
           <MatchesHeader
             // Total, not matches.length: the list is cropped for free users, so
             // matches.length would tell someone with 7 matches they have 1.

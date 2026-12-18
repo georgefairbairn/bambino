@@ -24,6 +24,7 @@ const SOURCES = [
   { country: 'au', file: 'data/au/popularity.json' },
   { country: 'gb', file: 'data/uk/popularity.json' },
   { country: 'ca', file: 'data/ca/popularity.json' },
+  { country: 'ie', file: 'data/ie/popularity.json' },
 ] as const;
 
 interface PopRecord {
@@ -44,13 +45,26 @@ function run(fn: string, args: unknown): any {
     } catch (err) {
       if (attempt >= MAX_RETRIES) throw err;
       console.log(`  ${fn} failed (attempt ${attempt}), retrying...`);
+      // Dev is shared: another branch may have deployed validators that don't
+      // know this country while the import ran. Put this branch's back first.
+      if (
+        !prod &&
+        String((err as { stderr?: unknown }).stderr ?? err).includes('ArgumentValidationError')
+      ) {
+        console.log('  Dev has other functions deployed; redeploying this branch.');
+        execFileSync('npx', ['convex', 'deploy'], { stdio: 'inherit', cwd: repoRoot });
+      }
       execFileSync('sleep', [String(2 ** attempt)]);
     }
   }
 }
 
+// Optional country codes (e.g. `ie gb`) limit the run to those countries.
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+
 console.log(`Target: ${prod ? 'PRODUCTION' : 'dev'}`);
 for (const { country, file } of SOURCES) {
+  if (only.length > 0 && !only.includes(country)) continue;
   const full = path.join(repoRoot, file);
   if (!fs.existsSync(full)) {
     console.log(`${file} not found; skipping ${country}.`);

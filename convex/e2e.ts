@@ -77,7 +77,9 @@ export const setPopularityCountry = mutation({
  * account's like/reject/skip stats.
  */
 export const showNameFirst = mutation({
-  args: { email: v.string(), name: v.string() },
+  // `also`: more top-tier names to leave in the deck after NAME, so the card
+  // under NAME is a chosen one rather than whatever the next tier holds.
+  args: { email: v.string(), name: v.string(), also: v.optional(v.array(v.string())) },
   handler: async (ctx, args) => {
     if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
       throw new Error('E2E test hooks are off on this deployment');
@@ -95,6 +97,16 @@ export const showNameFirst = mutation({
         .collect()
     ).find((n) => n.popularityTier === 0);
     if (!target) throw new Error('No top-tier name called ' + args.name);
+    const keep = new Set([target._id as string]);
+    for (const extra of args.also ?? []) {
+      const doc = (
+        await ctx.db
+          .query('names')
+          .withIndex('by_name', (q) => q.eq('name', extra))
+          .collect()
+      ).find((n) => n.popularityTier === 0);
+      if (doc) keep.add(doc._id);
+    }
 
     const now = Date.now();
     await ctx.db.patch(user._id, {
@@ -116,7 +128,7 @@ export const showNameFirst = mutation({
         .query('selections')
         .withIndex('by_user_name', (q) => q.eq('userId', user._id).eq('nameId', name._id))
         .first();
-      if (name._id === target._id) {
+      if (keep.has(name._id)) {
         if (existing) await ctx.db.delete(existing._id);
         continue;
       }
@@ -158,7 +170,7 @@ export const STORE_MATCH_NAMES = [
   'Felix',
   'Eleanor',
   'Oscar',
-  'Wren',
+  'Rose',
   'Iris',
 ];
 
@@ -353,5 +365,86 @@ export const linkTestPartner = mutation({
       }
     }
     return { partnerId: partner._id };
+  },
+});
+
+/**
+ * Two-player moments for the App Store screenshots (app-store.yml): the
+ * store account's partner ("Sam", from seedStoreScreenshots) likes
+ * `partnerLikes`, so liking one of them shows "It's a Match!", and proposes
+ * the existing match `proposeName` with `message`, so Matches shows Sam's
+ * proposal to accept.
+ */
+export const seedStoreTwoPlayer = mutation({
+  args: {
+    email: v.string(),
+    partnerLikes: v.array(v.string()),
+    proposeName: v.string(),
+    message: v.string(),
+  },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user?.partnerId) throw new Error('Run seedStoreScreenshots first');
+    const partnerId = user.partnerId;
+    const now = Date.now();
+
+    for (const name of args.partnerLikes) {
+      const nameDoc = (
+        await ctx.db
+          .query('names')
+          .withIndex('by_name', (q) => q.eq('name', name))
+          .collect()
+      ).find((n) => n.popularityTier === 0);
+      if (!nameDoc) continue;
+      const existing = await ctx.db
+        .query('selections')
+        .withIndex('by_user_name', (q) => q.eq('userId', partnerId).eq('nameId', nameDoc._id))
+        .unique();
+      if (existing) {
+        await ctx.db.patch(existing._id, { selectionType: 'like', updatedAt: now });
+      } else {
+        await ctx.db.insert('selections', {
+          userId: partnerId,
+          nameId: nameDoc._id,
+          selectionType: 'like',
+          origin: nameDoc.origin,
+          gender: nameDoc.gender,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+    }
+
+    const proposed = await ctx.db
+      .query('names')
+      .withIndex('by_name', (q) => q.eq('name', args.proposeName))
+      .first();
+    if (!proposed) throw new Error('No name called ' + args.proposeName);
+    const [user1Id, user2Id] = user._id < partnerId ? [user._id, partnerId] : [partnerId, user._id];
+    const match = await ctx.db
+      .query('matches')
+      .withIndex('by_name_users', (q) =>
+        q.eq('nameId', proposed._id).eq('user1Id', user1Id).eq('user2Id', user2Id),
+      )
+      .unique();
+    if (!match) throw new Error('No match on ' + args.proposeName);
+    await ctx.db.patch(match._id, {
+      proposedBy: partnerId,
+      proposedAt: now,
+      proposalMessage: args.message,
+      proposalStatus: 'pending',
+      isChosen: undefined,
+      respondedAt: undefined,
+      declineMessage: undefined,
+      updatedAt: now,
+    });
+    return { proposed: match._id };
   },
 });
