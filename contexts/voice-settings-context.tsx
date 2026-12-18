@@ -1,102 +1,73 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sentry from '@sentry/react-native';
-import * as Speech from 'expo-speech';
+import { usePopularityCountry } from '@/hooks/use-popularity-country';
+import {
+  defaultAccentFor,
+  type NameVoice,
+  type VoiceAccent,
+  type VoiceGender,
+} from '@/lib/name-audio';
 
-const STORAGE_KEY = 'bambino_voice_settings';
+// Which of the four pre-generated name voices to use (#764). The accent
+// follows the popularity country until the user picks one.
+const STORAGE_KEY = 'bambino_name_voice';
+
+interface StoredVoice {
+  accent?: VoiceAccent;
+  gender?: VoiceGender;
+}
 
 interface VoiceSettingsContextValue {
-  voiceIdentifier: string | null;
-  setVoiceIdentifier: (identifier: string | null) => Promise<void>;
-  resetToDefault: () => Promise<void>;
-  getBestVoice: () => Promise<string | undefined>;
+  accent: VoiceAccent;
+  gender: VoiceGender;
+  nameVoice: NameVoice;
+  setAccent: (accent: VoiceAccent) => Promise<void>;
+  setGender: (gender: VoiceGender) => Promise<void>;
   isLoading: boolean;
 }
 
 const VoiceSettingsContext = createContext<VoiceSettingsContextValue | undefined>(undefined);
 
-interface VoiceSettingsProviderProps {
-  children: React.ReactNode;
-}
-
-export function VoiceSettingsProvider({ children }: VoiceSettingsProviderProps) {
-  const [voiceIdentifier, setVoiceIdentifierState] = useState<string | null>(null);
+export function VoiceSettingsProvider({ children }: { children: React.ReactNode }) {
+  const country = usePopularityCountry();
+  const [stored, setStored] = useState<StoredVoice>({});
   const [isLoading, setIsLoading] = useState(true);
 
-  // Hydrate from AsyncStorage on mount
   useEffect(() => {
-    async function loadVoiceSettings() {
-      try {
-        const stored = await AsyncStorage.getItem(STORAGE_KEY);
-        if (stored) {
-          setVoiceIdentifierState(stored);
-        }
-      } catch (error) {
-        Sentry.captureException(error);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    loadVoiceSettings();
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((raw) => {
+        if (raw) setStored(JSON.parse(raw) as StoredVoice);
+      })
+      .catch((error) => Sentry.captureException(error))
+      .finally(() => setIsLoading(false));
   }, []);
 
-  const setVoiceIdentifier = useCallback(async (identifier: string | null) => {
+  const save = useCallback(async (next: StoredVoice) => {
+    setStored(next);
     try {
-      if (identifier === null) {
-        await AsyncStorage.removeItem(STORAGE_KEY);
-      } else {
-        await AsyncStorage.setItem(STORAGE_KEY, identifier);
-      }
-      setVoiceIdentifierState(identifier);
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch (error) {
       Sentry.captureException(error);
-      throw error;
     }
   }, []);
 
-  const resetToDefault = useCallback(async () => {
-    try {
-      await AsyncStorage.removeItem(STORAGE_KEY);
-      setVoiceIdentifierState(null);
-    } catch (error) {
-      Sentry.captureException(error);
-      throw error;
-    }
-  }, []);
+  const accent = stored.accent ?? defaultAccentFor(country);
+  const gender = stored.gender ?? 'female';
 
-  // Helper to get the best available voice (user preference or auto-select)
-  const getBestVoice = useCallback(async (): Promise<string | undefined> => {
-    // If user has selected a specific voice, use it
-    if (voiceIdentifier) {
-      return voiceIdentifier;
-    }
-
-    // Auto-select best available English voice
-    try {
-      const voices = await Speech.getAvailableVoicesAsync();
-      const englishVoices = voices.filter(
-        (v) => v.language.startsWith('en') && v.quality === 'Enhanced',
-      );
-      return englishVoices[0]?.identifier;
-    } catch (error) {
-      Sentry.captureException(error);
-      return undefined;
-    }
-  }, [voiceIdentifier]);
-
-  return (
-    <VoiceSettingsContext.Provider
-      value={{
-        voiceIdentifier,
-        setVoiceIdentifier,
-        resetToDefault,
-        getBestVoice,
-        isLoading,
-      }}
-    >
-      {children}
-    </VoiceSettingsContext.Provider>
+  const value = useMemo<VoiceSettingsContextValue>(
+    () => ({
+      accent,
+      gender,
+      nameVoice: `${accent}-${gender}`,
+      setAccent: (a) => save({ ...stored, accent: a }),
+      setGender: (g) => save({ ...stored, gender: g }),
+      isLoading,
+    }),
+    [accent, gender, stored, save, isLoading],
   );
+
+  return <VoiceSettingsContext.Provider value={value}>{children}</VoiceSettingsContext.Provider>;
 }
 
 export function useVoiceSettings() {

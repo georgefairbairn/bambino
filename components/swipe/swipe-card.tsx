@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, LayoutChangeEvent, Alert } from 'react-native';
-import * as Speech from 'expo-speech';
+import { playName, stopName } from '@/lib/name-audio';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -365,36 +365,35 @@ export function SwipeCard({
 
   // Text-to-speech state and handler
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const { getBestVoice } = useVoiceSettings();
+  const { nameVoice } = useVoiceSettings();
+
+  // Stop this card's name if it leaves the screen mid-play.
+  const isSpeakingRef = useRef(false);
+  isSpeakingRef.current = isSpeaking;
+  useEffect(() => {
+    return () => {
+      if (isSpeakingRef.current) void stopName();
+    };
+  }, []);
 
   const handleReadName = useCallback(async () => {
     try {
-      const currentlySpeaking = await Speech.isSpeakingAsync();
-      if (currentlySpeaking) {
-        await Speech.stop();
-        setIsSpeaking(false);
+      if (isSpeaking) {
+        await stopName();
         return;
       }
 
       // First-listen silent-mode hint (parent shows it once, then persists).
       onListenPress?.();
 
-      const voice = await getBestVoice();
       setIsSpeaking(true);
-      Speech.speak(nameLabel(name), {
-        voice,
-        rate: 0.9,
-        pitch: 1.0,
-        onDone: () => setIsSpeaking(false),
-        onStopped: () => setIsSpeaking(false),
-        onError: () => setIsSpeaking(false),
-      });
+      await playName(nameVoice, name, () => setIsSpeaking(false));
     } catch (error) {
       Sentry.captureException(error);
       setIsSpeaking(false);
       Alert.alert("Can't play this name", 'Try again in a moment.');
     }
-  }, [name, getBestVoice, onListenPress]);
+  }, [name, nameVoice, isSpeaking, onListenPress]);
 
   return (
     <GestureDetector gesture={panGesture}>

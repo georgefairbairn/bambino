@@ -1,10 +1,4 @@
-export type SkinToneKey =
-  | 'default'
-  | 'light'
-  | 'medium-light'
-  | 'medium'
-  | 'medium-dark'
-  | 'dark';
+export type SkinToneKey = 'default' | 'light' | 'medium-light' | 'medium' | 'medium-dark' | 'dark';
 
 export const SKIN_TONE_OPTIONS: {
   key: SkinToneKey;
@@ -34,4 +28,12 @@ const modifierMap = Object.fromEntries(SKIN_TONE_OPTIONS.map((o) => [o.key, o.mo
 export function getGenderEmoji(gender: string, skinTone: SkinToneKey = 'default'): string {
   const base = BASE_EMOJIS[gender] ?? NEUTRAL_EMOJI;
   return base + (modifierMap[skinTone] ?? '');
+}
+
+/** Woman or man emoji (used for voice choices), with the user's skin tone. */
+export function getAdultEmoji(
+  gender: 'female' | 'male',
+  skinTone: SkinToneKey = 'default',
+): string {
+  return (gender === 'female' ? '\u{1F469}' : '\u{1F468}') + (modifierMap[skinTone] ?? '');
 }

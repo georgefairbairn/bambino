@@ -2,7 +2,7 @@
 # The Netlify project is bambino-dev; this file overrides its UI build settings.
 [build]
   base = "website"
-  command = "node build.mjs"
+  command = "node build.mjs && sh fetch-name-audio.sh"
   publish = "public"
   # Only rebuild when the site changed, not on every app commit. Paths are relative to base.
   # Production compares with the parent commit: the cached commit can be the PR's own
@@ -20,3 +20,11 @@
     "src/icon.png",
     "node_modules/@resvg/resvg-wasm/index_bg.wasm",
   ]
+
+# Name pronunciation clips (#764), copied in by fetch-name-audio.sh.
+[[headers]]
+  for = "/audio/names/*"
+  [headers.values]
+    Content-Type = "audio/mp4"
+    Cache-Control = "public, max-age=604800"
+    Access-Control-Allow-Origin = "*"

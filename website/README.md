@@ -87,3 +87,13 @@ The app's Share buttons on Matches and the chosen-name celebration send links li
 Only names in Bambino's pool are drawn; anything else redirects home, so nobody can put their own words on a card carrying our domain. `build.mjs` writes the lookup, `kit/card/names.json`, from the repo's `data/names.json` at deploy time (gitignored). The fonts, icon, lookup and wasm reach the function through `included_files` in the root `netlify.toml`.
 
 Try one locally after `node website/build.mjs` (with `npm install` run in `website/`) by importing the function and calling it with a `Request`.
+
+## Name audio (/audio/names/)
+
+The app's name pronunciation clips (#764): one Kokoro clip per name in four
+voices, at `/audio/names/<voice>/<slug>.m4a` (`us-female`, `us-male`,
+`uk-female`, `uk-male`). They live on the repo's `name-audio` branch, not
+master; `.github/workflows/name-audio.yml` renders them and writes the
+published commit to `data/name-audio.json`, and `fetch-name-audio.sh` copies
+that commit into `public/` after `build.mjs`. To fix how a name is said, add
+it to `data/name-audio/manual.json` (IPA, US and GB) on a `claude/` branch.
