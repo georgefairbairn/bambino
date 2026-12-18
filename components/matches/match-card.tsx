@@ -58,6 +58,10 @@ function MatchCardImpl({
         isPending && !isChosen && { borderColor: colors.primary, borderWidth: 2 },
       ]}
       onPress={onPress}
+      // The card itself isn't one accessibility element, so VoiceOver (and
+      // Maestro) can reach the Propose / Withdraw button inside it (#557).
+      // The name area below stands in for the card's own tap.
+      accessible={false}
     >
       {isChosen && (
         <View style={styles.chosenBadge}>
@@ -83,7 +87,17 @@ function MatchCardImpl({
         </View>
       )}
 
-      <View style={styles.mainContent}>
+      <View
+        style={styles.mainContent}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={`${name.name}, matched ${relativeTime}`}
+        accessibilityHint="Opens name details"
+        accessibilityActions={[{ name: 'activate' }]}
+        onAccessibilityAction={(event) => {
+          if (event.nativeEvent.actionName === 'activate') onPress();
+        }}
+      >
         <View style={styles.nameRow}>
           <Text style={styles.genderEmoji}>{genderEmoji}</Text>
           <Text style={styles.name}>{nameLabel(name)}</Text>
