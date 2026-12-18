@@ -105,7 +105,7 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: country-picker-list
-# Switch to another country. The test name changes each run, and a country
+# Switch to another country (the sheet must keep its height, #773). The test name changes each run, and a country
 # with no data for it is disabled, so try the US first, then the UK.
 - runFlow:
     when:
