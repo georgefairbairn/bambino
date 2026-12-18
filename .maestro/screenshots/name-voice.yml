@@ -10,9 +10,10 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible: 'Pronounce name'
     timeout: 30000
+# The first tap downloads the clip; the speaker icon shows while it plays.
 - tapOn: 'Pronounce name'
 - waitForAnimationToEnd:
-    timeout: 3000
+    timeout: 1500
 - takeScreenshot: voice-card-playing
 - tapOn: 'Settings'
 - scrollUntilVisible:
