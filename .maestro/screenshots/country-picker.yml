@@ -141,6 +141,8 @@ appId: xyz.bambinobaby.app
     direction: DOWN
     speed: 60
     visibilityPercentage: 100
+    # Centred, so the row isn't left under the tab bar (a tap there opens Matches).
+    centerElement: true
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
