@@ -21,7 +21,7 @@ The Ops & Release lead's Tuesday run (see `ops-charter`) runs the train and reco
 
 ## OTA update
 
-PR adds `releases/ota/<yyyy-mm-dd>-<slug>.md`. Its first line is the update message, followed by the notes. Merging it runs the "OTA update" workflow, which publishes master to 10% of users. After that, the watchdog handles the rollout (see below).
+PR adds `releases/ota/<yyyy-mm-dd>-<slug>.md`. Its first line is the update message, followed by the notes. Merging it runs the "OTA update" workflow, which publishes master to 100% of users (George, 2026-12-18: no staged rollouts until usage grows). After that, the watchdog watches it (see below).
 
 - An update only reaches store builds with the same native fingerprint (`runtimeVersion` policy `fingerprint`). If master has native changes since the last store build, ship a store release instead. The root `.gitignore` is a fingerprint source too, so put new ignore rules in a nested `.gitignore` (e.g. `website/.gitignore`), not the root one (#639). The OTA workflow refuses to publish when master's runtime doesn't match the latest store build. To check by hand, run `APP_ENV=production npx expo-updates runtimeversion:resolve --platform ios`: without `APP_ENV` you get the development fingerprint (#644).
 - The first OTA-capable binary is the first store build after #371. Builds before that never receive updates.
@@ -54,7 +54,7 @@ Both workflows end with a "Record version" job (`scripts/version-record.mjs`): a
 ## Watchdog (72h after each release)
 
 The "Release watchdog" workflow (`scripts/release-watchdog.mjs`) runs every 3 hours:
-- **OTA:** while all is clean, it widens the rollout to 50% after 24h and to 100% after 48h. If more than 5% of launches fail (with at least 20 launches), or a new Sentry error tagged with the update's id reaches 1% of its users (at least 2 users), it reverts the rollout. If the rollout already finished, it rolls everyone back to the embedded JS.
+- **OTA:** while all is clean, it finishes any rollout still below 100% (`STAGED_OTA = true` in the script brings back 50% at 24h and 100% at 48h). If more than 5% of launches fail (with at least 20 launches), or a new Sentry error tagged with the update's id reaches 1% of its users (at least 2 users), it reverts the rollout. If the rollout already finished, it rolls everyone back to the embedded JS.
 - **Store:** only while a phased release is active (none by default, so check Sentry by hand for the first days of a store release), if crash-free sessions fall below 99.5% (with at least 100 sessions), or a new error on the release reaches 1% of users (at least 2), it pauses the phased release.
 - When it acts, it opens a `dept:ops` issue. Then find the cause, fix it on master, release again, and say so in the Release thread. If a paused phased release turns out to be a false alarm, resume it through the App Store Connect API (`phasedReleaseState: ACTIVE`) and say why in the Ops issue.
 - A red watchdog run means it couldn't check something. Treat that as an Ops issue the same day.

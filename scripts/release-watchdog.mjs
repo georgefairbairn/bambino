@@ -8,8 +8,9 @@
  * - Store release (App Store phased release): crash-free sessions and new
  *   Sentry issues on the release.
  *
- * A clean OTA rollout is widened from 10% to 50% after 24h and to 100% after
- * 48h. If a release breaks a threshold, the watchdog acts on its own. A bad OTA
+ * OTA updates publish to 100% (George, 2026-12-18: no staged rollouts until
+ * usage grows). Any clean rollout still below 100% is finished on the next run;
+ * set STAGED_OTA to widen 10% -> 50% (24h) -> 100% (48h) instead. If a release breaks a threshold, the watchdog acts on its own. A bad OTA
  * update gets its rollout reverted, or everyone rolls back to the embedded JS
  * if the rollout already finished. A bad store release gets its phased release
  * paused. Either way it opens a dept:ops issue. With DRY_RUN=1 it only reports.
@@ -28,6 +29,8 @@ const MIN_SESSIONS = 100; // before the crash-free rate counts
 const NEW_ERROR_USER_SHARE = 0.01; // a new issue hitting 1% of users
 const NEW_ERROR_MIN_USERS = 2;
 const FAILED_LAUNCH_MAX_PERCENT = 5; // EAS: update failed to launch
+// false: finish any clean rollout to 100% at once. true: 50% at 24h, 100% at 48h.
+const STAGED_OTA = false;
 const MIN_INSTALLS = 20;
 
 const SENTRY_API = 'https://us.sentry.io/api/0';
@@ -156,9 +159,16 @@ async function checkOta() {
   }
 
   if (findings.length === 0) {
-    // Clean so far: widen the rollout to 50% after 24h and 100% after 48h.
+    // Clean so far: finish the rollout (or, with STAGED_OTA, widen it to 50%
+    // after 24h and 100% after 48h).
     const pct = latest.rolloutPercentage;
-    const target = !isRollout ? null : age >= 48 ? 100 : age >= 24 && pct < 50 ? 50 : null;
+    const target = !isRollout
+      ? null
+      : !STAGED_OTA || age >= 48
+        ? 100
+        : age >= 24 && pct < 50
+          ? 50
+          : null;
     if (target && target > pct) {
       if (DRY_RUN) {
         log(`DRY RUN: would widen the rollout from ${pct}% to ${target}%`);

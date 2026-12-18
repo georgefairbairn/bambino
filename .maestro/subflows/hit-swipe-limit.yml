@@ -1,6 +1,6 @@
 # Shared steps (#394, #502): a free user without a partner uses up today's
 # swipes, sees the "Swipe limit reached" sheet with its reset countdown and
-# its two choices, and opens the Premium page from it, then closes it.
+# the user's code with Copy and Share (#735) and Premium, and opens the Premium page from it, then closes it.
 #
 # Starts where sign-up-and-swipe ends (Shortlist, 3 swipes counted today).
 # A dev-only Convex hook leaves the account 1 swipe, so the 2nd swipe is
@@ -42,7 +42,9 @@ appId: xyz.bambinobaby.app
     timeout: 15000
 - assertVisible: 'Free swipes reset in.*'
 - assertVisible: 'Swipe limit reached'
-- assertVisible: 'Invite your partner.*'
+- assertVisible: 'Link with your partner.*'
+- assertVisible:
+    id: 'swipe-allowance-share'
 - takeScreenshot: swipe-allowance-sheet
 
 - tapOn:

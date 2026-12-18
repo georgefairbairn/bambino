@@ -28,7 +28,7 @@ on:
       rollout_percentage:
         description: Share of users, 1-100 (publish, progress)
         required: false
-        default: '10'
+        default: '100'
         type: string
 
 concurrency:
@@ -48,7 +48,9 @@ jobs:
     env:
       ACTION: ${{ inputs.action || 'publish' }}
       MESSAGE: ${{ inputs.message }}
-      PERCENT: ${{ inputs.rollout_percentage || '10' }}
+      # 100 by default: no staged rollouts until usage grows (George,
+      # 2026-12-18). The watchdog still reverts or rolls back a bad update.
+      PERCENT: ${{ inputs.rollout_percentage || '100' }}
       # The production build profile sets APP_ENV in eas.json, which `eas update`
       # doesn't read. app.config.ts changes plugin options on it, so without it
       # the update's runtime differs from the store build's (#644).
