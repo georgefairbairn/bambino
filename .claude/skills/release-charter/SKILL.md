@@ -12,7 +12,7 @@ Releases run without George (his call, 2026-12-11), because the gates below do t
 The Ops & Release lead's Tuesday run (see `ops-charter`) runs the train and records the result in `leads/ops-release.md`.
 
 1. Anything unreleased on master since the last release? Compare against the latest file in `releases/`. If nothing new, stop.
-2. Are all gates green on master (CI, Convex staging, E2E)? Is the last watchdog run green? If not, file a `dept:ops` issue and skip this week.
+2. Are all gates green on master (CI, Convex staging, E2E (Android), and the latest nightly E2E (iOS) run)? Is the last watchdog run green? If not, file a `dept:ops` issue and skip this week. Most PRs only run E2E (Android) (#766), so iOS is checked here: the release PR (it touches `releases/`) always runs the full iOS journey, and it must be green before merging. For a store build, George also tries the TestFlight build on his iPhone before it goes to review; ask him in the thread and wait for his OK.
 3. Decide the vehicle:
    - **JS and assets only** (no native module, config plugin, SDK or `app.config.ts` change since the last store build): an OTA update.
    - **Anything native**: a store release.

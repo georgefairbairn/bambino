@@ -32,15 +32,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # The PR's merge commit and its base parent are all the diff needs.
+          # fetch-depth: 0 pulled every branch, e2e-screenshots included (#762).
+          fetch-depth: 2
 
       - name: Detect backend changes
         id: changes
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          # HEAD is the PR merged into master; HEAD^1 is master.
+          changed=$(git diff --name-only HEAD^1 HEAD)
           # New SSA name data (scripts/ssa-refresh.ts) is imported into dev after the smoke test.
           if echo "$changed" | grep -qE '^(data/ssa/|scripts/import-ssa-data\.ts$|scripts/lib/ssa\.ts$)'; then
             echo "ssa=true" >> "$GITHUB_OUTPUT"
