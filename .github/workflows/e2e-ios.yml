@@ -395,11 +395,35 @@ jobs:
           echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl install "$udid" e2e-build/Bambino.app
           for i in $(seq 1 120); do [ -f /tmp/e2e-sim/warmup.status ] && break; sleep 5; done
-          echo "Driver warm-up: $(cat /tmp/e2e-sim/warmup.status 2>/dev/null || echo 'still running after 10 more minutes')"
+          status=$(cat /tmp/e2e-sim/warmup.status 2>/dev/null || echo 'still running after 10 more minutes')
+          echo "Driver warm-up: $status"
           cp /tmp/e2e-sim/warmup.log e2e-artifacts/warmup.log 2>/dev/null || true
           tail -20 e2e-artifacts/warmup.log || true
           # Leave nothing of the warm-up running; the flows start their own driver.
           if pkill -f "warmup.yml"; then pkill -f xcodebuild || true; fi
+          # A warm-up that never got the driver up (IOSDriver.open timing out
+          # after 10+ minutes) left a simulator on which the first flow then
+          # died at launchApp with no step failing (PR 761, twice). Reboot the
+          # simulator and warm up once more, in the foreground, before any
+          # flow runs (#762).
+          case "$status" in
+            ok*) ;;
+            *)
+              echo "::warning::Maestro's driver didn't come up during warm-up ($status); rebooting the simulator and warming up again."
+              pkill -f xcodebuild || true
+              xcrun simctl shutdown "$udid" || true
+              xcrun simctl boot "$udid"
+              xcrun simctl bootstatus "$udid" -b > /dev/null
+              start=$SECONDS
+              if MAESTRO_DRIVER_STARTUP_TIMEOUT=600000 maestro test /tmp/e2e-sim/warmup.yml > e2e-artifacts/warmup-2.log 2>&1; then
+                echo "Second warm-up ok after $((SECONDS - start))s."
+              else
+                echo "::warning::Second warm-up failed after $((SECONDS - start))s; the flows' own driver retries take over."
+                tail -20 e2e-artifacts/warmup-2.log || true
+              fi
+              pkill -f "warmup.yml" && pkill -f xcodebuild || true
+              ;;
+          esac
 
       # The Convex dev lease (#403): wait while a job with a different
       # backend uses the shared dev deployment. Jobs with the same convex/
