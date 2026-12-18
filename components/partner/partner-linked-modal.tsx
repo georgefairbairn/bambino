@@ -73,11 +73,18 @@ export function PartnerLinkedModal({
   const [celebrating, setCelebrating] = useState(false);
   const partner = firstName(partnerName) ?? 'your partner';
 
+  // Start from the first step each time it opens.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) {
+      setShowStory(false);
+      setCelebrating(false);
+    }
+  }
+
   useEffect(() => {
-    if (!visible) return;
-    setShowStory(false);
-    setCelebrating(false);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (visible) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [visible]);
 
   useEffect(() => {

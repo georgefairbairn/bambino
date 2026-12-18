@@ -30,13 +30,10 @@ export function useCardAnimation(options: UseCardAnimationOptions = {}) {
   const updatePosition = useCallback(
     (x: number, y: number) => {
       'worklet';
-      translateX.value = x;
-      translateY.value = y;
-      rotation.value = interpolate(
-        x,
-        [-200, 0, 200],
-        [MAX_ROTATION, 0, -MAX_ROTATION],
-        Extrapolation.CLAMP,
+      translateX.set(x);
+      translateY.set(y);
+      rotation.set(
+        interpolate(x, [-200, 0, 200], [MAX_ROTATION, 0, -MAX_ROTATION], Extrapolation.CLAMP),
       );
     },
     [translateX, translateY, rotation],
@@ -45,33 +42,37 @@ export function useCardAnimation(options: UseCardAnimationOptions = {}) {
   // Reset card to center position
   const resetPosition = useCallback(() => {
     'worklet';
-    translateX.value = withSpring(0, SPRING_CONFIG);
-    translateY.value = withSpring(0, SPRING_CONFIG);
-    rotation.value = withSpring(0, SPRING_CONFIG);
+    translateX.set(withSpring(0, SPRING_CONFIG));
+    translateY.set(withSpring(0, SPRING_CONFIG));
+    rotation.set(withSpring(0, SPRING_CONFIG));
   }, [translateX, translateY, rotation]);
 
   // Animate card exit to the left
   const swipeLeft = useCallback(() => {
     'worklet';
-    translateX.value = withTiming(-EXIT_X, TIMING_CONFIG, (finished) => {
-      if (finished && onSwipeComplete) {
-        runOnJS(onSwipeComplete)('left');
-      }
-    });
-    translateY.value = withTiming(EXIT_Y, TIMING_CONFIG);
-    rotation.value = withTiming(MAX_ROTATION, TIMING_CONFIG);
+    translateX.set(
+      withTiming(-EXIT_X, TIMING_CONFIG, (finished) => {
+        if (finished && onSwipeComplete) {
+          runOnJS(onSwipeComplete)('left');
+        }
+      }),
+    );
+    translateY.set(withTiming(EXIT_Y, TIMING_CONFIG));
+    rotation.set(withTiming(MAX_ROTATION, TIMING_CONFIG));
   }, [translateX, translateY, rotation, onSwipeComplete]);
 
   // Animate card exit to the right
   const swipeRight = useCallback(() => {
     'worklet';
-    translateX.value = withTiming(EXIT_X, TIMING_CONFIG, (finished) => {
-      if (finished && onSwipeComplete) {
-        runOnJS(onSwipeComplete)('right');
-      }
-    });
-    translateY.value = withTiming(EXIT_Y, TIMING_CONFIG);
-    rotation.value = withTiming(-MAX_ROTATION, TIMING_CONFIG);
+    translateX.set(
+      withTiming(EXIT_X, TIMING_CONFIG, (finished) => {
+        if (finished && onSwipeComplete) {
+          runOnJS(onSwipeComplete)('right');
+        }
+      }),
+    );
+    translateY.set(withTiming(EXIT_Y, TIMING_CONFIG));
+    rotation.set(withTiming(-MAX_ROTATION, TIMING_CONFIG));
   }, [translateX, translateY, rotation, onSwipeComplete]);
 
   // Animated style for the card transform

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View, Text, StyleSheet, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation } from 'convex/react';
@@ -23,9 +23,7 @@ export function NotificationsSection() {
   const [optimistic, setOptimistic] = useState<boolean | null>(null);
   const enabled = optimistic ?? serverEnabled;
 
-  useEffect(() => {
-    if (optimistic !== null && serverEnabled === optimistic) setOptimistic(null);
-  }, [serverEnabled, optimistic]);
+  if (optimistic !== null && serverEnabled === optimistic) setOptimistic(null);
 
   const handleToggle = (value: boolean) => {
     setOptimistic(value);

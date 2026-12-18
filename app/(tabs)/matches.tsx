@@ -43,6 +43,7 @@ import type { FunctionReturnType } from 'convex/server';
 import * as Haptics from 'expo-haptics';
 
 import type { MatchSortOption } from '@/components/matches/matches-header';
+import { useHasMounted } from '@/hooks/use-has-mounted';
 import { nameLabel } from '@/convex/nameSpelling';
 
 // Inferred from the server so the client can't silently drift from the actual
@@ -71,10 +72,7 @@ export default function Matches() {
   const [showUnlinkToast, setShowUnlinkToast] = useState(false);
 
   // Track initial mount so header animations only play once
-  const hasAnimated = useRef(false);
-  useEffect(() => {
-    hasAnimated.current = true;
-  }, []);
+  const hasAnimated = useHasMounted();
 
   // Reset state when returning to this tab
   const [focusCount, setFocusCount] = useState(0);
@@ -113,10 +111,11 @@ export default function Matches() {
   // Shares directly rather than routing to Settings: the button says "Share
   // Your Code", so it should share. Sending the user to another tab to find a
   // second button with the same label costs a tap on the app's weakest funnel.
+  const shareCode = partnerInfo?.shareCode;
   const handleShareCode = useCallback(async () => {
-    if (!partnerInfo?.shareCode) return;
-    if (await shareInvite(partnerInfo.shareCode, 'matches_empty')) await promptForPush('invite');
-  }, [partnerInfo?.shareCode, promptForPush]);
+    if (!shareCode) return;
+    if (await shareInvite(shareCode, 'matches_empty')) await promptForPush('invite');
+  }, [shareCode, promptForPush]);
 
   // Fire MATCH_WALL_SHOWN once per screen visit when locked rows first appear.
   useEffect(() => {
@@ -140,9 +139,7 @@ export default function Matches() {
 
   // Close the report sheet if the proposal it targets disappears (partner
   // withdrew/accepted, or unlinked) so it can't act on a stale match. (#185)
-  useEffect(() => {
-    if (!pendingProposal) setReportMatchId(null);
-  }, [pendingProposal]);
+  if (!pendingProposal && reportMatchId !== null) setReportMatchId(null);
 
   // Tear down any partnership-bound modal if the partner unlinks mid-session
   // (#181). Their unlink propagates via the getPartnerInfo subscription; the
@@ -528,9 +525,7 @@ export default function Matches() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.flexContainer} edges={['top']}>
-        <Animated.View
-          entering={!hasAnimated.current ? FadeInDown.duration(400).springify() : undefined}
-        >
+        <Animated.View entering={!hasAnimated ? FadeInDown.duration(400).springify() : undefined}>
           <MatchesHeader
             // Total, not matches.length: the list is cropped for free users, so
             // matches.length would tell someone with 7 matches they have 1.

@@ -254,10 +254,11 @@ export default function Profile() {
     });
   }, []);
 
+  const shareCode = partnerInfo?.shareCode;
   const handleCopyCode = useCallback(async () => {
-    if (!partnerInfo?.shareCode) return;
+    if (!shareCode) return;
     try {
-      await Clipboard.setStringAsync(partnerInfo.shareCode);
+      await Clipboard.setStringAsync(shareCode);
       trackEvent(Events.PARTNER_CODE_COPIED);
       Alert.alert('Code copied');
     } catch (err) {
@@ -266,13 +267,13 @@ export default function Profile() {
       Sentry.captureException(err, { tags: { flow: 'copy_share_code' } });
       Alert.alert("Couldn't copy", 'Tap and hold the code to copy it manually.');
     }
-  }, [partnerInfo?.shareCode]);
+  }, [shareCode]);
 
   const handleShareCode = useCallback(async () => {
-    if (partnerInfo?.shareCode) {
-      if (await shareInvite(partnerInfo.shareCode, 'settings')) await promptForPush('invite');
+    if (shareCode) {
+      if (await shareInvite(shareCode, 'settings')) await promptForPush('invite');
     }
-  }, [partnerInfo?.shareCode, promptForPush]);
+  }, [shareCode, promptForPush]);
 
   const executePartnerAction = useCallback(
     (action: 'copy' | 'share' | 'link') => {

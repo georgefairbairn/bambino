@@ -114,21 +114,25 @@ export function AnimatedBottomSheet({
 
   const animateOut = () => {
     Keyboard.dismiss();
-    backdropOpacity.value = withTiming(0, {
-      duration: 200,
-      easing: Easing.in(Easing.ease),
-    });
-    sheetTranslateY.value = withTiming(
-      SCREEN_HEIGHT,
-      {
-        duration: 250,
-        easing: Easing.in(Easing.cubic),
-      },
-      (finished) => {
-        if (finished) {
-          runOnJS(onClose)();
-        }
-      },
+    backdropOpacity.set(
+      withTiming(0, {
+        duration: 200,
+        easing: Easing.in(Easing.ease),
+      }),
+    );
+    sheetTranslateY.set(
+      withTiming(
+        SCREEN_HEIGHT,
+        {
+          duration: 250,
+          easing: Easing.in(Easing.cubic),
+        },
+        (finished) => {
+          if (finished) {
+            runOnJS(onClose)();
+          }
+        },
+      ),
     );
   };
 
@@ -163,7 +167,7 @@ export function AnimatedBottomSheet({
     })
     .onEnd((e) => {
       if (e.translationY > DISMISS_DISTANCE || e.velocityY > DISMISS_VELOCITY) {
-        backdropOpacity.value = withTiming(0, { duration: 200, easing: Easing.in(Easing.ease) });
+        backdropOpacity.set(withTiming(0, { duration: 200, easing: Easing.in(Easing.ease) }));
         dragY.value = withTiming(
           SCREEN_HEIGHT,
           { duration: 220, easing: Easing.in(Easing.cubic) },
@@ -179,9 +183,9 @@ export function AnimatedBottomSheet({
   // Reset values when modal becomes invisible to prepare for next open
   useEffect(() => {
     if (!visible) {
-      backdropOpacity.value = 0;
-      sheetTranslateY.value = SCREEN_HEIGHT;
-      keyboardHeight.value = 0;
+      backdropOpacity.set(0);
+      sheetTranslateY.set(SCREEN_HEIGHT);
+      keyboardHeight.set(0);
       // Without this a drag-dismissed sheet reopens already pushed off-screen.
       dragY.value = 0;
     }
