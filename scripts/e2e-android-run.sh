@@ -45,7 +45,10 @@ status=0
 # that fails is reported but doesn't fail the job.
 shots=""
 if [ -n "${BASE_SHA:-}" ]; then
-  shots=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- '.maestro/screenshots/play-*.yml' '.maestro/screenshots/android-*.yml' | tr '\n' ' ')
+  # The checkout is shallow (no merge base), so fetch the base commit and
+  # diff against it: HEAD is the PR's merge commit, so that's the PR's changes.
+  git fetch -q --depth=1 origin "$BASE_SHA" || true
+  shots=$(git diff --name-only --diff-filter=AM "$BASE_SHA" HEAD -- '.maestro/screenshots/play-*.yml' '.maestro/screenshots/android-*.yml' | tr '\n' ' ')
 fi
 echo "Android screenshot flows changed by this PR: ${shots:-none}"
 for flow in .maestro/core-journey.yml $shots; do
