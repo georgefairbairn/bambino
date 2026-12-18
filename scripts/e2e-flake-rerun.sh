@@ -14,7 +14,8 @@
 #     Runner", seen on the scarce macOS arm64 runners). The E2E (iOS) test job
 #     then fails its "Check the build" step, which counts as the same flake.
 #   - iOS driver: Maestro's XCTest driver never started ("iOS driver not ready
-#     in time") and no Maestro step failed (#444).
+#     in time", or the background warm-up failing inside IOSDriver.open) and
+#     no Maestro step failed (#444).
 #   - Android ANR: a system app on the emulator ("Pixel Launcher isn't
 #     responding") covered the screen. Bambino's own ANR is a real failure.
 # Anything else, or a mix with anything else, is left alone.
@@ -83,6 +84,11 @@ decide() {
     # mentions this message too, so only count lines Maestro printed.
     if grep -v $'\e\[36;1m' "$f" | grep -q "iOS driver not ready in time" && ! grep -qE '\.\.\. FAILED' "$f"; then
       reasons="$reasons iOS driver not ready in ${jname};"; continue
+    fi
+    # The background warm-up gave up opening the driver, and the first flow then
+    # died before any step ran (PR 761: warm-up failed after 674s, app never launched).
+    if grep -q "Driver warm-up: failed" "$f" && grep -q "IOSDriver.open" "$f" && ! grep -qE '\.\.\. (FAILED|COMPLETED)' "$f"; then
+      reasons="$reasons iOS driver never started in ${jname};"; continue
     fi
     # The emulator never booted: the runner's SDK download broke off, so no flow ran.
     if grep -qE "preparing SDK package Android Emulator: Premature EOF|could not connect to TCP port 5554" "$f" && ! grep -qE '\.\.\. FAILED' "$f"; then
