@@ -15,6 +15,11 @@ on:
       - "data/ie/popularity.json"
       - "scripts/import-country-data.ts"
       - "convex/countries.ts"
+      # A change to this job re-runs it. Also the way back in when a run is
+      # bumped from the shared convex-deploy-prod queue: GitHub keeps only one
+      # waiting run per concurrency group and cancels the others (#761's merge
+      # lost its Irish import that way while the name additions import queued).
+      - ".github/workflows/country-data-import.yml"
   workflow_dispatch: {}
 
 jobs:
