@@ -319,4 +319,17 @@ export default defineSchema({
     .index('by_user2', ['user2Id'])
     .index('by_name_users', ['nameId', 'user1Id', 'user2Id'])
     .index('by_user1_user2', ['user1Id', 'user2Id']),
+
+  // Who is using the shared dev deployment for CI right now (#403): E2E and
+  // Convex staging jobs take a lease here before deploying their backend, so
+  // a job never deploys different functions under another job's flows. Jobs
+  // whose convex/ code is identical share it. Only used on the E2E dev
+  // deployment (see convex/e2eLock.ts); always empty in production.
+  e2eDevLocks: defineTable({
+    holder: v.string(),
+    backend: v.string(),
+    state: v.union(v.literal('held'), v.literal('waiting')),
+    since: v.number(),
+    expiresAt: v.number(),
+  }).index('by_holder', ['holder']),
 });

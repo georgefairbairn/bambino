@@ -5,6 +5,9 @@
  */
 
 export const SEGMENT_NAME = 'Name ideas';
+// People waiting for the Android app (bambinobaby.xyz/android/). They get one
+// email with the Google Play link, then leave this segment (see README).
+export const ANDROID_SEGMENT_NAME = 'Android waitlist';
 // Sent from the news. subdomain so bulk mail can't hurt hello@'s reputation;
 // replies still go to hello@.
 export const FROM = 'Bambino <hello@news.bambinobaby.xyz>';
@@ -49,12 +52,12 @@ export function resend(apiKey) {
   return {
     call,
 
-    /** The "Name ideas" segment's id, creating the segment the first time. */
-    async segmentId() {
+    /** A segment's id ("Name ideas" by default), creating it the first time. */
+    async segmentId(name = SEGMENT_NAME) {
       const list = await call('GET', '/segments');
-      const found = list.data.find((s) => s.name === SEGMENT_NAME);
+      const found = list.data.find((s) => s.name === name);
       if (found) return found.id;
-      return (await call('POST', '/segments', { name: SEGMENT_NAME })).id;
+      return (await call('POST', '/segments', { name })).id;
     },
 
     /** Creates the consent properties if they don't exist yet. */
@@ -82,6 +85,25 @@ export function resend(apiKey) {
           unsubscribed: false,
           properties,
         });
+        await call('POST', `/contacts/${encodeURIComponent(email)}/segments/${segmentId}`);
+      }
+    },
+
+    /**
+     * Adds a confirmed contact to another segment (the Android waitlist)
+     * without touching an existing contact's name-ideas state: a person who
+     * unsubscribed from the weekly email stays unsubscribed from it.
+     */
+    async addToSegment(email, properties, segmentId) {
+      try {
+        await call('POST', '/contacts', {
+          email,
+          unsubscribed: false,
+          properties,
+          segments: [{ id: segmentId }],
+        });
+      } catch (err) {
+        if (err.status !== 409 && err.status !== 422) throw err;
         await call('POST', `/contacts/${encodeURIComponent(email)}/segments/${segmentId}`);
       }
     },
