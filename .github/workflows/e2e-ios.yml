@@ -165,7 +165,8 @@ jobs:
     # macos-26 ones didn't (see the top of this file).
     # No app change: nothing to run, so pass on Linux instead of waiting for a Mac.
     runs-on: ${{ needs.changes.outputs.app == 'true' && 'macos-15' || 'ubuntu-latest' }}
-    timeout-minutes: 60
+    # Includes up to 45 minutes waiting for the Convex dev lease (#403).
+    timeout-minutes: 100
     # For CONVEX_DEPLOY_KEY_DEV: the job deploys its own backend to the shared
     # dev deployment before the flows run (#526).
     environment: development
@@ -193,6 +194,48 @@ jobs:
           echo "Using $xcode"
           sudo xcode-select -s "$xcode"
           xcodebuild -version
+
+      - name: Install Maestro
+        if: needs.changes.outputs.app == 'true'
+        env:
+          # Pinned so a new Maestro release can't change the gate under us
+          # (#444). Bump it on purpose, in its own PR.
+          MAESTRO_VERSION: 2.14.0
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      # Maestro's XCTest driver timed out ("iOS driver not ready in time",
+      # #444) when the first flow ran on a simulator that had just booted:
+      # the driver's install and launch-services registration took over two
+      # minutes while the fresh simulator was still busy with first-boot work
+      # (Spotlight, app protection), and the retry on the then-settled
+      # simulator always worked. So boot first and start the driver with a
+      # throwaway flow in the background, with a long timeout, while npm ci
+      # and the repack run. The first real flow then starts on a warm
+      # simulator and driver.
+      - name: Boot a simulator and warm up Maestro's driver
+        if: needs.changes.outputs.app == 'true'
+        run: |
+          # Newest iOS runtime with an iPhone (iOS 26.2 on macos-15).
+          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
+          echo "Simulator: $udid"
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$udid" || true
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          mkdir -p e2e-artifacts
+          printf 'appId: com.apple.Preferences\n---\n- launchApp\n- waitForAnimationToEnd\n' > /tmp/warmup.yml
+          (
+            start=$SECONDS
+            if MAESTRO_DRIVER_STARTUP_TIMEOUT=600000 "$HOME/.maestro/bin/maestro" test /tmp/warmup.yml > e2e-artifacts/warmup.log 2>&1; then
+              echo "ok after $((SECONDS - start))s" > /tmp/warmup.status
+            else
+              echo "failed after $((SECONDS - start))s" > /tmp/warmup.status
+            fi
+          ) &
+          echo "Driver warm-up started in the background."
 
       - name: Setup Node
         if: needs.changes.outputs.app == 'true'
@@ -226,28 +269,27 @@ jobs:
           rm -rf e2e-build/Bambino.app
           mv e2e-build/Repacked.app e2e-build/Bambino.app
 
-      - name: Install Maestro
+      - name: Install the app and wait for the driver warm-up
         if: needs.changes.outputs.app == 'true'
         run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          "$HOME/.maestro/bin/maestro" --version
-          xcodebuild -version
+          xcrun simctl install "$SIM_UDID" e2e-build/Bambino.app
+          for i in $(seq 1 120); do [ -f /tmp/warmup.status ] && break; sleep 5; done
+          echo "Driver warm-up: $(cat /tmp/warmup.status 2>/dev/null || echo 'still running after 10 more minutes')"
+          tail -20 e2e-artifacts/warmup.log || true
+          # Leave nothing of the warm-up running; the flows start their own driver.
+          if pkill -f "warmup.yml"; then pkill -f xcodebuild || true; fi
 
-      - name: Boot a simulator and install the app
+      # The Convex dev lease (#403): wait while a job with a different
+      # backend uses the shared dev deployment. Jobs with the same convex/
+      # code share it.
+      - name: Take the Convex dev lease
         if: needs.changes.outputs.app == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: |
-          # Booting earlier, alongside the build, starved the 3-CPU runner and
-          # doubled the Xcode build (#488), so boot here.
-          # Newest iOS runtime with an iPhone (iOS 26.2 on macos-15).
-          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
-          echo "Simulator: $udid"
-          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl list devices | grep "$udid" || true
-          xcrun simctl list runtimes | grep -i ios || true
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          xcrun simctl install "$udid" e2e-build/Bambino.app
+          # Dependabot runs have no key (see the next step).
+          [ -n "$CONVEX_DEPLOY_KEY" ] || exit 0
+          scripts/e2e-convex-dev.sh lock
 
       # Other PRs' Convex staging runs deploy their branch to the same dev
       # deployment, so deploy this commit's backend right before the flows and
@@ -374,6 +416,14 @@ jobs:
             fi
             echo "::endgroup::"
           done
+
+      - name: Give the Convex dev lease back
+        if: always() && needs.changes.outputs.app == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: |
+          [ -n "$CONVEX_DEPLOY_KEY" ] || exit 0
+          scripts/e2e-convex-dev.sh unlock
 
       - name: Collect screenshots
         if: always() && needs.changes.outputs.app == 'true'

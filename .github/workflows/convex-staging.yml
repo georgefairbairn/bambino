@@ -23,6 +23,11 @@ jobs:
     name: Convex staging
     runs-on: ubuntu-latest
     environment: development
+    env:
+      # The dev deployment (eas.json e2e-test), for the deploy script's check.
+      EXPO_PUBLIC_CONVEX_URL: https://sincere-greyhound-838.convex.cloud
+      # Data imports below can run up to 90 minutes under the lease.
+      E2E_LOCK_TTL_MIN: 150
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -82,11 +87,22 @@ jobs:
         if: steps.changes.outputs.convex == 'true'
         run: npm ci
 
+      # E2E jobs share the dev deployment, so take its lease first and keep it
+      # through the smoke test and any data imports (#403). The deploy script
+      # stamps the backend id the E2E jobs check, and deploys with schema
+      # validation off only when dev holds a field from another unmerged
+      # branch's schema (a field this branch or master has still fails here).
+      - name: Take the Convex dev lease
+        if: steps.changes.outputs.convex == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: scripts/e2e-convex-dev.sh lock
+
       - name: Deploy to the dev deployment
         if: steps.changes.outputs.convex == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
-        run: npx convex deploy
+        run: scripts/e2e-convex-dev.sh deploy
 
       - name: Smoke test the dev deployment
         if: steps.changes.outputs.convex == 'true'
@@ -130,3 +146,9 @@ jobs:
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: npx tsx scripts/import-country-data.ts
+
+      - name: Give the Convex dev lease back
+        if: always() && steps.changes.outputs.convex == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+        run: scripts/e2e-convex-dev.sh unlock

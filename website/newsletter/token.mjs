@@ -10,8 +10,13 @@ export const TOKEN_DAYS = 7;
 const b64 = (buf) => Buffer.from(buf).toString('base64url');
 const sign = (secret, payload) => b64(createHmac('sha256', secret).update(payload).digest());
 
-export function makeToken(secret, { email, source, wording, at = Date.now() }) {
-  const payload = b64(JSON.stringify({ e: email, s: source, w: wording, t: at }));
+// `list` is which email they asked for: 'name-ideas' (the weekly email) or
+// 'android' (one email when the Android app is out).
+export function makeToken(
+  secret,
+  { email, source, wording, list = 'name-ideas', at = Date.now() },
+) {
+  const payload = b64(JSON.stringify({ e: email, s: source, w: wording, l: list, t: at }));
   return `${payload}.${sign(secret, payload)}`;
 }
 
@@ -30,7 +35,13 @@ export function readToken(secret, token, now = Date.now()) {
   }
   if (typeof data?.e !== 'string' || typeof data.t !== 'number') return null;
   if (now - data.t > TOKEN_DAYS * 86400000 || data.t > now + 60000) return null;
-  return { email: data.e, source: data.s ?? '', wording: data.w ?? '', at: data.t };
+  return {
+    email: data.e,
+    source: data.s ?? '',
+    wording: data.w ?? '',
+    list: data.l === 'android' ? 'android' : 'name-ideas',
+    at: data.t,
+  };
 }
 
 // Deliberately simple: one @, a dot in the domain, no spaces, sane length.
