@@ -10,10 +10,26 @@ env:
   NAME: 'Oliver'
 ---
 - launchApp
+# Wait for the tab bar: on Android a tap fired while the app was still
+# loading landed on nothing and left the screen on Explore.
+- extendedWaitUntil:
+    visible: 'Settings'
+    timeout: 30000
 - tapOn:
     text: 'Explore names'
     optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      notVisible: '.*\+clerk_test@example\.com'
+    commands:
+      - tapOn: 'Settings'
 - extendedWaitUntil:
     visible: '.*\+clerk_test@example\.com'
     timeout: 30000
@@ -39,7 +55,12 @@ env:
 - takeScreenshot: store-name-detail
 # The same name's UK chart, for the "US, UK and Australia" screenshot.
 - tapOn:
-    id: 'popularity-country-tab-gb'
+    id: 'popularity-country-picker'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: 'popularity-country-option-gb'
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
@@ -73,11 +94,10 @@ env:
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: store-matches
-# The match card groups its children into one accessibility element, so
-# the Propose button has no label of its own here. Tap Hazel's button by
-# position (first card, right side).
+# Hazel's card sorts first; its Propose button has its own label since #557.
 - tapOn:
-    point: '80%,30%'
+    text: 'Propose name'
+    index: 0
 - waitForAnimationToEnd:
     timeout: 3000
 - extendedWaitUntil:
@@ -121,3 +141,89 @@ env:
 - takeScreenshot: store-filters
 - tapOn:
     id: 'filters-back'
+# Two-player moments (#723): Sam has liked NAME and Henry, the top two cards
+# (Jack sits under them), and has proposed Hazel with a note. The first match
+# brings up the "Don't miss a match" notification sheet; after Not Now it
+# stays away, so the second like shows "It's a Match!" on its own. Then
+# Matches shows Sam's proposal to accept, and the chosen name.
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 15000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript:
+    file: ../scripts/show-name-first.js
+    env:
+      EMAIL: ${maestro.copiedText}
+      NAME: ${NAME}
+      ALSO: 'Henry,Jack'
+- runScript:
+    file: ../scripts/seed-store-two-player.js
+    env:
+      EMAIL: ${maestro.copiedText}
+      LIKES: '${NAME},Henry'
+      PROPOSE: 'Hazel'
+      MESSAGE: 'This is the one'
+- stopApp
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- tapOn:
+    text: 'Not Now'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+# The deck has no Like button, so swipe right (as the core journey does).
+- swipe:
+    direction: RIGHT
+    duration: 400
+- extendedWaitUntil:
+    visible: "Don't miss a match"
+    timeout: 10000
+    optional: true
+- tapOn:
+    text: 'Not Now'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: 'Henry'
+    timeout: 10000
+- swipe:
+    direction: RIGHT
+    duration: 400
+# The toast stays up for about 3 seconds; catch it once the card has flown.
+# On a slow runner the swipe command itself can take ~8s, so the toast may
+# already be gone: the wait is optional, and the Henry match is checked on the
+# Matches tab after the proposal screenshot instead.
+- extendedWaitUntil:
+    visible: "It's a Match!"
+    timeout: 5000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 800
+- takeScreenshot: store-match
+- tapOn: 'Partner matches'
+- extendedWaitUntil:
+    visible: 'Accept'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: store-proposal
+# The second like made a match even if the toast was missed above.
+- scrollUntilVisible:
+    element: '.*Henry.*'
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Accept'
+    direction: UP
+    timeout: 20000
+- tapOn: 'Accept'
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: store-chosen

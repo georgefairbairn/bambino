@@ -34,6 +34,9 @@ const DISMISS_VELOCITY = 900;
 interface AnimatedBottomSheetProps {
   visible: boolean;
   onClose: () => void;
+  /** iOS only: fires once the sheet is fully gone, when it's safe to present a
+   *  system sheet. iOS drops one presented while this is still dismissing. */
+  onDismissed?: () => void;
   children: ReactNode;
   maxHeight?: string;
   backgroundColor?: string;
@@ -45,6 +48,7 @@ interface AnimatedBottomSheetProps {
 export function AnimatedBottomSheet({
   visible,
   onClose,
+  onDismissed,
   children,
   maxHeight = '85%',
   backgroundColor = '#fff',
@@ -110,21 +114,25 @@ export function AnimatedBottomSheet({
 
   const animateOut = () => {
     Keyboard.dismiss();
-    backdropOpacity.value = withTiming(0, {
-      duration: 200,
-      easing: Easing.in(Easing.ease),
-    });
-    sheetTranslateY.value = withTiming(
-      SCREEN_HEIGHT,
-      {
-        duration: 250,
-        easing: Easing.in(Easing.cubic),
-      },
-      (finished) => {
-        if (finished) {
-          runOnJS(onClose)();
-        }
-      },
+    backdropOpacity.set(
+      withTiming(0, {
+        duration: 200,
+        easing: Easing.in(Easing.ease),
+      }),
+    );
+    sheetTranslateY.set(
+      withTiming(
+        SCREEN_HEIGHT,
+        {
+          duration: 250,
+          easing: Easing.in(Easing.cubic),
+        },
+        (finished) => {
+          if (finished) {
+            runOnJS(onClose)();
+          }
+        },
+      ),
     );
   };
 
@@ -159,7 +167,7 @@ export function AnimatedBottomSheet({
     })
     .onEnd((e) => {
       if (e.translationY > DISMISS_DISTANCE || e.velocityY > DISMISS_VELOCITY) {
-        backdropOpacity.value = withTiming(0, { duration: 200, easing: Easing.in(Easing.ease) });
+        backdropOpacity.set(withTiming(0, { duration: 200, easing: Easing.in(Easing.ease) }));
         dragY.value = withTiming(
           SCREEN_HEIGHT,
           { duration: 220, easing: Easing.in(Easing.cubic) },
@@ -175,9 +183,9 @@ export function AnimatedBottomSheet({
   // Reset values when modal becomes invisible to prepare for next open
   useEffect(() => {
     if (!visible) {
-      backdropOpacity.value = 0;
-      sheetTranslateY.value = SCREEN_HEIGHT;
-      keyboardHeight.value = 0;
+      backdropOpacity.set(0);
+      sheetTranslateY.set(SCREEN_HEIGHT);
+      keyboardHeight.set(0);
       // Without this a drag-dismissed sheet reopens already pushed off-screen.
       dragY.value = 0;
     }
@@ -185,7 +193,13 @@ export function AnimatedBottomSheet({
   }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Modal visible={visible} transparent statusBarTranslucent onRequestClose={animateOut}>
+    <Modal
+      visible={visible}
+      transparent
+      statusBarTranslucent
+      onRequestClose={animateOut}
+      onDismiss={onDismissed}
+    >
       {/* GestureHandlerRootView is required INSIDE a RN Modal — the root one in
           app/_layout.tsx doesn't reach across the modal's separate view hierarchy,
           so without this the drag gesture silently never fires. */}

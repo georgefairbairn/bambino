@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1076335528605",
+    "project_id": "bambino-ae927",
+    "storage_bucket": "bambino-ae927.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1076335528605:android:1d4c5aa8cbb5c10ad92274",
+        "android_client_info": {
+          "package_name": "xyz.bambinobaby.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7pzGxCvNTLMc5WKDDxxcTVkLqD8LzUeY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

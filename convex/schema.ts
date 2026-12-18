@@ -67,7 +67,7 @@ export default defineSchema({
     // not chosen yet, treated as 'us'. The app sets it once from the App Store
     // storefront or device region; the user can change it in Filters.
     popularityCountry: v.optional(
-      v.union(v.literal('us'), v.literal('au'), v.literal('gb'), v.literal('ca')),
+      v.union(v.literal('us'), v.literal('au'), v.literal('gb'), v.literal('ca'), v.literal('ie')),
     ),
     // True once the user picks a country by hand; until then the app's
     // automatic guess may still change it (#696).
@@ -139,12 +139,12 @@ export default defineSchema({
 
   // Popularity by year for countries other than the US (#449): 'au' (NSW, VIC
   // and QLD summed), 'gb' (England and Wales plus Scotland) and 'ca' (#696:
-  // Quebec, Ontario, Alberta and BC summed). Same shape as
+  // Quebec, Ontario, Alberta and BC summed) and 'ie' (#698: CSO, all of Ireland). Same shape as
   // namePopularity, ranked within Bambino's own names. Kept separate so every
   // US query on namePopularity stays as it is. Loaded by
-  // scripts/import-country-data.ts from data/au, data/uk and data/ca.
+  // scripts/import-country-data.ts from data/au, data/uk, data/ca and data/ie.
   countryPopularity: defineTable({
-    country: v.union(v.literal('au'), v.literal('gb'), v.literal('ca')),
+    country: v.union(v.literal('au'), v.literal('gb'), v.literal('ca'), v.literal('ie')),
     name: v.string(),
     gender: v.string(), // 'M' | 'F'
     year: v.number(),
@@ -159,7 +159,7 @@ export default defineSchema({
   // has its own data, then falls back to the US tiers on names. Rebuilt from
   // countryPopularity by countries:rebuildCountryRanks.
   nameCountryRanks: defineTable({
-    country: v.union(v.literal('au'), v.literal('gb'), v.literal('ca')),
+    country: v.union(v.literal('au'), v.literal('gb'), v.literal('ca'), v.literal('ie')),
     nameId: v.id('names'),
     gender: v.string(), // copied from names.gender, for the gender filter
     tier: v.number(), // 0 = top 1000 in the last 3 years, 1 = ranked in the last 20

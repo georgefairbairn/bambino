@@ -47,7 +47,7 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|scripts/e2e-android-run\.sh$|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
+          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|scripts/e2e-android-run\.sh$|app\.config\.ts$|google-services\.json$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the Android build."
@@ -234,6 +234,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+          # Android screenshot flows this PR changes run after the gate.
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         with:
           api-level: 34
           target: google_apis

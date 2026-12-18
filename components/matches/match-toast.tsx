@@ -10,6 +10,7 @@ import Animated, {
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import * as Haptics from 'expo-haptics';
+import { useLatestRef } from '@/hooks/use-latest-ref';
 
 export const MATCH_TOAST_HEIGHT = 72;
 
@@ -25,8 +26,7 @@ export function MatchToast({ visible, name, onPress, onDismiss }: MatchToastProp
   const translateY = useSharedValue(-(MATCH_TOAST_HEIGHT + 20));
   const opacity = useSharedValue(0);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onDismissRef = useRef(onDismiss);
-  onDismissRef.current = onDismiss;
+  const onDismissRef = useLatestRef(onDismiss);
 
   const animateOut = useCallback(() => {
     if (dismissTimer.current) {
@@ -54,18 +54,20 @@ export function MatchToast({ visible, name, onPress, onDismiss }: MatchToastProp
     if (visible) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-      translateY.value = withTiming(0, {
-        duration: 400,
-        easing: Easing.out(Easing.cubic),
-      });
-      opacity.value = withTiming(1, { duration: 300 });
+      translateY.set(
+        withTiming(0, {
+          duration: 400,
+          easing: Easing.out(Easing.cubic),
+        }),
+      );
+      opacity.set(withTiming(1, { duration: 300 }));
 
       dismissTimer.current = setTimeout(() => {
         animateOut();
       }, 3000);
     } else {
-      translateY.value = -(MATCH_TOAST_HEIGHT + 20);
-      opacity.value = 0;
+      translateY.set(-(MATCH_TOAST_HEIGHT + 20));
+      opacity.set(0);
     }
 
     return () => {

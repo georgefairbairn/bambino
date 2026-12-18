@@ -257,10 +257,6 @@ const config: ExpoConfig = {
   },
   extra: {
     router: {},
-    // Read by hooks/use-push-registration.ts: Android push needs FCM (#573).
-    // Only set when there is a file: extra is part of the OTA fingerprint, and
-    // an always-present key changed iOS's runtime from the 1.5.0 build's.
-    ...(GOOGLE_SERVICES_FILE ? { androidPush: true } : {}),
     eas: {
       projectId: '83a067c0-5e5c-422f-a89b-9d308f82389a',
     },

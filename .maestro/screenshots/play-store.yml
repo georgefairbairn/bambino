@@ -1,0 +1,12 @@
+# Review-only: raw Android screens for the Google Play listing (#576), framed
+# into the Play screenshots afterwards. Runs on Android only, after the core
+# journey (scripts/e2e-android-run.sh), reusing its signed-in account, and
+# takes the same screens as the App Store set (app-store.yml): a boy's name
+# card (George, 2026-12-14), name detail, matches with Sam, propose, match
+# detail, Shortlist and filters.
+appId: xyz.bambinobaby.app
+---
+- runFlow:
+    when:
+      platform: Android
+    file: app-store.yml

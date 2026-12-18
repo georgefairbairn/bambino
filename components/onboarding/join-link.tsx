@@ -36,6 +36,8 @@ type Stage = 'linking' | 'entry' | 'linked';
  * linking closes the sheet and the step shows who they're linked with.
  * As a full step (variant 'screen') it shows that itself, with Next.
  */
+
+const INVALID_CODE_MESSAGE = 'Codes are 8 letters and numbers.';
 export function JoinLink({
   code: savedCode,
   onDone,
@@ -55,22 +57,17 @@ export function JoinLink({
   const convexUser = useQuery(api.users.getCurrentUser);
   const linkPartner = useMutation(api.partners.linkPartner);
 
-  const [stage, setStage] = useState<Stage>(savedCode ? 'linking' : 'entry');
+  // A saved code that isn't a valid code goes straight to entry with the error.
+  const savedCodeInvalid = !!savedCode && !normalizePartnerCode(savedCode);
+  const [stage, setStage] = useState<Stage>(savedCode && !savedCodeInvalid ? 'linking' : 'entry');
   const [code, setCode] = useState(savedCode);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(savedCodeInvalid ? INVALID_CODE_MESSAGE : null);
   const [askName, setAskName] = useState(false);
   const started = useRef(false);
 
-  const attempt = useCallback(
-    async (rawCode: string) => {
-      const normalized = normalizePartnerCode(rawCode);
-      if (!normalized) {
-        setError('Codes are 8 letters and numbers.');
-        setStage('entry');
-        return;
-      }
-      setStage('linking');
-      setError(null);
+  // The async half of linking: every state update here comes after an await.
+  const link = useCallback(
+    async (normalized: string) => {
       try {
         const result = await linkPartner({ code: normalized });
         if (result && 'error' in result) {
@@ -101,15 +98,37 @@ export function JoinLink({
     [linkPartner, onDone, inSheet],
   );
 
-  useEffect(() => {
-    if (!savedCode || started.current || convexUser === undefined || convexUser === null) return;
-    started.current = true;
-    if (convexUser.nameConfirmed !== true) {
-      setAskName(true);
-    } else {
-      attempt(savedCode);
+  const attempt = (rawCode: string) => {
+    const normalized = normalizePartnerCode(rawCode);
+    if (!normalized) {
+      setError(INVALID_CODE_MESSAGE);
+      setStage('entry');
+      return;
     }
-  }, [convexUser, savedCode, attempt]);
+    setStage('linking');
+    setError(null);
+    void link(normalized);
+  };
+
+  // A saved code starts linking by itself, once. Without a confirmed name we
+  // ask for it first; that decision is made during render so the sheet opens
+  // on the same frame (#508), and the effect below never auto-links after it.
+  const [askedNameFirst, setAskedNameFirst] = useState(false);
+  if (!askedNameFirst && savedCode && convexUser && convexUser.nameConfirmed !== true) {
+    setAskedNameFirst(true);
+    setAskName(true);
+  }
+
+  useEffect(() => {
+    if (!savedCode || askedNameFirst || started.current || !convexUser) return;
+    if (convexUser.nameConfirmed !== true) return;
+    const normalized = normalizePartnerCode(savedCode);
+    if (!normalized) return;
+    started.current = true;
+    // False positive: link() only sets state after its first await.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void link(normalized);
+  }, [convexUser, savedCode, askedNameFirst, link]);
 
   const handleSkip = async () => {
     if (!inSheet) await clearPendingPartnerCode();

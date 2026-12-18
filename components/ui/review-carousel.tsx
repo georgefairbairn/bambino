@@ -27,14 +27,16 @@ export function ReviewCarousel({ dotColor }: { dotColor: string }) {
 
   const showNext = useCallback(() => {
     setIndex((i) => (i + 1) % count);
-    opacity.value = withTiming(1, { duration: FADE_MS });
+    opacity.set(withTiming(1, { duration: FADE_MS }));
   }, [count, opacity]);
 
   const advance = useCallback(() => {
     if (count < 2) return;
-    opacity.value = withTiming(0, { duration: FADE_MS }, (finished) => {
-      if (finished) runOnJS(showNext)();
-    });
+    opacity.set(
+      withTiming(0, { duration: FADE_MS }, (finished) => {
+        if (finished) runOnJS(showNext)();
+      }),
+    );
   }, [count, opacity, showNext]);
 
   useEffect(() => {

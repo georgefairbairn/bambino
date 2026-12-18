@@ -47,6 +47,7 @@ import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useOnboarding } from '@/hooks/use-onboarding';
 import { useTheme } from '@/contexts/theme-context';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
+import { setAccountDeletionInProgress } from '@/lib/account-deletion';
 import { useProfilePhoto } from '@/hooks/use-profile-photo';
 import { PopularityCountrySection } from '@/components/country/popularity-country-section';
 
@@ -197,6 +198,7 @@ export default function Profile() {
           style: 'destructive',
           onPress: async () => {
             setIsLoading(true);
+            setAccountDeletionInProgress(true);
             try {
               await deleteAccount();
               trackEvent(Events.ACCOUNT_DELETED);
@@ -216,6 +218,7 @@ export default function Profile() {
                 'Try again, or email hello@bambinobaby.xyz.',
               );
             } finally {
+              setAccountDeletionInProgress(false);
               setIsLoading(false);
             }
           },
@@ -251,10 +254,11 @@ export default function Profile() {
     });
   }, []);
 
+  const shareCode = partnerInfo?.shareCode;
   const handleCopyCode = useCallback(async () => {
-    if (!partnerInfo?.shareCode) return;
+    if (!shareCode) return;
     try {
-      await Clipboard.setStringAsync(partnerInfo.shareCode);
+      await Clipboard.setStringAsync(shareCode);
       trackEvent(Events.PARTNER_CODE_COPIED);
       Alert.alert('Code copied');
     } catch (err) {
@@ -263,13 +267,13 @@ export default function Profile() {
       Sentry.captureException(err, { tags: { flow: 'copy_share_code' } });
       Alert.alert("Couldn't copy", 'Tap and hold the code to copy it manually.');
     }
-  }, [partnerInfo?.shareCode]);
+  }, [shareCode]);
 
   const handleShareCode = useCallback(async () => {
-    if (partnerInfo?.shareCode) {
-      if (await shareInvite(partnerInfo.shareCode, 'settings')) await promptForPush('invite');
+    if (shareCode) {
+      if (await shareInvite(shareCode, 'settings')) await promptForPush('invite');
     }
-  }, [partnerInfo?.shareCode, promptForPush]);
+  }, [shareCode, promptForPush]);
 
   const executePartnerAction = useCallback(
     (action: 'copy' | 'share' | 'link') => {
@@ -301,13 +305,18 @@ export default function Profile() {
     [convexUser?.nameConfirmed, executePartnerAction],
   );
 
+  const runPendingAction = useCallback(() => {
+    if (!pendingAction) return;
+    setPendingAction(null);
+    executePartnerAction(pendingAction);
+  }, [pendingAction, executePartnerAction]);
+
+  // iOS drops a share sheet presented while the name sheet is still dismissing,
+  // so there the action waits for onDismissed.
   const handleNameConfirmed = useCallback(() => {
     setShowNameConfirmation(false);
-    if (pendingAction) {
-      executePartnerAction(pendingAction);
-      setPendingAction(null);
-    }
-  }, [pendingAction, executePartnerAction]);
+    if (Platform.OS !== 'ios') runPendingAction();
+  }, [runPendingAction]);
 
   const handleAvatarPress = useCallback(() => {
     if (!user) return;
@@ -783,6 +792,7 @@ export default function Profile() {
             setPendingAction(null);
           }}
           onConfirmed={handleNameConfirmed}
+          onDismissed={runPendingAction}
         />
       </ScrollView>
     </GradientBackground>

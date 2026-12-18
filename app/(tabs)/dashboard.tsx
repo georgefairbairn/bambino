@@ -34,6 +34,7 @@ import { GradientBackground } from '@/components/ui/gradient-background';
 import { BubblePillsBackground } from '@/components/ui/bubble-pills-background';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
 import { Doc, Id } from '@/convex/_generated/dataModel';
+import { useHasMounted } from '@/hooks/use-has-mounted';
 import { nameLabel } from '@/convex/nameSpelling';
 
 type TabType = 'liked' | 'rejected';
@@ -122,10 +123,7 @@ export default function Dashboard() {
   const bulkLoadingRef = useRef(false);
 
   // Track initial mount so header animations only play once
-  const hasAnimated = useRef(false);
-  useEffect(() => {
-    hasAnimated.current = true;
-  }, []);
+  const hasAnimated = useHasMounted();
 
   // Modal state. context drives which actions the detail sheet shows:
   // 'liked'/'rejected' come from a list card (with a selectionId for the
@@ -147,9 +145,12 @@ export default function Dashboard() {
   }, []);
 
   // Reset search and select mode when switching liked/rejected tabs
-  useEffect(() => {
+  // (during render, so the new tab never paints with the old tab's state).
+  const [prevTab, setPrevTab] = useState(activeTab);
+  if (prevTab !== activeTab) {
+    setPrevTab(activeTab);
     resetSearchAndSelection();
-  }, [activeTab, resetSearchAndSelection]);
+  }
 
   // Clear search when returning to this tab from another tab
   useFocusEffect(
@@ -489,12 +490,10 @@ export default function Dashboard() {
 
   // Searching and select mode are mutually exclusive — drop out of select mode
   // when a search starts so the (hidden) bulk bar can't act on a stale set.
-  useEffect(() => {
-    if (searchActive && selectMode) {
-      setSelectMode(false);
-      setSelectedIds(new Set());
-    }
-  }, [searchActive, selectMode]);
+  if (searchActive && selectMode) {
+    setSelectMode(false);
+    setSelectedIds(new Set());
+  }
 
   // Track an in-flight "Select all" request so we can show progress and
   // prevent reentry while pages are still loading.
@@ -538,32 +537,24 @@ export default function Dashboard() {
     loadMoreRejected,
   ]);
 
-  // Drive "select all" through the remaining pages: each time we land in
-  // CanLoadMore while the user is selecting-all, fetch the next batch;
-  // when Exhausted, materialize the full selection.
+  // Drive "select all" through the remaining pages. When Exhausted,
+  // materialize the full selection (during render, so the count never shows
+  // a partial selection for a frame).
+  if (isSelectingAll && (activeTab === 'liked' ? likedStatus : rejectedStatus) === 'Exhausted') {
+    const items = activeTab === 'liked' ? allLikedItems : allRejectedItems;
+    setSelectedIds(new Set(items.map((item) => item.selectionId)));
+    setIsSelectingAll(false);
+  }
+
+  // Each time we land in CanLoadMore while selecting all, fetch the next batch.
   useEffect(() => {
     if (!isSelectingAll) return;
     const status = activeTab === 'liked' ? likedStatus : rejectedStatus;
     if (status === 'CanLoadMore') {
       const loadMore = activeTab === 'liked' ? loadMoreLiked : loadMoreRejected;
       loadMore(LIST_PAGE_SIZE);
-      return;
     }
-    if (status === 'Exhausted') {
-      const items = activeTab === 'liked' ? allLikedItems : allRejectedItems;
-      setSelectedIds(new Set(items.map((item) => item.selectionId)));
-      setIsSelectingAll(false);
-    }
-  }, [
-    isSelectingAll,
-    activeTab,
-    likedStatus,
-    rejectedStatus,
-    loadMoreLiked,
-    loadMoreRejected,
-    allLikedItems,
-    allRejectedItems,
-  ]);
+  }, [isSelectingAll, activeTab, likedStatus, rejectedStatus, loadMoreLiked, loadMoreRejected]);
 
   const executeBulkAction = useCallback(
     async (
@@ -664,15 +655,11 @@ export default function Dashboard() {
 
   const renderHeader = () => (
     <>
-      <Animated.View
-        entering={!hasAnimated.current ? FadeInDown.duration(400).springify() : undefined}
-      >
+      <Animated.View entering={!hasAnimated ? FadeInDown.duration(400).springify() : undefined}>
         <TabBar activeTab={activeTab} onTabChange={handleTabChange} />
       </Animated.View>
       <Animated.View
-        entering={
-          !hasAnimated.current ? FadeInDown.delay(100).duration(400).springify() : undefined
-        }
+        entering={!hasAnimated ? FadeInDown.delay(100).duration(400).springify() : undefined}
       >
         {activeTab === 'liked' ? (
           <LikedNamesHeader

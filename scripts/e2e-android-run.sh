@@ -37,7 +37,15 @@ rm -f /tmp/stop-recording
 recorder=$!
 
 status=0
-for flow in .maestro/core-journey.yml; do
+# Then any Android screenshot flows (.maestro/screenshots/play-*.yml) this PR
+# adds or changes, for Google Play listing shots. They reuse the journey's
+# signed-in account, so they run only after it passes.
+shots=""
+if [ -n "${BASE_SHA:-}" ]; then
+  shots=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- '.maestro/screenshots/play-*.yml' | tr '\n' ' ')
+fi
+echo "Android screenshot flows changed by this PR: ${shots:-none}"
+for flow in .maestro/core-journey.yml $shots; do
   name=$(basename "$flow" .yml)
   echo "::group::$flow"
   scripts/e2e-convex-dev.sh ensure || true

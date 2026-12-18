@@ -85,13 +85,32 @@ const whatsNew = (file) => section(file, "What's new");
  * Optional store listing changes in the release file, applied to every locale:
  * "## Description" (up to 4,000 characters), "## Promotional text" (170) and
  * "## Keywords" (100, comma-separated). A section left out keeps the text the
- * new version copied from the live one.
+ * new version copied from the live one. "## Subtitle" (30) is set on the app
+ * info instead, for every locale including the extra keyword ones. Keywords
+ * and subtitle fall back to "primary" in releases/store-locales.json, the
+ * standing listing every release applies.
  */
+function primaryListing() {
+  try {
+    return JSON.parse(fs.readFileSync('releases/store-locales.json', 'utf8')).primary ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** The subtitle: the release file's "## Subtitle", else store-locales.json's primary one. */
+function subtitleFor(file) {
+  return section(file, 'Subtitle') || primaryListing().subtitle || '';
+}
+
 function listing(file) {
   const out = {};
   const description = section(file, 'Description');
   const promo = section(file, 'Promotional text');
-  const keywords = section(file, 'Keywords').replace(/\s*,\s*/g, ',');
+  const keywords = (section(file, 'Keywords') || primaryListing().keywords || '').replace(
+    /\s*,\s*/g,
+    ',',
+  );
   if (description) out.description = description;
   if (promo) out.promotionalText = promo;
   if (keywords) out.keywords = keywords;
@@ -195,6 +214,11 @@ async function preflight(version, file) {
   if (notes.length > 4000)
     problems.push(`"What's new" is ${notes.length} characters (limit 4000).`);
   if (/—/.test(notes)) problems.push(`"What's new" uses an em-dash (brand voice says no).`);
+
+  const subtitle = subtitleFor(file);
+  if (subtitle.length > 30) problems.push(`Subtitle is ${subtitle.length} characters (limit 30).`);
+  if (/[—!]/.test(subtitle))
+    problems.push('Subtitle uses an em-dash or "!" (brand voice says no).');
 
   for (const [field, value] of Object.entries(listing(file))) {
     if (value.length > LISTING_LIMITS[field]) {
@@ -444,6 +468,7 @@ async function submit(version, file) {
       !LIVE_INFO_STATES.includes(info.attributes.appStoreState),
   );
   if (editable) {
+    const subtitle = subtitleFor(file);
     const infoLocs = await asc(`/v1/appInfos/${editable.id}/appInfoLocalizations`);
     for (const loc of infoLocs.data) {
       await asc(`/v1/appInfoLocalizations/${loc.id}`, {
@@ -451,11 +476,13 @@ async function submit(version, file) {
         data: {
           type: 'appInfoLocalizations',
           id: loc.id,
-          attributes: { privacyPolicyUrl: PRIVACY_URL },
+          attributes: { privacyPolicyUrl: PRIVACY_URL, ...(subtitle ? { subtitle } : {}) },
         },
       });
     }
-    console.log('Set privacy policy URL.');
+    console.log(
+      subtitle ? `Set privacy policy URL and subtitle "${subtitle}".` : 'Set privacy policy URL.',
+    );
   } else {
     console.log('::warning::No editable app info, privacy policy URL left as is.');
   }

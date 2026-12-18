@@ -3,6 +3,7 @@ import { useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { trackEvent, Events } from '@/lib/analytics';
 import { FILTER_NUDGE_REJECT_THRESHOLD } from '@/constants/swipe';
+import { useLatestRef } from '@/hooks/use-latest-ref';
 
 interface UseFilterNudgeArgs {
   // From the getCurrentUser doc. undefined while the user query is loading.
@@ -58,8 +59,7 @@ export function useFilterNudge({
   const bannerVisibleRef = useRef(false);
 
   // Latest eligibility flags, read inside the stable registerSwipe callback.
-  const flagsRef = useRef({ hasOpenedFilters, filterNudgeShown });
-  flagsRef.current = { hasOpenedFilters, filterNudgeShown };
+  const flagsRef = useLatestRef({ hasOpenedFilters, filterNudgeShown });
 
   const setBanner = useCallback((value: boolean) => {
     bannerVisibleRef.current = value;

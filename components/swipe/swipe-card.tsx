@@ -33,6 +33,7 @@ import { useTheme } from '@/contexts/theme-context';
 import { GenderBadge } from '@/components/name-detail/gender-badge';
 import * as Sentry from '@sentry/react-native';
 import { nameLabel } from '@/convex/nameSpelling';
+import { useLatestRef } from '@/hooks/use-latest-ref';
 
 interface SwipeCardProps {
   name: Doc<'names'>;
@@ -368,13 +369,14 @@ export function SwipeCard({
   const { nameVoice } = useVoiceSettings();
 
   // Stop this card's name if it leaves the screen mid-play.
-  const isSpeakingRef = useRef(false);
-  isSpeakingRef.current = isSpeaking;
+  const isSpeakingRef = useLatestRef(isSpeaking);
   useEffect(() => {
     return () => {
+      // Deliberately the value at unmount, not at mount: useLatestRef keeps it current.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       if (isSpeakingRef.current) void stopName();
     };
-  }, []);
+  }, [isSpeakingRef]);
 
   const handleReadName = useCallback(async () => {
     try {

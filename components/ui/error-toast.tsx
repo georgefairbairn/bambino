@@ -10,6 +10,7 @@ import Animated, {
 import { Ionicons } from '@expo/vector-icons';
 import { Fonts } from '@/constants/theme';
 import * as Haptics from 'expo-haptics';
+import { useLatestRef } from '@/hooks/use-latest-ref';
 
 const TOAST_HEIGHT = 56;
 
@@ -23,8 +24,7 @@ export function ErrorToast({ visible, message, onDismiss }: ErrorToastProps) {
   const translateY = useSharedValue(-(TOAST_HEIGHT + 20));
   const opacity = useSharedValue(0);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onDismissRef = useRef(onDismiss);
-  onDismissRef.current = onDismiss;
+  const onDismissRef = useLatestRef(onDismiss);
 
   const animateOut = useCallback(() => {
     if (dismissTimer.current) {
@@ -52,18 +52,20 @@ export function ErrorToast({ visible, message, onDismiss }: ErrorToastProps) {
     if (visible) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
 
-      translateY.value = withTiming(0, {
-        duration: 400,
-        easing: Easing.out(Easing.cubic),
-      });
-      opacity.value = withTiming(1, { duration: 300 });
+      translateY.set(
+        withTiming(0, {
+          duration: 400,
+          easing: Easing.out(Easing.cubic),
+        }),
+      );
+      opacity.set(withTiming(1, { duration: 300 }));
 
       dismissTimer.current = setTimeout(() => {
         animateOut();
       }, 3000);
     } else {
-      translateY.value = -(TOAST_HEIGHT + 20);
-      opacity.value = 0;
+      translateY.set(-(TOAST_HEIGHT + 20));
+      opacity.set(0);
     }
 
     return () => {
