@@ -295,7 +295,10 @@ jobs:
           fi
           step "Driver warm-up $(cat /tmp/e2e-sim/warmup.status)"
           SH
-          nohup bash /tmp/e2e-sim/setup.sh > /tmp/e2e-sim/setup.log 2>&1 &
+          # Lower priority: on the 3-core runner, the boot and warm-up slowed
+          # npm ci and the repack (Metro bundling) from ~1.5 to 8 minutes. They
+          # mostly wait on the simulator, so they lose little by yielding.
+          nohup nice -n 10 bash /tmp/e2e-sim/setup.sh > /tmp/e2e-sim/setup.log 2>&1 &
           echo "Simulator setup started in the background."
 
       - name: Checkout repository
