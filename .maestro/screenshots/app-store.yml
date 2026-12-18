@@ -181,9 +181,13 @@ env:
     direction: RIGHT
     duration: 400
 # The toast stays up for about 3 seconds; catch it once the card has flown.
+# On a slow runner the swipe command itself can take ~8s, so the toast may
+# already be gone: the wait is optional, and the Henry match is checked on the
+# Matches tab after the proposal screenshot instead.
 - extendedWaitUntil:
     visible: "It's a Match!"
     timeout: 5000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 800
 - takeScreenshot: store-match
@@ -194,6 +198,15 @@ env:
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: store-proposal
+# The second like made a match even if the toast was missed above.
+- scrollUntilVisible:
+    element: '.*Henry.*'
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Accept'
+    direction: UP
+    timeout: 20000
 - tapOn: 'Accept'
 - waitForAnimationToEnd:
     timeout: 2500
