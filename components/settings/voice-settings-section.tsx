@@ -1,150 +1,122 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import * as Speech from 'expo-speech';
 import { Ionicons } from '@expo/vector-icons';
 import { useVoiceSettings } from '@/contexts/voice-settings-context';
-import { Fonts } from '@/constants/theme';
+import { useSkinTone } from '@/contexts/skin-tone-context';
+import { BUTTON_TEXT, Fonts } from '@/constants/theme';
+import { getAdultEmoji } from '@/constants/skin-tone';
 import { useTheme } from '@/contexts/theme-context';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
-import * as Sentry from '@sentry/react-native';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { Events, trackEvent } from '@/lib/analytics';
+import { playName, stopName, type VoiceAccent, type VoiceGender } from '@/lib/name-audio';
 
-interface Voice {
-  identifier: string;
-  name: string;
-  language: string;
-  quality: string;
+const SAMPLE_NAME = 'Oliver';
+
+const ACCENTS: { value: VoiceAccent; flag: string; label: string }[] = [
+  { value: 'us', flag: '🇺🇸', label: 'American' },
+  { value: 'uk', flag: '🇬🇧', label: 'British' },
+];
+
+const GENDERS: { value: VoiceGender; label: string }[] = [
+  { value: 'female', label: 'Female' },
+  { value: 'male', label: 'Male' },
+];
+
+interface SegmentOption<T extends string> {
+  value: T;
+  emoji: string;
+  label: string;
 }
 
-// Curated list of best human-sounding voices
-const ALLOWED_VOICES = ['Samantha', 'Karen', 'Daniel', 'Moira', 'Tessa', 'Rishi'];
-
-// Sample names to preview voice
-const SAMPLE_NAMES = ['Emma', 'Oliver', 'Sophia', 'Liam', 'Charlotte'];
-
-// Sentinel preview key for the System Default row. Its voice identifier is
-// `null`, so null alone can't tell "previewing System Default" apart from
-// "nothing playing" — track System Default previews under this key instead (#189).
-const SYSTEM_DEFAULT_PREVIEW_KEY = '__system_default__';
-
-function getRandomSampleName(): string {
-  return SAMPLE_NAMES[Math.floor(Math.random() * SAMPLE_NAMES.length)] ?? 'Emma';
-}
-
-// Format language code to friendly name
-function formatLanguage(code: string): string {
-  const regions: Record<string, string> = {
-    'en-US': 'American',
-    'en-GB': 'British',
-    'en-AU': 'Australian',
-    'en-IE': 'Irish',
-    'en-ZA': 'South African',
-    'en-IN': 'Indian',
-  };
-  return regions[code] || code;
+/** Two-way switch, styled like the gender filter in Filters. */
+function Segment<T extends string>({
+  options,
+  value,
+  onChange,
+  testIDPrefix,
+}: {
+  options: SegmentOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  testIDPrefix: string;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.segment, { backgroundColor: colors.surfaceSubtle }]}>
+      {options.map((option) => {
+        const isSelected = value === option.value;
+        return (
+          <Pressable
+            key={option.value}
+            testID={`${testIDPrefix}-${option.value}`}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isSelected }}
+            style={[styles.segmentOption, isSelected && styles.segmentOptionSelected]}
+            onPress={() => onChange(option.value)}
+          >
+            <Text style={styles.segmentEmoji}>{option.emoji}</Text>
+            <Text style={[styles.segmentLabel, isSelected && styles.segmentLabelSelected]}>
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 }
 
 export function VoiceSettingsSection() {
   const { colors } = useTheme();
-  const { voiceIdentifier, setVoiceIdentifier, isLoading: settingsLoading } = useVoiceSettings();
-  const [voices, setVoices] = useState<Voice[]>([]);
-  const [isLoadingVoices, setIsLoadingVoices] = useState(true);
-  const [previewingVoice, setPreviewingVoice] = useState<string | null>(null);
+  const { skinTone } = useSkinTone();
+  const { accent, gender, nameVoice, setAccent, setGender, isLoading } = useVoiceSettings();
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      return () => setIsExpanded(false);
+      return () => {
+        setIsExpanded(false);
+        void stopName();
+      };
     }, []),
   );
 
-  // Fetch available voices on mount
+  // A new pick stops the old preview, so the button never shows a stale state.
   useEffect(() => {
-    async function loadVoices() {
-      try {
-        const availableVoices = await Speech.getAvailableVoicesAsync();
+    void stopName();
+  }, [nameVoice]);
 
-        // Filter to only the allowed voices
-        const filteredVoices = availableVoices
-          .filter((v) => ALLOWED_VOICES.includes(v.name))
-          .sort((a, b) => {
-            // Sort by allowed order
-            return ALLOWED_VOICES.indexOf(a.name) - ALLOWED_VOICES.indexOf(b.name);
-          })
-          .map((v) => ({
-            identifier: v.identifier,
-            name: v.name,
-            language: v.language,
-            quality: v.quality || 'Default',
-          }));
-
-        setVoices(filteredVoices);
-      } catch (error) {
-        Sentry.captureException(error);
-      } finally {
-        setIsLoadingVoices(false);
-      }
-    }
-    loadVoices();
-  }, []);
-
-  const handleSelectVoice = useCallback(
-    async (identifier: string | null) => {
-      // Stop any in-flight preview so the user doesn't hear the previous voice
-      // finish after they've already picked a new one (#188).
-      try {
-        await Speech.stop();
-      } catch {
-        // best effort — stopping playback is non-critical
-      }
-      setPreviewingVoice(null);
-      await setVoiceIdentifier(identifier);
-      trackEvent(Events.VOICE_CHANGED, { voice_id: identifier ?? 'system_default' });
-      setIsExpanded(false);
+  const handleAccent = useCallback(
+    async (value: VoiceAccent) => {
+      await setAccent(value);
+      trackEvent(Events.VOICE_CHANGED, { voice_id: `${value}-${gender}` });
     },
-    [setVoiceIdentifier],
+    [setAccent, gender],
   );
 
-  // Get display name for current selection
-  const currentVoiceName = voiceIdentifier
-    ? voices.find((v) => v.identifier === voiceIdentifier)?.name || 'Selected'
-    : 'System Default';
+  const handleGender = useCallback(
+    async (value: VoiceGender) => {
+      await setGender(value);
+      trackEvent(Events.VOICE_CHANGED, { voice_id: `${accent}-${value}` });
+    },
+    [setGender, accent],
+  );
 
-  const handlePreviewVoice = useCallback(async (identifier: string | null) => {
-    try {
-      // Stop any current speech
-      const isSpeaking = await Speech.isSpeakingAsync();
-      if (isSpeaking) {
-        await Speech.stop();
-        setPreviewingVoice(null);
-        return;
-      }
-
-      const voiceId = identifier || undefined;
-      const sampleName = getRandomSampleName();
-
-      setPreviewingVoice(identifier ?? SYSTEM_DEFAULT_PREVIEW_KEY);
-      Speech.speak(sampleName, {
-        voice: voiceId,
-        rate: 0.9,
-        pitch: 1.0,
-        onDone: () => setPreviewingVoice(null),
-        onStopped: () => setPreviewingVoice(null),
-        onError: () => setPreviewingVoice(null),
-      });
-    } catch (error) {
-      Sentry.captureException(error);
-      setPreviewingVoice(null);
+  const handlePreview = useCallback(async () => {
+    if (isPreviewing) {
+      await stopName();
+      return;
     }
-  }, []);
-
-  const isLoading = settingsLoading || isLoadingVoices;
+    setIsPreviewing(true);
+    await playName(nameVoice, { name: SAMPLE_NAME }, () => setIsPreviewing(false));
+  }, [isPreviewing, nameVoice]);
 
   if (isLoading) {
     return (
       <View style={styles.container}>
-        <Text style={styles.loadingTitle}>Voice for Name Pronunciation</Text>
+        <Text style={styles.headerTitle}>Voice</Text>
         <View style={styles.loadingContainer}>
           <LoadingIndicator size="small" />
         </View>
@@ -152,121 +124,66 @@ export function VoiceSettingsSection() {
     );
   }
 
+  const accentOption = ACCENTS.find((a) => a.value === accent)!;
+  const genderOption = GENDERS.find((g) => g.value === gender)!;
+  const summary = `${accentOption.flag} ${accentOption.label} · ${getAdultEmoji(gender, skinTone)} ${genderOption.label}`;
+
   return (
     <View style={styles.container}>
-      {/* Header row - tappable to expand/collapse */}
-      <Pressable style={styles.headerRow} onPress={() => setIsExpanded(!isExpanded)}>
-        <Ionicons
-          name="volume-medium-outline"
-          size={22}
-          color="#6B5B7B"
-          style={{ marginRight: 12 }}
-        />
+      <Pressable
+        testID="voice-settings-header"
+        style={styles.headerRow}
+        onPress={() => setIsExpanded(!isExpanded)}
+      >
+        <Ionicons name="volume-medium" size={22} color="#6B5B7B" style={{ marginRight: 12 }} />
         <View style={styles.headerContent}>
           <Text style={styles.headerTitle}>Voice</Text>
-          <Text style={styles.headerSubtitle}>{currentVoiceName}</Text>
+          <Text style={styles.headerSubtitle}>{summary}</Text>
         </View>
         <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={22} color="#A89BB5" />
       </Pressable>
 
-      {/* Expandable voice list */}
       {isExpanded && (
         <>
-          <View style={styles.voiceList}>
-            {/* Auto option */}
-            <VoiceOption
-              label="System Default"
-              isSelected={voiceIdentifier === null}
-              isPreviewing={previewingVoice === SYSTEM_DEFAULT_PREVIEW_KEY}
-              onSelect={() => handleSelectVoice(null)}
-              onPreview={() => handlePreviewVoice(null)}
-            />
+          <Text style={styles.groupLabel}>Accent</Text>
+          <Segment
+            testIDPrefix="voice-accent"
+            value={accent}
+            onChange={handleAccent}
+            options={ACCENTS.map((a) => ({ value: a.value, emoji: a.flag, label: a.label }))}
+          />
 
-            {/* Available voices */}
-            {voices.map((voice) => (
-              <VoiceOption
-                key={voice.identifier}
-                label={voice.name}
-                sublabel={formatLanguage(voice.language)}
-                isSelected={voiceIdentifier === voice.identifier}
-                isPreviewing={previewingVoice === voice.identifier}
-                onSelect={() => handleSelectVoice(voice.identifier)}
-                onPreview={() => handlePreviewVoice(voice.identifier)}
-              />
-            ))}
+          <Text style={styles.groupLabel}>Voice</Text>
+          <Segment
+            testIDPrefix="voice-gender"
+            value={gender}
+            onChange={handleGender}
+            options={GENDERS.map((g) => ({
+              value: g.value,
+              emoji: getAdultEmoji(g.value, skinTone),
+              label: g.label,
+            }))}
+          />
+
+          <View style={styles.previewButton}>
+            <GradientButton
+              testID="voice-preview"
+              variant="secondary"
+              icon={isPreviewing ? 'volume-high' : 'volume-medium'}
+              title={`Hear "${SAMPLE_NAME}"`}
+              onPress={handlePreview}
+            />
           </View>
 
-          {/* Info note */}
           <View style={[styles.infoNote, { backgroundColor: colors.surfaceSubtle }]}>
-            <Ionicons name="information-circle-outline" size={20} color="#6B5B7B" />
+            <Ionicons name="information-circle" size={20} color="#6B5B7B" />
             <Text style={styles.infoNoteText}>
-              If you cannot hear the voice, make sure your device is not on silent mode. On iOS,
-              also check that Spoken Content is enabled (Settings → Accessibility → Spoken Content).
+              If you can&apos;t hear the voice, check your phone isn&apos;t on silent.
             </Text>
           </View>
         </>
       )}
     </View>
-  );
-}
-
-interface VoiceOptionProps {
-  label: string;
-  sublabel?: string;
-  isSelected: boolean;
-  isPreviewing: boolean;
-  onSelect: () => void;
-  onPreview: () => void;
-}
-
-function VoiceOption({
-  label,
-  sublabel,
-  isSelected,
-  isPreviewing,
-  onSelect,
-  onPreview,
-}: VoiceOptionProps) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      style={[
-        styles.voiceOption,
-        { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
-        isSelected && { borderColor: colors.primary, backgroundColor: `${colors.primary}0D` },
-      ]}
-      onPress={onSelect}
-    >
-      <View style={styles.voiceOptionContent}>
-        <View
-          style={[
-            styles.radioOuter,
-            { borderColor: colors.border },
-            isSelected && { borderColor: colors.primary, backgroundColor: colors.primary },
-          ]}
-        >
-          {isSelected && <View style={styles.radioInner} />}
-        </View>
-        <View style={styles.voiceOptionTextContainer}>
-          <Text style={[styles.voiceOptionLabel, isSelected && { color: colors.primary }]}>
-            {label}
-          </Text>
-          {sublabel && <Text style={styles.voiceOptionSublabel}>{sublabel}</Text>}
-        </View>
-      </View>
-
-      <Pressable
-        style={styles.previewButton}
-        onPress={onPreview}
-        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-      >
-        <Ionicons
-          name={isPreviewing ? 'volume-high' : 'volume-medium-outline'}
-          size={20}
-          color={isPreviewing ? colors.primary : '#6B5B7B'}
-        />
-      </Pressable>
-    </Pressable>
   );
 }
 
@@ -280,13 +197,6 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
-  },
-  loadingTitle: {
-    fontSize: 18,
-    fontFamily: Fonts?.sans,
-    fontWeight: '600',
-    color: '#2D1B4E',
-    marginBottom: 16,
   },
   loadingContainer: {
     alignItems: 'center',
@@ -312,9 +222,49 @@ const styles = StyleSheet.create({
     color: '#6B5B7B',
     marginTop: 4,
   },
-  voiceList: {
+  groupLabel: {
+    fontSize: 13,
+    fontFamily: Fonts?.sans,
+    fontWeight: '600',
+    color: '#6B5B7B',
     marginTop: 16,
-    gap: 8,
+    marginBottom: 6,
+  },
+  segment: {
+    flexDirection: 'row',
+    borderRadius: 12,
+    padding: 4,
+  },
+  segmentOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    gap: 6,
+  },
+  segmentOptionSelected: {
+    backgroundColor: '#ffffff',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  segmentEmoji: {
+    fontSize: 16,
+  },
+  segmentLabel: {
+    ...BUTTON_TEXT.pill,
+    color: '#6B5B7B',
+  },
+  segmentLabelSelected: {
+    color: '#2D1B4E',
+  },
+  previewButton: {
+    marginTop: 16,
   },
   infoNote: {
     marginTop: 16,
@@ -329,54 +279,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: Fonts?.sans,
     color: '#6B5B7B',
-  },
-  voiceOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 8,
-    borderWidth: 2,
-    padding: 12,
-  },
-  voiceOptionContent: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioInner: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#ffffff',
-  },
-  voiceOptionTextContainer: {
-    flex: 1,
-  },
-  voiceOptionLabel: {
-    fontSize: 15,
-    fontFamily: Fonts?.sans,
-    fontWeight: '500',
-    color: '#2D1B4E',
-  },
-  voiceOptionSublabel: {
-    fontSize: 13,
-    fontFamily: Fonts?.sans,
-    color: '#6B5B7B',
-  },
-  previewButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    lineHeight: 20,
   },
 });

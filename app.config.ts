@@ -205,6 +205,12 @@ const config: ExpoConfig = {
     // are silently invalid (#155). APP_ENV is set per-profile in eas.json.
     ['expo-notifications', { mode: isProduction ? 'production' : 'development' }],
     'expo-apple-authentication',
+    // expo-audio plays the pre-generated name clips (#764). Playback only: no
+    // microphone permission, no background audio mode.
+    [
+      'expo-audio',
+      { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
+    ],
     // expo-image-picker is auto-applied via the package; declare it explicitly
     // so we can suppress NSCameraUsageDescription / NSMicrophoneUsageDescription
     // (we only use the photo-library picker, not camera or video) (#217).

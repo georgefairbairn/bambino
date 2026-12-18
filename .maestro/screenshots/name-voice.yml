@@ -1,0 +1,49 @@
+# Review-only (#764): the Voice section in Settings (accent and voice switches,
+# preview button) and the swipe card's Pronounce button playing a clip. Runs
+# after core-journey.yml and reuses its signed-in account (no clearState).
+appId: xyz.bambinobaby.app
+---
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- tapOn: 'Pronounce name'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: voice-card-playing
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element:
+      id: 'voice-settings-header'
+    direction: DOWN
+    speed: 60
+    visibilityPercentage: 100
+    timeout: 30000
+- tapOn:
+    id: 'voice-settings-header'
+- scrollUntilVisible:
+    element:
+      id: 'voice-preview'
+    direction: DOWN
+    speed: 40
+    visibilityPercentage: 100
+    timeout: 15000
+- scroll
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: voice-settings-default
+- tapOn:
+    id: 'voice-accent-uk'
+- tapOn:
+    id: 'voice-gender-male'
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: voice-settings-uk-male
+- tapOn:
+    id: 'voice-preview'
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: voice-settings-previewing
