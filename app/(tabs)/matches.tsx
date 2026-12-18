@@ -16,6 +16,7 @@ import { PartnerLinkModal } from '@/components/partner/partner-link-modal';
 import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { buildChosenNameShare, shareCardUrl } from '@/constants/links';
 import { shareInvite } from '@/lib/share-invite';
+import { rememberAwaitedProposal, takeAwaitedProposal } from '@/lib/awaited-proposal';
 import { alertMatchMutationError } from '@/components/matches/match-error-alert';
 import { Paywall } from '@/components/paywall';
 import {
@@ -74,8 +75,6 @@ export default function Matches() {
   useEffect(() => {
     hasAnimated.current = true;
   }, []);
-
-  const lastSeenChosenId = useRef<string | null>(null);
 
   // Reset state when returning to this tab
   const [focusCount, setFocusCount] = useState(0);
@@ -171,23 +170,28 @@ export default function Matches() {
   const clearChosenNameMutation = useMutation(api.matches.clearChosenName);
   const dismissDeclinedNoteMutation = useMutation(api.matches.dismissDeclinedNote);
 
-  // Task 13: Trigger celebration for proposer when partner accepts
+  // Remember the proposal I'm waiting on, so its acceptance is celebrated even
+  // if it happens while the app is closed.
+  const myPendingId = pendingProposal?.isCurrentUserProposer ? pendingProposal._id : null;
   useEffect(() => {
-    if (!chosenName || !chosenName.name) return;
+    if (myPendingId) rememberAwaitedProposal(myPendingId);
+  }, [myPendingId]);
 
-    const chosenId = chosenName._id;
-    if (chosenId !== lastSeenChosenId.current) {
-      if (
-        lastSeenChosenId.current !== null &&
-        chosenName.proposedBy === currentUser?._id &&
-        chosenName.proposalStatus === 'accepted'
-      ) {
-        setCelebrationName(nameLabel(chosenName.name));
-        setShowCelebration(true);
-      }
-      lastSeenChosenId.current = chosenId;
-    }
-  }, [chosenName, currentUser?._id]);
+  // Task 13: Trigger celebration for proposer when partner accepts
+  const chosenId = chosenName?._id;
+  const chosenLabel = chosenName?.name ? nameLabel(chosenName.name) : undefined;
+  const iProposedChosen =
+    !!chosenName &&
+    chosenName.proposalStatus === 'accepted' &&
+    chosenName.proposedBy === currentUser?._id;
+  useEffect(() => {
+    if (!chosenId || !chosenLabel || !iProposedChosen) return;
+    takeAwaitedProposal(chosenId).then((awaited) => {
+      if (!awaited) return;
+      setCelebrationName(chosenLabel);
+      setShowCelebration(true);
+    });
+  }, [chosenId, chosenLabel, iProposedChosen]);
 
   const submitProposal = useCallback(
     async (matchId: Id<'matches'>, message: string | undefined, force: boolean) => {

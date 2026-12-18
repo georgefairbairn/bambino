@@ -47,6 +47,7 @@ import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useOnboarding } from '@/hooks/use-onboarding';
 import { useTheme } from '@/contexts/theme-context';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
+import { setAccountDeletionInProgress } from '@/lib/account-deletion';
 import { useProfilePhoto } from '@/hooks/use-profile-photo';
 import { PopularityCountrySection } from '@/components/country/popularity-country-section';
 
@@ -197,6 +198,7 @@ export default function Profile() {
           style: 'destructive',
           onPress: async () => {
             setIsLoading(true);
+            setAccountDeletionInProgress(true);
             try {
               await deleteAccount();
               trackEvent(Events.ACCOUNT_DELETED);
@@ -216,6 +218,7 @@ export default function Profile() {
                 'Try again, or email hello@bambinobaby.xyz.',
               );
             } finally {
+              setAccountDeletionInProgress(false);
               setIsLoading(false);
             }
           },
@@ -301,13 +304,18 @@ export default function Profile() {
     [convexUser?.nameConfirmed, executePartnerAction],
   );
 
+  const runPendingAction = useCallback(() => {
+    if (!pendingAction) return;
+    setPendingAction(null);
+    executePartnerAction(pendingAction);
+  }, [pendingAction, executePartnerAction]);
+
+  // iOS drops a share sheet presented while the name sheet is still dismissing,
+  // so there the action waits for onDismissed.
   const handleNameConfirmed = useCallback(() => {
     setShowNameConfirmation(false);
-    if (pendingAction) {
-      executePartnerAction(pendingAction);
-      setPendingAction(null);
-    }
-  }, [pendingAction, executePartnerAction]);
+    if (Platform.OS !== 'ios') runPendingAction();
+  }, [runPendingAction]);
 
   const handleAvatarPress = useCallback(() => {
     if (!user) return;
@@ -783,6 +791,7 @@ export default function Profile() {
             setPendingAction(null);
           }}
           onConfirmed={handleNameConfirmed}
+          onDismissed={runPendingAction}
         />
       </ScrollView>
     </GradientBackground>

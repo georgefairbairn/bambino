@@ -26,6 +26,8 @@ interface NameConfirmationModalProps {
   visible: boolean;
   onClose: () => void;
   onConfirmed: () => void;
+  /** iOS only: the sheet has finished dismissing. */
+  onDismissed?: () => void;
   mode?: 'confirm' | 'edit';
 }
 
@@ -33,6 +35,7 @@ export function NameConfirmationModal({
   visible,
   onClose,
   onConfirmed,
+  onDismissed,
   mode = 'confirm',
 }: NameConfirmationModalProps) {
   const { user } = useUser();
@@ -101,6 +104,7 @@ export function NameConfirmationModal({
     <AnimatedBottomSheet
       visible={visible}
       onClose={handleClose}
+      onDismissed={onDismissed}
       style={{
         paddingHorizontal: 24,
         paddingTop: 12,
