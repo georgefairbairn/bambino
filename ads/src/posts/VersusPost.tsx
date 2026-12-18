@@ -20,7 +20,12 @@ const Side: React.FC<{ side: VersusSide; tilt: number }> = ({ side, tilt }) => (
       transform: `rotate(${tilt}deg)`,
     }}
   >
-    <CardName name={side.name} gender={side.gender} size={110} />
+    {/* Long names shrink so they stay inside the card (Theodore overflowed at 110). */}
+    <CardName
+      name={side.name}
+      gender={side.gender}
+      size={side.name.length > 6 ? Math.round((110 * 6.5) / side.name.length) : 110}
+    />
     <div
       style={{
         marginTop: 28,
