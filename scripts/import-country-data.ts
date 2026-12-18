@@ -45,6 +45,15 @@ function run(fn: string, args: unknown): any {
     } catch (err) {
       if (attempt >= MAX_RETRIES) throw err;
       console.log(`  ${fn} failed (attempt ${attempt}), retrying...`);
+      // Dev is shared: another branch may have deployed validators that don't
+      // know this country while the import ran. Put this branch's back first.
+      if (
+        !prod &&
+        String((err as { stderr?: unknown }).stderr ?? err).includes('ArgumentValidationError')
+      ) {
+        console.log('  Dev has other functions deployed; redeploying this branch.');
+        execFileSync('npx', ['convex', 'deploy'], { stdio: 'inherit', cwd: repoRoot });
+      }
       execFileSync('sleep', [String(2 ** attempt)]);
     }
   }
