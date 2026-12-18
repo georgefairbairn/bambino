@@ -18,6 +18,13 @@ name: E2E (iOS)
 # is repacked with this commit's JS bundle instead of rebuilt. PRs can only
 # restore caches made on master, so master pushes refresh the cache.
 #
+# Speed (#762): the free Macs are few and shared, so a PR uses one Mac job,
+# not two. The fingerprint and the cache lookup run on Linux (the fingerprint
+# is the same on both), and the macOS build job only starts when the native
+# code changed. Checkouts are shallow (the repo's e2e-screenshots branch is
+# gigabytes), the simulator boots in the background while the job installs
+# dependencies, and screenshots are published from a Linux job afterwards.
+#
 # PRs that don't touch the app pass straight through; the job always reports,
 # so it can be a required check.
 
@@ -28,7 +35,10 @@ on:
 
 concurrency:
   group: e2e-ios-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A newer push to a PR supersedes the older run. Master runs don't cancel
+  # each other: the one building a new fingerprint's app must finish and
+  # cache it, or every PR after it rebuilds for ~45 minutes (#762).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -41,35 +51,85 @@ jobs:
     timeout-minutes: 5
     outputs:
       app: ${{ steps.changes.outputs.app }}
+      shots: ${{ steps.changes.outputs.shots }}
+      hash: ${{ steps.fingerprint.outputs.hash }}
+      cached: ${{ steps.cache.outputs.cache-hit == 'true' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # A PR checks out its merge commit; its first parent is master, so
+          # depth 2 is all the diff needs. fetch-depth: 0 pulled every branch,
+          # e2e-screenshots included, which took up to 7 minutes on a Mac.
+          fetch-depth: 2
 
       - name: Detect app changes
         id: changes
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # Screenshot flows are for design review, so the test job runs
+            # only the ones this PR adds or changes: running every flow that
+            # had piled up on master cost each PR ~2-3 minutes per flow (#549).
+            shots=$(git diff --name-only --diff-filter=AM HEAD^1 HEAD -- '.maestro/screenshots/*.yml' | tr '\n' ' ')
+            echo "shots=$shots" >> "$GITHUB_OUTPUT"
+          fi
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             # Master pushes keep the simulator app cached for master's current
             # fingerprint, whatever the push changed, so PRs repack (~1.5 min)
             # instead of rebuilding (~25 min). PRs can only restore caches made
             # on master.
             echo "app=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
+          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/e2e-ios\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the simulator run."
             echo "app=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # The fingerprint and the cache lookup run here, on Linux, so a PR whose
+      # native code is unchanged (nearly all of them) never waits for a Mac
+      # just to find out that the app is already built. expo's fingerprint
+      # hashes files and config, so it matches the one the Mac computes; the
+      # build job recomputes it anyway, and the test job fails loudly if the
+      # cache it names is missing.
+      - name: Setup Node
+        if: steps.changes.outputs.app == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.changes.outputs.app == 'true'
+        run: npm ci
+
+      - name: Compute the iOS fingerprint
+        if: steps.changes.outputs.app == 'true'
+        id: fingerprint
+        run: |
+          # Same env as the build, in case app config reads it.
+          node -e "const e=require('./eas.json').build['e2e-test'].env; for (const [k,v] of Object.entries(e)) console.log('export '+k+'='+JSON.stringify(v))" > /tmp/e2e-env.sh
+          . /tmp/e2e-env.sh
+          export SENTRY_DISABLE_AUTO_UPLOAD=true
+          fp=$(npx expo-updates runtimeversion:resolve --platform ios | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).runtimeVersion))")
+          echo "iOS fingerprint: $fp"
+          echo "hash=$fp" >> "$GITHUB_OUTPUT"
+
+      - name: Look up the cached simulator app
+        if: steps.changes.outputs.app == 'true'
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: e2e-build/Bambino.app
+          key: e2e-ios-app-v2-${{ steps.fingerprint.outputs.hash }}
+          lookup-only: true
+
   build:
     name: Build simulator app
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    # Only when the native code changed: a cached app for this fingerprint
+    # gets repacked with the new JS in the test job instead.
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.cached != 'true'
     runs-on: macos-26
     timeout-minutes: 60
     outputs:
@@ -78,8 +138,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
       - name: Select Xcode 26
         if: needs.changes.outputs.app == 'true'
@@ -171,19 +229,14 @@ jobs:
     # dev deployment before the flows run (#526).
     environment: development
     permissions:
-      contents: write # publishes screenshots to the e2e-screenshots branch
+      contents: read # the Publish E2E screenshots job does the writing
     steps:
       - name: Check the build
-        if: needs.changes.result != 'success' || (needs.changes.outputs.app == 'true' && needs.build.result != 'success')
+        # The build job is skipped when the app was already cached.
+        if: needs.changes.result != 'success' || (needs.changes.outputs.app == 'true' && needs.changes.outputs.cached != 'true' && needs.build.result != 'success')
         run: |
-          echo "::error::The simulator app build failed (${{ needs.build.result }}); see the Build simulator app job."
+          echo "::error::The simulator app build failed (${{ needs.changes.result }}/${{ needs.build.result }}); see the Detect app changes and Build simulator app jobs."
           exit 1
-
-      - name: Checkout repository
-        if: needs.changes.outputs.app == 'true'
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
       - name: Select Xcode 26
         if: needs.changes.outputs.app == 'true'
@@ -195,47 +248,59 @@ jobs:
           sudo xcode-select -s "$xcode"
           xcodebuild -version
 
-      - name: Install Maestro
+      # Maestro's XCTest driver timed out ("iOS driver not ready in time",
+      # #444) when the first flow ran on a simulator that had just booted:
+      # the driver's install and launch-services registration took over two
+      # minutes while the fresh simulator was still busy with first-boot work
+      # (Spotlight, app protection), and the retry on the then-settled
+      # simulator always worked. So start the driver with a throwaway flow,
+      # with a long timeout, well before the first real flow.
+      #
+      # All of it (installing Maestro, the first simctl call, which starts
+      # CoreSimulator and took ~3 minutes, the boot and the warm-up) runs in
+      # the background from the job's first steps, while the checkout, npm ci
+      # and the repack run (#762). "Install the app and wait for the
+      # simulator" below waits for it.
+      - name: Boot a simulator and warm up Maestro's driver (background)
         if: needs.changes.outputs.app == 'true'
         env:
           # Pinned so a new Maestro release can't change the gate under us
           # (#444). Bump it on purpose, in its own PR.
           MAESTRO_VERSION: 2.14.0
         run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          "$HOME/.maestro/bin/maestro" --version
-
-      # Maestro's XCTest driver timed out ("iOS driver not ready in time",
-      # #444) when the first flow ran on a simulator that had just booted:
-      # the driver's install and launch-services registration took over two
-      # minutes while the fresh simulator was still busy with first-boot work
-      # (Spotlight, app protection), and the retry on the then-settled
-      # simulator always worked. So boot first and start the driver with a
-      # throwaway flow in the background, with a long timeout, while npm ci
-      # and the repack run. The first real flow then starts on a warm
-      # simulator and driver.
-      - name: Boot a simulator and warm up Maestro's driver
-        if: needs.changes.outputs.app == 'true'
-        run: |
+          mkdir -p /tmp/e2e-sim
+          cat > /tmp/e2e-sim/setup.sh <<'SH'
+          set -uo pipefail
+          step() { echo "[$(date -u +%H:%M:%S)] $*"; }
+          fail() { step "FAILED: $*"; echo "$*" > /tmp/e2e-sim/failed; exit 1; }
+          step "Installing Maestro $MAESTRO_VERSION"
+          curl -fsSL "https://get.maestro.mobile.dev" | bash || fail "Maestro install"
+          "$HOME/.maestro/bin/maestro" --version || fail "Maestro install"
+          step "Picking a simulator"
           # Newest iOS runtime with an iPhone (iOS 26.2 on macos-15).
-          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})")
-          echo "Simulator: $udid"
-          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+          udid=$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices;const ios=Object.keys(d).filter(k=>k.includes('iOS')).sort().reverse();for(const k of ios){const p=d[k].find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(p){console.log(p.udid);return}}process.exit(1)})") || fail "no iPhone simulator"
+          step "Booting $udid"
           xcrun simctl list devices | grep "$udid" || true
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          mkdir -p e2e-artifacts
-          printf 'appId: com.apple.Preferences\n---\n- launchApp\n- waitForAnimationToEnd\n' > /tmp/warmup.yml
-          (
-            start=$SECONDS
-            if MAESTRO_DRIVER_STARTUP_TIMEOUT=600000 "$HOME/.maestro/bin/maestro" test /tmp/warmup.yml > e2e-artifacts/warmup.log 2>&1; then
-              echo "ok after $((SECONDS - start))s" > /tmp/warmup.status
-            else
-              echo "failed after $((SECONDS - start))s" > /tmp/warmup.status
-            fi
-          ) &
-          echo "Driver warm-up started in the background."
+          xcrun simctl boot "$udid" || fail "simctl boot"
+          xcrun simctl bootstatus "$udid" -b > /dev/null || fail "simctl bootstatus"
+          echo "$udid" > /tmp/e2e-sim/udid
+          step "Booted; warming up Maestro's driver"
+          printf 'appId: com.apple.Preferences\n---\n- launchApp\n- waitForAnimationToEnd\n' > /tmp/e2e-sim/warmup.yml
+          start=$SECONDS
+          if MAESTRO_DRIVER_STARTUP_TIMEOUT=600000 "$HOME/.maestro/bin/maestro" test /tmp/e2e-sim/warmup.yml > /tmp/e2e-sim/warmup.log 2>&1; then
+            echo "ok after $((SECONDS - start))s" > /tmp/e2e-sim/warmup.status
+          else
+            echo "failed after $((SECONDS - start))s" > /tmp/e2e-sim/warmup.status
+          fi
+          step "Driver warm-up $(cat /tmp/e2e-sim/warmup.status)"
+          SH
+          nohup bash /tmp/e2e-sim/setup.sh > /tmp/e2e-sim/setup.log 2>&1 &
+          echo "Simulator setup started in the background."
+
+      - name: Checkout repository
+        if: needs.changes.outputs.app == 'true'
+        uses: actions/checkout@v6
 
       - name: Setup Node
         if: needs.changes.outputs.app == 'true'
@@ -259,7 +324,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: e2e-build/Bambino.app
-          key: e2e-ios-app-v2-${{ needs.build.outputs.hash }}
+          # The build job's hash when it ran, else the one Linux computed.
+          key: e2e-ios-app-v2-${{ needs.build.outputs.hash || needs.changes.outputs.hash }}
           fail-on-cache-miss: true
 
       - name: Repack the cached app with this commit's JS
@@ -269,12 +335,24 @@ jobs:
           rm -rf e2e-build/Bambino.app
           mv e2e-build/Repacked.app e2e-build/Bambino.app
 
-      - name: Install the app and wait for the driver warm-up
+      - name: Install the app and wait for the simulator
         if: needs.changes.outputs.app == 'true'
         run: |
-          xcrun simctl install "$SIM_UDID" e2e-build/Bambino.app
-          for i in $(seq 1 120); do [ -f /tmp/warmup.status ] && break; sleep 5; done
-          echo "Driver warm-up: $(cat /tmp/warmup.status 2>/dev/null || echo 'still running after 10 more minutes')"
+          mkdir -p e2e-artifacts
+          # Boot normally finishes before npm ci and the repack do; allow
+          # 15 minutes for a slow runner.
+          for i in $(seq 1 180); do [ -f /tmp/e2e-sim/udid ] || [ -f /tmp/e2e-sim/failed ] && break; sleep 5; done
+          echo "::group::Simulator setup log"; cat /tmp/e2e-sim/setup.log || true; echo "::endgroup::"
+          if [ ! -f /tmp/e2e-sim/udid ]; then
+            echo "::error::Simulator setup didn't finish: $(cat /tmp/e2e-sim/failed 2>/dev/null || echo 'timed out after 15 minutes')"
+            exit 1
+          fi
+          udid=$(cat /tmp/e2e-sim/udid)
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl install "$udid" e2e-build/Bambino.app
+          for i in $(seq 1 120); do [ -f /tmp/e2e-sim/warmup.status ] && break; sleep 5; done
+          echo "Driver warm-up: $(cat /tmp/e2e-sim/warmup.status 2>/dev/null || echo 'still running after 10 more minutes')"
+          cp /tmp/e2e-sim/warmup.log e2e-artifacts/warmup.log 2>/dev/null || true
           tail -20 e2e-artifacts/warmup.log || true
           # Leave nothing of the warm-up running; the flows start their own driver.
           if pkill -f "warmup.yml"; then pkill -f xcodebuild || true; fi
@@ -316,7 +394,9 @@ jobs:
         if: needs.changes.outputs.app == 'true'
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Screenshot flows this PR adds or changes (#549), found by the
+          # Detect app changes job.
+          SHOTS: ${{ needs.changes.outputs.shots }}
           # Maestro's XCTest driver sometimes never comes up on shared runners
           # (#444). Waiting longer doesn't help (5 minutes failed too), but an
           # immediate retry does, so wait 150s and retry instead.
@@ -325,13 +405,8 @@ jobs:
           mkdir -p e2e-artifacts
           # Gate flows, then any screenshot flows in .maestro/screenshots/
           # (design review shots for UI PRs, in place of paid cloud simulators).
-
-          # Screenshot flows are for design review, so run only the ones this
-          # PR adds or changes: running every flow that had piled up on master
-          # cost each PR ~2-3 minutes per flow (#549).
-          shots=$(git diff --name-only --diff-filter=AM "$BASE_SHA"...HEAD -- '.maestro/screenshots/*.yml' | tr '\n' ' ')
-          echo "Screenshot flows changed by this PR: ${shots:-none}"
-          flows=".maestro/core-journey.yml .maestro/join-partner.yml $shots"
+          echo "Screenshot flows changed by this PR: ${SHOTS:-none}"
+          flows=".maestro/core-journey.yml .maestro/join-partner.yml $SHOTS"
           for flow in $flows; do
             name=$(basename "$flow" .yml)
             echo "::group::$flow"
@@ -434,40 +509,16 @@ jobs:
           find e2e-artifacts -name '*.png' -not -path 'e2e-artifacts/screenshots/*' -exec cp {} e2e-artifacts/screenshots/ \; || true
           ls e2e-artifacts/screenshots | head -50
 
-      # Artifacts can't be downloaded from Claude's sandbox, so screenshots go
-      # to the e2e-screenshots branch, where raw.githubusercontent.com serves
-      # them (for design review in PRs and for debugging failures).
-      - name: Publish screenshots
+      # Publishing to the e2e-screenshots branch happens in the next job, on
+      # Linux, so the Mac is free for the next PR as soon as the flows end.
+      - name: Upload screenshots for publishing
         if: always() && needs.changes.outputs.app == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          REPO: ${{ github.repository }}
-        run: |
-          ls e2e-artifacts/screenshots/*.png >/dev/null 2>&1 || { echo "No screenshots."; exit 0; }
-          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          if ! git clone -q --depth 1 --branch e2e-screenshots "$url" shots; then
-            git init -q shots && git -C shots checkout -q --orphan e2e-screenshots && git -C shots remote add origin "$url"
-          fi
-          rm -rf "shots/pr-$PR" && mkdir -p "shots/pr-$PR"
-          cp e2e-artifacts/screenshots/*.png "shots/pr-$PR/"
-          cd shots
-          git add -A
-          # Set in the repo, not with -c: the retry loop's pull --rebase also
-          # commits and fails with "empty ident name" otherwise.
-          git config user.name "e2e-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Screenshots for #$PR at ${SHA:0:7}" || exit 0
-          for i in 1 2 3 4; do git push -q origin HEAD:e2e-screenshots && break; sleep $((i * 3)); git pull -q --rebase origin e2e-screenshots; done
-          {
-            echo "### Screenshots (${SHA:0:7})"
-            for f in "pr-$PR"/*.png; do
-              u="https://raw.githubusercontent.com/${REPO}/e2e-screenshots/$f"
-              echo "- $u"
-              echo "  ![]($u)"
-            done
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-ios-screenshots
+          path: e2e-artifacts/screenshots
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Upload Maestro results
         if: failure() && needs.changes.outputs.app == 'true'
@@ -476,3 +527,37 @@ jobs:
           name: maestro-results
           path: e2e-artifacts
           if-no-files-found: ignore
+
+  # Artifacts can't be downloaded from Claude's sandbox, so screenshots go to
+  # the e2e-screenshots branch, where raw.githubusercontent.com serves them
+  # (for design review in PRs and for debugging failures).
+  publish:
+    name: Publish E2E screenshots
+    needs: [changes, e2e]
+    if: always() && github.event_name == 'pull_request' && needs.changes.outputs.app == 'true' && needs.e2e.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # publishes screenshots to the e2e-screenshots branch
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts
+
+      - name: Download screenshots
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-ios-screenshots
+          path: shots-in
+
+      - name: Publish screenshots
+        if: steps.download.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: scripts/e2e-publish-shots.sh shots-in "pr-$PR" "Screenshots for #$PR"

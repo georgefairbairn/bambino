@@ -35,17 +35,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # A PR checks out its merge commit, whose first parent is master:
+          # depth 2 is all the diff needs. fetch-depth: 0 also pulled the
+          # gigabytes on the e2e-screenshots branch (#762).
+          fetch-depth: 2
 
       - name: Detect app changes
         id: changes
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|scripts/e2e-android-run\.sh$|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
+          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(app/|components/|contexts/|hooks/|lib/|constants/|plugins/|assets/|convex/|\.maestro/|scripts/e2e-android-run\.sh$|app\.config\.ts$|eas\.json$|package(-lock)?\.json$|babel\.config\.js$|metro\.config\.js$|tailwind\.config\.js$|global\.css$|\.github/workflows/android-build\.yml$)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "No app changes; skipping the Android build."
@@ -142,8 +142,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -216,25 +214,5 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
-        run: |
-          ls e2e-artifacts/android/* >/dev/null 2>&1 || { echo "Nothing to publish."; exit 0; }
-          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          if ! git clone -q --depth 1 --branch e2e-screenshots "$url" shots; then
-            git init -q shots && git -C shots checkout -q --orphan e2e-screenshots && git -C shots remote add origin "$url"
-          fi
-          rm -rf "shots/pr-$PR-android" && mkdir -p "shots/pr-$PR-android"
-          cp e2e-artifacts/android/* "shots/pr-$PR-android/"
-          cd shots
-          git add -A
-          # Set in the repo, not with -c: the retry loop's pull --rebase also
-          # commits and fails with "empty ident name" otherwise.
-          git config user.name "e2e-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Android clips for #$PR at ${SHA:0:7}" || exit 0
-          for i in 1 2 3 4; do git push -q origin HEAD:e2e-screenshots && break; sleep $((i * 3)); git pull -q --rebase origin e2e-screenshots; done
-          {
-            echo "### Android clips and screenshots (${SHA:0:7})"
-            for f in "pr-$PR-android"/*; do
-              echo "- https://raw.githubusercontent.com/${REPO}/e2e-screenshots/$f"
-            done
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+        # Blobless, sparse clone of e2e-screenshots: seconds, not minutes (#762).
+        run: scripts/e2e-publish-shots.sh e2e-artifacts/android "pr-$PR-android" "Android clips for #$PR"
