@@ -206,6 +206,24 @@ export const TOP_GIRLS_2025: NameList = {
   ],
 };
 
+/** Names whose meanings are about light or brightness, by US rank in 2025 (data/ssa/popularity-2025.json). */
+export const LIGHT_NAMES: NameList = {
+  title: 'Names that mean light',
+  subtitle: 'With their US rank, 2025',
+  rows: [
+    rankRow('Eleanor', 'female', 12, 'Possibly Greek, “bright”'),
+    rankRow('Ellie', 'female', 24, 'Greek, “bright” or “torch”'),
+    rankRow('Lucy', 'female', 25, 'Latin, from lux, “light”'),
+    rankRow('Elena', 'female', 42, 'Greek, “bright” or “torch”'),
+    rankRow('Clara', 'female', 63, 'Latin, “clear” or “bright”'),
+    rankRow('Robert', 'male', 92, 'Germanic, “bright fame”'),
+    rankRow('Phoebe', 'female', 157, 'Greek, “bright”'),
+    rankRow('Elio', 'male', 388, 'Italian, from Helios, “sun”'),
+    rankRow('Uriel', 'male', 446, 'Hebrew, “God is my light”'),
+    rankRow('Lucian', 'male', 462, 'Latin, “of light”'),
+  ],
+};
+
 export const LISTS = {
   'rising-girls': RISING_GIRLS,
   'rising-boys': RISING_BOYS,
@@ -215,6 +233,7 @@ export const LISTS = {
   'couples-split': COUPLES_SPLIT,
   'most-liked': MOST_LIKED,
   'top-girls-2025': TOP_GIRLS_2025,
+  'light-names': LIGHT_NAMES,
 } as const;
 export type ListId = keyof typeof LISTS;
 
@@ -299,6 +318,19 @@ export const SPOTLIGHTS = {
       { year: 1990, rank: 962 },
       { year: 2010, rank: 219 },
       { year: 2025, rank: 71 },
+    ],
+  },
+  atlas: {
+    name: 'Atlas',
+    gender: 'male',
+    phonetic: 'AT-lus',
+    origin: 'Greek',
+    meaning:
+      'The Titan of Greek myth who held up the sky. Often linked to the Greek tla, “to carry” or “to endure”.',
+    ranks: [
+      { year: 2000, rank: 4426 },
+      { year: 2015, rank: 487 },
+      { year: 2025, rank: 75 },
     ],
   },
 } as const satisfies Record<string, Spotlight>;

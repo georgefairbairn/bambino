@@ -112,7 +112,7 @@ export const FLORENCE = {
   ],
   "rankedOutOf": 5471,
   "uk": {
-    "rank": 5,
+    "rank": 6,
     "history": [
       [
         2006,
@@ -192,7 +192,7 @@ export const FLORENCE = {
       ],
       [
         2025,
-        5
+        6
       ]
     ],
     "rankedOutOf": 2875
