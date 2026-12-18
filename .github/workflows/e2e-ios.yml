@@ -563,4 +563,5 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-        run: scripts/e2e-publish-shots.sh shots-in "pr-$PR" "Screenshots for #$PR"
+        run: |
+          scripts/e2e-publish-shots.sh shots-in "pr-$PR" "Screenshots for #$PR"

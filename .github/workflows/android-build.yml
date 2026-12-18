@@ -215,4 +215,5 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
         # Blobless, sparse clone of e2e-screenshots: seconds, not minutes (#762).
-        run: scripts/e2e-publish-shots.sh e2e-artifacts/android "pr-$PR-android" "Android clips for #$PR"
+        run: |
+          scripts/e2e-publish-shots.sh e2e-artifacts/android "pr-$PR-android" "Android clips for #$PR"
