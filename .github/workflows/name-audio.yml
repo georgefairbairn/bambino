@@ -72,6 +72,9 @@ jobs:
           else
             echo '{}' > published-manifest.json
           fi
+      # Rebuild the overrides so names added without rebuilding them still get
+      # their respelling (deterministic, so every shard gets the same file).
+      - run: python3 scripts/name-audio/build-pronunciations.py data/names.json data/name-audio/pronunciations.json
       - run: python3 scripts/name-audio/generate.py --model kokoro-model --out out --manifest published-manifest.json --shard ${{ matrix.shard }} --shards $SHARDS --workers 4
       - uses: actions/upload-artifact@v4
         with:
