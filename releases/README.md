@@ -21,7 +21,10 @@ these PRs (see the `release-charter` skill).
   app's first release, so the first Android build is uploaded by hand.
   `store-locales.json` lists extra listing languages (es-MX, fr-CA) that exist
   only for their keyword slots; each release creates or updates them with the
-  primary listing's text and their own keywords.
+  primary listing's text and their own keywords. Optional listing sections:
+  `## Description`, `## Promotional text`, `## Keywords` and `## Subtitle`
+  (30 characters, set for every locale); a section left out keeps the live text,
+  except subtitle and keywords, which fall back to `primary` in `store-locales.json`.
 
 ## What shipped in which version
 

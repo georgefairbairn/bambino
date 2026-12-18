@@ -1,11 +1,15 @@
 {
-  "_about": "Extra App Store listing languages that exist for their keyword slots. The US store also searches the es-MX listing's keywords and the Canadian store the fr-CA one's, so each adds 100 characters of English search terms. scripts/asc-release.mjs creates them on each store release, copying name, subtitle, description and promotional text from the primary (en-US) listing, so shoppers see the same English listing. Keywords here must not repeat words already in the name, subtitle or primary keywords.",
+  "_about": "Extra App Store listing languages that exist for their keyword slots. The US store also searches the es-MX listing's keywords and the Canadian store the fr-CA one's, so each adds 100 characters of English search terms. scripts/asc-release.mjs creates them on each store release, copying name, subtitle, description and promotional text from the primary (en-US) listing, so shoppers see the same English listing. Keywords here must not repeat words already in the name, subtitle or primary keywords. \"primary\" is the standing subtitle and keywords for the main English listings (en-US, en-CA, en-GB, en-AU), applied on every release unless the release file has its own ## Subtitle or ## Keywords. Keep the custom product page keywords in it (couples, partner, boy, girl, meaning, origin, popular, unique, modern, ideas, gender): a page can only use keywords from this field.",
+  "primary": {
+    "subtitle": "Find a name you both love",
+    "keywords": "meaning,unique,popular,couples,partner,boy,girl,ideas,gender,origin,modern,swipe,match,together"
+  },
   "extraLocales": {
     "es-MX": {
-      "keywords": "generator,list,tracker,shortlist,picker,cute,rare,biblical,irish,trendy,expecting,mom,dad,family"
+      "keywords": "generator,list,tracker,shortlist,picker,cute,rare,biblical,irish,pregnancy,newborn,mom,dad,family"
     },
     "fr-CA": {
-      "keywords": "generator,list,tracker,shortlist,picker,cute,rare,biblical,irish,trendy,expecting,mom,dad,family"
+      "keywords": "generator,list,tracker,shortlist,picker,cute,rare,biblical,irish,pregnancy,newborn,mom,dad,family"
     }
   }
 }

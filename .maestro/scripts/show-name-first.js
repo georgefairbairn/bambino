@@ -6,7 +6,10 @@ var response = http.post(CONVEX_URL + '/api/mutation', {
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
     path: 'e2e:showNameFirst',
-    args: { email: EMAIL, name: NAME },
+    args:
+      typeof ALSO !== 'undefined' && ALSO
+        ? { email: EMAIL, name: NAME, also: ALSO.split(',') }
+        : { email: EMAIL, name: NAME },
     format: 'json',
   }),
 });
