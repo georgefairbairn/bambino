@@ -15,7 +15,7 @@ import { QuickActionButtons } from './quick-action-buttons';
 import { RankBadge, PopularityChart } from '@/components/popularity';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { usePopularityCountry } from '@/hooks/use-popularity-country';
-import { CountryTabs } from '@/components/popularity/country-tabs';
+import { CountryPicker } from '@/components/popularity/country-picker';
 import { supportedCountry, type PopularityCountry } from '@/constants/countries';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { nameLabel } from '@/convex/nameSpelling';
@@ -120,10 +120,11 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
   // the tabs only change what this sheet shows, not the setting.
   const userCountry = usePopularityCountry();
   const [viewCountry, setViewCountry] = useState<PopularityCountry>(userCountry);
-  const dataCountries = useQuery(api.popularity.getNameDataCountries, {
+  const countryRanks = useQuery(api.popularity.getNameCountryRanks, {
     name: name.name,
     gender: displayGender,
   });
+  const dataCountries = countryRanks?.map((r) => r.country);
 
   const rawPopularitySummary = useQuery(api.popularity.getNamePopularitySummary, {
     name: name.name,
@@ -149,7 +150,7 @@ function PopularityDetailContent({ name }: { name: Doc<'names'> }) {
         <GenderPillToggle selected={selectedGender} onSelect={setSelectedGender} />
       )}
 
-      <CountryTabs selected={viewCountry} available={dataCountries} onSelect={setViewCountry} />
+      <CountryPicker selected={viewCountry} ranks={countryRanks} onSelect={setViewCountry} />
 
       {noDataHere ? (
         <NoDataCard name={name.name} country={viewCountry} dataCountries={dataCountries} />
@@ -264,11 +265,12 @@ function NoDataCard({
 function ListPopularity({ name, gender }: { name: string; gender: 'male' | 'female' }) {
   const userCountry = usePopularityCountry();
   const [viewCountry, setViewCountry] = useState<PopularityCountry>(userCountry);
-  const dataCountries = useQuery(api.popularity.getNameDataCountries, { name, gender });
+  const countryRanks = useQuery(api.popularity.getNameCountryRanks, { name, gender });
+  const dataCountries = countryRanks?.map((r) => r.country);
   const noDataHere = dataCountries !== undefined && !dataCountries.includes(viewCountry);
   return (
     <>
-      <CountryTabs selected={viewCountry} available={dataCountries} onSelect={setViewCountry} />
+      <CountryPicker selected={viewCountry} ranks={countryRanks} onSelect={setViewCountry} />
       {noDataHere ? (
         <NoDataCard name={name} country={viewCountry} dataCountries={dataCountries} />
       ) : (
@@ -286,6 +288,7 @@ function countryPhrase(
   if (!start) return c.phrase;
   if (c.code === 'au') return 'The Australian';
   if (c.code === 'ca') return 'The Canadian';
+  if (c.code === 'ie') return 'The Irish';
   return `The ${c.short}`;
 }
 

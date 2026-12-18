@@ -1,3 +1,4 @@
 # Raw Canada downloads from ca-name-data.yml. Kept here, not in the root
 # .gitignore, because the root one is part of the OTA fingerprint (#639).
 ca-raw/
+ie-raw/

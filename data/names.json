@@ -95733,5 +95733,755 @@
     "origin": "English",
     "meaning": "From the English word truce, an agreement to stop fighting, which comes from the Old English treow, meaning faith or pledge.",
     "phonetic": "TROOS"
+  },
+  {
+    "name": "Eabha",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish form of Eve, from the Hebrew Chava, meaning 'life'. Its accent and spelling mark it as Irish, and it has been one of Ireland's most popular girls' names for over a decade.",
+    "phonetic": "AY-vah",
+    "displayName": "Éabha"
+  },
+  {
+    "name": "Darragh",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From the Irish Dara, linked to 'dair', meaning oak. The oak was a sacred tree in early Ireland, and the name suggests strength and endurance.",
+    "phonetic": "DAR-ah"
+  },
+  {
+    "name": "Croia",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A modern Irish name built on 'croí', meaning heart. It has climbed quickly in Ireland since the late 2010s.",
+    "phonetic": "KREE-ah",
+    "displayName": "Croía"
+  },
+  {
+    "name": "Paidi",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish pet form of Pádraig (Patrick). It has a warm, familiar feel and is now used as a name in its own right.",
+    "phonetic": "PAW-dee",
+    "displayName": "Páidí"
+  },
+  {
+    "name": "Caoimhe",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "From the Irish 'caomh', meaning gentle, beautiful or precious. A long-time favourite for girls in Ireland.",
+    "phonetic": "KEE-vah"
+  },
+  {
+    "name": "Roisin",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "Means 'little rose' in Irish. It is known from the poem 'Róisín Dubh', where it stands for Ireland itself.",
+    "phonetic": "roh-SHEEN",
+    "displayName": "Róisín"
+  },
+  {
+    "name": "Daithi",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning swift or nimble. It is also used as the Irish form of David.",
+    "phonetic": "DAH-hee",
+    "displayName": "Daithí"
+  },
+  {
+    "name": "Sadhbh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An old Irish name meaning sweet, goodness or wisdom. In legend Sadhbh was the mother of the warrior-poet Oisín.",
+    "phonetic": "SIVE"
+  },
+  {
+    "name": "Odhran",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From the Irish 'odhar', meaning pale green or dun-coloured. Saint Odhrán was a companion of Saint Columba.",
+    "phonetic": "OH-ran"
+  },
+  {
+    "name": "Senan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From the Irish 'sean', meaning old or wise. Saint Senan founded a monastery on Scattery Island in the Shannon estuary.",
+    "phonetic": "SEN-an"
+  },
+  {
+    "name": "Meabh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish spelling of Maeve, meaning 'she who intoxicates'. Medb was the warrior queen of Connacht in Irish legend.",
+    "phonetic": "MAYVE",
+    "displayName": "Méabh"
+  },
+  {
+    "name": "Clodagh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "Taken from the River Clodagh in County Tipperary. It has been used as a girls' name in Ireland since the early 1900s.",
+    "phonetic": "KLOH-dah"
+  },
+  {
+    "name": "Donnacha",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning brown-haired warrior. It is an older form of Donncha, sometimes written Donagh or Donough.",
+    "phonetic": "DUN-ah-kha"
+  },
+  {
+    "name": "Eala",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish word for swan. It brings to mind the Children of Lir, who were turned into swans in a famous Irish legend.",
+    "phonetic": "AY-lah",
+    "displayName": "Éala"
+  },
+  {
+    "name": "Ailbhe",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An old Irish name, possibly from 'albho', meaning white or bright. It is used for girls today, though Saint Ailbhe of Emly was a man.",
+    "phonetic": "AL-vah"
+  },
+  {
+    "name": "Cuan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From the Irish 'cú', meaning hound or wolf, with a small ending: 'little hound'. Hounds stood for loyalty and courage in Irish tradition.",
+    "phonetic": "KOO-awn",
+    "displayName": "Cuán"
+  },
+  {
+    "name": "Aoibhin",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "Means 'little radiant one', from the Irish 'aoibh', meaning beauty or radiance.",
+    "phonetic": "ee-VEEN",
+    "displayName": "Aoibhín"
+  },
+  {
+    "name": "Cathal",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning battle-strong. It was borne by several early kings of Munster and Connacht.",
+    "phonetic": "KA-hal"
+  },
+  {
+    "name": "Daire",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From the Irish 'dair', meaning oak, or 'fruitful'. It is a close relative of Dara and Darragh.",
+    "phonetic": "DAR-ah"
+  },
+  {
+    "name": "Eanna",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name sometimes linked to 'éan', meaning bird. Saint Éanna founded a monastery on the Aran Islands.",
+    "phonetic": "AY-nah",
+    "displayName": "Éanna"
+  },
+  {
+    "name": "Iarlaith",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An old Irish name, perhaps meaning tributary lord. Saint Iarlaith was the first bishop of Tuam, and Jarlath is its English form.",
+    "phonetic": "EER-la"
+  },
+  {
+    "name": "Caolan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From the Irish 'caol', meaning slender, with a small ending. It is especially popular in Ulster.",
+    "phonetic": "KAY-lawn",
+    "displayName": "Caolán"
+  },
+  {
+    "name": "Tadgh",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "A spelling of Tadhg, an Irish name meaning poet or philosopher. It was common among Irish kings and is popular again today.",
+    "phonetic": "TIEG"
+  },
+  {
+    "name": "Aine",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning radiance, splendour or brilliance. Áine was a goddess of summer and sovereignty linked to Knockainey in County Limerick.",
+    "phonetic": "AWN-yah",
+    "displayName": "Áine"
+  },
+  {
+    "name": "Eoghan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An old Irish name usually read as 'born of the yew'. It is often given the English form Owen.",
+    "phonetic": "OH-in"
+  },
+  {
+    "name": "Cadhla",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning beautiful or graceful. It is often spelt Kayla outside Ireland.",
+    "phonetic": "KYE-lah"
+  },
+  {
+    "name": "Conall",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning strong as a wolf. Conall Cernach was a hero of the Ulster Cycle of legends.",
+    "phonetic": "KON-al"
+  },
+  {
+    "name": "Caragh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "From the Irish 'cara', meaning friend. Caragh Lake in County Kerry shares the name.",
+    "phonetic": "KA-rah"
+  },
+  {
+    "name": "Laoise",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name linked to 'luisne', meaning radiant light. It is also connected to Laois, the Irish midland county.",
+    "phonetic": "LEE-sha"
+  },
+  {
+    "name": "Siofra",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish word for an elf or changeling child, a fairy left in place of a human baby in folklore.",
+    "phonetic": "SHEE-frah",
+    "displayName": "Síofra"
+  },
+  {
+    "name": "Iarla",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "The Irish word for earl. It is also a shorter form of Iarlaith.",
+    "phonetic": "EER-lah"
+  },
+  {
+    "name": "Fiachra",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning raven. Saint Fiacre, an Irish monk in France, is the patron saint of gardeners, and Fiachra was one of the Children of Lir.",
+    "phonetic": "FEE-uh-kra"
+  },
+  {
+    "name": "Aoibhinn",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "From the Irish 'aoibhinn', meaning delightful or beautiful.",
+    "phonetic": "EE-vin"
+  },
+  {
+    "name": "Aoibheann",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning radiant beauty. It was borne by several early Irish princesses.",
+    "phonetic": "EE-vun"
+  },
+  {
+    "name": "Naoise",
+    "gender": "neutral",
+    "origin": "Irish",
+    "meaning": "A name from Irish legend: Naoise was the young warrior who ran away with Deirdre of the Sorrows. It is now given to boys and girls alike.",
+    "phonetic": "NEE-sha"
+  },
+  {
+    "name": "Siun",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish form of Joan or Jane, from the Hebrew Yochanan, meaning 'God is gracious'.",
+    "phonetic": "SHOON",
+    "displayName": "Siún"
+  },
+  {
+    "name": "Riadh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A modern Irish name, possibly linked to Irish words for a course or path. It is often seen as an Irish take on Ria.",
+    "phonetic": "REE-ah",
+    "displayName": "Ríadh"
+  },
+  {
+    "name": "Padraig",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "The Irish form of Patrick, from the Latin Patricius, meaning noble. It is the name of Ireland's patron saint.",
+    "phonetic": "PAW-drig",
+    "displayName": "Pádraig"
+  },
+  {
+    "name": "Donagh",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning brown-haired warrior. It is a form of Donncha, also found as Donough.",
+    "phonetic": "DUN-ah"
+  },
+  {
+    "name": "Ruadhan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From the Irish 'ruadh', meaning red-haired, with a small ending. Saint Ruadhán founded a monastery at Lorrha in Tipperary. Often spelt Rowan in English.",
+    "phonetic": "ROO-awn",
+    "displayName": "Ruadhán"
+  },
+  {
+    "name": "Seimi",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish pet form of Séamus (James). It has a friendly, playful sound.",
+    "phonetic": "SHAY-mee",
+    "displayName": "Séimí"
+  },
+  {
+    "name": "Roise",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish form of Rose, after the flower.",
+    "phonetic": "ROH-sha",
+    "displayName": "Róise"
+  },
+  {
+    "name": "Aisling",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish word for a dream or vision. An aisling is also a kind of Irish poem in which Ireland appears as a woman.",
+    "phonetic": "ASH-ling"
+  },
+  {
+    "name": "Doireann",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An old Irish name, sometimes read as sullen or tempestuous, or linked to 'dair', oak. It appears in the Fenian legends.",
+    "phonetic": "DIR-un"
+  },
+  {
+    "name": "Teidi",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish spelling of Teddy, a pet form of Edward or Theodore.",
+    "phonetic": "TED-ee",
+    "displayName": "Teidí"
+  },
+  {
+    "name": "Blaithin",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "Means 'little flower' in Irish, from 'bláth', flower.",
+    "phonetic": "blaw-HEEN",
+    "displayName": "Bláithín"
+  },
+  {
+    "name": "Aoibhe",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "From the Irish 'aoibh', meaning beauty or radiance. A shorter cousin of Aoibheann.",
+    "phonetic": "EE-vah"
+  },
+  {
+    "name": "Paudie",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An English spelling of Páidí, the Irish pet form of Patrick. It is especially common in Munster.",
+    "phonetic": "PAW-dee"
+  },
+  {
+    "name": "Conn",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An old Irish name meaning chief or wisdom. Conn of the Hundred Battles was a legendary High King of Ireland.",
+    "phonetic": "KON"
+  },
+  {
+    "name": "Aoibh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish word for beauty or radiance. Short and simple, it has become popular in recent years.",
+    "phonetic": "EEV"
+  },
+  {
+    "name": "Riona",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "From the Irish 'ríon', meaning queen or queenly.",
+    "phonetic": "REE-nah",
+    "displayName": "Ríona"
+  },
+  {
+    "name": "Siomha",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning good peace. It was borne by an early Irish saint.",
+    "phonetic": "SHEE-vah",
+    "displayName": "Síomha"
+  },
+  {
+    "name": "Muireann",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning sea-white or fair sea. Muireann appears in the legends of Fionn mac Cumhaill.",
+    "phonetic": "MWIR-un"
+  },
+  {
+    "name": "Croiadh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A modern Irish name built on 'croí', meaning heart. A spelling of Croía.",
+    "phonetic": "KREE-ah",
+    "displayName": "Croíadh"
+  },
+  {
+    "name": "Faolan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "Means 'little wolf' in Irish. Saint Faolán (Fillan) was an Irish monk who worked in Scotland.",
+    "phonetic": "FWAY-lawn",
+    "displayName": "Faolán"
+  },
+  {
+    "name": "Aodhan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "Means 'little fire', from the Irish 'aodh', fire. It is the original form of Aidan.",
+    "phonetic": "AY-dawn",
+    "displayName": "Aodhán"
+  },
+  {
+    "name": "Liadh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name linked to 'liath', meaning grey, and read as wise. It is pronounced like Lia.",
+    "phonetic": "LEE-ah"
+  },
+  {
+    "name": "Aodhla",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A modern Irish name linked to 'aodh', meaning fire.",
+    "phonetic": "AY-lah"
+  },
+  {
+    "name": "Eimear",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name, possibly meaning swift. In legend Emer was the wife of the hero Cú Chulainn.",
+    "phonetic": "EE-mer"
+  },
+  {
+    "name": "Seamie",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "A pet form of Séamus, the Irish form of James.",
+    "phonetic": "SHAY-mee",
+    "displayName": "Séamie"
+  },
+  {
+    "name": "Gearoid",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "The Irish form of Gerald, from the Germanic for spear rule.",
+    "phonetic": "GAR-ode",
+    "displayName": "Gearóid"
+  },
+  {
+    "name": "Ruadh",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "The Irish word for red, often given to red-haired children.",
+    "phonetic": "ROO-ah"
+  },
+  {
+    "name": "Grainne",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An old Irish name sometimes linked to 'grán', grain. Gráinne Mhaol (Grace O'Malley) was the famous 16th-century pirate queen.",
+    "phonetic": "GRAWN-yah",
+    "displayName": "Gráinne"
+  },
+  {
+    "name": "Diarmuid",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An old Irish name, sometimes read as 'without envy'. Diarmuid Ua Duibhne was a hero of the Fenian Cycle who eloped with Gráinne.",
+    "phonetic": "DEER-mid"
+  },
+  {
+    "name": "Caoimhin",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "The Irish form of Kevin, meaning gentle birth. Saint Caoimhín founded the monastery at Glendalough.",
+    "phonetic": "KWEE-veen",
+    "displayName": "Caoimhín"
+  },
+  {
+    "name": "Peadar",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "The Irish form of Peter, from the Greek 'petros', meaning rock.",
+    "phonetic": "PAD-er"
+  },
+  {
+    "name": "Seanie",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "A pet form of Seán, the Irish form of John.",
+    "phonetic": "SHAW-nee",
+    "displayName": "Seánie"
+  },
+  {
+    "name": "Lochlann",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning 'land of lakes', the old Irish name for Scandinavia. Loughlin is an English form.",
+    "phonetic": "LOKH-lan"
+  },
+  {
+    "name": "Barra",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "A short form of Fionnbarra, meaning fair-haired. Saint Finbarr is the patron saint of Cork.",
+    "phonetic": "BAR-ah"
+  },
+  {
+    "name": "Cliodhna",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name linked to a legendary queen of the banshees. Clíodhna's wave is said to break off the coast of Cork.",
+    "phonetic": "KLEE-nah",
+    "displayName": "Clíodhna"
+  },
+  {
+    "name": "Blathnaid",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "Means 'little flower' in Irish. In legend Bláthnaid was the wife of Cú Roí.",
+    "phonetic": "BLAW-nid",
+    "displayName": "Bláthnaid"
+  },
+  {
+    "name": "Nessa",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An old Irish name. In legend Ness was the mother of Conchobar mac Nessa, king of Ulster.",
+    "phonetic": "NESS-ah"
+  },
+  {
+    "name": "Eadaoin",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name, perhaps meaning jealousy or passion. Étaín was a beautiful heroine of Irish legend.",
+    "phonetic": "AY-deen",
+    "displayName": "Éadaoin"
+  },
+  {
+    "name": "Rossa",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name linked to 'ros', meaning wood or promontory. It is often heard in Ireland's sporting families.",
+    "phonetic": "ROSS-ah"
+  },
+  {
+    "name": "Colm",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "The Irish form of Columba, from the Latin for dove. Saint Colm Cille founded the monastery on Iona.",
+    "phonetic": "KUL-um"
+  },
+  {
+    "name": "Fodhla",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A poetic name for Ireland, after Fódla, one of three goddesses who gave Ireland its names.",
+    "phonetic": "FOH-lah",
+    "displayName": "Fódhla"
+  },
+  {
+    "name": "Aoibhi",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A modern Irish name from 'aoibh', meaning beauty or radiance.",
+    "phonetic": "EE-vee",
+    "displayName": "Aoibhí"
+  },
+  {
+    "name": "Saorlaith",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning free princess or noble lady. Saorla is a shorter form.",
+    "phonetic": "SAIR-la"
+  },
+  {
+    "name": "Aifric",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An old Irish name meaning pleasant. It was borne by two medieval abbesses of Kildare.",
+    "phonetic": "AFF-rik"
+  },
+  {
+    "name": "Aodha",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A feminine form of Aodh, meaning fire.",
+    "phonetic": "AY-ah"
+  },
+  {
+    "name": "Beibhinn",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning fair lady or melodious woman. It was borne by the mother of Brian Boru.",
+    "phonetic": "BAY-vin"
+  },
+  {
+    "name": "Keeva",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An English spelling of Caoimhe, from the Irish for gentle or precious.",
+    "phonetic": "KEE-vah"
+  },
+  {
+    "name": "Rua",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "The Irish word for red, often given to red-haired children. A spelling of Ruadh.",
+    "phonetic": "ROO-ah"
+  },
+  {
+    "name": "Eada",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A short Irish name, possibly from Éadaoin. It is new to Ireland's popular names.",
+    "phonetic": "AY-dah",
+    "displayName": "Éada"
+  },
+  {
+    "name": "Tiarnan",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning little lord, from 'tiarna', lord. Tiernan is an English spelling.",
+    "phonetic": "TEER-nan"
+  },
+  {
+    "name": "Seoidin",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "Means 'little jewel' in Irish, from 'seod', jewel.",
+    "phonetic": "show-DEEN",
+    "displayName": "Seoidín"
+  },
+  {
+    "name": "Bronagh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "From the Irish 'brón', meaning sorrow. Saint Bronach founded a church at Kilbroney in County Down.",
+    "phonetic": "BRO-nah"
+  },
+  {
+    "name": "Saorla",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A short form of Saorlaith, meaning free princess or noble lady.",
+    "phonetic": "SAIR-lah"
+  },
+  {
+    "name": "Culann",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From Irish legend: Culann was the smith whose hound the boy Sétanta killed, earning him the name Cú Chulainn, 'Culann's hound'.",
+    "phonetic": "KUL-an"
+  },
+  {
+    "name": "Saibh",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "A modern spelling of Sadhbh, an old Irish name meaning sweet or goodness.",
+    "phonetic": "SIVE"
+  },
+  {
+    "name": "Eirinn",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "From Éire, the Irish name for Ireland, as in 'Éirinn go brách'. Erin is the English form.",
+    "phonetic": "AIR-in",
+    "displayName": "Éirinn"
+  },
+  {
+    "name": "Sorcha",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An Irish name meaning bright or radiant. It is often linked with Sarah in English.",
+    "phonetic": "SUR-kha"
+  },
+  {
+    "name": "Se",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "A short Irish form of Séamus or Seán.",
+    "phonetic": "SHAY",
+    "displayName": "Sé"
+  },
+  {
+    "name": "Malachy",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "An English form of the Irish Maolsheachlainn, 'follower of Saint Secundinus'. Saint Malachy was a 12th-century archbishop of Armagh.",
+    "phonetic": "MAL-ah-kee"
+  },
+  {
+    "name": "Eibhlin",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish form of Eileen or Evelyn, possibly from the Norman name Aveline.",
+    "phonetic": "eye-LEEN"
+  },
+  {
+    "name": "Con",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "A short form of Conor or Conn, Irish names linked to hounds, wolves and wisdom.",
+    "phonetic": "KON"
+  },
+  {
+    "name": "Neasa",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish spelling of Nessa. In legend Neasa was the mother of King Conchobar of Ulster.",
+    "phonetic": "NASS-ah"
+  },
+  {
+    "name": "Ferdia",
+    "gender": "male",
+    "origin": "Irish",
+    "meaning": "From Irish legend: Ferdia was Cú Chulainn's foster-brother, whom he was forced to fight at a ford. The name means 'man of God'.",
+    "phonetic": "FER-dee-ah"
+  },
+  {
+    "name": "Cait",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "The Irish form of Kate, a short form of Catherine, from the Greek for pure.",
+    "phonetic": "KAWCH",
+    "displayName": "Cáit"
+  },
+  {
+    "name": "Realtin",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "Means 'little star' in Irish, from 'réalta', star.",
+    "phonetic": "rail-TEEN",
+    "displayName": "Réaltín"
+  },
+  {
+    "name": "Ide",
+    "gender": "female",
+    "origin": "Irish",
+    "meaning": "An old Irish name meaning thirst for goodness. Saint Íde of Killeedy was known as the foster-mother of the saints of Ireland.",
+    "phonetic": "EE-deh",
+    "displayName": "Íde"
   }
 ]

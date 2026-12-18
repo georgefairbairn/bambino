@@ -53,11 +53,11 @@ jobs:
           if echo "$changed" | grep -qE '^(data/name-corrections/|scripts/apply-name-corrections\.ts$)'; then
             echo "corrections=true" >> "$GITHUB_OUTPUT"
           fi
-          # Australian, UK and Canadian popularity (data/au, data/uk, data/ca) are imported into dev too.
-          if echo "$changed" | grep -qE '^(data/au/popularity\.json$|data/uk/popularity\.json$|data/ca/popularity\.json$|scripts/import-country-data\.ts$|convex/countries\.ts$)'; then
+          # Australian, UK, Canadian and Irish popularity (data/au, data/uk, data/ca, data/ie) are imported into dev too.
+          if echo "$changed" | grep -qE '^(data/au/popularity\.json$|data/uk/popularity\.json$|data/ca/popularity\.json$|data/ie/popularity\.json$|scripts/import-country-data\.ts$|convex/countries\.ts$)'; then
             echo "countries=true" >> "$GITHUB_OUTPUT"
           fi
-          if echo "$changed" | grep -qE '^(convex/|data/ssa/|data/name-additions/|data/name-corrections/|scripts/apply-name-corrections\.ts$|data/au/popularity\.json$|data/uk/popularity\.json$|data/ca/popularity\.json$|scripts/import-ssa-data\.ts$|scripts/import-name-additions\.ts$|scripts/import-country-data\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
+          if echo "$changed" | grep -qE '^(convex/|data/ssa/|data/name-additions/|data/name-corrections/|scripts/apply-name-corrections\.ts$|data/au/popularity\.json$|data/uk/popularity\.json$|data/ca/popularity\.json$|data/ie/popularity\.json$|scripts/import-ssa-data\.ts$|scripts/import-name-additions\.ts$|scripts/import-country-data\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
             echo "convex=true" >> "$GITHUB_OUTPUT"
           else
             echo "No backend changes; nothing to stage."
@@ -145,7 +145,13 @@ jobs:
         timeout-minutes: 90
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
-        run: npx tsx scripts/import-country-data.ts
+        run: |
+          # Each country takes minutes, longer than the dev lease lasts unrenewed,
+          # so renew it (and redeploy this branch if another took dev) before each.
+          for c in au gb ca ie; do
+            scripts/e2e-convex-dev.sh ensure
+            npx tsx scripts/import-country-data.ts "$c"
+          done
 
       - name: Give the Convex dev lease back
         if: always() && steps.changes.outputs.convex == 'true'
