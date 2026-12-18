@@ -25,6 +25,8 @@ appId: xyz.bambinobaby.app
     timeout: 30000
 - tapOn:
     id: 'voice-settings-header'
+# Bring the whole open section on screen: from the accent switch down to the
+# preview button.
 - scrollUntilVisible:
     element:
       id: 'voice-preview'
@@ -32,7 +34,10 @@ appId: xyz.bambinobaby.app
     speed: 40
     visibilityPercentage: 100
     timeout: 15000
-- scroll
+- extendedWaitUntil:
+    visible:
+      id: 'voice-accent-uk'
+    timeout: 5000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: voice-settings-default
