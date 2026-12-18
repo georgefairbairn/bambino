@@ -34,10 +34,11 @@
           form.querySelector('.nl-row').hidden = true;
           form.querySelector('.nl-label').hidden = true;
           form.querySelector('.nl-small').hidden = true;
-          done.textContent =
-            'Nearly done. We’ve sent a link to ' +
-            email +
-            '. Tap it to confirm and your first name ideas arrive on Friday.';
+          done.textContent = form.dataset.done
+            ? form.dataset.done.replace('{email}', email)
+            : 'Nearly done. We’ve sent a link to ' +
+              email +
+              '. Tap it to confirm and your first name ideas arrive on Friday.';
           done.hidden = false;
         })
         .catch(function (err) {

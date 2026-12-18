@@ -138,9 +138,9 @@ export const showNameFirst = mutation({
 });
 
 /**
- * The commit the E2E workflow stamped into this deployment's backend (#526),
- * or "unstamped" for any other deploy. The workflow checks it before each
- * Maestro flow, because Convex staging runs from other PRs deploy their own
+ * The backend id (git tree hash of convex/) that CI stamped into this
+ * deployment (#526, #403), or "unstamped" for any other deploy. E2E jobs check
+ * it before each Maestro flow, because other PRs' jobs deploy their own
  * branch to the same dev deployment.
  */
 export const buildId = query({
