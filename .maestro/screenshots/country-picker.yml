@@ -105,12 +105,30 @@ appId: xyz.bambinobaby.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: country-picker-list
-- tapOn:
-    id: 'popularity-country-option-us'
-- waitForAnimationToEnd:
-    timeout: 3000
-- assertVisible: 'Popularity in United States.*'
-- takeScreenshot: country-picker-us
+# Switch to another country. The test name changes each run, and a country
+# with no data for it is disabled, so try the US first, then the UK.
+- runFlow:
+    when:
+      visible:
+        id: 'popularity-country-option-us'
+        enabled: true
+    commands:
+      - tapOn:
+          id: 'popularity-country-option-us'
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - assertVisible: 'Popularity in United States.*'
+- runFlow:
+    when:
+      visible:
+        id: 'popularity-country-list'
+    commands:
+      - tapOn:
+          id: 'popularity-country-option-gb'
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - assertVisible: 'Popularity in United Kingdom.*'
+- takeScreenshot: country-picker-switched
 # The same setting from Settings (#702).
 - tapOn:
     id: 'name-detail-close'
