@@ -20,6 +20,9 @@ import { VersusPost } from './posts/VersusPost';
 import { COUNTRIES_FRAMES, CountriesReel } from './reels/CountriesReel';
 import { KEEP_OR_PASS_FRAMES, KeepOrPassReel } from './reels/KeepOrPassReel';
 import { NAME_OF_WEEK_FRAMES, NameOfWeekReel } from './reels/NameOfWeekReel';
+import { PICK_ONE_FRAMES, PickOneShort } from './shorts/PickOneShort';
+import { SAY_IT_FRAMES, SayItShort } from './shorts/SayItShort';
+import { SWIPED_APART_FRAMES, SwipedApartShort } from './shorts/SwipedApartShort';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -80,5 +83,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Reel-Countries" component={CountriesReel} durationInFrames={COUNTRIES_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Reel-NameOfWeek" component={NameOfWeekReel} durationInFrames={NAME_OF_WEEK_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Reel-KeepOrPass" component={KeepOrPassReel} durationInFrames={KEEP_OR_PASS_FRAMES} fps={FPS} width={1080} height={1920} />
+    {/* Daily short videos for TikTok, Reels and Shorts, 9:16 with sound. See src/shorts/. */}
+    <Composition id="Short-SayIt" component={SayItShort} durationInFrames={SAY_IT_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="Short-SwipedApart" component={SwipedApartShort} durationInFrames={SWIPED_APART_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="Short-PickOne" component={PickOneShort} durationInFrames={PICK_ONE_FRAMES} fps={FPS} width={1080} height={1920} />
   </>
 );
