@@ -26,7 +26,7 @@ const GOOGLE_SERVICES_FILE =
 const config: ExpoConfig = {
   name: 'Bambino',
   slug: 'bambino',
-  version: '1.5.0',
+  version: '1.6.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'bambino',
