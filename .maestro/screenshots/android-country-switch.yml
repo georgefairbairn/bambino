@@ -1,0 +1,39 @@
+# Review-only (#773): opens the swipe card's popularity sheet and switches
+# country a few times, slowly, so the Android screen recording shows whether
+# the sheet and chart hold still. Runs after core-journey.yml and reuses its
+# signed-in account. A country with no data for the test name is disabled,
+# so each switch only happens when that country is enabled.
+appId: xyz.bambinobaby.app
+---
+- launchApp
+- tapOn:
+    text: 'Explore names'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 30000
+- tapOn: 'Popularity and ranking'
+- extendedWaitUntil:
+    visible:
+      id: 'popularity-country-picker'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: android-switch-start
+- runFlow:
+    file: ../subflows/switch-popularity-country.yml
+    env:
+      COUNTRY: gb
+- runFlow:
+    file: ../subflows/switch-popularity-country.yml
+    env:
+      COUNTRY: au
+- runFlow:
+    file: ../subflows/switch-popularity-country.yml
+    env:
+      COUNTRY: ca
+- runFlow:
+    file: ../subflows/switch-popularity-country.yml
+    env:
+      COUNTRY: us
+- takeScreenshot: android-switch-end

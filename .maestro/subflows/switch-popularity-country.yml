@@ -1,0 +1,29 @@
+# Opens the popularity sheet's country list and picks ${COUNTRY} if it has
+# data for this name; otherwise closes the list again (#773).
+appId: xyz.bambinobaby.app
+---
+- tapOn:
+    id: 'popularity-country-picker'
+- extendedWaitUntil:
+    visible:
+      id: 'popularity-country-list'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      visible:
+        id: 'popularity-country-option-${COUNTRY}'
+        enabled: true
+    commands:
+      - tapOn:
+          id: 'popularity-country-option-${COUNTRY}'
+- runFlow:
+    when:
+      visible:
+        id: 'popularity-country-list'
+    commands:
+      - back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: android-switch-${COUNTRY}
