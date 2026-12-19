@@ -3,7 +3,7 @@
  * and a hub. The data comes from website/data/names.json, which
  * scripts/website-names-data.py builds from the app's name and popularity data.
  */
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signupForm } from './newsletter/site.mjs';
@@ -422,6 +422,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       <div class="block"><h2>Names compared</h2>${chips(comparisonChips(esc), 'plain')}</div>
       <div class="block"><h2>From Bambino</h2>${chips(
         [
+          [REPORT_PATH, `Baby name report ${REPORT.year}`],
           ['/names/couples-agree/', 'The names couples agree on'],
           ['/do-we-agree/', 'Do we agree? A name game for two'],
         ],
@@ -590,7 +591,7 @@ export function writeStudy({ layout, write, esc, badge, siteUrl }) {
       ${section('Most liked boy names', 'The share of people who liked the name when it came up.', STUDY.boys, (r) => [pct(r.likePct), 'liked it'])}
       ${section('Names that split couples', 'Of the couples who both saw the name, the share where one partner liked it and the other passed.', STUDY.divisive, (r) => [pct(r.splitPct), 'of couples split'])}
       ${section('Well liked, still uncommon', 'Names our users like often that rank outside the US top 300.', STUDY.underrated, (r) => [pct(r.likePct), 'liked it'])}
-      <p class="muted">Want to see where you two stand? Play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
+      <p class="muted">Read the <a href="${REPORT_PATH}">Bambino baby name report ${REPORT.year}</a>, with our picks for the year. Want to see where you two stand? Play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
       ${appCta({ title: 'See which names you and your partner agree on.', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
       <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${STUDY.generatedAt.slice(0, 10)}. A name is included only once at least ${STUDY.thresholds.minUsers} people have swiped on it, and couple figures need at least ${STUDY.thresholds.minCouples} couples. Test accounts are left out. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration. You're welcome to reuse these figures with credit to Bambino and a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>).</p>
     </article>`;
@@ -632,6 +633,158 @@ export function writeStudy({ layout, write, esc, badge, siteUrl }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// The yearly Bambino baby name report (/names/<year>-report/), from
+// website/data/name-report.json (scripts/website-name-report.py). The key
+// findings are written out as sentences so press and AI assistants can quote
+// them; every figure comes from the data file, so a new study run refreshes them.
+
+const REPORT = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'name-report.json'), 'utf8'),
+);
+export const REPORT_PATH = `/names/${REPORT.year}-report/`;
+// Matches PICK_MIN_LIKE in scripts/website-name-report.py.
+const PICK_MIN = 15;
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const word = (n) => WORDS[n] ?? String(n);
+const thousands = (n) => n.toLocaleString('en-US');
+
+function reportFindings() {
+  const r = REPORT;
+  const t = r.totals;
+  const oneIn = Math.round(100 / t.partnerAlsoLikedPct);
+  const first = (rows, g) => rows.find((x) => x.gender === g);
+  const ag = first(r.agree, 'female');
+  const ab = first(r.agree, 'male');
+  const sp = r.split[0];
+  const pk = r.picks[0];
+  const ukPicks = r.picks.filter((p) => p.ukRank && p.ukRank <= 200).length;
+  const out = [
+    [
+      `One in ${word(oneIn)}`,
+      `When one partner likes a name, the other likes it too only ${pct(t.partnerAlsoLikedPct)} of the time, so couples go through about ${word(oneIn)} liked names for every one they share.`,
+    ],
+  ];
+  if (ag && ab)
+    out.push([
+      `${ag.name} and ${ab.name}`,
+      `${ag.name} is the girl name couples agree on most and ${ab.name} the boy name: ${pct(ag.bothLikePct)} and ${pct(ab.bothLikePct)} of couples who both saw them both liked them.`,
+    ]);
+  if (sp)
+    out.push([
+      sp.name,
+      `${sp.name} splits couples more than any other name. In ${pct(sp.splitPct)} of couples one partner liked it and the other passed${sp.bothLikePct === 0 ? ', and no couple both liked it' : ''}.`,
+    ]);
+  if (pk)
+    out.push([
+      ukPicks * 2 > r.picks.length ? 'British favourites' : `${pk.name}`,
+      `${pk.name} leads our picks for ${r.year}: liked by ${pct(pk.likePct)} of Bambino users and up ${pk.climb} places in the US in ${r.usYears[1]}${pk.ukRank && pk.ukRank <= 200 ? `, already #${pk.ukRank} in the UK` : ''}.${ukPicks * 2 > r.picks.length ? ` ${word(ukPicks)[0].toUpperCase()}${word(ukPicks).slice(1)} of our ${word(r.picks.length)} picks already rank in the UK top 200.` : ''}`,
+    ]);
+  const g = r.girls[0];
+  const b = r.boys[0];
+  if (g && b)
+    out.push([
+      `${b.name} and ${g.name}`,
+      `${b.name} and ${g.name} are the most liked names overall, liked by ${pct(b.likePct)} and ${pct(g.likePct)} of the people who saw them.`,
+    ]);
+  return out;
+}
+
+function reportCsv() {
+  const r = REPORT;
+  const head = ['list', 'name', 'gender', 'us_rank', 'like_pct', 'both_like_pct', 'split_pct', 'us_rank_prior_year', 'uk_rank'];
+  const line = (list, x) =>
+    [list, x.name, x.gender, x.usRank ?? '', x.likePct ?? '', x.bothLikePct ?? '', x.splitPct ?? '', x.usRankBefore ?? '', x.ukRank ?? ''].join(',');
+  return `${[
+    head.join(','),
+    ...r.agree.map((x) => line('couples_agree_most', x)),
+    ...r.split.map((x) => line('split_couples_most', x)),
+    ...r.picks.map((x) => line(`picks_for_${r.year}`, x)),
+    ...r.girls.map((x) => line('most_liked_girls', x)),
+    ...r.boys.map((x) => line('most_liked_boys', x)),
+  ].join('\n')}\n`;
+}
+
+/** Writes /names/<year>-report/ and its CSV from website/data/name-report.json. */
+export function writeReport({ layout, write, esc, badge, siteUrl, out }) {
+  const r = REPORT;
+  const path = REPORT_PATH;
+  const t = r.totals;
+  const swipes = thousands(t.swipesRounded);
+  const csvName = `bambino-name-report-${r.year}.csv`;
+  const asOf = new Date(r.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const findings = reportFindings();
+  const gender = (x) => ({ female: 'Girl name', male: 'Boy name' })[x.gender] ?? '';
+  const section = (title, intro, rows, stat) =>
+    `<div class="block"><h2>${esc(title)}</h2><p class="muted">${esc(intro)}</p><ol class="rows">${rows.map((x) => studyRow(x, stat(x), esc)).join('')}</ol></div>`;
+  const pickRow = (p) => {
+    const slug = p.name.toLowerCase();
+    const inner = `<div class="row-main"><h3>${esc(p.name)}</h3><p>${esc(gender(p))}${p.ukRank && p.ukRank <= 500 ? ` · #${p.ukRank} in the UK` : ''}</p></div><div class="row-rank"><strong>#${p.usRank}</strong><span>in the US, up ${p.climb}</span></div>`;
+    return `<li>${NAMES[slug] ? `<a href="/names/${slug}/" class="row">${inner}</a>` : `<div class="row">${inner}</div>`}</li>`;
+  };
+  const couples = t.couplePairsCompared ? thousands(t.couplePairsCompared) : null;
+  const body = `    <article class="wrap names-page">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${r.year} report</nav>
+      <p class="eyebrow">Bambino baby name report · ${r.year}</p>
+      <h1 class="list-title">The baby names couples agree on for ${r.year}</h1>
+      <p class="lede">We looked at about ${swipes} swipes made by expecting parents in Bambino, each partner swiping on their own, to see which names couples agree on, which ones split them, and which names are about to take off.</p>
+      <div class="findings"><h2>Key findings</h2><ol>${findings.map(([h, s]) => `<li><b>${esc(h)}.</b> ${esc(s)}</li>`).join('')}</ol></div>
+      <div class="block stats">
+        <div class="stat"><strong>${swipes}</strong><span>swipes on baby names</span></div>
+        ${couples ? `<div class="stat"><strong>${couples}</strong><span>times we compared a couple on a name</span></div>` : ''}
+        <div class="stat"><strong>1 in ${Math.round(100 / t.partnerAlsoLikedPct)}</strong><span>liked names are liked by the partner too</span></div>
+      </div>
+      ${section('Names couples agree on most', 'Of the couples who both saw the name, the share where both partners liked it.', r.agree, (x) => [pct(x.bothLikePct), 'of couples both liked it'])}
+      ${section('Names that split couples', 'Of the couples who both saw the name, the share where one partner liked it and the other passed.', r.split, (x) => [pct(x.splitPct), 'of couples split'])}
+      <div class="block"><h2>Our picks for ${r.year}</h2><p class="muted">Names Bambino users like (${PICK_MIN}% or more liked them) that sit outside the US top 100 and climbed the US chart in ${r.usYears[1]}. Many are already well known in the UK.</p><ol class="rows">${r.picks.map(pickRow).join('')}</ol></div>
+      ${section('Most liked girl names', 'The share of people who liked the name when it came up.', r.girls, (x) => [pct(x.likePct), 'liked it'])}
+      ${section('Most liked boy names', 'The share of people who liked the name when it came up.', r.boys, (x) => [pct(x.likePct), 'liked it'])}
+      <p class="muted">More from the study: <a href="/names/couples-agree/">the names couples agree on</a>. Want to see where you two stand? Play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
+      ${appCta({ title: 'See which names you and your partner agree on.', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
+      <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${esc(asOf)}. A name is included only once at least ${r.thresholds.minUsers} people have swiped on it, and couple figures need at least ${r.thresholds.minCouples} couples. Test accounts are left out. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration (${r.usYears[1]}), UK ranks from the ONS and National Records of Scotland (${r.ukYear}). You're welcome to reuse these figures with credit to Bambino and a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>). <a href="${path}${csvName}" download>Download the data (CSV)</a>. Press questions: <a href="mailto:hello@bambinobaby.xyz">hello@bambinobaby.xyz</a>.</p>
+    </article>`;
+  const description = `${findings[0][1]} The Bambino baby name report ${r.year}, from about ${swipes} swipes: the names couples agree on, the names that split them, and our picks for ${r.year}.`;
+  write(
+    path.slice(1, -1),
+    layout({
+      title: `Baby name report ${r.year}: the names couples agree on | Bambino`,
+      description,
+      path,
+      body,
+      structuredData: [
+        breadcrumbs(siteUrl, [
+          ['Baby names', '/names/'],
+          [`Baby name report ${r.year}`, path],
+        ]),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Dataset',
+          name: `Bambino baby name report ${r.year}`,
+          description: `Anonymous totals from about ${swipes} swipes on baby names in the Bambino app, joined with US (SSA) and UK (ONS, NRS) rankings: the names both partners in a couple like most often, the names that split couples, the most liked girl and boy names, and names Bambino users like that are climbing the US chart. Names are included once at least ${r.thresholds.minUsers} people have swiped on them; couple figures need at least ${r.thresholds.minCouples} couples. Test accounts are left out. The figures describe Bambino users, not all parents.`,
+          url: `${siteUrl}${path}`,
+          keywords: ['baby names', `baby names ${r.year}`, 'couples', 'name popularity', 'baby name trends'],
+          creator: { '@type': 'Organization', name: 'Bambino', url: siteUrl },
+          dateModified: r.generatedAt.slice(0, 10),
+          temporalCoverage: `${r.usYears[0]}/${r.generatedAt.slice(0, 10)}`,
+          isAccessibleForFree: true,
+          license: 'https://creativecommons.org/licenses/by/4.0/',
+          distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${siteUrl}${path}${csvName}` }],
+          variableMeasured: [
+            'Share of people who liked a name when shown it',
+            'Share of couples where both partners liked a name',
+            'Share of couples where one partner liked a name and the other passed',
+            'US rank (SSA) and change from the year before',
+            'UK rank (ONS, NRS)',
+          ],
+        },
+      ],
+    }),
+  );
+  const csvFile = join(out, path, csvName);
+  mkdirSync(dirname(csvFile), { recursive: true });
+  writeFileSync(csvFile, reportCsv());
+}
+
 // The "Baby name guides" section of /llms.txt, so AI assistants can find the
 // name pages and the swipe study. Built from the same data as the pages.
 export function llmsGuides(siteUrl) {
@@ -645,6 +798,9 @@ export function llmsGuides(siteUrl) {
     '',
     `- [Baby names A to Z](${siteUrl}/names/): ${Object.keys(NAMES).length} popular names, each with meaning, origin, pronunciation and rank history`,
     `- [Do we agree?](${siteUrl}/do-we-agree/): a free baby name game for two in the browser. One partner swipes through 20 names and sends a link, the other swipes the same 20, and both see the names they each liked`,
+    `- [Bambino baby name report ${REPORT.year}](${siteUrl}${REPORT_PATH}): ${reportFindings()
+      .map(([, sentence]) => sentence)
+      .join(' ')} These figures describe Bambino users, not all parents. CSV and CC BY 4.0 licence on the page`,
     `- [The baby names couples agree on](${siteUrl}/names/couples-agree/): about ${swipes} swipes in Bambino. ${t.likePct}% of names shown get a like, and when one partner likes a name, the other likes it too ${t.partnerAlsoLikedPct}% of the time. These figures describe Bambino users, not all parents`,
   ];
   if (REGIONS.length) {
