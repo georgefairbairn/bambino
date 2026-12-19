@@ -34,7 +34,7 @@ jobs:
         id: list
         run: |
           if [ "${{ inputs.all }}" = "true" ]; then
-            grep -o '<loc>[^<]*</loc>' website/public/sitemap.xml | sed 's/<[^>]*>//g' > urls.txt
+            cat website/public/sitemap-*.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' > urls.txt
           else
             git diff --name-only HEAD^ HEAD -- 'website/public/**index.html' \
               | sed -e 's#^website/public/##' -e 's#index.html$##' \

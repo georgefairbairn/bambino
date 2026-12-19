@@ -11,12 +11,14 @@
 import {
   copyFileSync,
   cpSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signupForm, writeAndroidPages, writeNewsletterPages } from './newsletter/site.mjs';
@@ -99,8 +101,8 @@ const APP_STORE_BADGE = `<a class="app-store-badge" href="${APP_STORE_LINK}">
         <img src="/app-store-badge.svg" alt="Download on the App Store" width="180" height="60">
       </a>`;
 
-// Pages listed in sitemap.xml, filled in as they are written.
-const SITEMAP = [];
+// Pages listed in the sitemaps, filled in as they are written: path -> hash of the HTML.
+const SITEMAP = new Map();
 
 // schema.org data for search engines and AI assistants, as a JSON-LD script tag.
 // An array gives one script tag per item.
@@ -192,7 +194,10 @@ ${body}
 }
 
 function write(path, html, { sitemap = true } = {}) {
-  if (sitemap) SITEMAP.push(`/${path}${path ? '/' : ''}`);
+  if (sitemap) {
+    const hash = createHash('sha256').update(html).digest('hex').slice(0, 16);
+    SITEMAP.set(`/${path}${path ? '/' : ''}`, hash);
+  }
   const file = join(OUT, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
@@ -413,15 +418,59 @@ writeFileSync(
   `${readFileSync(join(SRC, 'llms.txt'), 'utf8').trimEnd()}\n\n${llmsGuides(SITE_URL)}`,
 );
 
-// Crawlers, AI assistants included, may read everything; the sitemap lists the pages.
-writeFileSync(
-  join(OUT, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>
+// Crawlers, AI assistants included, may read everything; the sitemaps list the pages.
+// sitemap.xml is an index of one sitemap per section, so Search Console reports
+// how much of each section is indexed. Each page's <lastmod> is the day its HTML
+// last changed: data/page-dates.json keeps a hash and date per page, and this
+// build moves the date only when the hash changes (commit the file with the pages).
+{
+  const datesFile = join(SITE_DIR, 'data', 'page-dates.json');
+  const before = existsSync(datesFile) ? JSON.parse(readFileSync(datesFile, 'utf8')) : {};
+  const today = new Date().toISOString().slice(0, 10);
+  const dates = {};
+  for (const [path, hash] of [...SITEMAP].sort(([a], [b]) => a.localeCompare(b))) {
+    dates[path] = before[path]?.hash === hash ? before[path] : { hash, date: today };
+  }
+  writeFileSync(datesFile, `${JSON.stringify(dates, null, 1)}\n`);
+
+  const nameSlugs = new Set(
+    Object.keys(JSON.parse(readFileSync(join(SITE_DIR, 'data', 'names.json'), 'utf8')).names),
+  );
+  const section = (path) => {
+    const m = path.match(/^\/names\/([^/]+)\/$/);
+    if (!m) return 'pages';
+    if (nameSlugs.has(m[1])) return 'names';
+    return m[1].includes('-or-') ? 'compare' : 'lists';
+  };
+  const sections = { pages: [], names: [], lists: [], compare: [] };
+  for (const path of Object.keys(dates)) sections[section(path)].push(path);
+
+  const index = [];
+  for (const [name, paths] of Object.entries(sections)) {
+    if (!paths.length) continue;
+    const file = `sitemap-${name}.xml`;
+    writeFileSync(
+      join(OUT, file),
+      `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${SITEMAP.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')}
+${paths
+  .map((path) => `  <url><loc>${SITE_URL}${path}</loc><lastmod>${dates[path].date}</lastmod></url>`)
+  .join('\n')}
 </urlset>
 `,
-);
+    );
+    const latest = paths.map((path) => dates[path].date).sort().at(-1);
+    index.push(`  <sitemap><loc>${SITE_URL}/${file}</loc><lastmod>${latest}</lastmod></sitemap>`);
+  }
+  writeFileSync(
+    join(OUT, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${index.join('\n')}
+</sitemapindex>
+`,
+  );
+}
 writeFileSync(
   join(OUT, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
