@@ -76,7 +76,7 @@ Rerun it after a yearly SSA, ONS or state registry refresh. Phase 1 (#492) publi
 
 ### Sitemaps
 
-`sitemap.xml` is an index of `sitemap-pages.xml`, `sitemap-names.xml` (one page per name), `sitemap-lists.xml` and `sitemap-compare.xml` ("X or Y?"), so Search Console shows indexing per section. Each URL's `<lastmod>` is the day its HTML last changed, kept in `data/page-dates.json` (a hash and date per page; the build moves the date only when the hash changes). Commit that file with the rebuilt pages.
+`sitemap.xml` is an index of `sitemap-pages.xml`, `sitemap-names.xml` (one page per name), `sitemap-lists.xml` and `sitemap-compare.xml` ("X or Y?"), so Search Console shows indexing per section. Each URL's `<lastmod>` is the day its HTML last changed, kept in `data/page-dates.json` (a hash and date per page; the build moves the date only when the hash changes). Commit that file with the rebuilt pages. Netlify builds (whose HTML differs, since `NEWSLETTER=on` adds the signup form) use the committed dates as they are.
 
 ## Pinterest pins
 

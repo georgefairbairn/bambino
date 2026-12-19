@@ -1539,6 +1539,18 @@ section {
   gap: 8px 20px;
 }
 
+.site-footer .footer-lists {
+  justify-content: flex-start;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.footer-label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .site-footer a {
   color: var(--ink-soft);
   text-decoration: none;
