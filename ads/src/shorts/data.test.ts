@@ -40,6 +40,16 @@ describe('shorts data', () => {
     expect(ranks.get(`${r.name}|${sex}|2025`)).toBe(r.now);
   });
 
+  it('1920 ranks match the SSA data', () => {
+    const rows: Row[] = JSON.parse(readFileSync(join(DATA, 'popularity.json'), 'utf8'));
+    for (const item of DECKS.Nineteen20.items) {
+      const sex = item.gender === 'male' ? 'M' : 'F';
+      const row = rows.find((r) => r.name === item.name && r.gender === sex && r.year === 1920);
+      expect(item.stat.kind === 'climb' && item.stat.was).toBe(row?.rank);
+      expect(item.stat.kind === 'climb' && item.stat.now).toBe(usRank(item.name, item.gender));
+    }
+  });
+
   it('slideshow ranks match the SSA data', () => {
     for (const deck of Object.values(DECKS)) {
       for (const item of deck.items) {

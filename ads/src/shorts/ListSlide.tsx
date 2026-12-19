@@ -16,7 +16,7 @@ import { RISERS } from './risers';
  * --props='{"deck":"<id>","slide":n}'; a deck has items.length + 2 slides.
  */
 type Stat =
-  | { kind: 'climb'; was: number; now: number }
+  | { kind: 'climb'; was: number; now: number; from?: string; to?: string; line?: string }
   | { kind: 'rank'; rank: number; label: string }
   | { kind: 'say' };
 
@@ -68,6 +68,24 @@ export const DECKS = {
       item(SHORT_NAMES.gabriel, { kind: 'rank', rank: 37, label: 'US rank, 2025' }),
     ],
     phoneName: SHORT_NAMES.noelle,
+  },
+  Nineteen20: {
+    eyebrow: 'US baby names',
+    title: '6 names from 1920 that are popular again',
+    sub: 'Top 50 in 1920, top 25 today',
+    items: (
+      [
+        [SHORT_NAMES.emma, 46],
+        [SHORT_NAMES.henry, 17],
+        [SHORT_NAMES.evelyn, 12],
+        [SHORT_NAMES.eleanor, 25],
+        [SHORT_NAMES.leo, 48],
+        [SHORT_NAMES.hazel, 34],
+      ] as const
+    ).map(([n, then]) =>
+      item(n, { kind: 'climb', was: then, now: n.rank, from: '1920', to: '2025', line: `Now #${n.rank} in the US` }),
+    ),
+    phoneName: SHORT_NAMES.eleanor,
   },
   Irish: {
     eyebrow: 'Say it right',
@@ -157,16 +175,16 @@ const StatRow: React.FC<{ stat: Stat; phonetic: string }> = ({ stat, phonetic })
       <div style={{ marginTop: 50, display: 'flex', alignItems: 'center', gap: 34 }}>
         <div style={statCard}>
           <span style={{ fontFamily: GABARITO, fontWeight: 800, fontSize: 80, color: TEXT.secondary }}>#{stat.was}</span>
-          <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 28, color: TEXT.secondary }}>2024</span>
+          <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 28, color: TEXT.secondary }}>{stat.from ?? '2024'}</span>
         </div>
         <span style={{ fontFamily: POPPINS, fontWeight: 600, fontSize: 70, color: HEADLINE_COLOR }}>→</span>
         <div style={statCard}>
           <span style={{ fontFamily: GABARITO, fontWeight: 800, fontSize: 80, color: HEADLINE_COLOR }}>#{stat.now}</span>
-          <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 28, color: TEXT.secondary }}>2025</span>
+          <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 28, color: TEXT.secondary }}>{stat.to ?? '2025'}</span>
         </div>
       </div>
       <div style={{ marginTop: 30, fontFamily: SANS, fontWeight: 700, fontSize: 40, color: HEADLINE_COLOR }}>
-        Up {stat.was - stat.now} places
+        {stat.line ?? `Up ${stat.was - stat.now} places`}
       </div>
     </>
   );
