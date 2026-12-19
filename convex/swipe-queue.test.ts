@@ -295,7 +295,9 @@ describe('recordSelection swipe signals', () => {
 // category few names have) made the country walk db.get every country row,
 // passing Convex's 4,096 index-range limit before the pool filled. These run
 // with Convex's real transaction limits switched on.
-describe('getSwipeQueue within Convex limits', () => {
+// These seed 5,000 names (and up to 4,900 swipes) before one query, which takes
+// ~3s on a CI runner and more under vitest 5, so the 5s default is too tight.
+describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
   const as = (t: ReturnType<typeof convexTest>) => t.withIdentity({ subject: 'clerk_narrow' });
 
   // `common` boy names that Canada ranks (classic), plus `rare` boy names in
