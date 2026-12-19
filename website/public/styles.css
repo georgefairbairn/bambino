@@ -2165,6 +2165,24 @@ section {
   font-size: 20px;
 }
 
+.names-page .findings {
+  margin: 0 0 28px;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.names-page .findings ol {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.names-page .findings li {
+  margin: 0.6em 0;
+  line-height: 1.5;
+}
+
 .names-page .lede {
   margin: 0 0 24px;
   font-size: 19px;
