@@ -19,16 +19,21 @@ Config.setAudioBitrate('128k');
 // Remotion converts to BT.709 with zscale, which keeps less detail on coloured
 // edges than ffmpeg's own scaler (28.2 vs 29.6 dB). Swap it for the same
 // conversion through scale.
-const REMOTION_BT709_FILTER = 'zscale=matrix=709:matrixin=709:range=limited';
+// Remotion 4.0.550 spells it with explicit primaries and transfer (709 to 709,
+// so the same conversion); older versions used the short form.
+const REMOTION_BT709_FILTERS = [
+  'zscale=matrix=709:matrixin=709:range=limited',
+  'zscale=matrix=709:range=limited:primariesin=709:primaries=709:transferin=709:transfer=709',
+];
 const BT709_FILTER = 'scale=out_color_matrix=bt709:out_range=tv';
 
 Config.overrideFfmpegCommand(({ type, args }) => {
   // The pre-stitcher always encodes the frames, so it must carry the filter.
   // If a Remotion upgrade renames it, fail rather than silently lose the swap.
-  if (type === 'pre-stitcher' && !args.includes(REMOTION_BT709_FILTER)) {
+  if (type === 'pre-stitcher' && !args.some((arg) => REMOTION_BT709_FILTERS.includes(arg))) {
     throw new Error(`Remotion's BT.709 filter changed; update remotion.config.ts`);
   }
-  return args.map((arg) => (arg === REMOTION_BT709_FILTER ? BT709_FILTER : arg));
+  return args.map((arg) => (REMOTION_BT709_FILTERS.includes(arg) ? BT709_FILTER : arg));
 });
 
 Config.setOverwriteOutput(true);
