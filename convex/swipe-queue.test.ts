@@ -368,6 +368,71 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
     expect(queue.every((n) => n.name.startsWith('Rare'))).toBe(true);
   });
 
+  // The 2026-12-19 event: a US user with no filters who had swiped ~12,600
+  // of the ~14,000 names. Realistic name docs (long meanings) so bytes count.
+  // The query must stay well inside Convex's 32,000 scanned documents, so this
+  // test caps it at 24,000 (it read ~26,000 before the per-tier cap).
+  test('a user who swiped almost every name gets the rest, not an error', async () => {
+    const t = convexTest({ schema, modules, transactionLimits: { documentsRead: 24_000 } });
+    const now = Date.now();
+    const userId = await t.run(async (ctx) =>
+      ctx.db.insert('users', {
+        clerkId: 'clerk_narrow',
+        email: 'clerk_narrow@example.test',
+        createdAt: now,
+        updatedAt: now,
+      }),
+    );
+    const TOTAL = 14000;
+    const SWIPED = 13900;
+    const meaning = 'A long fixture meaning, about as long as the real ones. '.repeat(8);
+    const ids: Id<'names'>[] = [];
+    for (let start = 0; start < TOTAL; start += 1000) {
+      await t.run(async (ctx) => {
+        for (let i = start; i < Math.min(start + 1000, TOTAL); i++) {
+          const id = await ctx.db.insert('names', {
+            name: `Name${i}`,
+            gender: i % 2 ? 'male' : 'female',
+            origin: 'Latin',
+            meaning,
+            phonetic: `name-${i}`,
+            length: 6,
+            firstLetter: 'N',
+            popularityTier: i % 3,
+            categories: ['classic'],
+            categoryMask: 2,
+            currentRank: i + 1,
+            sortKey: ((i * 7919) % TOTAL) / TOTAL,
+            createdAt: now,
+          });
+          ids.push(id);
+        }
+      });
+    }
+    for (let start = 0; start < SWIPED; start += 1000) {
+      await t.run(async (ctx) => {
+        for (let i = start; i < Math.min(start + 1000, SWIPED); i++) {
+          await ctx.db.insert('selections', {
+            userId,
+            nameId: ids[i]!,
+            selectionType: 'reject',
+            origin: 'Latin',
+            gender: i % 2 ? 'male' : 'female',
+            categoryMask: 2,
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
+      });
+    }
+
+    const queue = await as(t).query(api.selections.getSwipeQueue, { limit: 50, randomSeed: 0.5 });
+
+    const unswiped = new Set(ids.slice(SWIPED));
+    expect(queue.length).toBeGreaterThan(0);
+    expect(queue.every((n) => unswiped.has(n._id))).toBe(true);
+  });
+
   test('a country user who swiped most country names still gets a full deck', async () => {
     const t = convexTest({ schema, modules, transactionLimits: true });
     const { userId, commonIds } = await seedCountryUniverse(t, 5000, 0, {});
