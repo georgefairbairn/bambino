@@ -101,6 +101,21 @@ const APP_STORE_BADGE = `<a class="app-store-badge" href="${APP_STORE_LINK}">
         <img src="/app-store-badge.svg" alt="Download on the App Store" width="180" height="60">
       </a>`;
 
+// Name lists linked from every page's footer (#785): the homepage is the page
+// Google crawls most, and these give it a path to the name pages.
+const FOOTER_LISTS = [
+  ['baby-names-2027', 'Baby names 2027'],
+  ['top-girl-names-us', 'Top girl names'],
+  ['top-boy-names-us', 'Top boy names'],
+  ['gender-neutral-names', 'Gender-neutral names'],
+  ['rising-girl-names-us', 'Rising girl names'],
+  ['rising-boy-names-us', 'Rising boy names'],
+  ['california-baby-names', 'California'],
+  ['texas-baby-names', 'Texas'],
+]
+  .map(([slug, label]) => `        <a href="/names/${slug}/">${label}</a>`)
+  .join('\n');
+
 // Pages listed in the sitemaps, filled in as they are written: path -> hash of the HTML.
 const SITEMAP = new Map();
 
@@ -174,6 +189,12 @@ ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
 ${body}
   </main>
   <footer class="site-footer">
+    <div class="wrap footer-lists">
+      <span class="footer-label">Popular lists</span>
+      <nav aria-label="Popular name lists">
+${FOOTER_LISTS}
+      </nav>
+    </div>
     <div class="wrap">
       <span>© ${new Date().getFullYear()} ${DEVELOPER}</span>
       <nav aria-label="Footer">
@@ -428,10 +449,14 @@ writeFileSync(
   const before = existsSync(datesFile) ? JSON.parse(readFileSync(datesFile, 'utf8')) : {};
   const today = new Date().toISOString().slice(0, 10);
   const dates = {};
+  // Netlify's HTML differs from the committed pages (NEWSLETTER=on adds the
+  // signup form), so there the committed dates are used as they are.
+  const onNetlify = process.env.NETLIFY === 'true';
   for (const [path, hash] of [...SITEMAP].sort(([a], [b]) => a.localeCompare(b))) {
-    dates[path] = before[path]?.hash === hash ? before[path] : { hash, date: today };
+    if (onNetlify) dates[path] = before[path] ?? { hash, date: today };
+    else dates[path] = before[path]?.hash === hash ? before[path] : { hash, date: today };
   }
-  writeFileSync(datesFile, `${JSON.stringify(dates, null, 1)}\n`);
+  if (!onNetlify) writeFileSync(datesFile, `${JSON.stringify(dates, null, 1)}\n`);
 
   const nameSlugs = new Set(
     Object.keys(JSON.parse(readFileSync(join(SITE_DIR, 'data', 'names.json'), 'utf8')).names),
