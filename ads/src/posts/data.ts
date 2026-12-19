@@ -127,7 +127,7 @@ export const DECEMBER: NameList = {
 };
 
 /**
- * Swipe study (convex/insights.ts, first run 2026-12-15): anonymous totals from
+ * Swipe study (convex/insights.ts, figures from the 2026-12-17 run): anonymous totals from
  * swipes in the app. Figures must match website/data/swipe-study.json.
  */
 const studyRow = (name: string, gender: Gender, pct: number, note: string): ListRow => ({
@@ -142,15 +142,15 @@ export const COUPLES_AGREE: NameList = {
   subtitle: 'Share of couples where both partners liked it',
   rows: [
     studyRow('Charlie', 'female', 27.3, 'liked by 22% of people'),
+    studyRow('Miles', 'male', 26.3, 'liked by 24% of people'),
+    studyRow('Louis', 'male', 25, 'liked by 11% of people'),
     studyRow('Sawyer', 'male', 25, 'liked by 15% of people'),
-    studyRow('Miles', 'male', 22.2, 'liked by 23% of people'),
-    studyRow('Quinn', 'female', 22.2, 'liked by 26% of people'),
-    studyRow('Arlo', 'male', 20, 'liked by 20% of people'),
-    studyRow('Maeve', 'female', 20, 'liked by 24% of people'),
-    studyRow('Theodore', 'male', 20, 'liked by 22% of people'),
-    studyRow('Blaire', 'female', 18.8, 'liked by 17% of people'),
-    studyRow('Violet', 'female', 18.8, 'liked by 25% of people'),
-    studyRow('Rory', 'male', 18.2, 'liked by 18% of people'),
+    studyRow('Theodore', 'male', 22.7, 'liked by 23% of people'),
+    studyRow('Arlo', 'male', 20, 'liked by 18% of people'),
+    studyRow('Eleanor', 'female', 20, 'liked by 23% of people'),
+    studyRow('Quinn', 'female', 20, 'liked by 24% of people'),
+    studyRow('Violet', 'female', 19, 'liked by 25% of people'),
+    studyRow('Maisie', 'female', 18.2, 'liked by 29% of people'),
   ],
 };
 
@@ -158,16 +158,16 @@ export const COUPLES_SPLIT: NameList = {
   title: 'Names that split couples',
   subtitle: 'Share of couples where one liked it and one passed',
   rows: [
-    studyRow('Sage', 'female', 60, 'liked by 21% of people'),
+    studyRow('Sage', 'female', 63.6, 'liked by 22% of people'),
     studyRow('Madison', 'female', 55.6, 'liked by 19% of people'),
     studyRow('Norah', 'female', 50, 'liked by 19% of people'),
-    studyRow('Nora', 'female', 50, 'liked by 24% of people'),
-    studyRow('Frankie', 'female', 50, 'liked by 16% of people'),
-    studyRow('Harper', 'female', 46.7, 'liked by 20% of people'),
-    studyRow('Freya', 'female', 44.4, 'liked by 14% of people'),
-    studyRow('Riley', 'female', 44.4, 'liked by 12% of people'),
+    studyRow('Frankie', 'female', 50, 'liked by 15% of people'),
+    studyRow('Harper', 'female', 50, 'liked by 20% of people'),
+    studyRow('Freya', 'female', 45, 'liked by 14% of people'),
+    studyRow('Nora', 'female', 45, 'liked by 24% of people'),
+    studyRow('Riley', 'female', 44.4, 'liked by 11% of people'),
+    studyRow('Stevie', 'female', 44.4, 'liked by 16% of people'),
     studyRow('Holly', 'female', 44.4, 'liked by 12% of people'),
-    studyRow('Quinn', 'female', 44.4, 'liked by 26% of people'),
   ],
 };
 
@@ -176,15 +176,15 @@ export const MOST_LIKED: NameList = {
   subtitle: 'Share of people who liked the name when it came up',
   rows: [
     studyRow('Elliott', 'male', 31.6, 'Boy name'),
-    studyRow('Maisie', 'female', 28.6, 'Girl name'),
-    studyRow('Quinn', 'female', 25.8, 'Girl name'),
+    studyRow('Maisie', 'female', 28.8, 'Girl name'),
+    studyRow('Elliot', 'male', 26.8, 'Boy name'),
     studyRow('Rowan', 'male', 25.8, 'Boy name'),
-    studyRow('Emerson', 'female', 25.5, 'Girl name'),
-    studyRow('Violet', 'female', 25.2, 'Girl name'),
-    studyRow('Noah', 'male', 25, 'Boy name'),
-    studyRow('Maeve', 'female', 24.2, 'Girl name'),
-    studyRow('Eleanor', 'female', 24.2, 'Girl name'),
-    studyRow('Nora', 'female', 24, 'Girl name'),
+    studyRow('Emerson', 'female', 25, 'Girl name'),
+    studyRow('Violet', 'female', 24.6, 'Girl name'),
+    studyRow('Ellie', 'female', 24.2, 'Girl name'),
+    studyRow('Noah', 'male', 24.2, 'Boy name'),
+    studyRow('Noa', 'female', 24, 'Girl name'),
+    studyRow('Oliver', 'male', 24, 'Boy name'),
   ],
 };
 
@@ -224,6 +224,42 @@ export const LIGHT_NAMES: NameList = {
   ],
 };
 
+/** Names with a link to Christmas, by US rank in 2025 (data/ssa/popularity-2025.json). */
+export const CHRISTMAS: NameList = {
+  title: 'Christmas-inspired names',
+  subtitle: 'With their US rank, 2025',
+  rows: [
+    rankRow('Gabriel', 'male', 37, 'Hebrew, “God is my strength”'),
+    rankRow('Ivy', 'female', 39, 'English, the winter evergreen'),
+    rankRow('Stella', 'female', 52, 'Latin, “star”'),
+    rankRow('Natalie', 'female', 89, 'Latin, “birthday”, for Christmas Day'),
+    rankRow('Nicholas', 'male', 112, 'Greek, “victory of the people”'),
+    rankRow('Evangeline', 'female', 147, 'Greek, “good news”'),
+    rankRow('Noelle', 'female', 202, 'French, “Christmas”'),
+    rankRow('Holly', 'female', 416, 'English, the holly tree'),
+    rankRow('Joy', 'female', 419, 'English, “joy”'),
+    rankRow('Noel', 'male', 478, 'French, “Christmas”'),
+  ],
+};
+
+/** Among the 2025 top 200, the biggest climbs in rank since 2024 (data/ssa/). */
+export const RISING_2025: NameList = {
+  title: 'Names on the rise',
+  subtitle: 'Biggest climbs into the US top 200, 2024 to 2025',
+  rows: [
+    risingRow('Ailani', 'female', 327, 168),
+    risingRow('Eithan', 'male', 226, 97),
+    risingRow('Elian', 'male', 237, 147),
+    risingRow('Ailany', 'female', 101, 14),
+    risingRow('Scottie', 'female', 202, 126),
+    risingRow('Aziel', 'male', 254, 186),
+    risingRow('Colter', 'male', 218, 157),
+    risingRow('Kaylani', 'female', 240, 185),
+    risingRow('Callan', 'male', 242, 190),
+    risingRow('Blair', 'female', 218, 169),
+  ],
+};
+
 export const LISTS = {
   'rising-girls': RISING_GIRLS,
   'rising-boys': RISING_BOYS,
@@ -234,6 +270,8 @@ export const LISTS = {
   'most-liked': MOST_LIKED,
   'top-girls-2025': TOP_GIRLS_2025,
   'light-names': LIGHT_NAMES,
+  christmas: CHRISTMAS,
+  'rising-2025': RISING_2025,
 } as const;
 export type ListId = keyof typeof LISTS;
 

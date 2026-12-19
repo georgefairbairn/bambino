@@ -11,12 +11,14 @@
 import {
   copyFileSync,
   cpSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signupForm, writeAndroidPages, writeNewsletterPages } from './newsletter/site.mjs';
@@ -99,8 +101,23 @@ const APP_STORE_BADGE = `<a class="app-store-badge" href="${APP_STORE_LINK}">
         <img src="/app-store-badge.svg" alt="Download on the App Store" width="180" height="60">
       </a>`;
 
-// Pages listed in sitemap.xml, filled in as they are written.
-const SITEMAP = [];
+// Name lists linked from every page's footer (#785): the homepage is the page
+// Google crawls most, and these give it a path to the name pages.
+const FOOTER_LISTS = [
+  ['baby-names-2027', 'Baby names 2027'],
+  ['top-girl-names-us', 'Top girl names'],
+  ['top-boy-names-us', 'Top boy names'],
+  ['gender-neutral-names', 'Gender-neutral names'],
+  ['rising-girl-names-us', 'Rising girl names'],
+  ['rising-boy-names-us', 'Rising boy names'],
+  ['california-baby-names', 'California'],
+  ['texas-baby-names', 'Texas'],
+]
+  .map(([slug, label]) => `        <a href="/names/${slug}/">${label}</a>`)
+  .join('\n');
+
+// Pages listed in the sitemaps, filled in as they are written: path -> hash of the HTML.
+const SITEMAP = new Map();
 
 // schema.org data for search engines and AI assistants, as a JSON-LD script tag.
 // An array gives one script tag per item.
@@ -172,6 +189,12 @@ ${structuredData ? `  ${jsonLd(structuredData)}\n` : ''}</head>
 ${body}
   </main>
   <footer class="site-footer">
+    <div class="wrap footer-lists">
+      <span class="footer-label">Popular lists</span>
+      <nav aria-label="Popular name lists">
+${FOOTER_LISTS}
+      </nav>
+    </div>
     <div class="wrap">
       <span>© ${new Date().getFullYear()} ${DEVELOPER}</span>
       <nav aria-label="Footer">
@@ -181,6 +204,7 @@ ${body}
         <a href="${PRIVACY_URL}">Privacy Policy</a>
         <a href="${TERMS_URL}">Terms of Service</a>
         <a href="${SUPPORT_URL}">Support</a>
+        <a href="/press/">Press</a>
         <a href="mailto:${EMAIL}">${EMAIL}</a>
       </nav>
     </div>
@@ -191,7 +215,10 @@ ${body}
 }
 
 function write(path, html, { sitemap = true } = {}) {
-  if (sitemap) SITEMAP.push(`/${path}${path ? '/' : ''}`);
+  if (sitemap) {
+    const hash = createHash('sha256').update(html).digest('hex').slice(0, 16);
+    SITEMAP.set(`/${path}${path ? '/' : ''}`, hash);
+  }
   const file = join(OUT, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
@@ -257,6 +284,39 @@ write(
       'A QR code, printable flyer, social image and ready-made posts for sharing Bambino.',
     path: '/share/',
     body: share,
+  }),
+);
+
+// Press page (/press/): swipe-study figures, facts, images and contact.
+// The figures come from the same file as /names/couples-agree/, so they
+// refresh with each study run.
+const numberWord = (n) =>
+  ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+const STUDY_DATA = JSON.parse(readFileSync(join(SITE_DIR, 'data', 'swipe-study.json'), 'utf8'));
+// Top five names, skipping spelling twins (Nora and Norah) so the list reads well.
+const studyNames = (rows) =>
+  [...new Map(rows.map((r) => [r.name.toLowerCase().replace(/h$/, ''), r.name])).values()]
+    .slice(0, 5)
+    .join(', ');
+const press = readFileSync(join(SRC, 'press.html'), 'utf8')
+  .replaceAll('{{SWIPES}}', `${Math.round(STUDY_DATA.totals.swipesRounded / 1000)},000`)
+  .replaceAll('{{STUDY_DATE}}', STUDY_DATA.generatedAt.slice(0, 10))
+  .replaceAll('{{ONE_IN}}', numberWord(Math.round(100 / STUDY_DATA.totals.partnerAlsoLikedPct)))
+  .replaceAll('{{LIKE_ONE_IN}}', String(Math.round(100 / STUDY_DATA.totals.likePct)))
+  .replaceAll('{{AGREE}}', escapeHtml(studyNames(STUDY_DATA.agree)))
+  .replaceAll('{{DIVISIVE}}', escapeHtml(studyNames(STUDY_DATA.divisive)))
+  .replaceAll('{{DEVELOPER}}', escapeHtml(DEVELOPER))
+  .replaceAll('{{APP_STORE_LINK}}', APP_STORE_LINK.replace('ct=website', 'ct=press'))
+  .replaceAll('{{EMAIL}}', EMAIL);
+
+write(
+  'press',
+  layout({
+    title: 'Press | Bambino',
+    description:
+      'Bambino for journalists: figures from the swipe study on which baby names couples agree on, facts about the app, images and contact.',
+    path: '/press/',
+    body: press,
   }),
 );
 
@@ -379,15 +439,63 @@ writeFileSync(
   `${readFileSync(join(SRC, 'llms.txt'), 'utf8').trimEnd()}\n\n${llmsGuides(SITE_URL)}`,
 );
 
-// Crawlers, AI assistants included, may read everything; the sitemap lists the pages.
-writeFileSync(
-  join(OUT, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>
+// Crawlers, AI assistants included, may read everything; the sitemaps list the pages.
+// sitemap.xml is an index of one sitemap per section, so Search Console reports
+// how much of each section is indexed. Each page's <lastmod> is the day its HTML
+// last changed: data/page-dates.json keeps a hash and date per page, and this
+// build moves the date only when the hash changes (commit the file with the pages).
+{
+  const datesFile = join(SITE_DIR, 'data', 'page-dates.json');
+  const before = existsSync(datesFile) ? JSON.parse(readFileSync(datesFile, 'utf8')) : {};
+  const today = new Date().toISOString().slice(0, 10);
+  const dates = {};
+  // Netlify's HTML differs from the committed pages (NEWSLETTER=on adds the
+  // signup form), so there the committed dates are used as they are.
+  const onNetlify = process.env.NETLIFY === 'true';
+  for (const [path, hash] of [...SITEMAP].sort(([a], [b]) => a.localeCompare(b))) {
+    if (onNetlify) dates[path] = before[path] ?? { hash, date: today };
+    else dates[path] = before[path]?.hash === hash ? before[path] : { hash, date: today };
+  }
+  if (!onNetlify) writeFileSync(datesFile, `${JSON.stringify(dates, null, 1)}\n`);
+
+  const nameSlugs = new Set(
+    Object.keys(JSON.parse(readFileSync(join(SITE_DIR, 'data', 'names.json'), 'utf8')).names),
+  );
+  const section = (path) => {
+    const m = path.match(/^\/names\/([^/]+)\/$/);
+    if (!m) return 'pages';
+    if (nameSlugs.has(m[1])) return 'names';
+    return m[1].includes('-or-') ? 'compare' : 'lists';
+  };
+  const sections = { pages: [], names: [], lists: [], compare: [] };
+  for (const path of Object.keys(dates)) sections[section(path)].push(path);
+
+  const index = [];
+  for (const [name, paths] of Object.entries(sections)) {
+    if (!paths.length) continue;
+    const file = `sitemap-${name}.xml`;
+    writeFileSync(
+      join(OUT, file),
+      `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${SITEMAP.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')}
+${paths
+  .map((path) => `  <url><loc>${SITE_URL}${path}</loc><lastmod>${dates[path].date}</lastmod></url>`)
+  .join('\n')}
 </urlset>
 `,
-);
+    );
+    const latest = paths.map((path) => dates[path].date).sort().at(-1);
+    index.push(`  <sitemap><loc>${SITE_URL}/${file}</loc><lastmod>${latest}</lastmod></sitemap>`);
+  }
+  writeFileSync(
+    join(OUT, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${index.join('\n')}
+</sitemapindex>
+`,
+  );
+}
 writeFileSync(
   join(OUT, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,

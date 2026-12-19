@@ -6,6 +6,12 @@ name: Swipe study
 # couples split) with minimum sample sizes, so the log carries no user data.
 # Claude reads the JSON from this job's log. Runs when the study changes on
 # master and on the 2nd of each month.
+#
+# It also refreshes the website's study figures (/names/couples-agree/ and
+# /press/, George 2026-12-19: keep the press page up to date): it runs
+# scripts/website-swipe-study.py, rebuilds the site and opens a PR from a
+# claude/swipe-study-<date> branch. A bot push starts no PR checks, so Claude
+# pushes a commit of its own to that branch, then merges it once green.
 
 on:
   push:
@@ -16,6 +22,10 @@ on:
   schedule:
     - cron: "23 14 2 * *"
   workflow_dispatch: {}
+
+permissions:
+  contents: write # pushes the claude/swipe-study-<date> branch
+  pull-requests: write # opens the website refresh PR
 
 jobs:
   study:
@@ -46,3 +56,27 @@ jobs:
           echo "SWIPE_STUDY_BEGIN"
           cat study.json
           echo "SWIPE_STUDY_END"
+      - name: Refresh the website's study figures and open a PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/website-swipe-study.py study.json
+          node website/build.mjs
+          if git diff --quiet -- website; then
+            echo "Website figures unchanged."
+            exit 0
+          fi
+          day=$(date -u +%Y-%m-%d)
+          branch="claude/swipe-study-$day"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add website
+          git commit -q -m "Refresh the website's swipe study figures ($day)"
+          git push -q --force origin "$branch"
+          if [ -z "$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f head="${GITHUB_REPOSITORY_OWNER}:$branch" -f state=open --jq '.[0].number')" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Refresh the website's swipe study figures ($day)" \
+              -f head="$branch" -f base=master \
+              -f body="Monthly swipe study run: updates website/data/swipe-study.json (via scripts/website-swipe-study.py) and the rebuilt pages, so /names/couples-agree/ and /press/ show the latest figures. Opened by swipe-study.yml; push a commit to start PR checks, then merge once green." >/dev/null \
+              || echo "::warning::Could not open the PR (is 'Allow GitHub Actions to create pull requests' off?). Open it from $branch by hand."
+          fi
