@@ -20,11 +20,8 @@ import { VersusPost } from './posts/VersusPost';
 import { COUNTRIES_FRAMES, CountriesReel } from './reels/CountriesReel';
 import { KEEP_OR_PASS_FRAMES, KeepOrPassReel } from './reels/KeepOrPassReel';
 import { NAME_OF_WEEK_FRAMES, NameOfWeekReel } from './reels/NameOfWeekReel';
-import { PICK_ONE_FRAMES, PickOneShort } from './shorts/PickOneShort';
-import { SAY_IT_FRAMES, SayItShort } from './shorts/SayItShort';
-import { SWIPED_APART_FRAMES, SwipedApartShort } from './shorts/SwipedApartShort';
-import { RisersSlide } from './shorts/RisersSlide';
-import { DIVISIVE_PROPS, DivisiveShort, POV_PROPS, PovShort, twoPhoneFrames } from './shorts/TwoPhoneShort';
+import { DECKS, type DeckId, ListSlide } from './shorts/ListSlide';
+import { TWO_PHONE_SHORTS, TwoPhoneShort, type TwoPhoneProps, twoPhoneFrames } from './shorts/TwoPhoneShort';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -85,13 +82,22 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Reel-Countries" component={CountriesReel} durationInFrames={COUNTRIES_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Reel-NameOfWeek" component={NameOfWeekReel} durationInFrames={NAME_OF_WEEK_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Reel-KeepOrPass" component={KeepOrPassReel} durationInFrames={KEEP_OR_PASS_FRAMES} fps={FPS} width={1080} height={1920} />
-    {/* Daily short videos for TikTok, Reels and Shorts, 9:16 with sound. See src/shorts/. */}
-    <Composition id="Short-SayIt" component={SayItShort} durationInFrames={SAY_IT_FRAMES} fps={FPS} width={1080} height={1920} />
-    <Composition id="Short-SwipedApart" component={SwipedApartShort} durationInFrames={SWIPED_APART_FRAMES} fps={FPS} width={1080} height={1920} />
-    <Composition id="Short-PickOne" component={PickOneShort} durationInFrames={PICK_ONE_FRAMES} fps={FPS} width={1080} height={1920} />
-    <Composition id="Short-POV" component={PovShort} durationInFrames={twoPhoneFrames(POV_PROPS.rounds.length)} fps={FPS} width={1080} height={1920} />
-    <Composition id="Short-Divisive" component={DivisiveShort} durationInFrames={twoPhoneFrames(DIVISIVE_PROPS.rounds.length)} fps={FPS} width={1080} height={1920} />
+    {/* Daily short videos for TikTok, Reels and Shorts, 9:16 with sound. See src/shorts/ and the social-content skill. */}
+    {Object.entries(TWO_PHONE_SHORTS).map(([id, props]) => (
+      <Composition
+        key={id}
+        id={`Short-${id}`}
+        component={TwoPhoneShort as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={twoPhoneFrames(props.rounds.length)}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={props as TwoPhoneProps as unknown as Record<string, unknown>}
+      />
+    ))}
     {/* Slideshow for TikTok photo mode and Instagram carousels: render each slide with --props='{"slide":n}'. */}
-    <Still id="Slide-Risers" component={RisersSlide} width={1080} height={1920} defaultProps={{ slide: 0 }} />
+    {Object.keys(DECKS).map((deck) => (
+      <Still key={deck} id={`Slide-${deck}`} component={ListSlide} width={1080} height={1920} defaultProps={{ deck: deck as DeckId, slide: 0 }} />
+    ))}
   </>
 );

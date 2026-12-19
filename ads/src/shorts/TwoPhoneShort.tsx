@@ -35,7 +35,7 @@ export interface TwoPhoneProps {
 }
 
 const HOOK_HOLD = 46;
-const FIRST = 40;
+const FIRST = 72;
 const BEAT = 44;
 const SWIPE = 12;
 const LAG = 8;
@@ -164,6 +164,38 @@ export const TwoPhoneShort: React.FC<TwoPhoneProps> = ({ hook, rounds, closing, 
           />
         ))}
 
+      {/* A both-keep before the last card: a small match chip between the phones. */}
+      {rounds.map((r, i) => {
+        if (!(r.me && r.partner) || (match && i === rounds.length - 1)) return null;
+        const at = swipeAt(i) + LAG + SWIPE;
+        const p = ramp(frame, at, at + 8, easeOutCubic) * (1 - ramp(frame, at + 26, at + 32));
+        if (p <= 0) return null;
+        return (
+          <div
+            key={r.name.name}
+            style={{
+              position: 'absolute',
+              top: phoneY + 560,
+              left: REEL.width / 2 - 220,
+              width: 440,
+              padding: '18px 0',
+              borderRadius: 999,
+              backgroundColor: HEADLINE_COLOR,
+              color: '#FFFFFF',
+              textAlign: 'center',
+              fontFamily: POPPINS,
+              fontWeight: 600,
+              fontSize: 44,
+              boxShadow: '0 12px 30px rgba(5,150,105,0.35)',
+              opacity: p,
+              transform: `scale(${0.7 + p * 0.3})`,
+            }}
+          >
+            Match: {r.name.name}
+          </div>
+        );
+      })}
+
       <ReelEndCard frame={frame} start={end} />
 
       {rounds.map((r, i) => (
@@ -173,6 +205,11 @@ export const TwoPhoneShort: React.FC<TwoPhoneProps> = ({ hook, rounds, closing, 
           <Effect at={swipeAt(i) + LAG} sfx="whoosh" volume={0.25} />
         </span>
       ))}
+      {rounds.map((r, i) =>
+        r.me && r.partner && !(match && i === rounds.length - 1) ? (
+          <Effect key={`m${i}`} at={swipeAt(i) + LAG + SWIPE} sfx="pop" volume={0.45} />
+        ) : null,
+      )}
       {match && <Effect at={done} sfx="chime" volume={0.5} />}
       {!match && <Effect at={done + 10} sfx="pop" volume={0.4} />}
     </AbsoluteFill>
@@ -207,5 +244,53 @@ export const DIVISIVE_PROPS: TwoPhoneProps = {
   match: false,
 };
 
-export const PovShort: React.FC = () => <TwoPhoneShort {...POV_PROPS} />;
-export const DivisiveShort: React.FC = () => <TwoPhoneShort {...DIVISIVE_PROPS} />;
+/** Bambino's swipe study, 2026-12-17 run: names couples agree on most (both kept). */
+export const AGREE_PROPS: TwoPhoneProps = {
+  hook: 'The baby names couples agree on most',
+  rounds: [
+    { name: SHORT_NAMES.charlie, me: true, partner: true, caption: 'Charlie' },
+    { name: SHORT_NAMES.miles, me: true, partner: true, caption: 'Miles' },
+    { name: SHORT_NAMES.louis, me: true, partner: true, caption: 'Louis' },
+    { name: SHORT_NAMES.sawyer, me: true, partner: true, caption: 'Sawyer' },
+    { name: SHORT_NAMES.theodore, me: true, partner: true, caption: 'Theodore' },
+  ],
+  closing: 'The names couples in Bambino agree on most. Would you both keep one?',
+  match: false,
+};
+
+/** Swipe study "underrated": liked often in Bambino, ranked outside the US top 300 (SSA 2025). */
+export const UNDERRATED_PROPS: TwoPhoneProps = {
+  hook: 'Names Bambino couples love that most parents haven’t found yet',
+  rounds: [
+    { name: SHORT_NAMES.mae, me: true, partner: true, caption: 'Mae, US #501' },
+    { name: SHORT_NAMES.indie, me: true, partner: false, caption: 'Indie, US #634' },
+    { name: SHORT_NAMES.archie, me: false, partner: true, caption: 'Archie, US #301' },
+    { name: SHORT_NAMES.elle, me: true, partner: true, caption: 'Elle, US #461' },
+    { name: SHORT_NAMES.remy, me: true, partner: false, caption: 'Remy, US #408' },
+  ],
+  closing: 'All outside the US top 300. Which would you keep?',
+  match: false,
+};
+
+/** Swipe study "most liked" boys (Elliot, a second spelling, skipped). */
+export const LIKED_BOYS_PROPS: TwoPhoneProps = {
+  hook: 'The most-liked boy names in Bambino right now',
+  rounds: [
+    { name: SHORT_NAMES.elliott, me: true, partner: false, caption: 'Elliott' },
+    { name: SHORT_NAMES.rowan, me: false, partner: true, caption: 'Rowan' },
+    { name: SHORT_NAMES.noah, me: true, partner: false, caption: 'Noah' },
+    { name: SHORT_NAMES.arthur, me: false, partner: false, caption: 'Arthur' },
+    { name: SHORT_NAMES.miles, me: true, partner: true, caption: 'Miles' },
+  ],
+  closing: 'Miles it is. Which would you have kept?',
+  match: true,
+};
+
+/** Every short with its composition id suffix. */
+export const TWO_PHONE_SHORTS = {
+  POV: POV_PROPS,
+  Divisive: DIVISIVE_PROPS,
+  Agree: AGREE_PROPS,
+  Underrated: UNDERRATED_PROPS,
+  LikedBoys: LIKED_BOYS_PROPS,
+} as const;

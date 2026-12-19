@@ -567,5 +567,305 @@ export const SHORT_NAMES = {
       76
     ],
     "phonetic": "MAYV"
+  },
+  "louis": {
+    "name": "Louis",
+    "gender": "neutral",
+    "origin": "French",
+    "rank": 249,
+    "meaning": "From the Old French 'Loïs' and the Frankish 'Chlodowig' (Clovis), from words meaning 'famous' and 'warrior'.",
+    "tenYearRanks": [
+      290,
+      277,
+      260,
+      249,
+      260,
+      251,
+      245,
+      238,
+      236,
+      249
+    ],
+    "phonetic": "LOO-ee (English) or loo-EE (French)"
+  },
+  "mae": {
+    "name": "Mae",
+    "gender": "female",
+    "origin": "English",
+    "rank": 501,
+    "meaning": "Mae is a delightful short form of Mary or Margaret, or a variant of the month name May, which itself derives from Maia, the Roman goddess of spring, growth, and fertility.",
+    "tenYearRanks": [
+      579,
+      640,
+      553,
+      549,
+      574,
+      504,
+      511,
+      506,
+      529,
+      501
+    ],
+    "phonetic": "MAY"
+  },
+  "indie": {
+    "name": "Indie",
+    "gender": "female",
+    "origin": "English",
+    "rank": 634,
+    "meaning": "A modern name, first a nickname for India, Indiana or Indigo and now given on its own.",
+    "tenYearRanks": [
+      1197,
+      1084,
+      1030,
+      862,
+      741,
+      675,
+      552,
+      577,
+      653,
+      634
+    ],
+    "phonetic": "IN-dee"
+  },
+  "archie": {
+    "name": "Archie",
+    "gender": "male",
+    "origin": "English",
+    "rank": 301,
+    "meaning": "A diminutive of Archibald, from Germanic elements meaning 'truly bold'.",
+    "tenYearRanks": [
+      1340,
+      1163,
+      984,
+      674,
+      468,
+      400,
+      375,
+      347,
+      332,
+      301
+    ],
+    "phonetic": "AR-chee"
+  },
+  "elle": {
+    "name": "Elle",
+    "gender": "female",
+    "origin": "French",
+    "rank": 461,
+    "meaning": "Elle is a French word meaning simply 'she' or 'her,' used as a given name for its chic simplicity and feminine elegance.",
+    "tenYearRanks": [
+      399,
+      375,
+      382,
+      355,
+      370,
+      357,
+      394,
+      441,
+      479,
+      461
+    ],
+    "phonetic": "EL"
+  },
+  "remy": {
+    "name": "Remy",
+    "gender": "neutral",
+    "origin": "French",
+    "rank": 408,
+    "meaning": "A spelling of the French Rémi, from the Latin 'Remigius', meaning 'oarsman'.",
+    "tenYearRanks": [
+      471,
+      452,
+      426,
+      416,
+      356,
+      360,
+      356,
+      390,
+      400,
+      408
+    ],
+    "phonetic": "REM-ee"
+  },
+  "rowan": {
+    "name": "Rowan",
+    "gender": "neutral",
+    "origin": "Irish",
+    "rank": 59,
+    "meaning": "From the Irish Gaelic 'ruadhán,' meaning 'little red one,' referring to the red berries of the rowan tree, and also connected to the Old Norse 'reynir' (the rowan tree).",
+    "tenYearRanks": [
+      182,
+      140,
+      129,
+      118,
+      113,
+      105,
+      96,
+      76,
+      71,
+      59
+    ],
+    "phonetic": "ROH-an"
+  },
+  "noah": {
+    "name": "Noah",
+    "gender": "male",
+    "origin": "Hebrew",
+    "rank": 2,
+    "meaning": "From the Hebrew name Noach meaning rest or comfort.",
+    "tenYearRanks": [
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "phonetic": "NO-ah"
+  },
+  "arthur": {
+    "name": "Arthur",
+    "gender": "neutral",
+    "origin": "Celtic",
+    "rank": 87,
+    "meaning": "One of the most storied names in Western history, Arthur likely comes from the Celtic word 'artos' meaning 'bear,' symbolizing strength and power.",
+    "tenYearRanks": [
+      273,
+      245,
+      229,
+      177,
+      163,
+      155,
+      140,
+      130,
+      105,
+      87
+    ],
+    "phonetic": "AR-ther"
+  },
+  "noelle": {
+    "name": "Noelle",
+    "gender": "female",
+    "origin": "French",
+    "rank": 202,
+    "meaning": "Noelle is the French feminine form of Noel, from the Latin 'natalis,' meaning 'birth' or 'birthday of the Lord,' and is deeply associated with Christmas.",
+    "tenYearRanks": [
+      249,
+      238,
+      229,
+      221,
+      210,
+      202,
+      211,
+      206,
+      213,
+      202
+    ],
+    "phonetic": "noh-EL"
+  },
+  "holly": {
+    "name": "Holly",
+    "gender": "neutral",
+    "origin": "English",
+    "rank": 416,
+    "meaning": "Taken directly from the Old English word 'holegn,' referring to the holly tree, known for its glossy evergreen leaves and bright red berries that persist through winter.",
+    "tenYearRanks": [
+      527,
+      493,
+      513,
+      482,
+      479,
+      467,
+      458,
+      451,
+      420,
+      416
+    ],
+    "phonetic": "HOL-ee"
+  },
+  "winter": {
+    "name": "Winter",
+    "gender": "female",
+    "origin": "English",
+    "rank": 426,
+    "meaning": "Winter is derived from the Old English word 'winter,' referring to the coldest season of the year, which itself comes from the Proto-Germanic 'wentruz,' possibly meaning 'wet season.'",
+    "tenYearRanks": [
+      504,
+      446,
+      388,
+      325,
+      315,
+      322,
+      306,
+      369,
+      385,
+      426
+    ],
+    "phonetic": "WIN-ter"
+  },
+  "gabriel": {
+    "name": "Gabriel",
+    "gender": "neutral",
+    "origin": "Hebrew",
+    "rank": 37,
+    "meaning": "Gabriel comes from the Hebrew 'Gavri'el,' meaning 'God is my strength' or 'hero of God,' and is the name of the archangel who appears across Jewish, Christian, and Islamic scripture as God's chief messenger.",
+    "tenYearRanks": [
+      25,
+      31,
+      35,
+      37,
+      38,
+      38,
+      36,
+      38,
+      43,
+      37
+    ],
+    "phonetic": "GAY-bree-ul"
+  },
+  "noel": {
+    "name": "Noel",
+    "gender": "neutral",
+    "origin": "French",
+    "rank": 478,
+    "meaning": "Noel comes from the Old French 'nael,' derived from the Latin 'natalis,' meaning 'birth' or 'birthday,' and is traditionally associated with Christmas and the birth of Jesus.",
+    "tenYearRanks": [
+      381,
+      386,
+      406,
+      395,
+      417,
+      398,
+      425,
+      451,
+      434,
+      478
+    ],
+    "phonetic": "NOH-el"
+  },
+  "evangeline": {
+    "name": "Evangeline",
+    "gender": "female",
+    "origin": "Greek",
+    "rank": 147,
+    "meaning": "From the Greek 'euangelion', meaning 'good news', from 'eu' (good) and 'angelos' (messenger).",
+    "tenYearRanks": [
+      241,
+      267,
+      276,
+      270,
+      258,
+      236,
+      266,
+      212,
+      173,
+      147
+    ],
+    "phonetic": "eh-VAN-jeh-leen"
   }
 } as const satisfies Record<string, ShortName>;

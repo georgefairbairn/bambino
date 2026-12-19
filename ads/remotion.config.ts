@@ -19,7 +19,8 @@ Config.setAudioBitrate('128k');
 // Remotion converts to BT.709 with zscale, which keeps less detail on coloured
 // edges than ffmpeg's own scaler (28.2 vs 29.6 dB). Swap it for the same
 // conversion through scale.
-const REMOTION_BT709_FILTER = 'zscale=matrix=709:matrixin=709:range=limited';
+const REMOTION_BT709_FILTER =
+  'zscale=matrix=709:range=limited:primariesin=709:primaries=709:transferin=709:transfer=709';
 const BT709_FILTER = 'scale=out_color_matrix=bt709:out_range=tv';
 
 Config.overrideFfmpegCommand(({ type, args }) => {
