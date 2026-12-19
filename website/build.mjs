@@ -183,6 +183,7 @@ ${body}
         <a href="${PRIVACY_URL}">Privacy Policy</a>
         <a href="${TERMS_URL}">Terms of Service</a>
         <a href="${SUPPORT_URL}">Support</a>
+        <a href="/press/">Press</a>
         <a href="mailto:${EMAIL}">${EMAIL}</a>
       </nav>
     </div>
@@ -262,6 +263,39 @@ write(
       'A QR code, printable flyer, social image and ready-made posts for sharing Bambino.',
     path: '/share/',
     body: share,
+  }),
+);
+
+// Press page (/press/): swipe-study figures, facts, images and contact.
+// The figures come from the same file as /names/couples-agree/, so they
+// refresh with each study run.
+const numberWord = (n) =>
+  ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+const STUDY_DATA = JSON.parse(readFileSync(join(SITE_DIR, 'data', 'swipe-study.json'), 'utf8'));
+// Top five names, skipping spelling twins (Nora and Norah) so the list reads well.
+const studyNames = (rows) =>
+  [...new Map(rows.map((r) => [r.name.toLowerCase().replace(/h$/, ''), r.name])).values()]
+    .slice(0, 5)
+    .join(', ');
+const press = readFileSync(join(SRC, 'press.html'), 'utf8')
+  .replaceAll('{{SWIPES}}', `${Math.round(STUDY_DATA.totals.swipesRounded / 1000)},000`)
+  .replaceAll('{{STUDY_DATE}}', STUDY_DATA.generatedAt.slice(0, 10))
+  .replaceAll('{{ONE_IN}}', numberWord(Math.round(100 / STUDY_DATA.totals.partnerAlsoLikedPct)))
+  .replaceAll('{{LIKE_ONE_IN}}', String(Math.round(100 / STUDY_DATA.totals.likePct)))
+  .replaceAll('{{AGREE}}', escapeHtml(studyNames(STUDY_DATA.agree)))
+  .replaceAll('{{DIVISIVE}}', escapeHtml(studyNames(STUDY_DATA.divisive)))
+  .replaceAll('{{DEVELOPER}}', escapeHtml(DEVELOPER))
+  .replaceAll('{{APP_STORE_LINK}}', APP_STORE_LINK.replace('ct=website', 'ct=press'))
+  .replaceAll('{{EMAIL}}', EMAIL);
+
+write(
+  'press',
+  layout({
+    title: 'Press | Bambino',
+    description:
+      'Bambino for journalists: figures from the swipe study on which baby names couples agree on, facts about the app, images and contact.',
+    path: '/press/',
+    body: press,
   }),
 );
 
