@@ -592,7 +592,7 @@ export function writeStudy({ layout, write, esc, badge, siteUrl }) {
       ${section('Well liked, still uncommon', 'Names our users like often that rank outside the US top 300.', STUDY.underrated, (r) => [pct(r.likePct), 'liked it'])}
       <p class="muted">Want to see where you two stand? Play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
       ${appCta({ title: 'See which names you and your partner agree on.', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
-      <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${STUDY.generatedAt.slice(0, 10)}. A name is included only once at least ${STUDY.thresholds.minUsers} people have swiped on it, and couple figures need at least ${STUDY.thresholds.minCouples} couples. Test accounts are left out. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration.</p>
+      <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${STUDY.generatedAt.slice(0, 10)}. A name is included only once at least ${STUDY.thresholds.minUsers} people have swiped on it, and couple figures need at least ${STUDY.thresholds.minCouples} couples. Test accounts are left out. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration. You're welcome to reuse these figures with credit to Bambino and a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>).</p>
     </article>`;
   write(
     'names/couples-agree',
@@ -618,6 +618,9 @@ export function writeStudy({ layout, write, esc, badge, siteUrl }) {
           creator: { '@type': 'Organization', name: 'Bambino', url: siteUrl },
           dateModified: STUDY.generatedAt.slice(0, 10),
           isAccessibleForFree: true,
+          // Bambino's own aggregate figures, free to reuse with credit so press
+          // and AI assistants can cite them (Search Console wants a licence).
+          license: 'https://creativecommons.org/licenses/by/4.0/',
           variableMeasured: [
             'Share of people who liked a name when shown it',
             'Share of couples where both partners liked a name',
