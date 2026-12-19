@@ -520,8 +520,243 @@ export const OSCAR = {
   }
 } as const satisfies MatchedName;
 
+export const MATILDA = {
+  "name": "Matilda",
+  "gender": "female",
+  "origin": "Germanic",
+  "rank": 365,
+  "meaning": "Matilda comes from the Old High German name Mahthildis, composed of 'maht' meaning 'strength' or 'might' and 'hild' meaning 'battle,' giving it the powerful meaning 'strength in battle.' It was borne by medieval queens and empresses, including the Empress Matilda who fought for the English throne in the 12th century. This regal, spirited name has made a strong comeback and suits a child with courage and character.",
+  "tenYearRanks": [
+    496,
+    522,
+    489,
+    448,
+    478,
+    465,
+    417,
+    438,
+    411,
+    365
+  ],
+  "history": [
+    [
+      2006,
+      1303
+    ],
+    [
+      2007,
+      1235
+    ],
+    [
+      2008,
+      827
+    ],
+    [
+      2009,
+      762
+    ],
+    [
+      2010,
+      799
+    ],
+    [
+      2011,
+      771
+    ],
+    [
+      2012,
+      657
+    ],
+    [
+      2013,
+      648
+    ],
+    [
+      2014,
+      582
+    ],
+    [
+      2015,
+      536
+    ],
+    [
+      2016,
+      496
+    ],
+    [
+      2017,
+      522
+    ],
+    [
+      2018,
+      489
+    ],
+    [
+      2019,
+      448
+    ],
+    [
+      2020,
+      478
+    ],
+    [
+      2021,
+      465
+    ],
+    [
+      2022,
+      417
+    ],
+    [
+      2023,
+      438
+    ],
+    [
+      2024,
+      411
+    ],
+    [
+      2025,
+      365
+    ]
+  ],
+  "rankedOutOf": 5471,
+  "uk": {
+    "rank": 24,
+    "history": [
+      [
+        2006,
+        77
+      ],
+      [
+        2007,
+        67
+      ],
+      [
+        2008,
+        44
+      ],
+      [
+        2009,
+        48
+      ],
+      [
+        2010,
+        53
+      ],
+      [
+        2011,
+        54
+      ],
+      [
+        2012,
+        50
+      ],
+      [
+        2013,
+        39
+      ],
+      [
+        2014,
+        40
+      ],
+      [
+        2015,
+        30
+      ],
+      [
+        2016,
+        26
+      ],
+      [
+        2017,
+        30
+      ],
+      [
+        2018,
+        32
+      ],
+      [
+        2019,
+        32
+      ],
+      [
+        2020,
+        31
+      ],
+      [
+        2021,
+        30
+      ],
+      [
+        2022,
+        29
+      ],
+      [
+        2023,
+        32
+      ],
+      [
+        2024,
+        35
+      ],
+      [
+        2025,
+        24
+      ]
+    ],
+    "rankedOutOf": 2914
+  },
+  "au": {
+    "rank": 8,
+    "history": [
+      [
+        2016,
+        19
+      ],
+      [
+        2017,
+        21
+      ],
+      [
+        2018,
+        15
+      ],
+      [
+        2019,
+        12
+      ],
+      [
+        2020,
+        11
+      ],
+      [
+        2021,
+        8
+      ],
+      [
+        2022,
+        7
+      ],
+      [
+        2023,
+        7
+      ],
+      [
+        2024,
+        9
+      ],
+      [
+        2025,
+        8
+      ]
+    ],
+    "rankedOutOf": 121
+  }
+} as const satisfies MatchedName;
+
 /** data/names.json phonetic. */
-export const PHONETIC = { Florence: 'FLOR-ents', Oscar: 'OS-kar' } as const;
+export const PHONETIC = { Florence: 'FLOR-ents', Oscar: 'OS-kar', Matilda: 'mah-TIL-dah' } as const;
 
 /** A Keep or pass? set: names in swipe order, each with the line shown above the phone. */
 export interface SwipeSet {
