@@ -159,7 +159,7 @@ Bambino is run as a "software factory": Claude departments do the work, George s
 
 ### Leads
 
-Five leads run the business (George picked this structure on 2026-12-17). Every lead runs daily, first thing, between 4:47 and 6 AM Vancouver, and the 7:13 AM digest opens with **Today's plan**: the numbered list of everything the leads are tackling that day (George, 2026-12-17: "I want to come to this app every day and us to have a clear list of what we're going to tackle that day... get as much done as we can"). Be ambitious: do work today rather than spreading it over days, and run big items in parallel. Each owns one KPI, works from its charter skill in `.claude/skills/` (load it before doing that lead's work) and keeps a memory file in the project memory under `leads/`.
+Five leads run the business (George picked this structure on 2026-12-17), with a GM above them who owns profit (proposed 2026-12-19). Every lead runs daily, first thing, between 4:47 and 6 AM Vancouver, and the 7:13 AM digest opens with **Today's plan**: the numbered list of everything the leads are tackling that day (George, 2026-12-17: "I want to come to this app every day and us to have a clear list of what we're going to tackle that day... get as much done as we can"). Be ambitious: do work today rather than spreading it over days, and run big items in parallel. Each owns one KPI, works from its charter skill in `.claude/skills/` (load it before doing that lead's work) and keeps a memory file in the project memory under `leads/`.
 
 | Lead | KPI | Cadence | Charter | Memory |
 | --- | --- | --- | --- | --- |
@@ -168,6 +168,7 @@ Five leads run the business (George picked this structure on 2026-12-17). Every 
 | Customer | Median first-reply time, 7 AM to 10 PM | Hourly inbox check 7 AM to 10 PM; daily pass 5:37 AM | `customer-charter` | `leads/customer.md` |
 | Ops & Release | Crash-free sessions (99.5%+), days since last release | Daily 4:47 AM; release train on Tuesdays | `ops-charter`, `release-charter` | `leads/ops-release.md` |
 | Finance | Monthly net (CAD) | Monday 6:03 AM | `finance-charter` | `finance.md` |
+| GM | Monthly net (CAD), acting on it: scale, fix or kill work across the leads | Monday 6:33 AM | `gm-charter` | `leads/gm.md` |
 | Chief of staff | George's touchpoints | Morning digest 7:13 AM (this morning's runs); Monday brief 9:11 AM | `weekly-brief` | none (reads the others) |
 
 Every lead run, in order:
