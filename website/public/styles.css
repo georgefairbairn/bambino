@@ -3128,3 +3128,19 @@ section {
     display: none;
   }
 }
+
+/* Press (/press/): reuses the share kit cards */
+
+.press-facts {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  color: var(--ink-soft);
+}
+
+.press-facts li + li {
+  margin-top: 6px;
+}
+
+.press-contact {
+  margin-top: 24px;
+}
