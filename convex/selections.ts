@@ -579,8 +579,16 @@ const PER_NAME_LOOKUP_BUDGET = 500;
 // the rest, since every country-ranked name is in them too. NAME_SCAN_BUDGET
 // bounds the documents both walks read. Hitting either cap returns a shorter
 // queue instead of failing.
+//
+// A user who has swiped nearly every name (BAMBINO-6 again on 2026-12-19, a
+// US user with ~12,600 swipes and no filters) still made the US walk read
+// almost the whole names table plus every one of their selections, close
+// enough to Convex's limits to fail now and then. TIER_SCAN_BUDGET caps each
+// US tier, so every tier is still sampled from this mount's randomSeed (a new
+// seed on each visit reaches other names), at about half the documents.
 const COUNTRY_GET_BUDGET = 1500;
-const NAME_SCAN_BUDGET = 12000;
+const NAME_SCAN_BUDGET = 10000;
+const TIER_SCAN_BUDGET = 2500;
 
 export const getSwipeQueue = query({
   args: {
@@ -730,25 +738,42 @@ export const getSwipeQueue = query({
 
     // Walk each tier in order. Within a tier, scan from randomSeed forward
     // then wrap around to 0..randomSeed. Stop as soon as we hit `limit`.
-    const walkDone = () => results.length >= poolLimit || !scanBudgetLeft();
+    let tierScanned = 0;
+    let capped = false;
+    const poolFull = () => results.length >= poolLimit;
+    const tierDone = () => {
+      if (poolFull()) return true;
+      if (scanBudgetLeft() && tierScanned < TIER_SCAN_BUDGET) return false;
+      capped = true;
+      return true;
+    };
     for (const tier of TIER_ORDER) {
-      if (walkDone()) break;
+      if (poolFull() || !scanBudgetLeft()) break;
+      tierScanned = 0;
 
       // First pass: randomSeed → end of tier
       for await (const name of buildTierQuery(tier, args.randomSeed)) {
         scanned++;
+        tierScanned++;
         await tryAccept(name);
-        if (walkDone()) break;
+        if (tierDone()) break;
       }
-      if (walkDone()) break;
+      if (tierDone()) continue;
 
       // Wrap: 0 → randomSeed
       for await (const name of buildTierQuery(tier, 0)) {
         if (name.sortKey >= args.randomSeed) break;
         scanned++;
+        tierScanned++;
         await tryAccept(name);
-        if (walkDone()) break;
+        if (tierDone()) break;
       }
+    }
+    if (capped) {
+      // Shows in the Convex dashboard logs, so a capped walk is visible.
+      console.log(
+        `getSwipeQueue capped: pool ${results.length}/${poolLimit}, scanned ${scanned}, swiped ${(swipedIds as Set<Id<'names'>> | null)?.size ?? 'lookup'}`,
+      );
     }
 
     // Country users see the country's rank on each card, not the US one.
