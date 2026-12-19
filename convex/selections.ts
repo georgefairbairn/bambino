@@ -571,6 +571,17 @@ function categoriesFromMask(mask: number): string[] {
 // switching to a single bulk read of the user's selections.
 const PER_NAME_LOOKUP_BUDGET = 500;
 
+// #780 (BAMBINO-6 regressed): Convex caps a query at 4,096 index ranges
+// (every db.get and db.query counts) and 32,000 scanned documents. With
+// narrow filters few names pass, so the walks below can read most of the
+// table before the pool fills. The country walk does a db.get per row, so it
+// gets its own cap; once spent, the US tiers (one index range per tier) fill
+// the rest, since every country-ranked name is in them too. NAME_SCAN_BUDGET
+// bounds the documents both walks read. Hitting either cap returns a shorter
+// queue instead of failing.
+const COUNTRY_GET_BUDGET = 1500;
+const NAME_SCAN_BUDGET = 12000;
+
 export const getSwipeQueue = query({
   args: {
     limit: v.optional(v.number()),
@@ -602,7 +613,10 @@ export const getSwipeQueue = query({
     // check membership in memory — a single index range instead of thousands.
     let lookups = 0;
     let swipedIds: Set<Id<'names'>> | null = null;
+    const looked = new Map<Id<'names'>, boolean>();
     const isAlreadySwiped = async (nameId: Id<'names'>): Promise<boolean> => {
+      const known = looked.get(nameId);
+      if (known !== undefined) return known;
       if (swipedIds === null && lookups >= PER_NAME_LOOKUP_BUDGET) {
         const all = await ctx.db
           .query('selections')
@@ -619,6 +633,7 @@ export const getSwipeQueue = query({
         .query('selections')
         .withIndex('by_user_name', (q) => q.eq('userId', user._id).eq('nameId', nameId))
         .first();
+      looked.set(nameId, existing !== null);
       return existing !== null;
     };
 
@@ -645,6 +660,8 @@ export const getSwipeQueue = query({
 
     const results: Doc<'names'>[] = [];
     const seen = new Set<string>();
+    let scanned = 0;
+    const scanBudgetLeft = () => scanned < NAME_SCAN_BUDGET;
 
     async function tryAccept(name: Doc<'names'>): Promise<boolean> {
       if (results.length >= poolLimit) return false;
@@ -679,43 +696,58 @@ export const getSwipeQueue = query({
               .withIndex('by_country_tier_sort_key', (q) =>
                 q.eq('country', country).eq('tier', tier).gte('sortKey', startKey),
               );
+      let countryGets = 0;
+      // Check "already swiped" (cheap once bulk-loaded) before the db.get, so
+      // a heavy swiper's country rows mostly cost no index range at all.
       const acceptRow = async (row: Doc<'nameCountryRanks'>) => {
+        scanned++;
         countryRanks.set(row.nameId, row.currentRank);
+        if (seen.has(row.nameId)) return;
+        if (await isAlreadySwiped(row.nameId)) return;
+        countryGets++;
         const name = await ctx.db.get(row.nameId);
-        if (name) await tryAccept(name);
+        if (name) {
+          scanned++;
+          await tryAccept(name);
+        }
       };
+      const countryDone = () =>
+        results.length >= poolLimit || countryGets >= COUNTRY_GET_BUDGET || !scanBudgetLeft();
       for (const tier of [0, 1]) {
-        if (results.length >= poolLimit) break;
+        if (countryDone()) break;
         for await (const row of buildCountryQuery(tier, args.randomSeed)) {
           await acceptRow(row);
-          if (results.length >= poolLimit) break;
+          if (countryDone()) break;
         }
-        if (results.length >= poolLimit) break;
+        if (countryDone()) break;
         for await (const row of buildCountryQuery(tier, 0)) {
           if (row.sortKey >= args.randomSeed) break;
           await acceptRow(row);
-          if (results.length >= poolLimit) break;
+          if (countryDone()) break;
         }
       }
     }
 
     // Walk each tier in order. Within a tier, scan from randomSeed forward
     // then wrap around to 0..randomSeed. Stop as soon as we hit `limit`.
+    const walkDone = () => results.length >= poolLimit || !scanBudgetLeft();
     for (const tier of TIER_ORDER) {
-      if (results.length >= poolLimit) break;
+      if (walkDone()) break;
 
       // First pass: randomSeed → end of tier
       for await (const name of buildTierQuery(tier, args.randomSeed)) {
+        scanned++;
         await tryAccept(name);
-        if (results.length >= poolLimit) break;
+        if (walkDone()) break;
       }
-      if (results.length >= poolLimit) break;
+      if (walkDone()) break;
 
       // Wrap: 0 → randomSeed
       for await (const name of buildTierQuery(tier, 0)) {
         if (name.sortKey >= args.randomSeed) break;
+        scanned++;
         await tryAccept(name);
-        if (results.length >= poolLimit) break;
+        if (walkDone()) break;
       }
     }
 
