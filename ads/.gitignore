@@ -1,3 +1,6 @@
 node_modules/
 out/
 .remotion/
+
+# Name clips for shorts come from the name-audio branch at render time
+public/shorts/*.m4a

@@ -20,6 +20,8 @@ import { VersusPost } from './posts/VersusPost';
 import { COUNTRIES_FRAMES, CountriesReel } from './reels/CountriesReel';
 import { KEEP_OR_PASS_FRAMES, KeepOrPassReel } from './reels/KeepOrPassReel';
 import { NAME_OF_WEEK_FRAMES, NameOfWeekReel } from './reels/NameOfWeekReel';
+import { DECKS, type DeckId, ListSlide } from './shorts/ListSlide';
+import { TWO_PHONE_SHORTS, TwoPhoneShort, type TwoPhoneProps, twoPhoneFrames } from './shorts/TwoPhoneShort';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -80,5 +82,22 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Reel-Countries" component={CountriesReel} durationInFrames={COUNTRIES_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Reel-NameOfWeek" component={NameOfWeekReel} durationInFrames={NAME_OF_WEEK_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Reel-KeepOrPass" component={KeepOrPassReel} durationInFrames={KEEP_OR_PASS_FRAMES} fps={FPS} width={1080} height={1920} />
+    {/* Daily short videos for TikTok, Reels and Shorts, 9:16 with sound. See src/shorts/ and the social-content skill. */}
+    {Object.entries(TWO_PHONE_SHORTS).map(([id, props]) => (
+      <Composition
+        key={id}
+        id={`Short-${id}`}
+        component={TwoPhoneShort as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={twoPhoneFrames(props.rounds.length)}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={props as TwoPhoneProps as unknown as Record<string, unknown>}
+      />
+    ))}
+    {/* Slideshow for TikTok photo mode and Instagram carousels: render each slide with --props='{"slide":n}'. */}
+    {Object.keys(DECKS).map((deck) => (
+      <Still key={deck} id={`Slide-${deck}`} component={ListSlide} width={1080} height={1920} defaultProps={{ deck: deck as DeckId, slide: 0 }} />
+    ))}
   </>
 );
