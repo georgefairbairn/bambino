@@ -8,11 +8,14 @@ import { ENTITLEMENT_ID } from '@/constants/purchases';
 import { getMetaAnonymousID } from '@/lib/meta';
 
 // RevenueCat has one public key per store. The e2e Test Store key works on
-// both platforms, so the Android key falls back to it when unset.
+// both platforms, so e2e builds use it on Android too. Otherwise Android uses
+// the Play Store app's public SDK key (#575). It's public by design, and keeping
+// it in code means `eas update` bundles get it as well as store builds.
+const PLAY_STORE_KEY = 'goog_XnnEPNRtmPJCSveXNiiNIPCYakE';
 const IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY ?? '';
 const ANDROID_KEY =
   process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY ??
-  (process.env.EXPO_PUBLIC_E2E === '1' ? IOS_KEY : '');
+  (process.env.EXPO_PUBLIC_E2E === '1' ? IOS_KEY : PLAY_STORE_KEY);
 const REVENUECAT_API_KEY = Platform.OS === 'android' ? ANDROID_KEY : IOS_KEY;
 
 let isConfigured = false;
