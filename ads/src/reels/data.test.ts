@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type AdName, type MatchedName } from '../names';
-import { COMEBACKS, FLORENCE, LATEST_YEAR, OSCAR } from './data';
+import { COMEBACKS, FLORENCE, LATEST_YEAR, MATILDA, OSCAR } from './data';
 
 /** The app's own data, so a Reel can't show a rank the app wouldn't. */
 const DATA = join(__dirname, '..', '..', '..', 'data');
@@ -31,7 +31,7 @@ const checkCard = (n: AdName) => {
 };
 
 describe('reel data', () => {
-  it.each([FLORENCE, OSCAR] as MatchedName[])('$name matches the US, UK and AU data', (n) => {
+  it.each([FLORENCE, OSCAR, MATILDA] as MatchedName[])('$name matches the US, UK and AU data', (n) => {
     checkCard(n);
     expect(UK.get(key(n))).toBe(n.uk.rank);
     expect(AU.get(key(n))).toBe(n.au!.rank);

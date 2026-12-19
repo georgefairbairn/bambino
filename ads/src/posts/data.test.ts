@@ -8,6 +8,7 @@ import { getHeadlineWordProgress } from '../motion';
 import { getScene } from '../scene';
 import { getBeat, getHeadlines } from '../timeline';
 import {
+  CHRISTMAS,
   COMEBACKS,
   COUPLES_AGREE,
   COUPLES_SPLIT,
@@ -15,6 +16,7 @@ import {
   GRID,
   LISTS,
   MOST_LIKED,
+  RISING_2025,
   RISING_BOYS,
   RISING_GIRLS,
   SPOTLIGHTS,
@@ -92,7 +94,7 @@ describe('name lists', () => {
   });
 
   it('orders the rising lists by places climbed, and the figure matches the ranks', () => {
-    for (const list of [RISING_GIRLS, RISING_BOYS]) {
+    for (const list of [RISING_GIRLS, RISING_BOYS, RISING_2025]) {
       const climbs = list.rows.map((r) => {
         const [then, now] = ranks(r.note);
         expect(now!).toBeLessThanOrEqual(200);
@@ -142,6 +144,15 @@ describe('social batch data', () => {
     for (const [i, row] of TOP_GIRLS_2025.rows.entries()) {
       expect(US.get(`${row.name}|F|2025`)).toBe(i + 1);
       expect(row.stat).toBe(`#${i + 1}`);
+    }
+    for (const row of CHRISTMAS.rows) {
+      expect(US.get(`${row.name}|${row.gender === 'male' ? 'M' : 'F'}|2025`)).toBe(ranks(row.stat)[0]);
+    }
+    for (const row of RISING_2025.rows) {
+      const sex = row.gender === 'male' ? 'M' : 'F';
+      const [then, now] = ranks(row.note);
+      expect(US.get(`${row.name}|${sex}|2024`)).toBe(then);
+      expect(US.get(`${row.name}|${sex}|2025`)).toBe(now);
     }
     for (const r of SPOTLIGHTS.silas.ranks) expect(US.get(`Silas|M|${r.year}`)).toBe(r.rank);
     for (const side of [VERSUS['henry-theodore'].a, VERSUS['henry-theodore'].b]) {
