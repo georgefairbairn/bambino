@@ -290,3 +290,93 @@ describe('recordSelection swipe signals', () => {
     expect(byName.get(c!)?.queueSource).toBeUndefined();
   });
 });
+
+// #780 (BAMBINO-6 regressed): a Canada user with narrow filters (boy, a
+// category few names have) made the country walk db.get every country row,
+// passing Convex's 4,096 index-range limit before the pool filled. These run
+// with Convex's real transaction limits switched on.
+describe('getSwipeQueue within Convex limits', () => {
+  const as = (t: ReturnType<typeof convexTest>) => t.withIdentity({ subject: 'clerk_narrow' });
+
+  // `common` boy names that Canada ranks (classic), plus `rare` boy names in
+  // the US long tail only (rare category).
+  async function seedCountryUniverse(
+    t: ReturnType<typeof convexTest>,
+    common: number,
+    rare: number,
+    filters: { categoryFilter?: string[] },
+  ) {
+    const now = Date.now();
+    const userId = await t.run(async (ctx) =>
+      ctx.db.insert('users', {
+        clerkId: 'clerk_narrow',
+        email: 'clerk_narrow@example.test',
+        createdAt: now,
+        updatedAt: now,
+        popularityCountry: 'ca',
+        genderFilter: 'boy',
+        ...filters,
+      }),
+    );
+    const commonIds: Id<'names'>[] = [];
+    const total = common + rare;
+    // Insert in chunks so the fixture itself stays under the write limits.
+    for (let start = 0; start < total; start += 1000) {
+      await t.run(async (ctx) => {
+        for (let i = start; i < Math.min(start + 1000, total); i++) {
+          const isRare = i >= common;
+          const sortKey = ((i * 7919) % total) / total;
+          const nameId = await ctx.db.insert('names', {
+            name: `${isRare ? 'Rare' : 'Common'}${i}`,
+            gender: 'male',
+            origin: 'Latin',
+            meaning: 'test fixture',
+            phonetic: `name${i}`,
+            length: 6,
+            firstLetter: isRare ? 'R' : 'C',
+            popularityTier: isRare ? 2 : i % 3,
+            categories: isRare ? ['rare'] : ['classic'],
+            sortKey,
+            createdAt: now,
+          });
+          if (!isRare) {
+            commonIds.push(nameId);
+            await ctx.db.insert('nameCountryRanks', {
+              country: 'ca',
+              nameId,
+              gender: 'male',
+              tier: i % 2,
+              sortKey,
+              currentRank: i + 1,
+            });
+          }
+        }
+      });
+    }
+    return { userId, commonIds };
+  }
+
+  test('a country user filtering on a rare category gets those names, not an error', async () => {
+    const t = convexTest({ schema, modules, transactionLimits: true });
+    await seedCountryUniverse(t, 5000, 30, { categoryFilter: ['rare'] });
+
+    const queue = await as(t).query(api.selections.getSwipeQueue, { limit: 50, randomSeed: 0.5 });
+
+    expect(queue).toHaveLength(30);
+    expect(queue.every((n) => n.name.startsWith('Rare'))).toBe(true);
+  });
+
+  test('a country user who swiped most country names still gets a full deck', async () => {
+    const t = convexTest({ schema, modules, transactionLimits: true });
+    const { userId, commonIds } = await seedCountryUniverse(t, 5000, 0, {});
+    for (let start = 0; start < 4900; start += 1000) {
+      await seedRejections(t, userId, commonIds.slice(start, Math.min(start + 1000, 4900)));
+    }
+
+    const queue = await as(t).query(api.selections.getSwipeQueue, { limit: 50, randomSeed: 0.5 });
+
+    expect(queue).toHaveLength(50);
+    const swiped = new Set(commonIds.slice(0, 4900));
+    expect(queue.some((n) => swiped.has(n._id))).toBe(false);
+  });
+});
