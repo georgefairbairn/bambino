@@ -60,7 +60,7 @@ App-side vars live in `.env` (all prefixed `EXPO_PUBLIC_`, from `.env.example`).
 | `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk authentication (required) |
 | `EXPO_PUBLIC_CONVEX_URL` | Convex backend URL (required) |
 | `EXPO_PUBLIC_REVENUECAT_API_KEY` | RevenueCat in-app purchases (App Store key) |
-| `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | RevenueCat in-app purchases (Google Play key) |
+| `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | RevenueCat in-app purchases (Google Play key; optional, the public Play key is the default in `hooks/use-purchases.ts`) |
 | `EXPO_PUBLIC_POSTHOG_API_KEY` | PostHog analytics (prod) |
 | `EXPO_PUBLIC_POSTHOG_HOST` | PostHog host (e.g. `https://us.i.posthog.com`) |
 | `EXPO_PUBLIC_SENTRY_DSN` | Sentry error tracking (prod) |
