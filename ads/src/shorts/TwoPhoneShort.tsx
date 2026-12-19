@@ -286,6 +286,20 @@ export const LIKED_BOYS_PROPS: TwoPhoneProps = {
   match: true,
 };
 
+/** Swipe study "most liked" girls (Wren skipped, per George). */
+export const LIKED_GIRLS_PROPS: TwoPhoneProps = {
+  hook: 'The most-liked girl names in Bambino right now',
+  rounds: [
+    { name: SHORT_NAMES.maisie, me: true, partner: false, caption: 'Maisie' },
+    { name: SHORT_NAMES.emerson, me: false, partner: true, caption: 'Emerson' },
+    { name: SHORT_NAMES.ellie, me: true, partner: false, caption: 'Ellie' },
+    { name: SHORT_NAMES.quinn, me: false, partner: false, caption: 'Quinn' },
+    { name: SHORT_NAMES.violet, me: true, partner: true, caption: 'Violet' },
+  ],
+  closing: 'Violet it is. Which would you have kept?',
+  match: true,
+};
+
 /** Every short with its composition id suffix. */
 export const TWO_PHONE_SHORTS = {
   POV: POV_PROPS,
@@ -293,4 +307,5 @@ export const TWO_PHONE_SHORTS = {
   Agree: AGREE_PROPS,
   Underrated: UNDERRATED_PROPS,
   LikedBoys: LIKED_BOYS_PROPS,
+  LikedGirls: LIKED_GIRLS_PROPS,
 } as const;

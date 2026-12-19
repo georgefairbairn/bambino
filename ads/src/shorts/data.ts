@@ -867,5 +867,165 @@ export const SHORT_NAMES = {
       147
     ],
     "phonetic": "eh-VAN-jeh-leen"
+  },
+  "emma": {
+    "name": "Emma",
+    "gender": "female",
+    "origin": "Germanic",
+    "rank": 3,
+    "meaning": "Derived from the Germanic word 'ermen' meaning whole or universal.",
+    "tenYearRanks": [
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3
+    ],
+    "phonetic": "EM-ah"
+  },
+  "evelyn": {
+    "name": "Evelyn",
+    "gender": "female",
+    "origin": "English",
+    "rank": 8,
+    "meaning": "Originally a surname derived from the French Aveline, meaning wished-for child or hazelnut.",
+    "tenYearRanks": [
+      12,
+      9,
+      10,
+      10,
+      9,
+      9,
+      9,
+      9,
+      8,
+      8
+    ],
+    "phonetic": "EV-eh-lin"
+  },
+  "eleanor": {
+    "name": "Eleanor",
+    "gender": "female",
+    "origin": "French",
+    "rank": 12,
+    "meaning": "Possibly from the Greek word for bright or shining light.",
+    "tenYearRanks": [
+      41,
+      36,
+      32,
+      27,
+      22,
+      15,
+      16,
+      14,
+      14,
+      12
+    ],
+    "phonetic": "EL-eh-nor"
+  },
+  "leo": {
+    "name": "Leo",
+    "gender": "male",
+    "origin": "Latin",
+    "rank": 19,
+    "meaning": "From the Latin word meaning lion.",
+    "tenYearRanks": [
+      74,
+      62,
+      50,
+      40,
+      36,
+      31,
+      22,
+      18,
+      24,
+      19
+    ],
+    "phonetic": "LEE-oh"
+  },
+  "maisie": {
+    "name": "Maisie",
+    "gender": "female",
+    "origin": "Scottish",
+    "rank": 233,
+    "meaning": "Maisie is a Scottish diminutive of Margaret, which comes from the Greek 'margaritēs' meaning 'pearl.'",
+    "tenYearRanks": [
+      574,
+      525,
+      496,
+      346,
+      412,
+      406,
+      347,
+      293,
+      256,
+      233
+    ],
+    "phonetic": "MAY-zee"
+  },
+  "emerson": {
+    "name": "Emerson",
+    "gender": "neutral",
+    "origin": "English",
+    "rank": 122,
+    "meaning": "An English surname meaning 'son of Emery'.",
+    "tenYearRanks": [
+      161,
+      150,
+      143,
+      152,
+      155,
+      167,
+      169,
+      161,
+      151,
+      122
+    ],
+    "phonetic": "EM-er-sun"
+  },
+  "violet": {
+    "name": "Violet",
+    "gender": "female",
+    "origin": "English",
+    "rank": 13,
+    "meaning": "From the purple flower name, symbolizing faithfulness and modesty.",
+    "tenYearRanks": [
+      47,
+      47,
+      43,
+      36,
+      37,
+      36,
+      20,
+      16,
+      15,
+      13
+    ],
+    "phonetic": "VY-oh-let"
+  },
+  "ellie": {
+    "name": "Ellie",
+    "gender": "female",
+    "origin": "Greek",
+    "rank": 24,
+    "meaning": "Ellie is a diminutive of names like Eleanor, Elizabeth, or Ellen, most commonly traced to the Greek 'Helene' meaning 'bright' or 'torch.'",
+    "tenYearRanks": [
+      43,
+      44,
+      36,
+      35,
+      29,
+      30,
+      33,
+      27,
+      21,
+      24
+    ],
+    "phonetic": "EH-lee"
   }
 } as const satisfies Record<string, ShortName>;
