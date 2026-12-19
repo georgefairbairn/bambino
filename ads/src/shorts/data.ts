@@ -367,5 +367,205 @@ export const SHORT_NAMES = {
       160
     ],
     "phonetic": "EH-lee-ut"
+  },
+  "colette": {
+    "name": "Colette",
+    "gender": "female",
+    "origin": "French",
+    "rank": 316,
+    "meaning": "A French diminutive of Nicole, from the Greek 'Nikolaos' meaning 'victory of the people.'",
+    "tenYearRanks": [
+      470,
+      530,
+      535,
+      497,
+      532,
+      456,
+      450,
+      442,
+      401,
+      316
+    ],
+    "phonetic": "koh-LET"
+  },
+  "sage": {
+    "name": "Sage",
+    "gender": "neutral",
+    "origin": "Latin",
+    "rank": 160,
+    "meaning": "From the herb, whose name comes through Old French 'sauge' from the Latin 'salvia' (from 'salvus', 'healthy').",
+    "tenYearRanks": [
+      353,
+      312,
+      305,
+      279,
+      223,
+      177,
+      143,
+      143,
+      146,
+      160
+    ],
+    "phonetic": "SAYJ"
+  },
+  "madison": {
+    "name": "Madison",
+    "gender": "neutral",
+    "origin": "English",
+    "rank": 40,
+    "meaning": "Madison originated as an Old English surname meaning 'son of Maud' or 'son of Matthew,' with Maud being a form of Mathilda, meaning 'strong in battle.'",
+    "tenYearRanks": [
+      15,
+      17,
+      22,
+      26,
+      23,
+      29,
+      34,
+      37,
+      45,
+      40
+    ],
+    "phonetic": "MAD-ih-son"
+  },
+  "nora": {
+    "name": "Nora",
+    "gender": "female",
+    "origin": "Irish",
+    "rank": 20,
+    "meaning": "A short form of names like Honora or Eleanor, meaning honor or light.",
+    "tenYearRanks": [
+      36,
+      29,
+      30,
+      29,
+      30,
+      27,
+      28,
+      24,
+      22,
+      20
+    ],
+    "phonetic": "NOR-ah"
+  },
+  "harper": {
+    "name": "Harper",
+    "gender": "female",
+    "origin": "English",
+    "rank": 16,
+    "meaning": "An occupational name for someone who plays the harp.",
+    "tenYearRanks": [
+      11,
+      11,
+      9,
+      9,
+      10,
+      10,
+      11,
+      11,
+      12,
+      16
+    ],
+    "phonetic": "HAR-per"
+  },
+  "frankie": {
+    "name": "Frankie",
+    "gender": "neutral",
+    "origin": "Latin",
+    "rank": 552,
+    "meaning": "Frankie is an affectionate diminutive of Frank or Frances, sharing roots in the Germanic Frankish people and the Medieval Latin 'Franciscus,' meaning 'free one' or 'Frenchman.'",
+    "tenYearRanks": [
+      956,
+      843,
+      807,
+      738,
+      586,
+      590,
+      545,
+      539,
+      590,
+      552
+    ],
+    "phonetic": "FRANK-ee"
+  },
+  "charlie": {
+    "name": "Charlie",
+    "gender": "neutral",
+    "origin": "English",
+    "rank": 133,
+    "meaning": "A short form of Charles, from the Germanic 'karl', meaning 'free man'.",
+    "tenYearRanks": [
+      185,
+      155,
+      153,
+      132,
+      122,
+      127,
+      123,
+      125,
+      140,
+      133
+    ],
+    "phonetic": "CHAR-lee"
+  },
+  "quinn": {
+    "name": "Quinn",
+    "gender": "neutral",
+    "origin": "Irish",
+    "rank": 97,
+    "meaning": "From the Irish surname Ó Cuinn, meaning 'descendant of Conn'.",
+    "tenYearRanks": [
+      79,
+      76,
+      85,
+      83,
+      84,
+      81,
+      73,
+      86,
+      96,
+      97
+    ],
+    "phonetic": "KWIN"
+  },
+  "sawyer": {
+    "name": "Sawyer",
+    "gender": "neutral",
+    "origin": "English",
+    "rank": 122,
+    "meaning": "An English occupational surname for someone who sawed wood, from the Middle English 'sawyer'.",
+    "tenYearRanks": [
+      97,
+      95,
+      99,
+      106,
+      116,
+      114,
+      131,
+      127,
+      131,
+      122
+    ],
+    "phonetic": "SAW-yer"
+  },
+  "maeve": {
+    "name": "Maeve",
+    "gender": "female",
+    "origin": "Irish",
+    "rank": 76,
+    "meaning": "The English form of the Irish Meadhbh, often explained as 'she who intoxicates'.",
+    "tenYearRanks": [
+      406,
+      360,
+      334,
+      244,
+      173,
+      124,
+      103,
+      73,
+      75,
+      76
+    ],
+    "phonetic": "MAYV"
   }
 } as const satisfies Record<string, ShortName>;

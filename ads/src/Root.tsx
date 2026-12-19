@@ -23,6 +23,8 @@ import { NAME_OF_WEEK_FRAMES, NameOfWeekReel } from './reels/NameOfWeekReel';
 import { PICK_ONE_FRAMES, PickOneShort } from './shorts/PickOneShort';
 import { SAY_IT_FRAMES, SayItShort } from './shorts/SayItShort';
 import { SWIPED_APART_FRAMES, SwipedApartShort } from './shorts/SwipedApartShort';
+import { RisersSlide } from './shorts/RisersSlide';
+import { DIVISIVE_PROPS, DivisiveShort, POV_PROPS, PovShort, twoPhoneFrames } from './shorts/TwoPhoneShort';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -87,5 +89,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Short-SayIt" component={SayItShort} durationInFrames={SAY_IT_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Short-SwipedApart" component={SwipedApartShort} durationInFrames={SWIPED_APART_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Short-PickOne" component={PickOneShort} durationInFrames={PICK_ONE_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="Short-POV" component={PovShort} durationInFrames={twoPhoneFrames(POV_PROPS.rounds.length)} fps={FPS} width={1080} height={1920} />
+    <Composition id="Short-Divisive" component={DivisiveShort} durationInFrames={twoPhoneFrames(DIVISIVE_PROPS.rounds.length)} fps={FPS} width={1080} height={1920} />
+    {/* Slideshow for TikTok photo mode and Instagram carousels: render each slide with --props='{"slide":n}'. */}
+    <Still id="Slide-Risers" component={RisersSlide} width={1080} height={1920} defaultProps={{ slide: 0 }} />
   </>
 );
