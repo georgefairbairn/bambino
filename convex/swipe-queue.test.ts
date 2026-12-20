@@ -425,15 +425,17 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
         }
       });
     }
-    for (let start = 0; start < swiped; start += 1000) {
+    // Every name but each tenth is swiped. Convex ids don't follow swipe
+    // order, so the swiped names are spread across the id range like this.
+    const swipedIds = ids.filter((_, i) => i % 10 !== 0).slice(0, swiped);
+    for (let start = 0; start < swipedIds.length; start += 1000) {
       await t.run(async (ctx) => {
-        for (let i = start; i < Math.min(start + 1000, swiped); i++) {
+        for (const nameId of swipedIds.slice(start, start + 1000)) {
           await ctx.db.insert('selections', {
             userId,
-            nameId: ids[i]!,
+            nameId,
             selectionType: 'reject',
             origin: 'Latin',
-            gender: i % 2 ? 'male' : 'female',
             categoryMask: 2,
             createdAt: now,
             updatedAt: now,
@@ -441,7 +443,8 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
         }
       });
     }
-    return new Set(ids.slice(swiped));
+    const swipedSet = new Set(swipedIds);
+    return new Set(ids.filter((id) => !swipedSet.has(id)));
   }
 
   for (const country of [undefined, 'gb'] as const) {
