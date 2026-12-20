@@ -141,10 +141,15 @@ jobs:
       - name: Upload source maps to Sentry
         if: env.ACTION == 'publish'
         # The update is already live by now, so a failed upload mustn't stop
-        # the version record. It still shows red in the step list (#649).
+        # the version record (#649). continue-on-error hides the failure in the
+        # run's status, so the step also leaves a warning on the run summary.
         continue-on-error: true
         env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          # Uploading needs a token that can write release files: a Sentry
+          # organization auth token in SENTRY_UPLOAD_TOKEN. SENTRY_AUTH_TOKEN
+          # is the read token the release watchdog uses, and Sentry answers
+          # its uploads with a 403 (#649). It stays as the fallback.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_UPLOAD_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: george-k5
           SENTRY_PROJECT: bambino
           # The org lives in Sentry's US region; without this sentry-cli
@@ -155,7 +160,10 @@ jobs:
             echo "::warning::SENTRY_AUTH_TOKEN is not set, so this update's stack traces stay minified in Sentry."
             exit 0
           fi
-          npx sentry-expo-upload-sourcemaps dist
+          if ! npx sentry-expo-upload-sourcemaps dist; then
+            echo "::warning::Sentry refused this update's source maps, so its stack traces stay minified. A 403 means the token can't upload: add a Sentry organization auth token as the SENTRY_UPLOAD_TOKEN secret (#649). The update itself is live."
+            exit 1
+          fi
 
       - name: Progress rollout
         if: env.ACTION == 'progress'
