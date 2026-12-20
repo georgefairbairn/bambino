@@ -107,6 +107,10 @@ def read_post(folder):
     return title, caption
 
 
+# TikTok re-compresses hard when the upload's bitrate is low (flat graphics encode at ~0.2-0.9 Mbps,
+# which looked soft on 19 Dec 2026), so every short goes up at a constant ~12 Mbps 1080p.
+HQ_VIDEO = ["-c:v", "libx264", "-preset", "slow", "-profile:v", "high", "-level", "4.2", "-r", "30",
+            "-b:v", "12M", "-minrate", "12M", "-maxrate", "12M", "-bufsize", "12M", "-x264-params", "nal-hrd=cbr"]
 BED = Path(__file__).resolve().parent.parent / "ads/public/shorts/sfx/bed.m4a"
 
 
@@ -132,10 +136,16 @@ def slides_to_video(slides, out):
         f"[{n}:a]atrim=0:{total:.3f},afade=t=in:d=0.4,afade=t=out:st={total - 1.2:.3f}:d=1.2,"
         "loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
     )
-    cmd += ["-filter_complex", ";".join(f), "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-crf", "18",
-            "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart",
+    cmd += ["-filter_complex", ";".join(f), "-map", "[vout]", "-map", "[aout]", *HQ_VIDEO, "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart",
             "-t", f"{total:.3f}", str(out)]
     subprocess.run(cmd, check=True)
+
+
+def finalize(src, out):
+    """A rendered short -> upload file: phone loudness (-14 LUFS) and the high, constant video bitrate."""
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                    *HQ_VIDEO, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
+                    "-movflags", "+faststart", str(out)], check=True)
 
 
 def create_post(channel, assets, text, due, metadata):
@@ -171,7 +181,11 @@ def main():
     ap.add_argument("--time", help="one posting time for every post (Vancouver); default alternates SLOTS")
     ap.add_argument("--days", type=int, default=8, help="schedule folders dated up to this many days ahead")
     ap.add_argument("--photo-mode", action="store_true", help="post slides as TikTok photos (broken via Buffer, Dec 2026)")
+    ap.add_argument("--finalize", nargs=2, metavar=("RENDER", "OUT"), help="encode a Remotion render for upload, then exit")
     a = ap.parse_args()
+    if a.finalize:
+        finalize(*a.finalize)
+        return
 
     today = dt.datetime.now(VANCOUVER).date()
     org, channels = organization_and_channels()
