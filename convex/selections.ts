@@ -586,6 +586,19 @@ const PER_NAME_LOOKUP_BUDGET = 500;
 // enough to Convex's limits to fail now and then. TIER_SCAN_BUDGET caps each
 // US tier, so every tier is still sampled from this mount's randomSeed (a new
 // seed on each visit reaches other names), at about half the documents.
+//
+// The UK version of that user (2026-12-19 night, every visit failing) showed
+// the real cost was loading every selection (~12,600) on top of the walk. So
+// selections are bulk-loaded only for users with at most BULK_SELECTIONS_MAX;
+// heavier swipers keep using per-name lookups, and all index ranges the walks
+// spend (lookups and db.gets) share WALK_RANGE_BUDGET. With ~90% of names
+// swiped, that budget still finds a full pool from the random seed, and the
+// query reads a few thousand documents instead of ~25,000.
+const BULK_SELECTIONS_MAX = 4000;
+const WALK_RANGE_BUDGET = 3000;
+// Partner cards may spend a little more, leaving headroom under 4,096 for the
+// ranking reads (nameStats and ranks, about 2 per pooled name).
+const PARTNER_RANGE_CEILING = 3500;
 const COUNTRY_GET_BUDGET = 1500;
 const NAME_SCAN_BUDGET = 10000;
 const TIER_SCAN_BUDGET = 2500;
@@ -620,21 +633,28 @@ export const getSwipeQueue = query({
     // PER_NAME_LOOKUP_BUDGET lookups, load the user's selections once and
     // check membership in memory — a single index range instead of thousands.
     let lookups = 0;
+    // Index ranges spent by the walks and partner cards (#780).
+    let ranges = 0;
+    const walkRangesLeft = () => ranges < WALK_RANGE_BUDGET;
     let swipedIds: Set<Id<'names'>> | null = null;
+    let bulkTried = false;
     const looked = new Map<Id<'names'>, boolean>();
     const isAlreadySwiped = async (nameId: Id<'names'>): Promise<boolean> => {
       const known = looked.get(nameId);
       if (known !== undefined) return known;
-      if (swipedIds === null && lookups >= PER_NAME_LOOKUP_BUDGET) {
-        const all = await ctx.db
+      if (!bulkTried && lookups >= PER_NAME_LOOKUP_BUDGET) {
+        bulkTried = true;
+        ranges++;
+        const some = await ctx.db
           .query('selections')
           .withIndex('by_user', (q) => q.eq('userId', user._id))
-          .collect();
-        swipedIds = new Set(all.map((s) => s.nameId));
+          .take(BULK_SELECTIONS_MAX + 1);
+        if (some.length <= BULK_SELECTIONS_MAX) swipedIds = new Set(some.map((s) => s.nameId));
       }
       if (swipedIds !== null) return swipedIds.has(nameId);
 
       lookups++;
+      ranges++;
       // #164: .first() — a duplicate selection row shouldn't throw and crash
       // the swipe queue. recordSelection self-heals duplicates on next write.
       const existing = await ctx.db
@@ -713,6 +733,7 @@ export const getSwipeQueue = query({
         if (seen.has(row.nameId)) return;
         if (await isAlreadySwiped(row.nameId)) return;
         countryGets++;
+        ranges++;
         const name = await ctx.db.get(row.nameId);
         if (name) {
           scanned++;
@@ -720,7 +741,10 @@ export const getSwipeQueue = query({
         }
       };
       const countryDone = () =>
-        results.length >= poolLimit || countryGets >= COUNTRY_GET_BUDGET || !scanBudgetLeft();
+        results.length >= poolLimit ||
+        countryGets >= COUNTRY_GET_BUDGET ||
+        !scanBudgetLeft() ||
+        !walkRangesLeft();
       for (const tier of [0, 1]) {
         if (countryDone()) break;
         for await (const row of buildCountryQuery(tier, args.randomSeed)) {
@@ -743,12 +767,12 @@ export const getSwipeQueue = query({
     const poolFull = () => results.length >= poolLimit;
     const tierDone = () => {
       if (poolFull()) return true;
-      if (scanBudgetLeft() && tierScanned < TIER_SCAN_BUDGET) return false;
+      if (scanBudgetLeft() && walkRangesLeft() && tierScanned < TIER_SCAN_BUDGET) return false;
       capped = true;
       return true;
     };
     for (const tier of TIER_ORDER) {
-      if (poolFull() || !scanBudgetLeft()) break;
+      if (poolFull() || !scanBudgetLeft() || !walkRangesLeft()) break;
       tierScanned = 0;
 
       // First pass: randomSeed → end of tier
@@ -769,10 +793,10 @@ export const getSwipeQueue = query({
         if (tierDone()) break;
       }
     }
-    if (capped) {
+    if (!poolFull() && (capped || !scanBudgetLeft() || !walkRangesLeft())) {
       // Shows in the Convex dashboard logs, so a capped walk is visible.
       console.log(
-        `getSwipeQueue capped: pool ${results.length}/${poolLimit}, scanned ${scanned}, swiped ${(swipedIds as Set<Id<'names'>> | null)?.size ?? 'lookup'}`,
+        `getSwipeQueue capped: pool ${results.length}/${poolLimit}, scanned ${scanned}, ranges ${ranges}, swiped ${(swipedIds as Set<Id<'names'>> | null)?.size ?? 'lookup'}`,
       );
     }
 
@@ -804,6 +828,7 @@ export const getSwipeQueue = query({
         .take(PARTNER_LIKES_SCAN);
       for (const sel of partnerLikes) {
         if (partnerNames.length >= partnerCap) break;
+        if (ranges >= PARTNER_RANGE_CEILING) break;
         if (seen.has(sel.nameId)) {
           // Already in the pool: still give it a partner slot.
           const inPool = results.find((n) => n._id === sel.nameId);
@@ -813,6 +838,8 @@ export const getSwipeQueue = query({
         if (genderValue !== null && sel.gender !== undefined && sel.gender !== genderValue)
           continue;
         if (originSet && sel.origin !== undefined && !originSet.has(sel.origin)) continue;
+        if (await isAlreadySwiped(sel.nameId)) continue;
+        ranges++;
         const name = await ctx.db.get(sel.nameId);
         if (!name) continue;
         if (genderValue !== null && name.gender !== genderValue) continue;
