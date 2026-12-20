@@ -26,7 +26,8 @@ jobs:
     env:
       # The dev deployment (eas.json e2e-test), for the deploy script's check.
       EXPO_PUBLIC_CONVEX_URL: https://sincere-greyhound-838.convex.cloud
-      # Data imports below can run up to 90 minutes under the lease.
+      # Data imports that need this branch's backend pinned (see "Decide
+      # whether the imports need the lease") can run up to 90 minutes under it.
       E2E_LOCK_TTL_MIN: 150
     steps:
       - name: Checkout repository
@@ -56,6 +57,14 @@ jobs:
           # Australian, UK, Canadian and Irish popularity (data/au, data/uk, data/ca, data/ie) are imported into dev too.
           if echo "$changed" | grep -qE '^(data/au/popularity\.json$|data/uk/popularity\.json$|data/ca/popularity\.json$|data/ie/popularity\.json$|scripts/import-country-data\.ts$|convex/countries\.ts$)'; then
             echo "countries=true" >> "$GITHUB_OUTPUT"
+            # Only the countries whose data changed, unless the import itself
+            # changed (#768): each country takes 5-20 minutes.
+            if echo "$changed" | grep -qE '^(scripts/import-country-data\.ts$|convex/countries\.ts$)'; then
+              codes="au gb ca ie"
+            else
+              codes=$(echo "$changed" | sed -nE 's#^data/(au|uk|ca|ie)/popularity\.json$#\1#p' | sed 's/^uk$/gb/' | tr '\n' ' ')
+            fi
+            echo "country_codes=$codes" >> "$GITHUB_OUTPUT"
           fi
           if echo "$changed" | grep -qE '^(convex/|data/ssa/|data/name-additions/|data/name-corrections/|scripts/apply-name-corrections\.ts$|data/au/popularity\.json$|data/uk/popularity\.json$|data/ca/popularity\.json$|data/ie/popularity\.json$|scripts/import-ssa-data\.ts$|scripts/import-name-additions\.ts$|scripts/import-country-data\.ts$|scripts/lib/ssa\.ts$|scripts/convex-smoke\.ts$|\.github/workflows/convex-staging\.yml$)'; then
             echo "convex=true" >> "$GITHUB_OUTPUT"
@@ -88,7 +97,8 @@ jobs:
         run: npm ci
 
       # E2E jobs share the dev deployment, so take its lease first and keep it
-      # through the smoke test and any data imports (#403). The deploy script
+      # through the smoke test (#403); data imports keep it only when they need
+      # this branch's functions (#768, see below). The deploy script
       # stamps the backend id the E2E jobs check, and deploys with schema
       # validation off only when dev holds a field from another unmerged
       # branch's schema (a field this branch or master has still fails here).
@@ -110,48 +120,110 @@ jobs:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: npx tsx scripts/convex-smoke.ts
 
-      # Runs here rather than in its own workflow so two jobs never deploy to
-      # the shared dev deployment at once.
+      # The data imports below are the long part of this job (up to 90
+      # minutes), and holding the dev lease through them made every E2E job
+      # with another backend wait (#768). An import only needs this branch's
+      # backend on dev when it changes the convex/ code the import calls
+      # (scripts/convex-import-deps.mjs). Otherwise the functions are master's,
+      # which is what every other branch that leaves them alone runs too, so
+      # give the lease back and import while E2E jobs use dev.
+      - name: Decide whether the imports need the lease
+        id: imports
+        if: steps.changes.outputs.ssa == 'true' || steps.changes.outputs.names == 'true' || steps.changes.outputs.corrections == 'true' || steps.changes.outputs.countries == 'true'
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+          SSA: ${{ steps.changes.outputs.ssa }}
+          NAMES: ${{ steps.changes.outputs.names }}
+          CORRECTIONS: ${{ steps.changes.outputs.corrections }}
+          COUNTRIES: ${{ steps.changes.outputs.countries }}
+        run: |
+          scripts=""
+          [ "$SSA" = true ] && scripts="$scripts scripts/import-ssa-data.ts"
+          [ "$NAMES" = true ] && scripts="$scripts scripts/import-name-additions.ts"
+          [ "$CORRECTIONS" = true ] && scripts="$scripts scripts/apply-name-corrections.ts"
+          [ "$COUNTRIES" = true ] && scripts="$scripts scripts/import-country-data.ts"
+          # HEAD^1 is master; the deployed backend is the PR merged into it.
+          changed=$(node scripts/convex-import-deps.mjs HEAD^1 $scripts)
+          if [ -n "$changed" ]; then
+            echo "The imports call convex/ code this PR changes, so they keep the dev lease:"
+            echo "$changed"
+            echo "pinned=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The imports only call master's convex/ code; giving the dev lease back so E2E jobs don't wait for them."
+            scripts/e2e-convex-dev.sh unlock
+            echo "pinned=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The same data, import code and backend were already imported into dev
+      # by an earlier run on this PR: skip the imports (a push that only
+      # changed app code reran all of them, 35-45 minutes, #768). The marker is
+      # saved only after every import succeeded.
+      - name: Look for an earlier import of this exact data
+        id: imported
+        if: steps.imports.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: .convex-staging-imported
+          key: convex-staging-imports-v1-${{ hashFiles('data/ssa/**', 'data/name-additions/**', 'data/name-corrections/**', 'data/au/popularity.json', 'data/uk/popularity.json', 'data/ca/popularity.json', 'data/ie/popularity.json', 'scripts/**/*.ts', 'convex/**/*.ts') }}
+
+      # Runs here rather than in its own workflow so it follows this branch's
+      # deploy and staging check.
       - name: Import SSA name data into dev
-        if: steps.changes.outputs.ssa == 'true'
+        if: steps.changes.outputs.ssa == 'true' && steps.imported.outputs.cache-hit != 'true'
         timeout-minutes: 60
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: npx tsx scripts/import-ssa-data.ts
 
       - name: Import new names into dev
-        if: steps.changes.outputs.names == 'true'
+        if: steps.changes.outputs.names == 'true' && steps.imported.outputs.cache-hit != 'true'
         timeout-minutes: 60
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
         run: npx tsx scripts/import-name-additions.ts
 
       - name: Apply name corrections to dev
-        if: steps.changes.outputs.corrections == 'true'
+        if: steps.changes.outputs.corrections == 'true' && steps.imported.outputs.cache-hit != 'true'
         timeout-minutes: 30
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+          PINNED: ${{ steps.imports.outputs.pinned }}
         run: |
           # Dev is shared by every PR, and another PR's run may have deployed
-          # its own functions during the long steps above. Put this PR's back
-          # first, so the corrections run against the validators they need.
-          npx convex deploy
+          # its own functions during the long steps above. When the
+          # corrections need this PR's functions, put them back first (under
+          # the lease, so no E2E job's flows lose their backend mid-run).
+          if [ "$PINNED" = true ]; then scripts/e2e-convex-dev.sh ensure; fi
           for f in data/name-corrections/*.json; do
             npx tsx scripts/apply-name-corrections.ts "$f"
           done
 
       - name: Import country popularity into dev
-        if: steps.changes.outputs.countries == 'true'
+        if: steps.changes.outputs.countries == 'true' && steps.imported.outputs.cache-hit != 'true'
         timeout-minutes: 90
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY_DEV }}
+          PINNED: ${{ steps.imports.outputs.pinned }}
+          CODES: ${{ steps.changes.outputs.country_codes }}
         run: |
-          # Each country takes minutes, longer than the dev lease lasts unrenewed,
-          # so renew it (and redeploy this branch if another took dev) before each.
-          for c in au gb ca ie; do
-            scripts/e2e-convex-dev.sh ensure
+          # Each country takes minutes. When the import needs this PR's
+          # functions, renew the lease (and redeploy this branch if another
+          # took dev) before each one.
+          for c in $CODES; do
+            if [ "$PINNED" = true ]; then scripts/e2e-convex-dev.sh ensure; fi
             npx tsx scripts/import-country-data.ts "$c"
           done
+
+      - name: Remember this import
+        if: steps.imports.outcome == 'success' && steps.imported.outputs.cache-hit != 'true'
+        run: date -u > .convex-staging-imported
+
+      - name: Save the import marker
+        if: steps.imports.outcome == 'success' && steps.imported.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .convex-staging-imported
+          key: ${{ steps.imported.outputs.cache-primary-key }}
 
       - name: Give the Convex dev lease back
         if: always() && steps.changes.outputs.convex == 'true'

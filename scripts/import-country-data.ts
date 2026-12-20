@@ -52,7 +52,16 @@ function run(fn: string, args: unknown): any {
         String((err as { stderr?: unknown }).stderr ?? err).includes('ArgumentValidationError')
       ) {
         console.log('  Dev has other functions deployed; redeploying this branch.');
-        execFileSync('npx', ['convex', 'deploy'], { stdio: 'inherit', cwd: repoRoot });
+        // In CI, take the dev lease first (#403, #768) so the redeploy can't
+        // pull the backend out from under another job's E2E flows.
+        if (process.env.GITHUB_ACTIONS) {
+          execFileSync('scripts/e2e-convex-dev.sh', ['ensure'], {
+            stdio: 'inherit',
+            cwd: repoRoot,
+          });
+        } else {
+          execFileSync('npx', ['convex', 'deploy'], { stdio: 'inherit', cwd: repoRoot });
+        }
       }
       execFileSync('sleep', [String(2 ** attempt)]);
     }
