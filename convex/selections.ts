@@ -595,10 +595,15 @@ const PER_NAME_LOOKUP_BUDGET = 500;
 // swiped, that budget still finds a full pool from the random seed, and the
 // query reads a few thousand documents instead of ~25,000.
 const BULK_SELECTIONS_MAX = 4000;
-const WALK_RANGE_BUDGET = 3000;
+// PR 802 cut that user's errors from every visit to 3 in ~140 swipes, so the
+// walk budget is halved again (2026-12-20): with ~90% swiped, ~1,500 lookups
+// still turn up a full pool, and heavy swipers whose counters already show
+// more than BULK_SELECTIONS_MAX skip the bulk-load attempt (it read 4,001
+// documents only to throw them away).
+const WALK_RANGE_BUDGET = 1500;
 // Partner cards may spend a little more, leaving headroom under 4,096 for the
 // ranking reads (nameStats and ranks, about 2 per pooled name).
-const PARTNER_RANGE_CEILING = 3500;
+const PARTNER_RANGE_CEILING = 2000;
 const COUNTRY_GET_BUDGET = 1500;
 const NAME_SCAN_BUDGET = 10000;
 const TIER_SCAN_BUDGET = 2500;
@@ -637,7 +642,11 @@ export const getSwipeQueue = query({
     let ranges = 0;
     const walkRangesLeft = () => ranges < WALK_RANGE_BUDGET;
     let swipedIds: Set<Id<'names'>> | null = null;
-    let bulkTried = false;
+    const knownSwipes =
+      (user.likedCount ?? 0) + (user.rejectedCount ?? 0) + (user.skippedCount ?? 0);
+    // Counters can lag or be missing (backfilled lazily), so only a count
+    // already over the cap skips the bulk attempt.
+    let bulkTried = knownSwipes > BULK_SELECTIONS_MAX;
     const looked = new Map<Id<'names'>, boolean>();
     const isAlreadySwiped = async (nameId: Id<'names'>): Promise<boolean> => {
       const known = looked.get(nameId);
