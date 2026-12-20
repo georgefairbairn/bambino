@@ -368,12 +368,17 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
     expect(queue.every((n) => n.name.startsWith('Rare'))).toBe(true);
   });
 
-  // The 2026-12-19 event: a US user with no filters who had swiped ~12,600
-  // of the ~14,000 names. Realistic name docs (long meanings) so bytes count.
-  // The query must stay well inside Convex's 32,000 scanned documents, so this
-  // test caps it at 24,000 (it read ~26,000 before the per-tier cap).
-  test('a user who swiped almost every name gets the rest, not an error', async () => {
-    const t = convexTest({ schema, modules, transactionLimits: { documentsRead: 24_000 } });
+  // BAMBINO-6 on 2026-12-19: a user with no filters who had swiped ~12,600 of
+  // the ~14,000 names, first on US data, then (failing on every visit) on UK
+  // data. Realistic name docs (long meanings) so bytes count. Loading every
+  // selection plus walking the table was ~25,000 documents; the query must
+  // now stay far below Convex's 32,000, so these cap it at 10,000.
+  async function seedHeavySwiper(
+    t: ReturnType<typeof convexTest>,
+    total: number,
+    swiped: number,
+    country?: 'gb',
+  ) {
     const now = Date.now();
     const userId = await t.run(async (ctx) =>
       ctx.db.insert('users', {
@@ -381,18 +386,19 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
         email: 'clerk_narrow@example.test',
         createdAt: now,
         updatedAt: now,
+        ...(country ? { popularityCountry: country } : {}),
       }),
     );
-    const TOTAL = 14000;
-    const SWIPED = 13900;
     const meaning = 'A long fixture meaning, about as long as the real ones. '.repeat(8);
     const ids: Id<'names'>[] = [];
-    for (let start = 0; start < TOTAL; start += 1000) {
+    for (let start = 0; start < total; start += 1000) {
       await t.run(async (ctx) => {
-        for (let i = start; i < Math.min(start + 1000, TOTAL); i++) {
+        for (let i = start; i < Math.min(start + 1000, total); i++) {
+          const gender = i % 2 ? 'male' : 'female';
+          const sortKey = ((i * 7919) % total) / total;
           const id = await ctx.db.insert('names', {
             name: `Name${i}`,
-            gender: i % 2 ? 'male' : 'female',
+            gender,
             origin: 'Latin',
             meaning,
             phonetic: `name-${i}`,
@@ -402,16 +408,26 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
             categories: ['classic'],
             categoryMask: 2,
             currentRank: i + 1,
-            sortKey: ((i * 7919) % TOTAL) / TOTAL,
+            sortKey,
             createdAt: now,
           });
           ids.push(id);
+          if (country) {
+            await ctx.db.insert('nameCountryRanks', {
+              country,
+              nameId: id,
+              gender,
+              tier: i % 2,
+              sortKey,
+              currentRank: i + 1,
+            });
+          }
         }
       });
     }
-    for (let start = 0; start < SWIPED; start += 1000) {
+    for (let start = 0; start < swiped; start += 1000) {
       await t.run(async (ctx) => {
-        for (let i = start; i < Math.min(start + 1000, SWIPED); i++) {
+        for (let i = start; i < Math.min(start + 1000, swiped); i++) {
           await ctx.db.insert('selections', {
             userId,
             nameId: ids[i]!,
@@ -425,13 +441,23 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
         }
       });
     }
+    return new Set(ids.slice(swiped));
+  }
 
-    const queue = await as(t).query(api.selections.getSwipeQueue, { limit: 50, randomSeed: 0.5 });
+  for (const country of [undefined, 'gb'] as const) {
+    test(`a ${country ?? 'us'} user who swiped almost every name gets the rest, cheaply`, async () => {
+      const t = convexTest({ schema, modules, transactionLimits: { documentsRead: 10_000 } });
+      const unswiped = await seedHeavySwiper(t, 14000, 12600, country);
 
-    const unswiped = new Set(ids.slice(SWIPED));
-    expect(queue.length).toBeGreaterThan(0);
-    expect(queue.every((n) => unswiped.has(n._id))).toBe(true);
-  });
+      const queue = await as(t).query(api.selections.getSwipeQueue, {
+        limit: 50,
+        randomSeed: 0.5,
+      });
+
+      expect(queue).toHaveLength(50);
+      expect(queue.every((n) => unswiped.has(n._id))).toBe(true);
+    });
+  }
 
   test('a country user who swiped most country names still gets a full deck', async () => {
     const t = convexTest({ schema, modules, transactionLimits: true });
