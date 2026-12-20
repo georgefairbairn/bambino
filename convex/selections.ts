@@ -595,10 +595,21 @@ const PER_NAME_LOOKUP_BUDGET = 500;
 // swiped, that budget still finds a full pool from the random seed, and the
 // query reads a few thousand documents instead of ~25,000.
 const BULK_SELECTIONS_MAX = 4000;
-const WALK_RANGE_BUDGET = 3000;
+// PR 802 cut that user's errors from every visit to 3 in ~140 swipes, so the
+// walk budget is halved again (2026-12-20): with ~90% swiped, ~1,500 lookups
+// still turn up a full pool, and heavy swipers whose counters already show
+// more than BULK_SELECTIONS_MAX skip the bulk-load attempt (it read 4,001
+// documents only to throw them away).
+const WALK_RANGE_BUDGET = 1500;
+// Heavy swipers (more than BULK_SELECTIONS_MAX) use mergeWalk instead of the
+// tier walks: candidates in nameId order side by side with the user's
+// selections (by_user_name is in nameId order too), so each swiped name costs
+// one small selection document, not an index range, and the walk can go as far
+// as it needs to fill the deck. HEAVY_DOC_BUDGET bounds the documents it reads.
+const HEAVY_DOC_BUDGET = 8000;
 // Partner cards may spend a little more, leaving headroom under 4,096 for the
 // ranking reads (nameStats and ranks, about 2 per pooled name).
-const PARTNER_RANGE_CEILING = 3500;
+const PARTNER_RANGE_CEILING = 2000;
 const COUNTRY_GET_BUDGET = 1500;
 const NAME_SCAN_BUDGET = 10000;
 const TIER_SCAN_BUDGET = 2500;
@@ -612,6 +623,7 @@ export const getSwipeQueue = query({
     const user = await getCurrentUserOrNull(ctx);
     if (!user) return [];
 
+    const userId = user._id;
     const limit = args.limit ?? 50;
     // #615: gather a pool twice the size in today's popularity-walk order,
     // then rank it (recommenderEval scorer) and interleave explore and
@@ -636,8 +648,29 @@ export const getSwipeQueue = query({
     // Index ranges spent by the walks and partner cards (#780).
     let ranges = 0;
     const walkRangesLeft = () => ranges < WALK_RANGE_BUDGET;
+    // Once selections are in memory, the US tier walk costs no index ranges,
+    // so only per-name lookups hold it to the budget.
     let swipedIds: Set<Id<'names'>> | null = null;
-    let bulkTried = false;
+    const canCheckSwiped = () => swipedIds !== null || walkRangesLeft();
+    const hasCounters =
+      user.likedCount !== undefined ||
+      user.rejectedCount !== undefined ||
+      user.skippedCount !== undefined;
+    const knownSwipes =
+      (user.likedCount ?? 0) + (user.rejectedCount ?? 0) + (user.skippedCount ?? 0);
+    // Heavy swipers take mergeWalk. Counters are backfilled lazily, so a user
+    // without them gets one bounded read up front to find out.
+    let heavy = knownSwipes > BULK_SELECTIONS_MAX;
+    let bulkTried = heavy;
+    if (!heavy && !hasCounters) {
+      bulkTried = true;
+      const some = await ctx.db
+        .query('selections')
+        .withIndex('by_user', (q) => q.eq('userId', user._id))
+        .take(BULK_SELECTIONS_MAX + 1);
+      if (some.length > BULK_SELECTIONS_MAX) heavy = true;
+      else swipedIds = new Set(some.map((s) => s.nameId));
+    }
     const looked = new Map<Id<'names'>, boolean>();
     const isAlreadySwiped = async (nameId: Id<'names'>): Promise<boolean> => {
       const known = looked.get(nameId);
@@ -707,7 +740,115 @@ export const getSwipeQueue = query({
     // US tiers below fill the rest. Ranks shown on cards are that country's.
     const country = dataCountryFor(user);
     const countryRanks = new Map<Id<'names'>, number | undefined>();
-    if (country) {
+    const poolFull = () => results.length >= poolLimit;
+
+    // #780: one pass of the heavy-swiper walk over the ids in [from, to).
+    // `rows` yields candidates in nameId order; selections are read alongside
+    // in the same order, so "swiped" is a comparison, not a lookup. A name the
+    // merge calls unswiped is still confirmed with one lookup before it joins
+    // the pool, so an ordering surprise can cost ranges but never show a name
+    // twice.
+    let heavyDocs = 0;
+    const heavyDone = () => poolFull() || heavyDocs >= HEAVY_DOC_BUDGET || !walkRangesLeft();
+    async function mergePass<T>(
+      rows: AsyncIterable<T>,
+      idOf: (row: T) => Id<'names'>,
+      onUnswiped: (row: T) => Promise<void>,
+      from: Id<'names'> | null,
+      to: Id<'names'> | null,
+    ) {
+      const sels = ctx.db
+        .query('selections')
+        .withIndex('by_user_name', (q) =>
+          from === null ? q.eq('userId', userId) : q.eq('userId', userId).gte('nameId', from),
+        )
+        [Symbol.asyncIterator]();
+      ranges++;
+      let sel = await sels.next();
+      for await (const row of rows) {
+        const id = idOf(row);
+        if (to !== null && id >= to) break;
+        heavyDocs++;
+        while (!sel.done && sel.value.nameId < id) {
+          sel = await sels.next();
+          heavyDocs++;
+        }
+        if (!sel.done && sel.value.nameId === id) {
+          looked.set(id, true);
+        } else if (!seen.has(id)) {
+          looked.delete(id);
+          await onUnswiped(row);
+        }
+        if (heavyDone()) return;
+      }
+    }
+    async function mergeWalk<T>(
+      query: (from: Id<'names'> | null) => AsyncIterable<T>,
+      idOf: (row: T) => Id<'names'>,
+      onUnswiped: (row: T) => Promise<void>,
+      start: Id<'names'> | null,
+    ) {
+      ranges++;
+      await mergePass(query(start), idOf, onUnswiped, start, null);
+      if (heavyDone() || start === null) return;
+      ranges++;
+      await mergePass(query(null), idOf, onUnswiped, null, start);
+    }
+
+    if (heavy) {
+      // A random starting name for this mount, from the seed.
+      ranges++;
+      const startName = await ctx.db
+        .query('names')
+        .withIndex('by_sort_key', (q) => q.gte('sortKey', args.randomSeed))
+        .first();
+      const start = startName?._id ?? null;
+      if (country) {
+        await mergeWalk(
+          (from) =>
+            ctx.db
+              .query('nameCountryRanks')
+              .withIndex('by_country_name', (q) =>
+                from === null
+                  ? q.eq('country', country)
+                  : q.eq('country', country).gte('nameId', from),
+              ),
+          (row) => row.nameId,
+          async (row) => {
+            countryRanks.set(row.nameId, row.currentRank);
+            if (genderValue !== null && row.gender !== genderValue) return;
+            ranges++;
+            const name = await ctx.db.get(row.nameId);
+            heavyDocs++;
+            if (name) await tryAccept(name);
+          },
+          start,
+        );
+      }
+      // Names the country doesn't rank (or every name, for US users).
+      if (!heavyDone()) {
+        await mergeWalk(
+          (from) =>
+            ctx.db
+              .query('names')
+              .withIndex('by_id', (q) => (from === null ? q : q.gte('_id', from))),
+          (name) => name._id,
+          async (name) => {
+            if (genderValue !== null && name.gender !== genderValue) return;
+            if (name.popularityTier === undefined) return;
+            await tryAccept(name);
+          },
+          start,
+        );
+      }
+      if (!poolFull()) {
+        console.log(
+          `getSwipeQueue heavy walk short: pool ${results.length}/${poolLimit}, docs ${heavyDocs}, ranges ${ranges}`,
+        );
+      }
+    }
+
+    if (country && !heavy) {
       const buildCountryQuery = (tier: number, startKey: number) =>
         genderValue !== null
           ? ctx.db
@@ -764,15 +905,14 @@ export const getSwipeQueue = query({
     // then wrap around to 0..randomSeed. Stop as soon as we hit `limit`.
     let tierScanned = 0;
     let capped = false;
-    const poolFull = () => results.length >= poolLimit;
     const tierDone = () => {
       if (poolFull()) return true;
-      if (scanBudgetLeft() && walkRangesLeft() && tierScanned < TIER_SCAN_BUDGET) return false;
+      if (scanBudgetLeft() && canCheckSwiped() && tierScanned < TIER_SCAN_BUDGET) return false;
       capped = true;
       return true;
     };
-    for (const tier of TIER_ORDER) {
-      if (poolFull() || !scanBudgetLeft() || !walkRangesLeft()) break;
+    for (const tier of heavy ? [] : TIER_ORDER) {
+      if (poolFull() || !scanBudgetLeft() || !canCheckSwiped()) break;
       tierScanned = 0;
 
       // First pass: randomSeed → end of tier
@@ -793,7 +933,7 @@ export const getSwipeQueue = query({
         if (tierDone()) break;
       }
     }
-    if (!poolFull() && (capped || !scanBudgetLeft() || !walkRangesLeft())) {
+    if (!heavy && !poolFull() && (capped || !scanBudgetLeft() || !canCheckSwiped())) {
       // Shows in the Convex dashboard logs, so a capped walk is visible.
       console.log(
         `getSwipeQueue capped: pool ${results.length}/${poolLimit}, scanned ${scanned}, ranges ${ranges}, swiped ${(swipedIds as Set<Id<'names'>> | null)?.size ?? 'lookup'}`,

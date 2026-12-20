@@ -371,8 +371,7 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
   // BAMBINO-6 on 2026-12-19: a user with no filters who had swiped ~12,600 of
   // the ~14,000 names, first on US data, then (failing on every visit) on UK
   // data. Realistic name docs (long meanings) so bytes count. Loading every
-  // selection plus walking the table was ~25,000 documents; the query must
-  // now stay far below Convex's 32,000, so these cap it at 10,000.
+  // selection plus walking the table was ~25,000 documents.
   async function seedHeavySwiper(
     t: ReturnType<typeof convexTest>,
     total: number,
@@ -386,6 +385,7 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
         email: 'clerk_narrow@example.test',
         createdAt: now,
         updatedAt: now,
+        rejectedCount: swiped,
         ...(country ? { popularityCountry: country } : {}),
       }),
     );
@@ -425,15 +425,17 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
         }
       });
     }
-    for (let start = 0; start < swiped; start += 1000) {
+    // Every name but each tenth is swiped. Convex ids don't follow swipe
+    // order, so the swiped names are spread across the id range like this.
+    const swipedIds = ids.filter((_, i) => i % 10 !== 0).slice(0, swiped);
+    for (let start = 0; start < swipedIds.length; start += 1000) {
       await t.run(async (ctx) => {
-        for (let i = start; i < Math.min(start + 1000, swiped); i++) {
+        for (const nameId of swipedIds.slice(start, start + 1000)) {
           await ctx.db.insert('selections', {
             userId,
-            nameId: ids[i]!,
+            nameId,
             selectionType: 'reject',
             origin: 'Latin',
-            gender: i % 2 ? 'male' : 'female',
             categoryMask: 2,
             createdAt: now,
             updatedAt: now,
@@ -441,12 +443,19 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
         }
       });
     }
-    return new Set(ids.slice(swiped));
+    const swipedSet = new Set(swipedIds);
+    return new Set(ids.filter((id) => !swipedSet.has(id)));
   }
 
   for (const country of [undefined, 'gb'] as const) {
     test(`a ${country ?? 'us'} user who swiped almost every name gets the rest, cheaply`, async () => {
-      const t = convexTest({ schema, modules, transactionLimits: { documentsRead: 10_000 } });
+      // PR 802 still failed now and then in production, so hold the query to
+      // a small fraction of Convex's limits (32,000 documents, 4,096 ranges).
+      const t = convexTest({
+        schema,
+        modules,
+        transactionLimits: { documentsRead: 5_000, databaseQueries: 2_500 },
+      });
       const unswiped = await seedHeavySwiper(t, 14000, 12600, country);
 
       const queue = await as(t).query(api.selections.getSwipeQueue, {
