@@ -22,6 +22,7 @@ import datetime as dt
 import json
 import time
 import urllib.error
+import subprocess
 import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -106,6 +107,37 @@ def read_post(folder):
     return title, caption
 
 
+BED = Path(__file__).resolve().parent.parent / "ads/public/shorts/sfx/bed.m4a"
+
+
+def slides_to_video(slides, out):
+    """TikTok photo posts fail through Buffer (19 Dec 2026), so a slideshow posts as a video:
+    each slide ~3 s with a short slide transition, the original music bed, loudness -14 LUFS."""
+    if not BED.exists():
+        raise SystemExit(f"{BED} missing: run from a checkout of the repo")
+    x, n = 0.3, len(slides)
+    durs = [3.2] + [2.8] * (n - 2) + [3.6] if n > 1 else [6.0]
+    cmd = ["ffmpeg", "-y", "-v", "error"]
+    for s, t in zip(slides, durs):
+        cmd += ["-loop", "1", "-framerate", "30", "-t", str(t), "-i", str(s)]
+    cmd += ["-stream_loop", "-1", "-i", str(BED)]
+    total = sum(durs) - x * (n - 1)
+    f, prev, off = [], "[0:v]", 0.0
+    for i in range(1, n):
+        off += durs[i - 1] - x
+        f.append(f"{prev}[{i}:v]xfade=transition=slideleft:duration={x}:offset={off:.3f}[v{i}]")
+        prev = f"[v{i}]"
+    f.append(f"{prev}format=yuv420p[vout]")
+    f.append(
+        f"[{n}:a]atrim=0:{total:.3f},afade=t=in:d=0.4,afade=t=out:st={total - 1.2:.3f}:d=1.2,"
+        "loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+    )
+    cmd += ["-filter_complex", ";".join(f), "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-crf", "18",
+            "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart",
+            "-t", f"{total:.3f}", str(out)]
+    subprocess.run(cmd, check=True)
+
+
 def create_post(channel, assets, text, due, metadata):
     out = gql(
         "mutation($input: CreatePostInput!) { createPost(input: $input) { "
@@ -125,7 +157,10 @@ def create_post(channel, assets, text, due, metadata):
         },
     )["createPost"]
     if "post" not in out:
-        raise SystemExit(f"createPost failed: {out.get('message')}")
+        msg = out.get("message") or ""
+        if "limit reached" in msg:
+            raise SystemExit(f"createPost stopped: {msg} (Buffer free plan; later folders go out on a later run)")
+        raise SystemExit(f"createPost failed: {msg}")
     return out["post"]["id"]
 
 
@@ -135,6 +170,7 @@ def main():
     ap.add_argument("--queue", type=Path, default=ROOT / "queue")
     ap.add_argument("--time", help="one posting time for every post (Vancouver); default alternates SLOTS")
     ap.add_argument("--days", type=int, default=8, help="schedule folders dated up to this many days ahead")
+    ap.add_argument("--photo-mode", action="store_true", help="post slides as TikTok photos (broken via Buffer, Dec 2026)")
     a = ap.parse_args()
 
     today = dt.datetime.now(VANCOUVER).date()
@@ -158,10 +194,12 @@ def main():
         slides = sorted((folder / "slides").glob("*.png"))[:10] if (folder / "slides").is_dir() else []
         if not video.exists() and not slides:
             raise SystemExit(f"{folder}: no video.mp4 or slides/")
-        kind = "video" if video.exists() else f"{len(slides)} slides"
+        kind = "video" if video.exists() else f"{len(slides)} slides as a video"
         print(f"{folder.name}: {kind}, {due.isoformat()}", "(dry run)" if a.dry_run else "")
         if a.dry_run:
             continue
+        if not video.exists() and not a.photo_mode:
+            slides_to_video(slides, video)
         ids = {"due": due.isoformat(), "slot": slot}
         if video.exists():
             asset = [{"video": {"id": upload(video, org), "metadata": {"title": title, "thumbnailOffset": 1500}}}]
