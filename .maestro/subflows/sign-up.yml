@@ -10,6 +10,11 @@ appId: xyz.bambinobaby.app
 - launchApp:
     clearState: true
     clearKeychain: true
+    # Maestro grants everything by default, and on Android that includes
+    # notifications, so the app would never ask as it does for real new users.
+    permissions:
+      all: allow
+      notifications: unset
 - runScript: ../scripts/new-account.js
 
 # First launch on a fresh install shows the welcome screen (#394). Pick the
