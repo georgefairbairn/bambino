@@ -79,19 +79,14 @@ function count(channel, platform, request) {
   }).catch(() => {});
 }
 
-export default async (request) => {
+export default (request, context) => {
   const url = new URL(request.url);
   const channel = channelFor(url);
   const ua = request.headers.get('user-agent') ?? '';
   const platform = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) ? 'ios' : 'other';
   // Link-preview bots (iMessage, Facebook, Slack) fetch the link too; skip them.
-  // Waits for PostHog (at most 1.5s) before redirecting: in testing on a deploy
-  // preview, about half the counts sent through context.waitUntil were lost.
   if (!/bot|crawl|spider|facebookexternalhit|preview|slack|whatsapp|telegram/i.test(ua)) {
-    await Promise.race([
-      count(channel, platform, request),
-      new Promise((r) => setTimeout(r, 1500)),
-    ]);
+    context?.waitUntil?.(count(channel, platform, request));
   }
   const target = platform === 'android' ? '/android/' : APP_STORE(channel);
   return new Response(null, {
