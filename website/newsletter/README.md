@@ -49,7 +49,7 @@ Preview any issue: `node website/newsletter/send.mjs --dry-run --issue=3`.
 
 ## Android waitlist
 
-Issue #623. `bambinobaby.xyz/app` (the link in partner invites) sends Android
+Issue #623. `bambinobaby.xyz/app` and `/invite` (the link in partner invites) send Android
 phones to `/android/` (`netlify/edge-functions/app-link.js`); everyone else
 still goes to the App Store. The page's form posts `list=android` to the same
 subscribe function: its own confirm email and pages under `/android/`, and

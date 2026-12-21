@@ -1,10 +1,11 @@
 /**
  * Where partner invites send people to get the app (#572). It's a redirect on
- * bambinobaby.xyz (website/src/_redirects), so it can point Android phones at
- * Google Play once that listing is live, without an app update. A partner may
+ * bambinobaby.xyz (website/netlify/edge-functions/app-link.js), so it can point Android phones at
+ * Google Play once that listing is live, without an app update, and tags the
+ * App Store visit with ct=invite so invites show up as their own channel. A partner may
  * not have the same kind of phone as the person inviting them.
  */
-export const DOWNLOAD_URL = 'https://bambinobaby.xyz/app';
+export const DOWNLOAD_URL = 'https://bambinobaby.xyz/invite';
 
 /** Legal and support pages on bambinobaby.xyz (built from website/src/*.md). */
 export const PRIVACY_URL = 'https://bambinobaby.xyz/privacy/';

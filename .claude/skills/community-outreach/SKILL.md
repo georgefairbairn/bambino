@@ -53,6 +53,10 @@ Name each code after the group: uppercase letters and digits, short and readable
 
 `6773164657` is Bambino's Apple app id. On an iPhone the link opens the App Store with the code filled in, offers to install Bambino if needed, and unlocks Premium at the offer price. `node scripts/asc-offer-codes.mjs create` and `list` print it for each code. Put the link on its own line, and keep the bare code in the sentence too, since some people will type it in. The same link works for the free Premium codes in `outreach/free-premium-press-codes.csv`.
 
+## Links
+
+Never paste a bare App Store link. The redeem link already tells us the group (its code shows in Apple's sales report). If an email needs a plain download link, use `bambinobaby.xyz/app?c=outreach` (press pitches: `?c=press`), so installs show as that channel in App Store Connect; `bambinobaby.xyz/share` links to the kit, whose links count as `share-kit`. The full list is in `website/README.md` ("Channel links").
+
 ## The pitch
 
 Write it as George, first person, plain and short. Personalise the first line to what the group does. Cover four things:
