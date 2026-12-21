@@ -19,6 +19,7 @@ import type * as errors from "../errors.js";
 import type * as feedback from "../feedback.js";
 import type * as insights from "../insights.js";
 import type * as http from "../http.js";
+import type * as kpi from "../kpi.js";
 import type * as matches from "../matches.js";
 import type * as names from "../names.js";
 import type * as notifications from "../notifications.js";
@@ -50,6 +51,7 @@ declare const fullApi: ApiFromModules<{
   feedback: typeof feedback;
   insights: typeof insights;
   http: typeof http;
+  kpi: typeof kpi;
   matches: typeof matches;
   names: typeof names;
   notifications: typeof notifications;

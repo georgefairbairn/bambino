@@ -1,0 +1,80 @@
+name: KPI readout
+
+# Daily KPI numbers the leads can't get from analytics (issue #815), printed
+# to this job's log for Claude to read (the leads run from 4:47 AM Vancouver):
+# - Product & Eng: matched couples per week (couples with 1+ match made that
+#   week), from production Convex via kpi:matchedCouples, a read-only
+#   internal action that returns counts only, so the log carries no user data.
+# - Ops: crash-free session rate from Sentry release health (production
+#   environment). Sentry's MCP returns no session data, so this calls the
+#   sessions API with the Sentry token the OTA job uses. If the token lacks
+#   the scope, the step says so and the job still passes.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "convex/kpi.ts"
+      - ".github/workflows/kpi-readout.yml"
+  schedule:
+    - cron: "31 12 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  readout:
+    name: KPI readout
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    # Same group as convex-deploy.yml, so this never runs alongside a deploy.
+    concurrency:
+      group: convex-deploy-prod
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Matched couples per week (production Convex)
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          # Deploy master's backend first (as swipe-study.yml does), so the
+          # function exists on the first run after it merges.
+          npx convex deploy
+          npx convex run kpi:matchedCouples '{"weeks": 6}' > kpi.json
+          echo "KPI_MATCHED_COUPLES_BEGIN"
+          cat kpi.json
+          echo "KPI_MATCHED_COUPLES_END"
+      - name: Crash-free sessions (Sentry release health)
+        continue-on-error: true
+        env:
+          SENTRY_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN || secrets.SENTRY_UPLOAD_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_TOKEN" ]; then
+            echo "No Sentry token secret; skipping."
+            exit 0
+          fi
+          base="https://us.sentry.io/api/0/organizations/george-k5/sessions/"
+          q="project=4511248927227904&environment=production&field=sum(session)&field=crash_free_rate(session)&field=crash_free_rate(user)&field=count_unique(user)"
+          for period in 1d 7d; do
+            code=$(curl -s -o "sessions-$period.json" -w '%{http_code}' \
+              -H "Authorization: Bearer $SENTRY_TOKEN" "$base?$q&statsPeriod=$period&interval=1d")
+            echo "KPI_CRASH_FREE_${period}_BEGIN (HTTP $code)"
+            # Totals only: drop the per-day series and anything else.
+            jq -c '{totals: [.groups[]?.totals], intervals: .intervals, detail: .detail}' "sessions-$period.json" || head -c 300 "sessions-$period.json"
+            echo "KPI_CRASH_FREE_${period}_END"
+          done
+          code=$(curl -s -o sessions-release.json -w '%{http_code}' \
+            -H "Authorization: Bearer $SENTRY_TOKEN" "$base?$q&statsPeriod=7d&interval=1d&groupBy=release")
+          echo "KPI_CRASH_FREE_BY_RELEASE_BEGIN (HTTP $code)"
+          jq -c '[.groups[]? | {release: .by.release, totals}]' sessions-release.json || head -c 300 sessions-release.json
+          echo "KPI_CRASH_FREE_BY_RELEASE_END"
