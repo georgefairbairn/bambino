@@ -67,6 +67,13 @@ updates:
       # code and purchase behaviour, so they wait for a planned upgrade.
       - dependency-name: "react-native-purchases"
         update-types: ["version-update:semver-major"]
+      # Lint toolchain: typescript-eslint doesn't support TypeScript 7 and
+      # eslint-config-expo 58 (eslint-plugin-react) breaks on ESLint 10
+      # (#811, #812). Both wait for the next SDK upgrade (#813).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
 
   # /ads (Remotion, outside the app's dependency tree): security fixes only,
   # in one grouped PR so the lockfile is regenerated once. A limit of 0
