@@ -555,8 +555,10 @@ export const recordSelection = mutation({
 // progressively less popular tiers as the user swipes through the top pool.
 // Within each tier results are randomly ordered (sortKey shuffle, walking
 // from randomSeed forward then wrapping). Names with no popularityTier
-// (unranked) are deprioritized to the very end.
-const TIER_ORDER = [0, 1, 2] as const;
+// (unranked) come last. They used to be left out altogether, so a user who
+// had swiped every ranked name got "seen them all" while Filters still
+// counted ~460 unranked names (#780, 2026-12-20 report).
+const TIER_ORDER = [0, 1, 2, undefined] as const;
 
 // #615: how many of the partner's newest likes to scan for partner cards,
 // and how many of the user's newest swipes shape their taste profile.
@@ -606,7 +608,11 @@ const WALK_RANGE_BUDGET = 1500;
 // selections (by_user_name is in nameId order too), so each swiped name costs
 // one small selection document, not an index range, and the walk can go as far
 // as it needs to fill the deck. HEAVY_DOC_BUDGET bounds the documents it reads.
-const HEAVY_DOC_BUDGET = 8000;
+// The country pass gets at most HEAVY_COUNTRY_DOC_BUDGET of it: names a
+// country ranks are the popular ones a heavy swiper has mostly swiped, so an
+// uncapped country pass used the whole budget and left a deck of a few cards.
+const HEAVY_DOC_BUDGET = 10000;
+const HEAVY_COUNTRY_DOC_BUDGET = 3000;
 // Partner cards may spend a little more, leaving headroom under 4,096 for the
 // ranking reads (nameStats and ranks, about 2 per pooled name).
 const PARTNER_RANGE_CEILING = 2000;
@@ -706,7 +712,7 @@ export const getSwipeQueue = query({
     const categorySet =
       categoryFilter && categoryFilter.length > 0 ? new Set(categoryFilter) : null;
 
-    const buildTierQuery = (tier: number, startKey: number) =>
+    const buildTierQuery = (tier: number | undefined, startKey: number) =>
       genderValue !== null
         ? ctx.db
             .query('names')
@@ -749,7 +755,8 @@ export const getSwipeQueue = query({
     // the pool, so an ordering surprise can cost ranges but never show a name
     // twice.
     let heavyDocs = 0;
-    const heavyDone = () => poolFull() || heavyDocs >= HEAVY_DOC_BUDGET || !walkRangesLeft();
+    let heavyLimit = HEAVY_DOC_BUDGET;
+    const heavyDone = () => poolFull() || heavyDocs >= heavyLimit || !walkRangesLeft();
     async function mergePass<T>(
       rows: AsyncIterable<T>,
       idOf: (row: T) => Id<'names'>,
@@ -804,6 +811,7 @@ export const getSwipeQueue = query({
         .first();
       const start = startName?._id ?? null;
       if (country) {
+        heavyLimit = HEAVY_COUNTRY_DOC_BUDGET;
         await mergeWalk(
           (from) =>
             ctx.db
@@ -826,6 +834,7 @@ export const getSwipeQueue = query({
         );
       }
       // Names the country doesn't rank (or every name, for US users).
+      heavyLimit = HEAVY_DOC_BUDGET;
       if (!heavyDone()) {
         await mergeWalk(
           (from) =>
@@ -835,7 +844,6 @@ export const getSwipeQueue = query({
           (name) => name._id,
           async (name) => {
             if (genderValue !== null && name.gender !== genderValue) return;
-            if (name.popularityTier === undefined) return;
             await tryAccept(name);
           },
           start,
