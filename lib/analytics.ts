@@ -51,6 +51,12 @@ export const Events = {
 
   // Swipe & matches
   NAME_SWIPED: 'name_swiped',
+  // A name's pronunciation started playing: where (source), in which voice, and
+  // whether it was our clip or the phone's fallback voice (playback).
+  NAME_AUDIO_PLAYED: 'name_audio_played',
+  // The name detail sheet opened; context is the screen it opened from
+  // ('swipe' is the popularity sheet on the swipe card).
+  NAME_DETAIL_OPENED: 'name_detail_opened',
   MATCH_FOUND: 'match_found',
   MATCH_VIEWED: 'match_viewed',
   MATCH_FAVORITED: 'match_favorited',

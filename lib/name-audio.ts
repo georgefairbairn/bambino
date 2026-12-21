@@ -12,11 +12,14 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as Speech from 'expo-speech';
 import * as Sentry from '@sentry/react-native';
 import type { PopularityCountry } from '@/constants/countries';
+import { trackEvent, Events } from '@/lib/analytics';
 import { nameLabel } from '@/convex/nameSpelling';
 
 export type VoiceAccent = 'us' | 'uk';
 export type VoiceGender = 'female' | 'male';
 export type NameVoice = `${VoiceAccent}-${VoiceGender}`;
+/** Where a name was played from, for analytics. */
+export type NameAudioSource = 'swipe_card' | 'settings_preview';
 
 const AUDIO_BASE_URL = 'https://bambinobaby.xyz/audio/names';
 
@@ -106,6 +109,7 @@ export async function stopName(): Promise<void> {
 export async function playName(
   voice: NameVoice,
   name: { name: string; displayName?: string },
+  source: NameAudioSource,
   onDone: () => void,
 ): Promise<void> {
   await stopName();
@@ -120,6 +124,7 @@ export async function playName(
     await p.seekTo(0);
     if (!live()) return;
     p.play();
+    trackEvent(Events.NAME_AUDIO_PLAYED, { source, voice, playback: 'clip' });
   } catch {
     // Offline or no clip yet: read it with the phone's voice instead.
     if (!live()) return;
@@ -134,5 +139,6 @@ export async function playName(
       onStopped: () => finish(id),
       onError: () => finish(id),
     });
+    trackEvent(Events.NAME_AUDIO_PLAYED, { source, voice, playback: 'phone_voice' });
   }
 }

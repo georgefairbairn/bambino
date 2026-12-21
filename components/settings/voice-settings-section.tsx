@@ -110,7 +110,9 @@ export function VoiceSettingsSection() {
       return;
     }
     setIsPreviewing(true);
-    await playName(nameVoice, { name: SAMPLE_NAME }, () => setIsPreviewing(false));
+    await playName(nameVoice, { name: SAMPLE_NAME }, 'settings_preview', () =>
+      setIsPreviewing(false),
+    );
   }, [isPreviewing, nameVoice]);
 
   if (isLoading) {

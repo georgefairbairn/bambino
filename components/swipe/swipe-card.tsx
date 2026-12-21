@@ -389,7 +389,7 @@ export function SwipeCard({
       onListenPress?.();
 
       setIsSpeaking(true);
-      await playName(nameVoice, name, () => setIsSpeaking(false));
+      await playName(nameVoice, name, 'swipe_card', () => setIsSpeaking(false));
     } catch (error) {
       Sentry.captureException(error);
       setIsSpeaking(false);
