@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
@@ -20,6 +20,7 @@ import { supportedCountry, type PopularityCountry } from '@/constants/countries'
 import { GradientButton } from '@/components/ui/gradient-button';
 import { useLastDefined } from '@/hooks/use-last-defined';
 import { nameLabel } from '@/convex/nameSpelling';
+import { trackEvent, Events } from '@/lib/analytics';
 
 function ordinalSuffix(n: number): string {
   const mod100 = n % 100;
@@ -330,6 +331,13 @@ export function NameDetailModal({
       : (name?.primaryGender ?? 'male');
   const listDisplayGender: 'male' | 'female' =
     name?.gender === 'neutral' ? listSelectedGender : (name?.gender as 'male' | 'female');
+
+  // Once per open: depends on there being a name, not which one, so a live
+  // update to the name while the sheet is open doesn't count again.
+  const isOpen = visible && name !== null;
+  useEffect(() => {
+    if (isOpen) trackEvent(Events.NAME_DETAIL_OPENED, { context });
+  }, [isOpen, context]);
 
   if (!name) return null;
 

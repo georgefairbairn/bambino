@@ -57,6 +57,8 @@ Name each code after the group: uppercase letters and digits, short and readable
 
 Never paste a bare App Store link. The redeem link already tells us the group (its code shows in Apple's sales report). If an email needs a plain download link, use `bambinobaby.xyz/app?c=outreach` (press pitches: `?c=press`), so installs show as that channel in App Store Connect; `bambinobaby.xyz/share` links to the kit, whose links count as `share-kit`. The full list is in `website/README.md` ("Channel links").
 
+For a group in a US state or Australian state with a page at `bambinobaby.xyz/names/<state>-baby-names/`, add one line linking it (check the page loads first). Elsewhere the redeem link is enough. Don't link the "Do we agree?" game: it had 3 visitors in its first two weeks (2026-12-21).
+
 ## The pitch
 
 Write it as George, first person, plain and short. Personalise the first line to what the group does. Cover four things:
