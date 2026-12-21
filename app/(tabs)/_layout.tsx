@@ -7,14 +7,14 @@ import { useQuery } from 'convex/react';
 
 import { api } from '@/convex/_generated/api';
 import { useStoreUser } from '@/hooks/use-store-user';
-import { usePushRegistration } from '@/hooks/use-push-registration';
+import { useNotificationOpened, usePushRegistration } from '@/hooks/use-push-registration';
 import { useOnboarding } from '@/hooks/use-onboarding';
 import { useAutoPopularityCountry } from '@/hooks/use-popularity-country';
 import { useTheme } from '@/contexts/theme-context';
 import { useSkinTone } from '@/contexts/skin-tone-context';
 import { useVoiceSettings } from '@/contexts/voice-settings-context';
 import { PushPrimingProvider, usePushPrimingPrompt } from '@/contexts/push-priming-context';
-import { takeInvitePushPending } from '@/lib/share-invite';
+import { takePendingPush } from '@/lib/pending-push';
 import { OnboardingFlow } from '@/components/onboarding';
 import { PartnerLinkedHost } from '@/components/partner/partner-linked-host';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -83,7 +83,7 @@ export default function TabsLayout() {
   return (
     <PushPrimingProvider>
       <TabsNavigator />
-      <OnboardingInvitePush />
+      <OnboardingPush />
       {/* A failure here (say, a backend without the celebration query) must
           never take the whole app down with it. */}
       <ErrorBoundary fallback={<></>}>
@@ -94,14 +94,15 @@ export default function TabsLayout() {
 }
 
 /**
- * Invited their partner during onboarding: ask for notifications now, so the
- * "joined you on Bambino" push can reach them (#725). Without it they only
- * find out the next time they happen to open the app.
+ * Invited or linked their partner during onboarding: ask for notifications
+ * now, so the "joined you on Bambino" and match pushes can reach them (#725).
+ * Without it they only find out the next time they happen to open the app.
  */
-function OnboardingInvitePush() {
+function OnboardingPush() {
   const promptForPush = usePushPrimingPrompt();
   useEffect(() => {
-    if (takeInvitePushPending()) promptForPush('invite');
+    const pending = takePendingPush();
+    if (pending) promptForPush(pending.reason, pending.partnerName);
   }, [promptForPush]);
   return null;
 }
@@ -109,6 +110,7 @@ function OnboardingInvitePush() {
 function TabsNavigator() {
   const { colors, gradients } = useTheme();
   usePushRegistration();
+  useNotificationOpened();
 
   return (
     <Tabs

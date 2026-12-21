@@ -9,6 +9,7 @@ import { GradientButton } from '@/components/ui/gradient-button';
 import { StepDots } from '@/components/ui/step-dots';
 import { Sparkle, SPARKLES } from '@/components/ui/premium-badge';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
+import { LinkedPushStep } from './linked-push-step';
 import { PremiumStoryScreen, UnlockedStoryScreen } from '@/components/premium-story';
 import { PremiumCelebration } from '@/components/premium-celebration';
 import { Events, trackEvent } from '@/lib/analytics';
@@ -22,6 +23,11 @@ interface PartnerLinkedModalProps {
   partnerImageUrl?: string | null;
   /** Free couples get the story with Unlock / Not Now. */
   isPremium: boolean;
+  /** Include the notifications step. Must not change while open. */
+  askForPush: boolean;
+  onPushShown: () => void;
+  onAllowPush: () => Promise<void>;
+  onDeclinePush: () => Promise<void>;
   onClose: (action: LinkedModalAction) => void;
 }
 
@@ -51,14 +57,13 @@ function PairBadge({ me, partner }: { me: Person; partner: Person }) {
   );
 }
 
-const STEPS = 2;
-
 /**
- * Shown to both partners once they link (#674), as two steps: "You're linked
- * with Sam" (the avatars and a plain title, like the Premium purchase screen),
- * then the animated "Find a name you both love" story, which makes clear that
- * proposing needs Premium. Free couples see it with Unlock / Continue With
- * Free; Premium couples see it unlocked.
+ * Shown to both partners once they link (#674): "You're linked with Sam" (the
+ * avatars and a plain title, like the Premium purchase screen), the
+ * notifications ask unless they've already answered it (#822), then the
+ * animated "Find a name you both love" story, which makes clear that proposing
+ * needs Premium. Free couples see it with Unlock / Not Now; Premium couples
+ * see it unlocked.
  */
 export function PartnerLinkedModal({
   visible,
@@ -66,9 +71,13 @@ export function PartnerLinkedModal({
   partnerName,
   partnerImageUrl,
   isPremium,
+  askForPush,
+  onPushShown,
+  onAllowPush,
+  onDeclinePush,
   onClose,
 }: PartnerLinkedModalProps) {
-  const [showStory, setShowStory] = useState(false);
+  const [step, setStep] = useState<'linked' | 'push' | 'story'>('linked');
   // Bought on the story: the one Premium confirmation, then close (#686).
   const [celebrating, setCelebrating] = useState(false);
   const partner = firstName(partnerName) ?? 'your partner';
@@ -78,7 +87,7 @@ export function PartnerLinkedModal({
   if (visible !== wasVisible) {
     setWasVisible(visible);
     if (visible) {
-      setShowStory(false);
+      setStep('linked');
       setCelebrating(false);
     }
   }
@@ -88,15 +97,19 @@ export function PartnerLinkedModal({
   }, [visible]);
 
   useEffect(() => {
-    if (visible) trackEvent(Events.LINK_TOUR_STEP, { step: showStory ? 2 : 1 });
-  }, [visible, showStory]);
+    // The push step reports itself as push_prompt_shown; 1 and 2 keep their
+    // meaning from before it existed.
+    if (visible && step !== 'push')
+      trackEvent(Events.LINK_TOUR_STEP, { step: step === 'story' ? 2 : 1 });
+  }, [visible, step]);
 
   const close = (action: LinkedModalAction) => {
     trackEvent(Events.LINK_CELEBRATION_ACTION, { action });
     onClose(action);
   };
 
-  const progress = { count: STEPS, index: 1 };
+  const steps = askForPush ? 3 : 2;
+  const progress = { count: steps, index: steps - 1 };
 
   return (
     <>
@@ -106,7 +119,7 @@ export function PartnerLinkedModal({
         statusBarTranslucent
         onRequestClose={() => {}}
       >
-        {!showStory ? (
+        {step === 'linked' ? (
           <View style={styles.solid}>
             <SafeAreaView style={styles.page}>
               <View style={styles.center}>
@@ -123,17 +136,33 @@ export function PartnerLinkedModal({
                 </Animated.Text>
               </View>
               <Animated.View entering={FadeIn.delay(700).duration(400)} style={styles.actions}>
-                <StepDots count={STEPS} index={0} />
+                <StepDots count={steps} index={0} />
                 <View style={styles.compact}>
                   <GradientButton
                     testID="linked-next"
                     title="Next"
-                    onPress={() => setShowStory(true)}
+                    onPress={() => {
+                      if (askForPush) onPushShown();
+                      setStep(askForPush ? 'push' : 'story');
+                    }}
                   />
                 </View>
               </Animated.View>
             </SafeAreaView>
           </View>
+        ) : step === 'push' ? (
+          <LinkedPushStep
+            partner={partner}
+            progress={{ count: steps, index: 1 }}
+            onAllow={async () => {
+              await onAllowPush();
+              setStep('story');
+            }}
+            onDecline={() => {
+              onDeclinePush();
+              setStep('story');
+            }}
+          />
         ) : isPremium && !celebrating ? (
           <UnlockedStoryScreen
             partnerName={partnerName}

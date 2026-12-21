@@ -24,3 +24,10 @@ export function formatCountdown(ms: number): string {
   const minutes = totalMinutes % 60;
   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 }
+
+const REMINDER_HOUR = 10;
+
+/** 10 AM on the next local day, when a used-up swipe allowance has refilled. */
+export function swipesReminderTime(now: Date = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, REMINDER_HOUR);
+}

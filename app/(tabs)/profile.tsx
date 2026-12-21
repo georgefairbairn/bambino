@@ -46,6 +46,7 @@ import { ShareCodeDisplay } from '@/components/partner/share-code-display';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useOnboarding } from '@/hooks/use-onboarding';
 import { useTheme } from '@/contexts/theme-context';
+import { cancelSwipesReminder } from '@/lib/swipes-reminder';
 import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
 import { setAccountDeletionInProgress } from '@/lib/account-deletion';
 import { useProfilePhoto } from '@/hooks/use-profile-photo';
@@ -162,6 +163,7 @@ export default function Profile() {
       } catch (err) {
         Sentry.captureException(err, { tags: { phase: 'clear_push_token' } });
       }
+      await cancelSwipesReminder();
       // Clear cosmetic per-user preferences from AsyncStorage so a different
       // user signing in on the same device doesn't inherit them (#154).
       // Onboarding state is stored on the Convex user row (not here) so it
@@ -201,6 +203,7 @@ export default function Profile() {
             setAccountDeletionInProgress(true);
             try {
               await deleteAccount();
+              await cancelSwipesReminder();
               trackEvent(Events.ACCOUNT_DELETED);
               try {
                 await user?.delete();
@@ -672,9 +675,7 @@ export default function Profile() {
           <ThemePickerSection />
           <SkinToneSection />
           <VoiceSettingsSection />
-          {/* Notifications are partner match/proposal alerts — only relevant to
-              premium users, who are the ones that can link a partner (#229). */}
-          {isPremium && <NotificationsSection />}
+          <NotificationsSection />
           <NameIdeasEmailSection />
         </Animated.View>
 

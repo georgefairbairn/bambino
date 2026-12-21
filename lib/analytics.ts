@@ -122,10 +122,13 @@ export const Events = {
   NAME_IDEAS_EMAIL_CHOICE: 'name_ideas_email_choice',
   NAME_IDEAS_EMAIL_TOGGLED: 'name_ideas_email_toggled',
 
-  // Notifications
+  // Notifications. "prompt" is our own ask; "permission" is the system's.
+  PUSH_PROMPT_SHOWN: 'push_prompt_shown',
+  PUSH_PROMPT_DISMISSED: 'push_prompt_dismissed',
   PUSH_PERMISSION_REQUESTED: 'push_permission_requested',
   PUSH_PERMISSION_GRANTED: 'push_permission_granted',
   PUSH_PERMISSION_DENIED: 'push_permission_denied',
+  NOTIFICATION_OPENED: 'notification_opened',
 
   // App Store reviews. "requested" means we called Apple's prompt; Apple
   // decides whether it actually shows, and never tells us.

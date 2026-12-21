@@ -56,10 +56,23 @@ appId: xyz.bambinobaby.app
 - assertVisible: 'Unlock for .*'
 - assertVisible: 'Free swipes reset in.*'
 - takeScreenshot: swipe-allowance-paywall
-# Not Now on the upgrade screen closes the sheet too.
+# Not Now on the upgrade screen closes the sheet too, then the app offers to
+# say when the free swipes are back (#822).
 - tapOn:
     id: 'story-free'
 - extendedWaitUntil:
     notVisible:
       id: 'swipe-allowance-sheet'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: 'Swipe again tomorrow'
+    timeout: 10000
+- assertVisible: 'Notify Me'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: swipe-reminder-sheet
+- tapOn:
+    id: 'push-not-now'
+- extendedWaitUntil:
+    notVisible: 'Swipe again tomorrow'
     timeout: 10000

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Sentry from '@sentry/react-native';
@@ -13,7 +13,7 @@ import { Paywall } from '@/components/paywall';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { shareInvite } from '@/lib/share-invite';
-import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
+import { usePushPrimingContext } from '@/contexts/push-priming-context';
 import { Events, trackEvent } from '@/lib/analytics';
 import { formatCountdown, msUntilLocalMidnight } from '@/lib/local-day';
 import { FREE_DAILY_SWIPES, LINK_BONUS_SWIPES } from '@/constants/purchases';
@@ -47,7 +47,8 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
   const { colors } = useTheme();
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
   const [isSharing, setIsSharing] = useState(false);
-  const promptForPush = usePushPrimingPrompt();
+  const { promptForPush, offerSwipesReminder } = usePushPrimingContext();
+  const purchasedRef = useRef(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const allowance = FREE_DAILY_SWIPES;
   const isLinked = !!partnerInfo?.partner;
@@ -55,6 +56,12 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
   useEffect(() => {
     if (visible) trackEvent(Events.SWIPE_ALLOWANCE_REACHED, { allowance, linked: isLinked });
   }, [visible, allowance, isLinked]);
+
+  // Leaving without Premium: offer to tell them when their swipes are back (#822).
+  const close = () => {
+    onClose();
+    if (!purchasedRef.current) offerSwipesReminder();
+  };
 
   const handleInvite = async () => {
     if (!partnerInfo?.shareCode) return;
@@ -86,7 +93,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
 
   const handleDismiss = () => {
     trackEvent(Events.SWIPE_ALLOWANCE_ACTION, { action: 'dismiss' });
-    onClose();
+    close();
   };
 
   return (
@@ -173,6 +180,9 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
         visible={showPaywall || (visible && isLinked)}
         trigger="swipe_allowance"
         notNow
+        onPurchased={() => {
+          purchasedRef.current = true;
+        }}
         top={
           <View
             style={[styles.timerPill, styles.storyPill, { backgroundColor: colors.primaryLight }]}
@@ -186,7 +196,7 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
         onClose={() => {
           if (isLinked) trackEvent(Events.SWIPE_ALLOWANCE_ACTION, { action: 'dismiss' });
           setShowPaywall(false);
-          onClose();
+          close();
         }}
       />
     </>

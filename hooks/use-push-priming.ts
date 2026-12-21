@@ -1,14 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import * as Sentry from '@sentry/react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 
+import type { PushPrimingReason } from '@/components/push/push-priming-sheet';
 import { pushPlatform } from '@/hooks/use-push-registration';
 
 const STATE_KEY = 'bambino_push_priming_state';
-// How long to wait before re-priming after a "Not now". The user only sees
-// the sheet on a fresh match or right after sharing their partner code, so
-// this just guards against several of those in one week feeling spammy.
+// How long to wait before re-priming after a "Not now", so a match, an invite
+// and the swipe limit in one week don't each ask. Linking is the exception: it
+// happens once and changes what notifications are for.
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 type State = {
@@ -44,47 +45,47 @@ async function saveState(state: State): Promise<void> {
 }
 
 export function usePushPriming() {
-  const [isReady, setIsReady] = useState(false);
-  const stateRef = useRef<State>(DEFAULT_STATE);
+  const stateRef = useRef<Promise<State> | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    loadState().then((state) => {
-      if (cancelled) return;
-      stateRef.current = state;
-      setIsReady(true);
-    });
-    return () => {
-      cancelled = true;
-    };
+  // Callers wait for the stored state rather than being told no while it
+  // loads: the ask after onboarding runs as the tabs mount, and was being
+  // dropped every time (#822).
+  const getState = useCallback(() => {
+    stateRef.current ??= loadState();
+    return stateRef.current;
   }, []);
 
-  const shouldPrime = useCallback(async () => {
-    if (!isReady) return false;
-    if (!pushPlatform()) return false;
-    const { asked, dismissedAt } = stateRef.current;
-    if (asked) return false;
-    if (dismissedAt && Date.now() - dismissedAt < DISMISS_COOLDOWN_MS) return false;
-    try {
-      const { status } = await Notifications.getPermissionsAsync();
-      // Only show if the system hasn't decided yet. On iOS granted/denied are
-      // permanent; Android below 13 grants without asking.
-      return status === Notifications.PermissionStatus.UNDETERMINED;
-    } catch (error) {
-      Sentry.captureException(error);
-      return false;
-    }
-  }, [isReady]);
+  const update = useCallback(
+    async (patch: Partial<State>) => {
+      const next = { ...(await getState()), ...patch };
+      stateRef.current = Promise.resolve(next);
+      await saveState(next);
+    },
+    [getState],
+  );
 
-  const markAsked = useCallback(async () => {
-    stateRef.current = { ...stateRef.current, asked: true };
-    await saveState(stateRef.current);
-  }, []);
+  const shouldPrime = useCallback(
+    async (reason: PushPrimingReason) => {
+      if (!pushPlatform()) return false;
+      const { asked, dismissedAt } = await getState();
+      if (asked) return false;
+      const coolingDown = !!dismissedAt && Date.now() - dismissedAt < DISMISS_COOLDOWN_MS;
+      if (coolingDown && reason !== 'linked') return false;
+      try {
+        const { status } = await Notifications.getPermissionsAsync();
+        // Only show if the system hasn't decided yet. On iOS granted/denied are
+        // permanent; Android below 13 grants without asking.
+        return status === Notifications.PermissionStatus.UNDETERMINED;
+      } catch (error) {
+        Sentry.captureException(error);
+        return false;
+      }
+    },
+    [getState],
+  );
 
-  const markDismissed = useCallback(async () => {
-    stateRef.current = { ...stateRef.current, dismissedAt: Date.now() };
-    await saveState(stateRef.current);
-  }, []);
+  const markAsked = useCallback(() => update({ asked: true }), [update]);
+  const markDismissed = useCallback(() => update({ dismissedAt: Date.now() }), [update]);
 
   return {
     shouldPrime,

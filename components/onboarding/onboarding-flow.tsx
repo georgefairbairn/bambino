@@ -5,7 +5,8 @@ import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
 import { Events, trackEvent } from '@/lib/analytics';
 import { getPendingPartnerCode } from '@/lib/first-launch';
-import { markInvitePushPending, shareInvite } from '@/lib/share-invite';
+import { setPendingPush } from '@/lib/pending-push';
+import { shareInvite } from '@/lib/share-invite';
 import { OnboardingScreens } from './onboarding-screens';
 import { NameIdeasOffer } from './name-ideas-offer';
 import { PremiumOffer } from './premium-offer';
@@ -30,6 +31,7 @@ export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
   const dismissCelebration = useMutation(api.partners.dismissLinkCelebration);
   const linked = !!partnerInfo?.partner;
+  const partnerFirstName = partnerInfo?.partner?.name?.trim().split(/\s+/)[0] || null;
 
   useEffect(() => {
     getPendingPartnerCode().then((code) => {
@@ -43,13 +45,15 @@ export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
     if (!shareCode) return;
     // Onboarding sits outside the push-priming sheet, so remember the invite
     // and ask for notifications once the tabs open (#725).
-    if (await shareInvite(shareCode, 'onboarding')) markInvitePushPending();
+    if (await shareInvite(shareCode, 'onboarding')) setPendingPush({ reason: 'invite' });
   }, [partnerInfo?.shareCode]);
 
   // Onboarding already showed "Find a name you both love", so a link made
-  // during it doesn't need the "You're linked" screens again afterwards.
+  // during it doesn't need the "You're linked" screens again afterwards. Those
+  // hold the notifications ask, so leave that for when the tabs open (#822).
   const finish = useCallback(async () => {
     if (linked) {
+      setPendingPush({ reason: 'linked', partnerName: partnerFirstName });
       try {
         await dismissCelebration();
       } catch (error) {
@@ -57,7 +61,7 @@ export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
       }
     }
     onComplete();
-  }, [linked, dismissCelebration, onComplete]);
+  }, [linked, partnerFirstName, dismissCelebration, onComplete]);
 
   // Carousel slides report via onboarding_slide_advanced; these are the
   // steps after it, so the funnel shows where people stop (#686).
