@@ -76,6 +76,38 @@ describe('getSwipeQueue', () => {
     expect(queue.map((n) => n._id)).toEqual(nameIds.slice(5));
   });
 
+  // #780: names with no popularity tier come last, but they do come.
+  test('shows unranked names once every ranked one is swiped', async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t, 'clerk_unranked');
+    const ranked = await seedTierZeroNames(t, 3);
+    await seedRejections(t, userId, ranked);
+    const now = Date.now();
+    const unranked = await t.run(async (ctx) =>
+      Promise.all(
+        ['Ione', 'Oriel'].map((name, i) =>
+          ctx.db.insert('names', {
+            name,
+            gender: 'female',
+            origin: 'Latin',
+            meaning: 'test fixture',
+            phonetic: name.toLowerCase(),
+            length: name.length,
+            firstLetter: name[0]!,
+            sortKey: 0.3 + i / 10,
+            createdAt: now,
+          }),
+        ),
+      ),
+    );
+
+    const queue = await t
+      .withIdentity({ subject: 'clerk_unranked' })
+      .query(api.selections.getSwipeQueue, { limit: 50, randomSeed: 0 });
+
+    expect(queue.map((n) => n._id).sort()).toEqual([...unranked].sort());
+  });
+
   // BAMBINO-6: a user who has swiped past the per-name lookup budget must still
   // get the names they haven't seen (via the bulk selections read).
   test('still finds unswiped names for a heavy swiper', async () => {
@@ -467,6 +499,90 @@ describe('getSwipeQueue within Convex limits', { timeout: 30_000 }, () => {
       expect(queue.every((n) => unswiped.has(n._id))).toBe(true);
     });
   }
+
+  // 2026-12-20 report: the heavy UK swiper had ~600 names left, mostly ones
+  // the UK doesn't rank or that have no popularity tier at all. Only a few
+  // cards loaded, then "seen them all", while Filters said names remained.
+  test('a gb user with only unranked names left still gets a full deck', async () => {
+    const t = convexTest({
+      schema,
+      modules,
+      transactionLimits: { documentsRead: 12_000, databaseQueries: 2_500 },
+    });
+    const now = Date.now();
+    const TOTAL = 14000;
+    const userId = await t.run(async (ctx) =>
+      ctx.db.insert('users', {
+        clerkId: 'clerk_narrow',
+        email: 'clerk_narrow@example.test',
+        createdAt: now,
+        updatedAt: now,
+        popularityCountry: 'gb',
+        rejectedCount: 13400,
+      }),
+    );
+    const meaning = 'A long fixture meaning, about as long as the real ones. '.repeat(8);
+    const swipedIds: Id<'names'>[] = [];
+    const left = new Set<Id<'names'>>();
+    const untieredLeft = new Set<Id<'names'>>();
+    for (let start = 0; start < TOTAL; start += 1000) {
+      await t.run(async (ctx) => {
+        for (let i = start; i < Math.min(start + 1000, TOTAL); i++) {
+          const gbRanked = i % 7 !== 0;
+          const untiered = !gbRanked && (i / 7) % 2 === 0;
+          const sortKey = ((i * 7919) % TOTAL) / TOTAL;
+          const gender = i % 2 ? 'male' : 'female';
+          const id = await ctx.db.insert('names', {
+            name: `Name${i}`,
+            gender,
+            origin: 'Latin',
+            meaning,
+            phonetic: `name-${i}`,
+            length: 6,
+            firstLetter: 'N',
+            ...(untiered ? {} : { popularityTier: i % 3, currentRank: i + 1 }),
+            sortKey,
+            createdAt: now,
+          });
+          if (gbRanked) {
+            await ctx.db.insert('nameCountryRanks', {
+              country: 'gb',
+              nameId: id,
+              gender,
+              tier: i % 2,
+              sortKey,
+              currentRank: i + 1,
+            });
+          }
+          // Every gb-ranked name is swiped, and 7 in 10 of the rest.
+          if (gbRanked || (i / 7) % 10 < 7) swipedIds.push(id);
+          else {
+            left.add(id);
+            if (untiered) untieredLeft.add(id);
+          }
+        }
+      });
+    }
+    for (let start = 0; start < swipedIds.length; start += 1000) {
+      await t.run(async (ctx) => {
+        for (const nameId of swipedIds.slice(start, start + 1000)) {
+          await ctx.db.insert('selections', {
+            userId,
+            nameId,
+            selectionType: 'reject',
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
+      });
+    }
+
+    const queue = await as(t).query(api.selections.getSwipeQueue, { limit: 50, randomSeed: 0.5 });
+
+    expect(queue).toHaveLength(50);
+    expect(queue.every((n) => left.has(n._id))).toBe(true);
+    expect(queue.some((n) => untieredLeft.has(n._id))).toBe(true);
+  });
 
   test('a country user who swiped most country names still gets a full deck', async () => {
     const t = convexTest({ schema, modules, transactionLimits: true });
