@@ -106,7 +106,7 @@ export function writeNewsletterPages({ layout, write }) {
   );
 }
 
-// The Android waitlist (issue #623). Partner invites link to bambinobaby.xyz/app,
+// The Android waitlist (issue #623). Partner invites link to bambinobaby.xyz/invite (old builds: /app),
 // which sends Android phones here (netlify/edge-functions/app-link.js) until the
 // app is on Google Play. George picked this page, "For an invited partner", on
 // 2026-12-17, with the button under the email field.

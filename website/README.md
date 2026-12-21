@@ -51,7 +51,7 @@ Testing locally: serve `public/` with a server that supports Range requests (`np
 
 `/share/` is for prenatal instructors, doulas and group organisers: the QR code, a printable flyer, a square social image and ready-made posts. It's built from `src/share.html`; the flyer is its own page at `/share/flyer/` (`src/flyer.html`, no site header so it prints cleanly).
 
-The QR code and printed link point at `bambinobaby.xyz/app`, which `src/_redirects` sends to the App Store, so the destination can change without reprinting flyers. Regenerate the QR code only if that URL changes:
+The QR code and printed link point at `bambinobaby.xyz/app`, which `netlify/edge-functions/app-link.js` sends to the App Store tagged `ct=share-kit` (see "Channel links" below), so the destination can change without reprinting flyers. Regenerate the QR code only if that URL changes:
 
 ```bash
 npx -y qrcode@1 -t svg -e M -q 2 -d 2d1b4eff -l ffffffff -o website/src/share-qr.svg https://bambinobaby.xyz/app
@@ -101,3 +101,22 @@ master; `.github/workflows/name-audio.yml` renders them and writes the
 published commit to `data/name-audio.json`, and `fetch-name-audio.sh` copies
 that commit into `public/` after `build.mjs`. To fix how a name is said, add
 it to `data/name-audio/manual.json` (IPA, US and GB) on a `claude/` branch.
+
+## Channel links (App Store campaign tokens)
+
+Every App Store link carries a campaign token (`ct=`), so App Store Connect (Analytics > Sources > Campaigns, or `node scripts/channel-readout.mjs sources`) shows which channel brought each install. Links posted outside the website go through `netlify/edge-functions/app-link.js`, which also sends Android phones to `/android/` and counts each click in PostHog as `app_link_redirect` (property `channel`).
+
+| Where | Link | ct |
+| --- | --- | --- |
+| Website badges and nav | direct App Store link (`build.mjs`) | `website` (`press`, `do-we-agree`, `android-page` on those pages) |
+| Share kit QR, flyer, posts | `bambinobaby.xyz/app` | `share-kit` |
+| Partner invite text (app) | `bambinobaby.xyz/invite` | `invite` |
+| TikTok bio | `bambinobaby.xyz/tiktok` | `tiktok` |
+| Instagram bio | `bambinobaby.xyz/ig` | `instagram` |
+| Facebook captions | `bambinobaby.xyz/fb` | `facebook` |
+| YouTube | `bambinobaby.xyz/yt` | `youtube` |
+| Outreach emails | `bambinobaby.xyz/app?c=outreach` | `outreach` |
+| Press pitches | `bambinobaby.xyz/app?c=press` | `press` |
+| Weekly email | `bambinobaby.xyz/app?c=newsletter` | `newsletter` |
+
+Add a channel in `CHANNELS` (and a short path in `PATHS` and `config.path` if it needs one, plus a fallback line in `src/_redirects`). Offer code redemptions are counted per code (one code per outreach group) by `node scripts/channel-readout.mjs codes`.

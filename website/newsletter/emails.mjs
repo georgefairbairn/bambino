@@ -15,7 +15,8 @@ import NAMES_DATA from '../data/names.json' with { type: 'json' };
 import STUDY_DATA from '../data/swipe-study.json' with { type: 'json' };
 
 const SITE = 'https://bambinobaby.xyz';
-const APP_LINK = `${SITE}/app`;
+// ct=newsletter on the App Store (netlify/edge-functions/app-link.js).
+const APP_LINK = `${SITE}/app?c=newsletter`;
 const INTRO =
   'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.';
 
