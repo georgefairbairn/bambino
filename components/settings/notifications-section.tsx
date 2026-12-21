@@ -1,19 +1,37 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, Switch } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, Linking, View, Text, StyleSheet, Switch } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import * as Sentry from '@sentry/react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { useTheme } from '@/contexts/theme-context';
 import { Fonts } from '@/constants/theme';
+import { useEffectivePremium } from '@/hooks/use-effective-premium';
+import { canAskForPush, usePushRequestPermission } from '@/hooks/use-push-registration';
 import { Events, trackEvent } from '@/lib/analytics';
+
+const { GRANTED } = Notifications.PermissionStatus;
+
+async function readPermission() {
+  try {
+    return await Notifications.getPermissionsAsync();
+  } catch (error) {
+    Sentry.captureException(error);
+    return null;
+  }
+}
 
 /**
  * In-app push-notifications toggle (#229). Writes users.pushNotificationsEnabled;
- * absent/true = on, false = off (the send path checks this). iOS-level mute still
- * applies independently — this is the in-app control.
+ * absent/true = on, false = off (the send path checks this). Also reads the
+ * phone's own permission, so it only shows on when notifications can arrive;
+ * turning it on asks for that permission, or opens the phone's settings if it
+ * was refused before.
  */
 export function NotificationsSection() {
   const { colors } = useTheme();
+  const { isPremium } = useEffectivePremium();
   const user = useQuery(api.users.getCurrentUser);
   const setEnabled = useMutation(api.users.setPushNotificationsEnabled);
 
@@ -21,14 +39,37 @@ export function NotificationsSection() {
   // Optimistic override so the switch flips instantly instead of waiting for the
   // Convex round-trip; cleared once the server value catches up, reverted on error.
   const [optimistic, setOptimistic] = useState<boolean | null>(null);
-  const enabled = optimistic ?? serverEnabled;
+  const requestPermission = usePushRequestPermission();
+  const [granted, setGranted] = useState(false);
+
+  // Again on return, since it can change in the phone's settings.
+  useEffect(() => {
+    const refresh = () => readPermission().then((p) => setGranted(p?.status === GRANTED));
+    refresh();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => sub.remove();
+  }, []);
+
+  const enabled = granted && (optimistic ?? serverEnabled);
 
   if (optimistic !== null && serverEnabled === optimistic) setOptimistic(null);
 
-  const handleToggle = (value: boolean) => {
-    setOptimistic(value);
+  const handleToggle = async (value: boolean) => {
     trackEvent(Events.NOTIFICATIONS_TOGGLED, { enabled: value });
-    setEnabled({ enabled: value }).catch(() => setOptimistic(null));
+    if (value !== serverEnabled) {
+      setOptimistic(value);
+      setEnabled({ enabled: value }).catch(() => setOptimistic(null));
+    }
+    if (!value || granted) return;
+    const permission = await readPermission();
+    if (!permission) return;
+    if (canAskForPush(permission)) {
+      setGranted((await requestPermission('settings')) === GRANTED);
+    } else {
+      Linking.openSettings().catch((error) => Sentry.captureException(error));
+    }
   };
 
   return (
@@ -42,7 +83,9 @@ export function NotificationsSection() {
         />
         <View style={styles.textWrap}>
           <Text style={styles.title}>Notifications</Text>
-          <Text style={styles.subtitle}>Partner matches & proposals</Text>
+          <Text style={styles.subtitle}>
+            {isPremium ? 'Partner matches & proposals' : 'Matches, proposals and free swipes'}
+          </Text>
         </View>
         <Switch
           value={enabled}

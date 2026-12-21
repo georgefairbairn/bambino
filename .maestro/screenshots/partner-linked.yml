@@ -26,6 +26,15 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: linked
 - tapOn:
     id: 'linked-next'
+# The notifications step (#822).
+- extendedWaitUntil:
+    visible: 'Know when you match'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: linked-push
+- tapOn:
+    id: 'linked-push-not-now'
 # Free couple: the story with Unlock / Not Now. Wait for the price.
 - extendedWaitUntil:
     visible: 'Unlock for .*'
@@ -99,12 +108,8 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: story-22
 - tapOn:
     id: 'story-free'
-# Closing it can bring up the notifications sheet; clear it.
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn:
-    text: 'Not Now'
-    optional: true
 - assertNotVisible:
     id: 'linked-next'
 # Matches tab for a free couple: one match, one locked, Propose locked.
@@ -127,3 +132,13 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     notVisible: 'Unlock for .*'
     timeout: 10000
+# Settings: the notifications switch, now for free users too (#822).
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Matches, proposals and free swipes'
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: settings-notifications

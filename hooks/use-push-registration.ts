@@ -38,6 +38,18 @@ export function pushPlatform(): PushPlatform | null {
 }
 
 /**
+ * Whether the system prompt can still appear. Android 13+ reports a phone
+ * that was never asked as denied, not undetermined, so go by canAskAgain
+ * there (#822). On iOS a refusal is permanent and canAskAgain is false.
+ */
+export function canAskForPush(permission: Notifications.NotificationPermissionsStatus): boolean {
+  if (permission.granted) return false;
+  return (
+    permission.status === Notifications.PermissionStatus.UNDETERMINED || permission.canAskAgain
+  );
+}
+
+/**
  * Android 8+ shows a notification only through a channel, and Android 13+
  * only shows the permission prompt once one exists. High importance so
  * match alerts pop up like they do on iOS. The server sends to this channel
@@ -95,6 +107,23 @@ export function usePushRegistration() {
   }, [isSignedIn, setPushToken]);
 }
 
+// Survives remounts of the tabs, so one tap is counted once.
+let lastOpenedId: string | null = null;
+
+/** Reports taps on our notifications, so we can see whether they bring people back. */
+export function useNotificationOpened() {
+  const response = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    if (!response) return;
+    const { identifier, content } = response.notification.request;
+    // The reminder reuses its identifier, so the delivery date tells taps apart.
+    const id = `${identifier}:${response.notification.date}`;
+    if (id === lastOpenedId) return;
+    lastOpenedId = id;
+    trackEvent(Events.NOTIFICATION_OPENED, { type: String(content.data?.type ?? 'unknown') });
+  }, [response]);
+}
+
 /**
  * Returns a function that drives the system notification permission prompt
  * and registers the push token if granted. Use from the priming sheet's
@@ -104,7 +133,7 @@ export function usePushRequestPermission() {
   const setPushToken = useMutation(api.users.setPushToken);
 
   return useCallback(
-    async (reason: PushPrimingReason): Promise<Notifications.PermissionStatus> => {
+    async (reason: PushPrimingReason | 'settings'): Promise<Notifications.PermissionStatus> => {
       const platform = pushPlatform();
       if (!platform || !Device.isDevice) {
         return Notifications.PermissionStatus.DENIED;

@@ -34,18 +34,3 @@ export async function shareInvite(shareCode: string, source: InviteSource): Prom
     return false;
   }
 }
-
-// Onboarding renders before the tab tree's push-priming sheet exists, so an
-// invite sent there asks for notifications once the tabs open instead.
-let invitePushPending = false;
-
-export function markInvitePushPending() {
-  invitePushPending = true;
-}
-
-/** True once after an onboarding invite; clears itself. */
-export function takeInvitePushPending(): boolean {
-  const pending = invitePushPending;
-  invitePushPending = false;
-  return pending;
-}

@@ -12,6 +12,8 @@ interface PaywallProps {
   top?: ReactNode;
   /** Mid-task (the swipe limit): a "Not Now" button instead of the X. */
   notNow?: boolean;
+  /** Bought or restored; onClose still follows once they leave the confirmation. */
+  onPurchased?: () => void;
 }
 
 /**
@@ -19,7 +21,14 @@ interface PaywallProps {
  * (#674), the same screen everywhere (Matches, Profile, the swipe limit).
  * After buying, the one Premium confirmation, then back to where they were.
  */
-export function Paywall({ visible, onClose, trigger = 'match_limit', top, notNow }: PaywallProps) {
+export function Paywall({
+  visible,
+  onClose,
+  trigger = 'match_limit',
+  top,
+  notNow,
+  onPurchased,
+}: PaywallProps) {
   const [showCelebration, setShowCelebration] = useState(false);
 
   return (
@@ -33,7 +42,10 @@ export function Paywall({ visible, onClose, trigger = 'match_limit', top, notNow
         <PremiumStoryScreen
           trigger={trigger}
           top={top}
-          onPurchased={() => setShowCelebration(true)}
+          onPurchased={() => {
+            onPurchased?.();
+            setShowCelebration(true);
+          }}
           onClose={onClose}
           onContinueFree={notNow ? onClose : undefined}
         />
