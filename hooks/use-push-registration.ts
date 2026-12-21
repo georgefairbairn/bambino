@@ -38,6 +38,18 @@ export function pushPlatform(): PushPlatform | null {
 }
 
 /**
+ * Whether the system prompt can still appear. Android 13+ reports a phone
+ * that was never asked as denied, not undetermined, so go by canAskAgain
+ * there (#822). On iOS a refusal is permanent and canAskAgain is false.
+ */
+export function canAskForPush(permission: Notifications.NotificationPermissionsStatus): boolean {
+  if (permission.granted) return false;
+  return (
+    permission.status === Notifications.PermissionStatus.UNDETERMINED || permission.canAskAgain
+  );
+}
+
+/**
  * Android 8+ shows a notification only through a channel, and Android 13+
  * only shows the permission prompt once one exists. High importance so
  * match alerts pop up like they do on iOS. The server sends to this channel

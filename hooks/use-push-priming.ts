@@ -4,7 +4,7 @@ import * as Sentry from '@sentry/react-native';
 import { useCallback, useRef } from 'react';
 
 import type { PushPrimingReason } from '@/components/push/push-priming-sheet';
-import { pushPlatform } from '@/hooks/use-push-registration';
+import { canAskForPush, pushPlatform } from '@/hooks/use-push-registration';
 
 const STATE_KEY = 'bambino_push_priming_state';
 // How long to wait before re-priming after a "Not now", so a match, an invite
@@ -72,10 +72,9 @@ export function usePushPriming() {
       const coolingDown = !!dismissedAt && Date.now() - dismissedAt < DISMISS_COOLDOWN_MS;
       if (coolingDown && reason !== 'linked') return false;
       try {
-        const { status } = await Notifications.getPermissionsAsync();
-        // Only show if the system hasn't decided yet. On iOS granted/denied are
+        // Only show if the system prompt can follow. On iOS granted/denied are
         // permanent; Android below 13 grants without asking.
-        return status === Notifications.PermissionStatus.UNDETERMINED;
+        return canAskForPush(await Notifications.getPermissionsAsync());
       } catch (error) {
         Sentry.captureException(error);
         return false;

@@ -8,14 +8,14 @@ import { api } from '@/convex/_generated/api';
 import { useTheme } from '@/contexts/theme-context';
 import { Fonts } from '@/constants/theme';
 import { useEffectivePremium } from '@/hooks/use-effective-premium';
-import { usePushRequestPermission } from '@/hooks/use-push-registration';
+import { canAskForPush, usePushRequestPermission } from '@/hooks/use-push-registration';
 import { Events, trackEvent } from '@/lib/analytics';
 
-const { GRANTED, UNDETERMINED, DENIED } = Notifications.PermissionStatus;
+const { GRANTED } = Notifications.PermissionStatus;
 
 async function readPermission() {
   try {
-    return (await Notifications.getPermissionsAsync()).status;
+    return await Notifications.getPermissionsAsync();
   } catch (error) {
     Sentry.captureException(error);
     return null;
@@ -44,7 +44,7 @@ export function NotificationsSection() {
 
   // Again on return, since it can change in the phone's settings.
   useEffect(() => {
-    const refresh = () => readPermission().then((status) => setGranted(status === GRANTED));
+    const refresh = () => readPermission().then((p) => setGranted(p?.status === GRANTED));
     refresh();
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') refresh();
@@ -63,10 +63,11 @@ export function NotificationsSection() {
       setEnabled({ enabled: value }).catch(() => setOptimistic(null));
     }
     if (!value || granted) return;
-    const status = await readPermission();
-    if (status === UNDETERMINED) {
+    const permission = await readPermission();
+    if (!permission) return;
+    if (canAskForPush(permission)) {
       setGranted((await requestPermission('settings')) === GRANTED);
-    } else if (status === DENIED) {
+    } else {
       Linking.openSettings().catch((error) => Sentry.captureException(error));
     }
   };
