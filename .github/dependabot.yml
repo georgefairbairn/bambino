@@ -25,8 +25,10 @@ updates:
           - patch
       # Packages with native code change the iOS fingerprint, so once they
       # merge, master can't ship an OTA update until the next store build
-      # (#828). They get their own PR, held until a store release. Keep this
-      # group above prod-js: a package joins the first group it matches.
+      # (#828). They get their own PR, held until a store release. Dependabot
+      # puts a package in the most specific group it matches, and a group with
+      # no patterns beats a wildcard (#832), so prod-js needs "*" and has to
+      # exclude every pattern listed here. Keep the two lists the same.
       prod-native:
         dependency-type: production
         patterns:
@@ -42,6 +44,16 @@ updates:
           - patch
       prod-js:
         dependency-type: production
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "expo"
+          - "expo-*"
+          - "@expo/*"
+          - "@sentry/react-native"
+          - "@react-native-*"
+          - "react-native"
+          - "react-native-*"
         update-types:
           - minor
           - patch
