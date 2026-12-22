@@ -4,6 +4,7 @@
 (function () {
   var KEY = 'phc_mvAvsgtKk252RCDUX3frrCzVDmETGN4xDTsCJovmedAj';
   var URL = 'https://us.i.posthog.com/i/v0/e/';
+  if (navigator.webdriver) return; // automated browsers (crawlers, uptime checks)
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   var id = 'web-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
   var path = location.pathname;
