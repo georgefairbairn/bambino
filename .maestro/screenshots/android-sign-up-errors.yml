@@ -57,8 +57,13 @@ appId: xyz.bambinobaby.app
     timeout: 3000
 - takeScreenshot: sign-up-error-leaked-password
 
-# Typing a new password clears the message.
+# With the keyboard open to retype, the message still has to be readable.
 - tapOn: 'Password'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: sign-up-error-keyboard-open
+
+# Typing a new password clears the message.
 - inputText: 'B'
 - assertNotVisible: 'That password was in a data leak.*'
 - tapOn: 'Create your account'
