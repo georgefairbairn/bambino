@@ -109,6 +109,7 @@ Every App Store link carries a campaign token (`ct=`), so App Store Connect (Ana
 | Where | Link | ct |
 | --- | --- | --- |
 | Website badges and nav | direct App Store link (`build.mjs`) | `website` (`press`, `do-we-agree`, `android-page` on those pages) |
+| Safari's app banner (every page) | `apple-itunes-app` meta tag (`SMART_BANNER` in `build.mjs`) | `website-banner` |
 | Share kit QR, flyer, posts | `bambinobaby.xyz/app` | `share-kit` |
 | Partner invite text (app) | `bambinobaby.xyz/invite` | `invite` |
 | TikTok bio | `bambinobaby.xyz/tiktok` | `tiktok` |

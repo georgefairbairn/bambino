@@ -36,6 +36,9 @@ const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 // the provider token, ct names the source. Links on the site count as "website".
 const APP_STORE_PT = '128900222';
 const APP_STORE_LINK = `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APP_STORE_PT}&ct=website&mt=8`;
+// Safari's own "Get Bambino" banner at the top of the page. Its taps never reach
+// stats.js, so it carries its own campaign token to be counted by Apple.
+const SMART_BANNER = `app-id=${APP_STORE_ID}, affiliate-data=pt=${APP_STORE_PT}&amp;ct=website-banner&amp;mt=8`;
 const EMAIL = 'hello@bambinobaby.xyz';
 const DEVELOPER = 'George Fairbairn';
 const SITE_URL = 'https://bambinobaby.xyz';
@@ -152,7 +155,7 @@ function layout({
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="author" content="${DEVELOPER}">${noindex ? '\n  <meta name="robots" content="noindex">' : ''}
-  <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">
+  <meta name="apple-itunes-app" content="${SMART_BANNER}">
   <meta name="p:domain_verify" content="3c39a785934a34ef832ab7e01a94d3bc">
   <meta name="theme-color" content="#34d399">
   <link rel="canonical" href="${SITE_URL}${path}">
@@ -216,7 +219,10 @@ ${FOOTER_LISTS}
 
 function write(path, html, { sitemap = true } = {}) {
   if (sitemap) {
-    const hash = createHash('sha256').update(html).digest('hex').slice(0, 16);
+    // The banner tag isn't page content, so its tracking tokens don't count as a
+    // change (else every page's <lastmod> would move at once).
+    const content = html.replace(SMART_BANNER, `app-id=${APP_STORE_ID}`);
+    const hash = createHash('sha256').update(content).digest('hex').slice(0, 16);
     SITEMAP.set(`/${path}${path ? '/' : ''}`, hash);
   }
   const file = join(OUT, path, 'index.html');

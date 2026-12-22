@@ -3,3 +3,8 @@
 # netlify/edge-functions/app-link.js answers /app first (Android phones go to
 # /android/); this line is the fallback if the edge function is ever off.
 /app  https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=share-kit&mt=8  302
+/invite  https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=invite&mt=8  302
+/tiktok  https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=tiktok&mt=8  302
+/ig  https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=instagram&mt=8  302
+/fb  https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=facebook&mt=8  302
+/yt  https://apps.apple.com/app/apple-store/id6773164657?pt=128900222&ct=youtube&mt=8  302
