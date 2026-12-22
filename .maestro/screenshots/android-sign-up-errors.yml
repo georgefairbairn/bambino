@@ -66,15 +66,27 @@ appId: xyz.bambinobaby.app
 # Typing a new password clears the message.
 - inputText: 'B'
 - assertNotVisible: 'That password was in a data leak.*'
-- tapOn: 'Create your account'
 
-# Sign-in uses the same layout.
-- tapOn:
-    text: 'Sign In'
-    index: 0
+# Sign-in uses the same layout. Start fresh rather than tapping through from
+# sign-up: leaving with a password typed raises iOS's "Save Password?" alert.
+- launchApp:
+    clearState: true
+    clearKeychain: true
 - extendedWaitUntil:
-    visible: 'Sign in to your account'
-    timeout: 15000
+    visible:
+      id: 'welcome-start'
+    timeout: 60000
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Sign in to your account'
+          commands:
+            - tapOn: 'Log In'
+      - extendedWaitUntil:
+          visible: 'Sign in to your account'
+          timeout: 8000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: 'Email'
