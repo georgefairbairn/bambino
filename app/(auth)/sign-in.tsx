@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 
+import { FieldError } from '@/components/ui/field-error';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { StyledInput } from '@/components/ui/styled-input';
@@ -19,7 +20,14 @@ import {
   rememberAuthMethod,
   setSignUpHandoff,
 } from '@/lib/auth-handoff';
-import { getClerkErrorCode, getClerkErrorMessage, reportClerkError } from '@/lib/clerk-errors';
+import {
+  type AuthErrorSpot,
+  type AuthFormError,
+  getAuthFormError,
+  getClerkErrorCode,
+  getClerkErrorMessage,
+  reportClerkError,
+} from '@/lib/clerk-errors';
 import { SSO_REDIRECT_URL } from '@/lib/sso';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -36,7 +44,7 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMethod, setLoadingMethod] = useState<'email' | 'google' | 'apple' | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<AuthFormError | null>(null);
   // Set when Clerk has no account for the email: we offer to create one.
   const [notFoundEmail, setNotFoundEmail] = useState<string | null>(null);
   const [lastMethod, setLastMethod] = useState<AuthMethod | null>(null);
@@ -53,9 +61,14 @@ export default function SignIn() {
     );
   }, [clerkLastStrategy]);
 
+  const errorAt = (spot: AuthErrorSpot) => (error?.spot === spot ? error.message : null);
+  const clearErrorAt = (spot: AuthErrorSpot) =>
+    setError((current) => (current?.spot === spot ? null : current));
+
   const handleEmailChange = useCallback((value: string) => {
     setEmail(value);
     setNotFoundEmail(null);
+    setError((current) => (current?.spot === 'email' ? null : current));
   }, []);
 
   const handleCreateAccount = useCallback(() => {
@@ -66,14 +79,18 @@ export default function SignIn() {
 
   const handleSignIn = useCallback(async () => {
     if (!isLoaded) return;
-    if (!email || !password) {
-      setError('Enter your email and password');
+    if (!email) {
+      setError({ spot: 'email', message: 'Enter your email.' });
+      return;
+    }
+    if (!password) {
+      setError({ spot: 'password', message: 'Enter your password.' });
       return;
     }
 
     setIsLoading(true);
     setLoadingMethod('email');
-    setError('');
+    setError(null);
     setNotFoundEmail(null);
 
     try {
@@ -89,14 +106,12 @@ export default function SignIn() {
         router.replace('/');
       }
     } catch (err: unknown) {
-      const message = getClerkErrorMessage(
-        err,
-        "Couldn't sign you in. Check your details and try again.",
-      );
+      const fallback = "Couldn't sign you in. Check your details and try again.";
+      const message = getClerkErrorMessage(err, fallback);
       if (getClerkErrorCode(err) === 'form_identifier_not_found') {
         setNotFoundEmail(email.trim());
       } else {
-        setError(message);
+        setError(getAuthFormError(err, fallback, 'password'));
       }
       reportClerkError(err, { flow: 'sign_in', method: 'email' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'email', reason: message });
@@ -109,12 +124,12 @@ export default function SignIn() {
   const handleForgotPassword = useCallback(async () => {
     if (!isLoaded) return;
     if (!email) {
-      setError('Enter your email first.');
+      setError({ spot: 'email', message: 'Enter your email first.' });
       return;
     }
 
     setIsLoading(true);
-    setError('');
+    setError(null);
 
     try {
       await signIn.create({
@@ -123,7 +138,10 @@ export default function SignIn() {
       });
       setResetFlow('code');
     } catch (err: unknown) {
-      setError(getClerkErrorMessage(err, "Couldn't send the code. Try again."));
+      setError({
+        spot: 'email',
+        message: getClerkErrorMessage(err, "Couldn't send the code. Try again."),
+      });
       reportClerkError(err, { flow: 'forgot_password' });
     } finally {
       setIsLoading(false);
@@ -134,7 +152,7 @@ export default function SignIn() {
     if (!isLoaded) return;
 
     setIsLoading(true);
-    setError('');
+    setError(null);
 
     try {
       const result = await signIn.attemptFirstFactor({
@@ -146,7 +164,7 @@ export default function SignIn() {
         setResetFlow('new-password');
       }
     } catch (err: unknown) {
-      setError(getClerkErrorMessage(err, "That code didn't work. Check it and try again."));
+      setError(getAuthFormError(err, "That code didn't work. Check it and try again.", 'code'));
       reportClerkError(err, { flow: 'reset_password_verify' });
     } finally {
       setIsLoading(false);
@@ -157,7 +175,7 @@ export default function SignIn() {
     if (!isLoaded) return;
 
     setIsLoading(true);
-    setError('');
+    setError(null);
 
     try {
       const result = await signIn.resetPassword({ password: newPassword });
@@ -167,7 +185,13 @@ export default function SignIn() {
         router.replace('/');
       }
     } catch (err: unknown) {
-      setError(getClerkErrorMessage(err, "Couldn't reset your password. Try again."));
+      const formError = getAuthFormError(
+        err,
+        "Couldn't reset your password. Try again.",
+        'password',
+      );
+      setError(formError);
+      if (formError.leakedPassword) setNewPassword('');
       reportClerkError(err, { flow: 'reset_password' });
     } finally {
       setIsLoading(false);
@@ -177,7 +201,7 @@ export default function SignIn() {
   const handleGoogleSignIn = useCallback(async () => {
     setIsLoading(true);
     setLoadingMethod('google');
-    setError('');
+    setError(null);
 
     try {
       // redirectUrl must be in Clerk Dashboard → Native applications → Allowed
@@ -196,7 +220,7 @@ export default function SignIn() {
       }
     } catch (err: unknown) {
       const message = getClerkErrorMessage(err, "Couldn't sign in with Google. Try again.");
-      setError(message);
+      setError({ spot: 'google', message });
       reportClerkError(err, { flow: 'sign_in', method: 'google' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'google', reason: message });
     } finally {
@@ -208,7 +232,7 @@ export default function SignIn() {
   const handleAppleSignIn = useCallback(async () => {
     setIsLoading(true);
     setLoadingMethod('apple');
-    setError('');
+    setError(null);
 
     try {
       const { createdSessionId, setActive: appleSetActive } = await startAppleAuthenticationFlow();
@@ -226,7 +250,7 @@ export default function SignIn() {
       // signed in, so say that and offer the other routes.
       const message =
         "Apple sign-in didn't work. Check you're signed in to iCloud in Settings, or use Google or email instead.";
-      setError(message);
+      setError({ spot: 'apple', message });
       reportClerkError(err, { flow: 'sign_in', method: 'apple' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'apple', reason: message });
     } finally {
@@ -259,8 +283,6 @@ export default function SignIn() {
           {resetFlow === 'new-password' && 'Choose a new password'}
         </Animated.Text>
 
-        {error ? <Text className="mb-4 text-center text-red-600">{error}</Text> : null}
-
         {resetFlow === 'idle' && notFoundEmail ? (
           <Animated.View
             entering={FadeInUp.duration(300)}
@@ -283,9 +305,12 @@ export default function SignIn() {
 
         {resetFlow === 'idle' && (
           <>
-            <Animated.View entering={FadeInUp.delay(100).duration(400).springify()}>
+            <Animated.View
+              entering={FadeInUp.delay(100).duration(400).springify()}
+              className="mb-4"
+            >
               <StyledInput
-                className="mb-4"
+                error={error?.spot === 'email'}
                 placeholder="Email"
                 value={email}
                 onChangeText={handleEmailChange}
@@ -295,18 +320,26 @@ export default function SignIn() {
                 autoComplete="email"
                 autoCorrect={false}
               />
+              <FieldError message={errorAt('email')} />
             </Animated.View>
 
-            <Animated.View entering={FadeInUp.delay(200).duration(400).springify()}>
+            <Animated.View
+              entering={FadeInUp.delay(200).duration(400).springify()}
+              className="mb-2"
+            >
               <StyledInput
-                className="mb-2"
+                error={error?.spot === 'password'}
                 placeholder="Password"
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={(value) => {
+                  setPassword(value);
+                  clearErrorAt('password');
+                }}
                 secureTextEntry
                 textContentType="password"
                 autoComplete="password"
               />
+              <FieldError message={errorAt('password')} />
             </Animated.View>
 
             <Animated.View
@@ -354,6 +387,7 @@ export default function SignIn() {
                 loading={loadingMethod === 'google'}
                 disabled={isLoading}
               />
+              <FieldError message={errorAt('google')} />
               {lastMethod === 'google' ? <LastUsedBadge color={colors.primary} filled /> : null}
             </Animated.View>
 
@@ -370,6 +404,7 @@ export default function SignIn() {
                   loading={loadingMethod === 'apple'}
                   disabled={isLoading}
                 />
+                <FieldError message={errorAt('apple')} />
                 {lastMethod === 'apple' ? <LastUsedBadge color={colors.primary} filled /> : null}
               </Animated.View>
             ) : null}
@@ -388,16 +423,20 @@ export default function SignIn() {
 
         {resetFlow === 'code' && (
           <>
-            <Animated.View entering={FadeInUp.duration(400).springify()}>
+            <Animated.View entering={FadeInUp.duration(400).springify()} className="mb-6">
               <StyledInput
-                className="mb-6"
+                error={error?.spot === 'code'}
                 placeholder="Verification code"
                 value={code}
-                onChangeText={setCode}
+                onChangeText={(value) => {
+                  setCode(value);
+                  setError(null);
+                }}
                 keyboardType="number-pad"
                 textContentType="oneTimeCode"
                 autoComplete="one-time-code"
               />
+              <FieldError message={errorAt('code')} />
             </Animated.View>
 
             <Animated.View
@@ -420,7 +459,7 @@ export default function SignIn() {
               <Pressable
                 onPress={() => {
                   setResetFlow('idle');
-                  setError('');
+                  setError(null);
                   setCode('');
                   setNewPassword('');
                 }}
@@ -433,16 +472,20 @@ export default function SignIn() {
 
         {resetFlow === 'new-password' && (
           <>
-            <Animated.View entering={FadeInUp.duration(400).springify()}>
+            <Animated.View entering={FadeInUp.duration(400).springify()} className="mb-6">
               <StyledInput
-                className="mb-6"
+                error={error?.spot === 'password'}
                 placeholder="New password"
                 value={newPassword}
-                onChangeText={setNewPassword}
+                onChangeText={(value) => {
+                  setNewPassword(value);
+                  setError(null);
+                }}
                 secureTextEntry
                 textContentType="newPassword"
                 autoComplete="new-password"
               />
+              <FieldError message={errorAt('password')} />
             </Animated.View>
 
             <Animated.View

@@ -1,0 +1,88 @@
+# Review-only (#843): errors on sign-up and sign-in show under the field they
+# are about. The "android-" prefix makes the Android job run it as well as iOS.
+appId: xyz.bambinobaby.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runScript: ../scripts/new-account.js
+- extendedWaitUntil:
+    visible:
+      id: 'welcome-start'
+    timeout: 60000
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Create your account'
+          commands:
+            - tapOn:
+                id: 'welcome-start'
+      - extendedWaitUntil:
+          visible: 'Create your account'
+          timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# No email yet: the message sits under the email field.
+- tapOn:
+    text: 'Sign Up'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Enter email address.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: sign-up-error-email
+
+# A password on the known-leak list.
+- tapOn:
+    id: 'sign-up-email'
+- waitForAnimationToEnd:
+    timeout: 3000
+- inputText: ${output.email}
+- tapOn: 'Password'
+- inputText: 'password123'
+# Drop the keyboard by tapping the heading (hideKeyboard swipes on iOS).
+- tapOn: 'Create your account'
+- tapOn:
+    text: 'Sign Up'
+    index: 0
+- extendedWaitUntil:
+    visible: 'That password was in a data leak.*'
+    timeout: 15000
+- assertVisible: 'or skip the password'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: sign-up-error-leaked-password
+
+# Typing a new password clears the message.
+- tapOn: 'Password'
+- inputText: 'B'
+- assertNotVisible: 'That password was in a data leak.*'
+- tapOn: 'Create your account'
+
+# Sign-in uses the same layout.
+- tapOn:
+    text: 'Sign In'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Sign in to your account'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: 'Email'
+- waitForAnimationToEnd:
+    timeout: 3000
+- inputText: ${output.email}
+- tapOn: 'Sign in to your account'
+- tapOn:
+    text: 'Sign In'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Enter your password.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: sign-in-error-password

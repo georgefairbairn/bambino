@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/react-native';
 import { describe, expect, test, vi } from 'vitest';
-import { isExpectedClerkError, reportClerkError } from './clerk-errors';
+import { getAuthFormError, isExpectedClerkError, reportClerkError } from './clerk-errors';
 
 // Hoisted above the imports by vitest.
 vi.mock('@sentry/react-native', () => ({ captureException: vi.fn() }));
@@ -18,5 +18,37 @@ describe('clerk error reporting', () => {
     expect(isExpectedClerkError(clerkError('form_param_unknown'))).toBe(false);
     reportClerkError(clerkError('form_param_unknown'), { flow: 'sign_up' });
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('where an auth form error shows (#843)', () => {
+  const withParam = (paramName?: string, code = 'some_code') => ({
+    errors: [{ code, message: 'From Clerk', meta: { paramName } }],
+  });
+
+  test('email errors go under the email, password errors under the password', () => {
+    for (const param of ['email_address', 'identifier']) {
+      expect(getAuthFormError(withParam(param), 'Fallback', 'password')).toEqual({
+        spot: 'email',
+        message: 'From Clerk',
+      });
+    }
+    expect(getAuthFormError(withParam('password'), 'Fallback', 'password').spot).toBe('password');
+    expect(getAuthFormError(withParam('code'), 'Fallback', 'code').spot).toBe('code');
+  });
+
+  test('an error about no field goes above the submit button, with the fallback text', () => {
+    expect(getAuthFormError(new Error('offline'), 'Fallback', 'password')).toEqual({
+      spot: 'password',
+      message: 'Fallback',
+    });
+    // The code screen has no email field to put it under.
+    expect(getAuthFormError(withParam('email_address'), 'Fallback', 'code').spot).toBe('code');
+  });
+
+  test("a leaked password gets our wording, not Clerk's", () => {
+    const error = getAuthFormError(withParam('password', 'form_password_pwned'), 'x', 'password');
+    expect(error).toMatchObject({ spot: 'password', leakedPassword: true });
+    expect(error.message).toContain('data leak from another website');
   });
 });

@@ -5,6 +5,7 @@ interface ClerkAPIError {
   code?: string;
   message?: string;
   longMessage?: string;
+  meta?: { paramName?: string };
 }
 
 interface ClerkErrorLike {
@@ -67,6 +68,41 @@ export function getClerkErrorCode(err: unknown): string | undefined {
 export function getClerkErrorMessage(err: unknown, fallback: string): string {
   const clerkError = firstClerkError(err);
   return clerkError?.message || clerkError?.longMessage || fallback;
+}
+
+/** Where on an auth form an error belongs: the message shows right under it. */
+export type AuthErrorSpot = 'email' | 'password' | 'code' | 'google' | 'apple';
+
+export interface AuthFormError {
+  spot: AuthErrorSpot;
+  message: string;
+  /** The password is on a known-leak list, so sign-up points to Google and Apple. */
+  leakedPassword?: boolean;
+}
+
+const LEAKED_PASSWORD_MESSAGE =
+  "That password was in a data leak from another website, so it isn't safe to use. Choose a different one.";
+
+/**
+ * Turn a Clerk error from an email form into the message to show and the field
+ * to show it under. Errors that aren't about one field (no connection, too many
+ * tries) go under `fallbackSpot`, the field above the submit button.
+ */
+export function getAuthFormError(
+  err: unknown,
+  fallback: string,
+  fallbackSpot: 'password' | 'code',
+): AuthFormError {
+  const clerkError = firstClerkError(err);
+  if (clerkError?.code === 'form_password_pwned') {
+    return { spot: 'password', message: LEAKED_PASSWORD_MESSAGE, leakedPassword: true };
+  }
+  const param = clerkError?.meta?.paramName;
+  const isEmail = param === 'email_address' || param === 'identifier';
+  return {
+    spot: isEmail && fallbackSpot === 'password' ? 'email' : fallbackSpot,
+    message: getClerkErrorMessage(err, fallback),
+  };
 }
 
 /**

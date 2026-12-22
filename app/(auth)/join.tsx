@@ -5,6 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { FieldError } from '@/components/ui/field-error';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
@@ -81,7 +82,7 @@ export default function Join() {
           returnKeyType="done"
           onSubmitEditing={handleContinue}
         />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <FieldError message={error} className="mt-2 self-stretch" />
 
         <Pressable
           onPress={handlePaste}
@@ -158,12 +159,6 @@ const styles = StyleSheet.create({
     letterSpacing: 4,
     textAlign: 'center',
     color: '#2D1B4E',
-  },
-  error: {
-    fontFamily: Fonts?.sans,
-    fontSize: 14,
-    color: '#DC2626',
-    marginTop: 8,
   },
   pasteWrap: {
     alignSelf: 'center',

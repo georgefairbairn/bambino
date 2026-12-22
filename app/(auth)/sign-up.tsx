@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 
+import { FieldError } from '@/components/ui/field-error';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { StyledInput } from '@/components/ui/styled-input';
@@ -13,7 +14,13 @@ import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { trackEvent, Events } from '@/lib/analytics';
 import { rememberAuthMethod, takeSignUpHandoff } from '@/lib/auth-handoff';
-import { getClerkErrorMessage, reportClerkError } from '@/lib/clerk-errors';
+import {
+  type AuthErrorSpot,
+  type AuthFormError,
+  getAuthFormError,
+  getClerkErrorMessage,
+  reportClerkError,
+} from '@/lib/clerk-errors';
 import { IS_E2E_BUILD } from '@/lib/e2e';
 import { SSO_REDIRECT_URL } from '@/lib/sso';
 import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
@@ -38,19 +45,23 @@ export default function SignUp() {
   const [pendingVerification, setPendingVerification] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMethod, setLoadingMethod] = useState<'email' | 'google' | 'apple' | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<AuthFormError | null>(null);
   // Set when the user came through "My partner sent me a code" (#394).
   const [partnerCode, setPartnerCode] = useState<string | null>(null);
   useEffect(() => {
     getPendingPartnerCode().then(setPartnerCode);
   }, []);
 
+  const errorAt = (spot: AuthErrorSpot) => (error?.spot === spot ? error.message : null);
+  const clearErrorAt = (spot: AuthErrorSpot) =>
+    setError((current) => (current?.spot === spot ? null : current));
+
   const handleSignUp = useCallback(async () => {
     if (!isLoaded) return;
 
     setIsLoading(true);
     setLoadingMethod('email');
-    setError('');
+    setError(null);
 
     try {
       await signUp.create({
@@ -61,11 +72,16 @@ export default function SignUp() {
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
       setPendingVerification(true);
     } catch (err: unknown) {
-      const message = getClerkErrorMessage(
-        err,
-        "Couldn't create your account. Check your details and try again.",
-      );
-      setError(message);
+      const fallback = "Couldn't create your account. Check your details and try again.";
+      const formError = getAuthFormError(err, fallback, 'password');
+      setError(formError);
+      if (formError.leakedPassword) {
+        // They need a new one, and the keyboard would cover Google and Apple.
+        setPassword('');
+        Keyboard.dismiss();
+      }
+      // Analytics keeps Clerk's own wording, so the counts stay comparable.
+      const message = getClerkErrorMessage(err, fallback);
       reportClerkError(err, { flow: 'sign_up', method: 'email' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'email', reason: message });
     } finally {
@@ -78,7 +94,7 @@ export default function SignUp() {
     if (!isLoaded) return;
 
     setIsLoading(true);
-    setError('');
+    setError(null);
 
     try {
       const result = await signUp.attemptEmailAddressVerification({ code });
@@ -89,11 +105,9 @@ export default function SignUp() {
         router.replace('/');
       }
     } catch (err: unknown) {
-      const message = getClerkErrorMessage(
-        err,
-        "Couldn't verify that code. Check it and try again.",
-      );
-      setError(message);
+      const fallback = "Couldn't verify that code. Check it and try again.";
+      const message = getClerkErrorMessage(err, fallback);
+      setError(getAuthFormError(err, fallback, 'code'));
       reportClerkError(err, { flow: 'sign_up_verify', method: 'email' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'email', reason: message });
     } finally {
@@ -104,7 +118,7 @@ export default function SignUp() {
   const handleGoogleSignUp = useCallback(async () => {
     setIsLoading(true);
     setLoadingMethod('google');
-    setError('');
+    setError(null);
 
     try {
       // redirectUrl must be in Clerk Dashboard → Native applications → Allowed
@@ -122,7 +136,7 @@ export default function SignUp() {
       }
     } catch (err: unknown) {
       const message = getClerkErrorMessage(err, "Couldn't sign up with Google. Try again.");
-      setError(message);
+      setError({ spot: 'google', message });
       reportClerkError(err, { flow: 'sign_up', method: 'google' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'google', reason: message });
     } finally {
@@ -134,7 +148,7 @@ export default function SignUp() {
   const handleAppleSignUp = useCallback(async () => {
     setIsLoading(true);
     setLoadingMethod('apple');
-    setError('');
+    setError(null);
 
     try {
       const { createdSessionId, setActive: appleSetActive } = await startAppleAuthenticationFlow();
@@ -151,7 +165,7 @@ export default function SignUp() {
       // signed in, so say that and offer the other routes.
       const message =
         "Apple sign-in didn't work. Check you're signed in to iCloud in Settings, or use Google or email instead.";
-      setError(message);
+      setError({ spot: 'apple', message });
       reportClerkError(err, { flow: 'sign_up', method: 'apple' });
       trackEvent(Events.SIGN_UP_FAILED, { method: 'apple', reason: message });
     } finally {
@@ -191,20 +205,22 @@ export default function SignUp() {
             We sent a verification code to {email}
           </Animated.Text>
 
-          {error ? <Text className="mb-4 text-center text-red-600">{error}</Text> : null}
-
-          <Animated.View entering={FadeInUp.delay(200).duration(400).springify()}>
+          <Animated.View entering={FadeInUp.delay(200).duration(400).springify()} className="mb-6">
             <StyledInput
-              className="mb-6"
+              error={error?.spot === 'code'}
               style={{ textAlign: 'center', fontSize: 24, letterSpacing: 8 }}
               placeholder="000000"
               value={code}
-              onChangeText={setCode}
+              onChangeText={(value) => {
+                setCode(value);
+                setError(null);
+              }}
               keyboardType="number-pad"
               maxLength={6}
               textContentType="oneTimeCode"
               autoComplete="one-time-code"
             />
+            <FieldError message={errorAt('code')} />
           </Animated.View>
 
           <Animated.View entering={FadeInUp.delay(300).duration(400).springify()}>
@@ -225,7 +241,7 @@ export default function SignUp() {
               onPress={() => {
                 setPendingVerification(false);
                 setCode('');
-                setError('');
+                setError(null);
               }}
             >
               <Text style={[BUTTON_TEXT.link, { color: colors.primary }]}>Back to Sign Up</Text>
@@ -281,35 +297,44 @@ export default function SignUp() {
           </Animated.View>
         ) : null}
 
-        {error ? <Text className="mb-4 text-center text-red-600">{error}</Text> : null}
-
-        <Animated.View entering={FadeInUp.delay(100).duration(400).springify()}>
+        <Animated.View entering={FadeInUp.delay(100).duration(400).springify()} className="mb-4">
           <StyledInput
-            className="mb-4"
+            error={error?.spot === 'email'}
             placeholder="Email"
             testID="sign-up-email"
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(value) => {
+              setEmail(value);
+              clearErrorAt('email');
+            }}
             autoCapitalize="none"
             keyboardType="email-address"
             textContentType="username"
             autoComplete="email"
             autoCorrect={false}
           />
+          <FieldError message={errorAt('email')} />
         </Animated.View>
 
-        <Animated.View entering={FadeInUp.delay(200).duration(400).springify()}>
+        <Animated.View
+          entering={FadeInUp.delay(200).duration(400).springify()}
+          className={error?.spot === 'password' ? 'mb-5' : 'mb-6'}
+        >
           <StyledInput
-            className="mb-6"
+            error={error?.spot === 'password'}
             placeholder="Password"
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(value) => {
+              setPassword(value);
+              clearErrorAt('password');
+            }}
             secureTextEntry
             // iOS's "Use Strong Password?" sheet sits outside the app, where the
             // e2e tests can't reach it, so e2e builds opt this field out of it.
             textContentType={IS_E2E_BUILD ? 'oneTimeCode' : 'newPassword'}
             autoComplete={IS_E2E_BUILD ? 'off' : 'new-password'}
           />
+          <FieldError message={errorAt('password')} testID="sign-up-password-error" />
         </Animated.View>
 
         <Animated.View entering={FadeInUp.delay(300).duration(400).springify()} className="mb-4">
@@ -327,7 +352,9 @@ export default function SignUp() {
           className="mb-6 flex-row items-center"
         >
           <View className="h-px flex-1 bg-gray-300" />
-          <Text className="mx-4 text-gray-500">or</Text>
+          <Text className="mx-4 text-gray-500">
+            {error?.leakedPassword ? 'or skip the password' : 'or'}
+          </Text>
           <View className="h-px flex-1 bg-gray-300" />
         </Animated.View>
 
@@ -344,6 +371,7 @@ export default function SignUp() {
             loading={loadingMethod === 'google'}
             disabled={isLoading}
           />
+          <FieldError message={errorAt('google')} />
         </Animated.View>
 
         {Platform.OS === 'ios' ? (
@@ -356,6 +384,7 @@ export default function SignUp() {
               loading={loadingMethod === 'apple'}
               disabled={isLoading}
             />
+            <FieldError message={errorAt('apple')} />
           </Animated.View>
         ) : null}
 

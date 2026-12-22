@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   TextInput,
   StyleSheet,
@@ -38,8 +39,18 @@ export function StyledInput({
   className,
   ...props
 }: StyledInputProps) {
+  const isFocused = useRef(false);
+  const hadError = useRef(false);
   const focused = useSharedValue(0);
   const { colors } = useTheme();
+
+  // An error usually arrives after the field has lost focus, so show or clear
+  // the red border when it changes, not only on focus and blur.
+  useEffect(() => {
+    if (!!error === hadError.current) return;
+    hadError.current = !!error;
+    focused.set(withTiming(error ? 2 : isFocused.current ? 1 : 0, { duration: 200 }));
+  }, [error, focused]);
 
   const animatedStyle = useAnimatedStyle(() => {
     const borderColor = interpolateColor(
@@ -71,10 +82,12 @@ export function StyledInput({
           placeholderTextColor={CandyColors.textMuted}
           value={value}
           onFocus={(e) => {
+            isFocused.current = true;
             focused.set(withTiming(error ? 2 : 1, { duration: 200 }));
             onFocus?.(e);
           }}
           onBlur={(e) => {
+            isFocused.current = false;
             focused.set(withTiming(error ? 2 : 0, { duration: 200 }));
             onBlur?.(e);
           }}
