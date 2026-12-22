@@ -74,7 +74,13 @@ async function syncPremiumBriefly(syncPremium: () => Promise<unknown>): Promise<
   ]);
 }
 
-/** Resolves once RevenueCat knows who is signed in, so purchases land on their account. */
+/** Resolves to whether RevenueCat logged the person in. Enough to ask for prices. */
+let loggedIn: Promise<boolean> = Promise.resolve(false);
+
+/**
+ * Resolves once RevenueCat also has their details and ad attribution.
+ * Buying and restoring wait for this, so purchases land on their account.
+ */
 let identified: Promise<void> = Promise.resolve();
 
 function configurePurchases(): boolean {
@@ -97,9 +103,19 @@ function configurePurchases(): boolean {
  */
 export function identifyPurchaser(user: { id: string; email?: string; name?: string }) {
   if (!configurePurchases()) return;
+  loggedIn = Purchases.logIn(user.id).then(
+    () => true,
+    (error) => {
+      Sentry.captureException(error);
+      return false;
+    },
+  );
+  // Ask for the price now, so the SDK has it cached by the time an upgrade
+  // screen opens. A failure is fine: usePurchases asks again, with retries.
+  loggedIn.then(() => Purchases.getOfferings()).catch(() => {});
   identified = (async () => {
+    if (!(await loggedIn)) return;
     try {
-      await Purchases.logIn(user.id);
       if (user.email) await Purchases.setEmail(user.email);
       if (user.name) await Purchases.setDisplayName(user.name);
       await Purchases.collectDeviceIdentifiers();
@@ -140,13 +156,14 @@ export function usePurchases() {
         return;
       }
 
-      try {
-        await identified;
-        const customerInfo = await Purchases.getCustomerInfo();
-        checkEntitlement(customerInfo);
-      } catch (error) {
-        Sentry.captureException(error);
-      }
+      // The Unlock button is disabled until the price is here, and most people
+      // leave within seconds, so the price waits for nothing but the login.
+      await loggedIn;
+      Purchases.getCustomerInfo()
+        .then((customerInfo) => {
+          if (!cancelled) checkEntitlement(customerInfo);
+        })
+        .catch((error) => Sentry.captureException(error));
 
       // Offerings are fetched once per paywall, so a single failed request
       // (a slow network, or RevenueCat still starting up) used to leave
@@ -174,7 +191,7 @@ export function usePurchases() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [checkEntitlement]);
 
   const purchasePremium = useCallback(async () => {
     const pkg = packages[0];

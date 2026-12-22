@@ -38,11 +38,32 @@ export function usePaywallActions({
   // No hardcoded fallback: priceString is region-localized (e.g. CA$9.99), so
   // show no price until the real one resolves.
   const price = packages[0]?.product.priceString;
+  const priceReady = price !== undefined;
+
+  // How long the price took, and how long the screen was open, for analytics.
+  const openedAt = useRef<number | null>(null);
+  const priceWaitMs = useRef<number | null>(null);
+  useEffect(() => {
+    openedAt.current ??= Date.now();
+    if (priceReady) priceWaitMs.current ??= Date.now() - openedAt.current;
+  }, [priceReady]);
+
+  /** Whether the Unlock button was usable, sent when someone leaves or taps buy. */
+  const priceStats = () => {
+    const waitMs = priceWaitMs.current;
+    const openMs = openedAt.current === null ? 0 : Date.now() - openedAt.current;
+    return {
+      price_ready: waitMs !== null,
+      ...(waitMs !== null && { price_wait_ms: waitMs }),
+      seconds_open: Math.round(openMs / 1000),
+    };
+  };
+
   const ctaLabel = price ? `Unlock for ${price}` : 'Unlock';
 
   const purchase = async () => {
     setIsPurchasing(true);
-    trackEvent(Events.PURCHASE_ATTEMPTED, { trigger });
+    trackEvent(Events.PURCHASE_ATTEMPTED, { trigger, ...priceStats() });
     try {
       if (await purchasePremium()) {
         trackEvent(Events.PURCHASE_COMPLETED, { trigger });
@@ -96,6 +117,7 @@ export function usePaywallActions({
   return {
     price,
     ctaLabel,
+    priceStats,
     hasPackages: packages.length > 0,
     isLoading,
     isPurchasing,

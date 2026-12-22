@@ -68,7 +68,7 @@ export function PremiumStoryScreen({
   }, [trigger]);
 
   const dismiss = (via: 'close' | 'not_now', then?: () => void) => {
-    trackEvent(Events.PAYWALL_DISMISSED, { trigger, via });
+    trackEvent(Events.PAYWALL_DISMISSED, { trigger, via, ...actions.priceStats() });
     then?.();
   };
 
