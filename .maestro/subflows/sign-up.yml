@@ -79,9 +79,11 @@ appId: xyz.bambinobaby.app
     timeout: 10000
 - takeScreenshot: onboarding-name-ideas-email
 - tapOn: 'No Thanks'
+# This screen animates non-stop, so on a slow Mac runner Maestro can take over
+# 10s to read it even though it is already showing (#825).
 - extendedWaitUntil:
     visible: 'Find a name you both love'
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: onboarding-premium-offer
 - tapOn: 'Not Now'
 # The late "Save Password?" alert (invisible to Maestro, empty hierarchy) can
