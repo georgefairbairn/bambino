@@ -88,7 +88,7 @@ export const RemotionRoot: React.FC = () => (
         key={id}
         id={`Short-${id}`}
         component={TwoPhoneShort as unknown as React.FC<Record<string, unknown>>}
-        durationInFrames={twoPhoneFrames(props.rounds.length)}
+        durationInFrames={twoPhoneFrames(props.rounds.length, (props as TwoPhoneProps).fastOpen)}
         fps={FPS}
         width={1080}
         height={1920}

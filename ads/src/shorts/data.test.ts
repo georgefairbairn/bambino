@@ -58,6 +58,19 @@ describe('shorts data', () => {
     }
   });
 
+  it('UK ranks match the ONS and NRS data', () => {
+    const rows: Row[] = JSON.parse(readFileSync(join(DATA, 'uk/popularity.json'), 'utf8'));
+    for (const deck of Object.values(DECKS)) {
+      for (const item of deck.items) {
+        if (item.stat.kind !== 'compare') continue;
+        const sexes = item.gender === 'male' ? ['M'] : item.gender === 'female' ? ['F'] : ['M', 'F'];
+        const found = rows.filter((r) => r.name === item.name && sexes.includes(r.gender) && r.year === 2025);
+        expect(item.stat.uk).toBe(Math.min(...found.map((r) => r.rank)));
+        expect(item.stat.us).toBe(usRank(item.name, item.gender));
+      }
+    }
+  });
+
   it('captions that quote a US rank quote the right one', () => {
     for (const props of Object.values(TWO_PHONE_SHORTS)) {
       for (const round of props.rounds) {

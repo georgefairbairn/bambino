@@ -1027,5 +1027,305 @@ export const SHORT_NAMES = {
       24
     ],
     "phonetic": "EH-lee"
+  },
+  "norah": {
+    "name": "Norah",
+    "gender": "female",
+    "origin": "Irish",
+    "rank": 262,
+    "meaning": "Norah is a variant of Honora (from Latin 'honor') or a short form of Eleanor/Leonora, and has been warmly embraced in Irish culture as a standalone name.",
+    "tenYearRanks": [
+      154,
+      137,
+      140,
+      144,
+      152,
+      160,
+      192,
+      201,
+      223,
+      262
+    ],
+    "phonetic": "NOR-ah"
+  },
+  "freya": {
+    "name": "Freya",
+    "gender": "female",
+    "origin": "Nordic",
+    "rank": 176,
+    "meaning": "From the Old Norse 'Freyja', meaning 'lady'.",
+    "tenYearRanks": [
+      329,
+      305,
+      266,
+      199,
+      178,
+      152,
+      129,
+      136,
+      160,
+      176
+    ],
+    "phonetic": "FRAY-ah"
+  },
+  "riley": {
+    "name": "Riley",
+    "gender": "neutral",
+    "origin": "Irish",
+    "rank": 48,
+    "meaning": "From the Irish surname O'Reilly meaning courageous or valiant.",
+    "tenYearRanks": [
+      22,
+      25,
+      28,
+      30,
+      33,
+      37,
+      39,
+      43,
+      42,
+      48
+    ],
+    "phonetic": "RY-lee"
+  },
+  "stevie": {
+    "name": "Stevie",
+    "gender": "neutral",
+    "origin": "Greek",
+    "rank": 203,
+    "meaning": "Stevie is a warm, gender-neutral diminutive of Steven or Stephanie, rooted in the Greek Stephanos, meaning 'crown.'",
+    "tenYearRanks": [
+      829,
+      699,
+      665,
+      524,
+      404,
+      284,
+      264,
+      244,
+      209,
+      203
+    ],
+    "phonetic": "STEE-vee"
+  },
+  "florence": {
+    "name": "Florence",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 391,
+    "meaning": "Florence derives from the Latin 'Florentia,' meaning 'flourishing' or 'blooming,' rooted in 'flos' (flower).",
+    "tenYearRanks": [
+      1056,
+      979,
+      967,
+      937,
+      763,
+      715,
+      623,
+      522,
+      431,
+      391
+    ],
+    "phonetic": "FLOR-ents"
+  },
+  "freddie": {
+    "name": "Freddie",
+    "gender": "neutral",
+    "origin": "Germanic",
+    "rank": 1491,
+    "meaning": "A short form of Frederick or Frederica, from the Germanic 'frid' (peace) and 'ric' (ruler), meaning 'peaceful ruler'.",
+    "tenYearRanks": [
+      1802,
+      1885,
+      1737,
+      1614,
+      1752,
+      2164,
+      2007,
+      2005,
+      1929,
+      1491
+    ],
+    "phonetic": "FRED-ee"
+  },
+  "poppy": {
+    "name": "Poppy",
+    "gender": "female",
+    "origin": "English",
+    "rank": 292,
+    "meaning": "From the Old English 'popæg', the red flower.",
+    "tenYearRanks": [
+      747,
+      681,
+      586,
+      494,
+      457,
+      400,
+      338,
+      289,
+      337,
+      292
+    ],
+    "phonetic": "POP-ee"
+  },
+  "lottie": {
+    "name": "Lottie",
+    "gender": "female",
+    "origin": "French",
+    "rank": 528,
+    "meaning": "A pet form of Charlotte, the feminine form of Charles ('free man').",
+    "tenYearRanks": [
+      1980,
+      2222,
+      1846,
+      1633,
+      1556,
+      1093,
+      950,
+      779,
+      676,
+      528
+    ],
+    "phonetic": "LOT-ee"
+  },
+  "alfie": {
+    "name": "Alfie",
+    "gender": "male",
+    "origin": "English",
+    "rank": 1969,
+    "meaning": "A diminutive of Alfred, from the Old English Ælfræd ('elf counsel').",
+    "tenYearRanks": [
+      3245,
+      3195,
+      3025,
+      2681,
+      2512,
+      2623,
+      2331,
+      2065,
+      1985,
+      1969
+    ],
+    "phonetic": "AL-fee"
+  },
+  "aurora": {
+    "name": "Aurora",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 15,
+    "meaning": "The Latin word for dawn.",
+    "tenYearRanks": [
+      66,
+      51,
+      44,
+      39,
+      35,
+      35,
+      31,
+      22,
+      16,
+      15
+    ],
+    "phonetic": "aw-ROAR-ah"
+  },
+  "nova": {
+    "name": "Nova",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 46,
+    "meaning": "From the Latin word meaning new.",
+    "tenYearRanks": [
+      136,
+      94,
+      55,
+      51,
+      38,
+      32,
+      32,
+      35,
+      39,
+      46
+    ],
+    "phonetic": "NO-vah"
+  },
+  "zoe": {
+    "name": "Zoe",
+    "gender": "female",
+    "origin": "Greek",
+    "rank": 31,
+    "meaning": "Zoe is a classic Greek name meaning simply 'life,' one of the most joyful and direct meanings a name can carry.",
+    "tenYearRanks": [
+      35,
+      41,
+      40,
+      38,
+      40,
+      42,
+      38,
+      36,
+      29,
+      31
+    ],
+    "phonetic": "ZOH-ee"
+  },
+  "hope": {
+    "name": "Hope",
+    "gender": "female",
+    "origin": "English",
+    "rank": 352,
+    "meaning": "Taken from the Old English word 'hopa,' meaning 'trust,' 'expectation,' and 'desire for something good,' Hope is one of the oldest and most beloved virtue names in the English language.",
+    "tenYearRanks": [
+      239,
+      250,
+      252,
+      227,
+      203,
+      226,
+      259,
+      303,
+      317,
+      352
+    ],
+    "phonetic": "hohp"
+  },
+  "asa": {
+    "name": "Asa",
+    "gender": "male",
+    "origin": "Hebrew",
+    "rank": 483,
+    "meaning": "Asa is an ancient Hebrew name meaning 'healer' or 'physician,' with some scholars also suggesting the meaning 'born at dawn.'",
+    "tenYearRanks": [
+      517,
+      489,
+      506,
+      505,
+      506,
+      495,
+      450,
+      509,
+      473,
+      483
+    ],
+    "phonetic": "AY-sah"
+  },
+  "daisy": {
+    "name": "Daisy",
+    "gender": "female",
+    "origin": "English",
+    "rank": 75,
+    "meaning": "Daisy comes from the Old English 'dægeseage,' meaning 'day's eye,' because the daisy flower opens its petals at dawn and closes them at dusk.",
+    "tenYearRanks": [
+      189,
+      170,
+      170,
+      164,
+      143,
+      134,
+      124,
+      110,
+      76,
+      75
+    ],
+    "phonetic": "DAY-zee"
   }
 } as const satisfies Record<string, ShortName>;
