@@ -8,11 +8,13 @@ import { getHeadlineWordProgress } from '../motion';
 import { getScene } from '../scene';
 import { getBeat, getHeadlines } from '../timeline';
 import {
+  BIG_IN_UK,
   CHRISTMAS,
   COMEBACKS,
   COUPLES_AGREE,
   COUPLES_SPLIT,
   DECEMBER,
+  FRESH_START,
   GRID,
   LISTS,
   MOST_LIKED,
@@ -145,7 +147,7 @@ describe('social batch data', () => {
       expect(US.get(`${row.name}|F|2025`)).toBe(i + 1);
       expect(row.stat).toBe(`#${i + 1}`);
     }
-    for (const row of CHRISTMAS.rows) {
+    for (const row of [...CHRISTMAS.rows, ...FRESH_START.rows]) {
       expect(US.get(`${row.name}|${row.gender === 'male' ? 'M' : 'F'}|2025`)).toBe(ranks(row.stat)[0]);
     }
     for (const row of RISING_2025.rows) {
@@ -157,6 +159,21 @@ describe('social batch data', () => {
     for (const r of SPOTLIGHTS.silas.ranks) expect(US.get(`Silas|M|${r.year}`)).toBe(r.rank);
     for (const side of [VERSUS['henry-theodore'].a, VERSUS['henry-theodore'].b]) {
       expect(US.get(`${side.name}|M|${side.year}`)).toBe(side.rank);
+    }
+  });
+
+  it('only lists UK top 50 names outside the US top 250 as big in the UK', () => {
+    const uk: { name: string; gender: string; year: number; rank: number }[] = JSON.parse(
+      readFileSync(join(__dirname, '../../../data/uk/popularity.json'), 'utf8'),
+    );
+    for (const row of BIG_IN_UK.rows) {
+      const sex = row.gender === 'male' ? 'M' : 'F';
+      const ukRank = uk.find((r) => r.name === row.name && r.gender === sex && r.year === 2025)?.rank;
+      const usRank = US.get(`${row.name}|${sex}|2025`);
+      expect(ranks(row.stat)[0]).toBe(ukRank);
+      expect(ranks(row.note)[0]).toBe(usRank);
+      expect(ukRank!).toBeLessThanOrEqual(50);
+      expect(usRank!).toBeGreaterThan(250);
     }
   });
 

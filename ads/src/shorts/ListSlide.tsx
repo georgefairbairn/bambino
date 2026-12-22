@@ -18,6 +18,8 @@ import { RISERS } from './risers';
 type Stat =
   | { kind: 'climb'; was: number; now: number; from?: string; to?: string; line?: string }
   | { kind: 'rank'; rank: number; label: string }
+  /** Two countries' ranks side by side (UK ranks are within Bambino's names, as in the app). */
+  | { kind: 'compare'; uk: number; us: number }
   | { kind: 'say' };
 
 interface Item {
@@ -86,6 +88,31 @@ export const DECKS = {
       item(n, { kind: 'climb', was: then, now: n.rank, from: '1920', to: '2025', line: `Now #${n.rank} in the US` }),
     ),
     phoneName: SHORT_NAMES.eleanor,
+  },
+  British: {
+    eyebrow: 'Baby names, 2025',
+    title: '6 names that are big in the UK, not in the US',
+    sub: 'Freddie is #10 in the UK and #1,491 in the US',
+    items: (
+      [
+        [SHORT_NAMES.freddie, 10],
+        [SHORT_NAMES.florence, 6],
+        [SHORT_NAMES.archie, 11],
+        [SHORT_NAMES.poppy, 7],
+        [SHORT_NAMES.alfie, 16],
+        [SHORT_NAMES.lottie, 30],
+      ] as const
+    ).map(([n, uk]) => item(n, { kind: 'compare', uk, us: n.rank })),
+    phoneName: SHORT_NAMES.poppy,
+  },
+  FreshStart: {
+    eyebrow: 'Baby names',
+    title: '6 names for a fresh start',
+    sub: 'Meanings of dawn, hope and new life',
+    items: [SHORT_NAMES.nova, SHORT_NAMES.aurora, SHORT_NAMES.asa, SHORT_NAMES.zoe, SHORT_NAMES.hope, SHORT_NAMES.daisy].map((n) =>
+      item(n, { kind: 'rank', rank: n.rank, label: 'US rank, 2025' }),
+    ),
+    phoneName: SHORT_NAMES.nova,
   },
   Irish: {
     eyebrow: 'Say it right',
@@ -162,6 +189,23 @@ const StatRow: React.FC<{ stat: Stat; phonetic: string }> = ({ stat, phonetic })
       </div>
     );
   }
+  if (stat.kind === 'compare') {
+    return (
+      <div style={{ marginTop: 50, display: 'flex', gap: 34 }}>
+        {[
+          { rank: stat.uk, label: 'UK, 2025', color: HEADLINE_COLOR },
+          { rank: stat.us, label: 'US, 2025', color: TEXT.secondary },
+        ].map((c) => (
+          <div key={c.label} style={{ ...statCard, width: 320 }}>
+            <span style={{ fontFamily: GABARITO, fontWeight: 800, fontSize: 84, color: c.color }}>
+              #{c.rank.toLocaleString('en-US')}
+            </span>
+            <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 28, color: TEXT.secondary }}>{c.label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (stat.kind === 'rank') {
     return (
       <div style={{ ...statCard, marginTop: 50, width: 360 }}>
@@ -230,7 +274,7 @@ export const ListSlide: React.FC<{ deck: DeckId; slide: number }> = ({ deck: id,
                   alignItems: 'center',
                 }}
               >
-                <CardName name={n.name} gender={n.gender === 'male' ? 'male' : 'female'} size={150} />
+                <CardName name={n.name} gender={n.gender} size={150} />
                 {!say && (
                   <div style={{ marginTop: 18, fontFamily: SANS, fontSize: 40, color: TEXT.secondary }}>{n.phonetic}</div>
                 )}

@@ -260,6 +260,52 @@ export const RISING_2025: NameList = {
   ],
 };
 
+/** Names about dawn, hope, life or something new, by US rank in 2025 (data/ssa/popularity-2025.json). */
+export const FRESH_START: NameList = {
+  title: 'Names for a new beginning',
+  subtitle: 'With their US rank, 2025',
+  rows: [
+    rankRow('Aurora', 'female', 15, 'Latin, “dawn”'),
+    rankRow('Zoe', 'female', 31, 'Greek, “life”'),
+    rankRow('Nova', 'female', 46, 'Latin, “new”'),
+    rankRow('Daisy', 'female', 75, 'English, “day’s eye”'),
+    rankRow('Xavier', 'male', 108, 'Basque, “the new house”'),
+    rankRow('Eva', 'female', 134, 'Hebrew, “life”'),
+    rankRow('Hope', 'female', 352, 'English, the virtue itself'),
+    rankRow('Renata', 'female', 481, 'Latin, “reborn”'),
+    rankRow('Asa', 'male', 483, 'Hebrew, “healer” or “born at dawn”'),
+    rankRow('Nadia', 'female', 565, 'Slavic, “hope”'),
+  ],
+};
+
+const ukRow = (name: string, gender: Gender, uk: number, us: number): ListRow => ({
+  name,
+  gender,
+  stat: `#${uk}`,
+  note: `#${us.toLocaleString('en-US')} in the US`,
+});
+
+/**
+ * In the UK top 50 but outside the US top 250, both 2025, by UK rank. UK ranks are within
+ * Bambino's names, as the app shows them (data/uk/popularity.json, ONS and NRS).
+ */
+export const BIG_IN_UK: NameList = {
+  title: 'Big in the UK, not in the US',
+  subtitle: 'With their UK rank, 2025',
+  rows: [
+    ukRow('Florence', 'female', 6, 391),
+    ukRow('Poppy', 'female', 7, 292),
+    ukRow('Freddie', 'male', 10, 1491),
+    ukRow('Archie', 'male', 11, 301),
+    ukRow('Alfie', 'male', 16, 1969),
+    ukRow('Rosie', 'female', 19, 283),
+    ukRow('Harry', 'male', 19, 771),
+    ukRow('Louie', 'male', 28, 596),
+    ukRow('Lottie', 'female', 30, 528),
+    ukRow('Teddy', 'male', 35, 819),
+  ],
+};
+
 export const LISTS = {
   'rising-girls': RISING_GIRLS,
   'rising-boys': RISING_BOYS,
@@ -272,6 +318,8 @@ export const LISTS = {
   'light-names': LIGHT_NAMES,
   christmas: CHRISTMAS,
   'rising-2025': RISING_2025,
+  'fresh-start': FRESH_START,
+  'big-in-uk': BIG_IN_UK,
 } as const;
 export type ListId = keyof typeof LISTS;
 

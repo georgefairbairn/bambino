@@ -32,25 +32,32 @@ export interface TwoPhoneProps {
   /** Celebrate the last round as a match. */
   match: boolean;
   voice?: 'us-female' | 'us-male';
+  /**
+   * Open with the phones already up and the first swipe sooner. The first TikToks averaged about
+   * a second of watch time (Dec 2026), so new videos use it. Leave the first round's caption out:
+   * the hook stays up until that card has gone.
+   */
+  fastOpen?: boolean;
 }
 
 const HOOK_HOLD = 46;
 const FIRST = 72;
+const FAST_FIRST = 40;
 const BEAT = 44;
 const SWIPE = 12;
 const LAG = 8;
 const PHONE = { scale: 1.2, top: 700, gap: 272 } as const;
 
-export const twoPhoneFrames = (n: number) => FIRST + n * BEAT + 100 + 80;
+export const twoPhoneFrames = (n: number, fastOpen = false) => (fastOpen ? FAST_FIRST : FIRST) + n * BEAT + 100 + 80;
 
-const timing = (n: number) => {
-  const swipeAt = (i: number) => FIRST + i * BEAT;
+const timing = (n: number, fastOpen: boolean) => {
+  const swipeAt = (i: number) => (fastOpen ? FAST_FIRST : FIRST) + i * BEAT;
   const done = swipeAt(n - 1) + SWIPE + LAG + 2;
   return { swipeAt, done, out: [done + 66, done + 86] as const, end: done + 90 };
 };
 
-const phoneStack = (frame: number, rounds: readonly Round[], side: 'me' | 'partner', lag: number, match: boolean) => {
-  const { swipeAt, done: allDone } = timing(rounds.length);
+const phoneStack = (frame: number, rounds: readonly Round[], side: 'me' | 'partner', lag: number, match: boolean, fastOpen: boolean) => {
+  const { swipeAt, done: allDone } = timing(rounds.length, fastOpen);
   const i = rounds.findIndex((_, k) => frame < swipeAt(k) + lag + SWIPE);
   const last = rounds.length - 1;
   const index = i === -1 ? last : i;
@@ -103,10 +110,10 @@ const Line: React.FC<{ text: string; opacity: number; size?: number; scale?: num
   </div>
 );
 
-export const TwoPhoneShort: React.FC<TwoPhoneProps> = ({ hook, rounds, closing, match, voice = 'us-female' }) => {
+export const TwoPhoneShort: React.FC<TwoPhoneProps> = ({ hook, rounds, closing, match, voice = 'us-female', fastOpen = false }) => {
   const frame = useCurrentFrame();
-  const { swipeAt, done, out, end } = timing(rounds.length);
-  const phoneY = PHONE.top + (1980 - PHONE.top) * ramp(frame, out[0], out[1], easeInCubic) - (1 - ramp(frame, 0, 14, easeOutCubic)) * 120;
+  const { swipeAt, done, out, end } = timing(rounds.length, fastOpen);
+  const phoneY = PHONE.top + (1980 - PHONE.top) * ramp(frame, out[0], out[1], easeInCubic) - (fastOpen ? 0 : (1 - ramp(frame, 0, 14, easeOutCubic)) * 120);
   const fadeOut = 1 - ramp(frame, out[0], out[0] + 10);
 
   // Which caption is up: hook, then each round's caption, then the closing line.
@@ -157,7 +164,7 @@ export const TwoPhoneShort: React.FC<TwoPhoneProps> = ({ hook, rounds, closing, 
               x: k === 0 ? -PHONE.gap : PHONE.gap,
               y: phoneY,
               scale: PHONE.scale,
-              stack: phoneStack(frame, rounds, side, k === 0 ? 0 : LAG, match),
+              stack: phoneStack(frame, rounds, side, k === 0 ? 0 : LAG, match, fastOpen),
               tap: null,
               confetti: match && frame >= done && frame < done + 45 ? (frame - done) / 45 : null,
             }}
@@ -300,10 +307,26 @@ export const LIKED_GIRLS_PROPS: TwoPhoneProps = {
   match: true,
 };
 
+/** Swipe study "divisive", second set (3rd, 6th, 8th, 9th and 10th of its top ten). */
+export const DIVISIVE_2_PROPS: TwoPhoneProps = {
+  hook: 'Norah, Freya, Riley: names that split couples',
+  rounds: [
+    { name: SHORT_NAMES.norah, me: true, partner: false },
+    { name: SHORT_NAMES.freya, me: false, partner: true, caption: 'Freya' },
+    { name: SHORT_NAMES.riley, me: true, partner: false, caption: 'Riley' },
+    { name: SHORT_NAMES.stevie, me: false, partner: true, caption: 'Stevie' },
+    { name: SHORT_NAMES.holly, me: true, partner: false, caption: 'Holly' },
+  ],
+  closing: 'All in the ten names Bambino couples split on most. Which would you keep?',
+  match: false,
+  fastOpen: true,
+};
+
 /** Every short with its composition id suffix. */
 export const TWO_PHONE_SHORTS = {
   POV: POV_PROPS,
   Divisive: DIVISIVE_PROPS,
+  Divisive2: DIVISIVE_2_PROPS,
   Agree: AGREE_PROPS,
   Underrated: UNDERRATED_PROPS,
   LikedBoys: LIKED_BOYS_PROPS,

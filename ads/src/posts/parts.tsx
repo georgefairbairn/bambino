@@ -41,7 +41,7 @@ export const Eyebrow: React.FC<{ children: React.ReactNode }> = ({ children }) =
 );
 
 /** A name set like the swipe card: Gabarito over its gender underline. */
-export const CardName: React.FC<{ name: string; gender: Gender; size: number }> = ({
+export const CardName: React.FC<{ name: string; gender: Gender | 'neutral'; size: number }> = ({
   name,
   gender,
   size,
