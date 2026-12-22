@@ -23,7 +23,24 @@ updates:
         update-types:
           - minor
           - patch
-      prod-minor-and-patch:
+      # Packages with native code change the iOS fingerprint, so once they
+      # merge, master can't ship an OTA update until the next store build
+      # (#828). They get their own PR, held until a store release. Keep this
+      # group above prod-js: a package joins the first group it matches.
+      prod-native:
+        dependency-type: production
+        patterns:
+          - "expo"
+          - "expo-*"
+          - "@expo/*"
+          - "@sentry/react-native"
+          - "@react-native-*"
+          - "react-native"
+          - "react-native-*"
+        update-types:
+          - minor
+          - patch
+      prod-js:
         dependency-type: production
         update-types:
           - minor
