@@ -16,6 +16,14 @@ Yes. On the Profile screen, tap **Unlink Partner** to disconnect from your curre
 
 Bambino shows popular names first, then less common ones as you go. Filters narrow it down by gender, origin or style.
 
+### Is there a daily swipe limit?
+
+Yes. Without Premium you can swipe 100 names a day, and the count resets at midnight. The first time you link with a partner, you each get 100 extra swipes. Premium removes the limit for both of you.
+
+### Why does it say I've seen every name?
+
+You've swiped every name that fits your current filters. Open **Filters** and widen the gender, origin or style to see more. If Filters says there are names left but none appear, close Bambino fully and open it again. If that doesn't help, email us.
+
 ### How do I propose a name as our final pick?
 
 In the **Matches** tab, tap a name, then tap **Propose**. Your partner gets a notification and can accept or decline. If they accept, it's marked as your chosen name. Proposing a name and accepting a proposal are part of Premium.
@@ -26,7 +34,11 @@ Some less-common names only have historical data (e.g. names popular in the 1950
 
 ### How do I unlock Premium?
 
-Swiping, matching and linking with your partner are free. Premium lets you see every match, not just your first, and propose or accept a name as your final pick. It's a one-time purchase with no subscription, and it covers both of you once you're linked. Tap **Go Premium** on the Profile screen to buy it.
+You can swipe up to 100 names a day, match and link with your partner for free. Premium removes the daily swipe limit, lets you see every match, not just your first, and lets you propose or accept a name as your final pick. It's a one-time purchase with no subscription, and it covers both of you once you're linked. Tap **Go Premium** on the Profile screen to buy it.
+
+### I bought Premium but it isn't showing. What should I do?
+
+On the Profile screen, tap **Restore Purchase**. Use the same Apple ID you bought it with. If your partner bought Premium, check that your two accounts are still linked, because it covers both of you only while you're linked. If it still isn't there, email us.
 
 ### Can I get a refund for Premium?
 
@@ -37,6 +49,14 @@ Refunds for in-app purchases are handled by Apple. Visit [reportaproblem.apple.c
 Profile tab → **Delete Account**. This deletes your account, your liked names, your matches and your partner link. You can't undo this.
 
 Can't open the app? Email hello@bambinobaby.xyz from the address you signed up with and ask us to delete your account. We'll delete it and all its data within 30 days and confirm by email.
+
+### Why won't it accept my password when I sign up?
+
+Your password needs at least 8 characters. We also turn down passwords that have appeared in a known data breach at another company, because people try those on other accounts. It doesn't mean your Bambino account has a problem. Choose a different password, or sign up with Apple or Google instead.
+
+### Why can't I sign in?
+
+If Bambino says it couldn't find your account, you may have signed up with Apple, Google or a different email address, so try those. If you've forgotten your password, tap **Forgot password?** on the sign-in screen. If Apple sign-in doesn't work, check that you're signed in to iCloud in your iPhone's Settings.
 
 ### Is my data private?
 
