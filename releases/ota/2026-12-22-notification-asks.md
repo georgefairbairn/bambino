@@ -6,4 +6,4 @@ Better-timed notification asks, and a reminder when your swipes are back
 - The Notifications switch in Settings is there for everyone, not only Premium. (#822)
 - The popularity sheet keeps its height when you switch countries. (#773)
 - Partner invites use their own download link, so we can see how many installs come from them. (#817)
-- We can now see how often people listen to a name or open its details. (#820)
+- We can now see how often people listen to a name or open its details, which helps us decide what to improve. (#820)

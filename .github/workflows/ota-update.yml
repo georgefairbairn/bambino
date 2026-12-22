@@ -125,8 +125,11 @@ jobs:
           # Both platforms go out in one update group, so progress and revert
           # move them together.
           if [ "$PLATFORMS" = ios ]; then PLATFORM=ios; else PLATFORM=all; fi
+          # EAS takes --rollout-percentage only for a partial rollout (0-99);
+          # an update published without it goes to everyone (#825).
+          if [ "$PERCENT" = 100 ]; then ROLLOUT=(); else ROLLOUT=(--rollout-percentage "$PERCENT"); fi
           eas update --channel production --environment production --platform "$PLATFORM" \
-            --message "${FILE_MESSAGE:-$MESSAGE}" --rollout-percentage "$PERCENT" --non-interactive
+            --message "${FILE_MESSAGE:-$MESSAGE}" "${ROLLOUT[@]}" --non-interactive
 
       - name: Note what was published
         id: update
