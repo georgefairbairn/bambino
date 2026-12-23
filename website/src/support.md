@@ -30,7 +30,15 @@ In the **Matches** tab, tap a name, then tap **Propose**. Your partner gets a no
 
 ### Why isn't my popularity chart showing data?
 
-Some less-common names only have historical data (e.g. names popular in the 1950s but rare today). The chart shows whatever years we have. If a name has no SSA records at all, no chart will appear.
+The chart uses one country's official birth records at a time, and not every name is on every country's list. If you see "Not ranked", tap the country above the chart to look at another one. Some names only have older data, such as names that were popular in the 1950s but are rare today, so the chart shows whatever years we have.
+
+### Can I see name rankings for my country?
+
+Bambino has rankings for the United States, Canada, the United Kingdom, Ireland and Australia. On the Profile screen, tap **Popularity data** to choose one. Names that are popular there come up first when you swipe. If yours isn't listed, tap **Request your country** in the same place so we can count it.
+
+### Why can't I hear a name when I tap the speaker?
+
+Turn off Silent Mode on your iPhone and turn up the volume. You can choose a different accent and voice on the Profile screen under **Voice**.
 
 ### How do I unlock Premium?
 
@@ -56,7 +64,7 @@ Your password needs at least 8 characters. We also turn down passwords that have
 
 ### Why can't I sign in?
 
-If Bambino says it couldn't find your account, you may have signed up with Apple, Google or a different email address, so try those. If you've forgotten your password, tap **Forgot password?** on the sign-in screen. If Apple sign-in doesn't work, check that you're signed in to iCloud in your iPhone's Settings.
+If Bambino says it couldn't find your account, you may have signed up with Apple, Google or a different email address, so try those. If it says "Invalid verification strategy", your account probably has no password because it was made with Google or Apple. Use the same Google or Apple button to sign in. If you've forgotten your password, tap **Forgot password?** on the sign-in screen. If Apple sign-in doesn't work, check that you're signed in to iCloud in your iPhone's Settings.
 
 ### Is my data private?
 
