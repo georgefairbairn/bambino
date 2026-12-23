@@ -32,6 +32,9 @@ import { SSO_REDIRECT_URL } from '@/lib/sso';
 
 WebBrowser.maybeCompleteAuthSession();
 
+// Sign in with Apple is iOS-only.
+const HAS_APPLE_BUTTON = Platform.OS === 'ios';
+
 export default function SignIn() {
   const { signIn, setActive, isLoaded } = useSignIn();
   const { startSSOFlow } = useSSO();
@@ -111,7 +114,7 @@ export default function SignIn() {
       if (getClerkErrorCode(err) === 'form_identifier_not_found') {
         setNotFoundEmail(email.trim());
       } else {
-        setError(getAuthFormError(err, fallback, 'password'));
+        setError(getAuthFormError(err, fallback, 'password', { hasAppleButton: HAS_APPLE_BUTTON }));
       }
       reportClerkError(err, { flow: 'sign_in', method: 'email' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'email', reason: message });
@@ -376,8 +379,8 @@ export default function SignIn() {
 
             <Animated.View
               entering={FadeInUp.delay(500).duration(400).springify()}
-              // Sign in with Apple is iOS-only, so on Android Google is the last button.
-              className={Platform.OS === 'ios' ? 'mb-4' : 'mb-6'}
+              // Without the Apple button, Google is the last one.
+              className={HAS_APPLE_BUTTON ? 'mb-4' : 'mb-6'}
             >
               <GradientButton
                 title="Continue with Google"
@@ -391,7 +394,7 @@ export default function SignIn() {
               {lastMethod === 'google' ? <LastUsedBadge color={colors.primary} filled /> : null}
             </Animated.View>
 
-            {Platform.OS === 'ios' ? (
+            {HAS_APPLE_BUTTON ? (
               <Animated.View
                 entering={FadeInUp.delay(600).duration(400).springify()}
                 className="mb-6"
