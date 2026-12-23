@@ -25,6 +25,7 @@ interface ClerkErrorLike {
 const EXPECTED_CLERK_ERROR_CODES = new Set<string>([
   'form_identifier_not_found', // "Couldn't find your account."
   'form_password_incorrect', // wrong password
+  'strategy_for_user_invalid', // made with Google or Apple, so no password to check (BAMBINO-N)
   'form_password_pwned', // breached password rejected at sign-up
   'form_password_length_too_short', // "Passwords must be 8 characters or more." (BAMBINO-H)
   'form_password_length_too_long', // over Clerk's maximum length
@@ -84,6 +85,16 @@ const LEAKED_PASSWORD_MESSAGE =
   "That password was in a data leak from another website, so it isn't safe to use. Choose a different one.";
 
 /**
+ * For accounts made with Google or Apple, which have no password. Android has
+ * no Apple button, so its wording doesn't point to one.
+ */
+function noPasswordMessage(hasAppleButton: boolean): string {
+  return hasAppleButton
+    ? 'This account has no password. Continue with Google or Apple below.'
+    : 'This account has no password. If you made it with Google, continue with Google below.';
+}
+
+/**
  * Turn a Clerk error from an email form into the message to show and the field
  * to show it under. Errors that aren't about one field (no connection, too many
  * tries) go under `fallbackSpot`, the field above the submit button.
@@ -92,8 +103,12 @@ export function getAuthFormError(
   err: unknown,
   fallback: string,
   fallbackSpot: 'password' | 'code',
+  { hasAppleButton = true }: { hasAppleButton?: boolean } = {},
 ): AuthFormError {
   const clerkError = firstClerkError(err);
+  if (clerkError?.code === 'strategy_for_user_invalid') {
+    return { spot: 'password', message: noPasswordMessage(hasAppleButton) };
+  }
   if (clerkError?.code === 'form_password_pwned') {
     return { spot: 'password', message: LEAKED_PASSWORD_MESSAGE, leakedPassword: true };
   }

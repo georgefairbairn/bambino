@@ -51,4 +51,16 @@ describe('where an auth form error shows (#843)', () => {
     expect(error).toMatchObject({ spot: 'password', leakedPassword: true });
     expect(error.message).toContain('data leak from another website');
   });
+
+  test('an account with no password points to the buttons that exist (#847)', () => {
+    const err = withParam(undefined, 'strategy_for_user_invalid');
+    expect(getAuthFormError(err, 'Fallback', 'password')).toEqual({
+      spot: 'password',
+      message: 'This account has no password. Continue with Google or Apple below.',
+    });
+    const android = getAuthFormError(err, 'Fallback', 'password', { hasAppleButton: false });
+    expect(android.message).toContain('Google');
+    expect(android.message).not.toContain('Apple');
+    expect(isExpectedClerkError(err)).toBe(true);
+  });
 });
