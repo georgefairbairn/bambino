@@ -38,6 +38,15 @@ Queue: `/mnt/project-files/social/shorts/queue/<YYYY-MM-DD>-<slug>/` holds `vide
 5. **Check** every figure against `data/popularity.json` and `data/names.json` before it goes in the queue, and say which year it is from.
 6. **Publish** what is due (see below), then reply to comments.
 
+## Victoria's yearly top names
+
+Births, Deaths and Marriages Victoria (Australia) announces the state's top names each January, and a post works best the same day. The announcement gives a top five of each; the top 100 follows on bdm.vic.gov.au. Dates move: 25 January 2024, 28 January 2025, 1 January 2026 (6 AM Melbourne, which is late morning or noon on 31 December in Vancouver).
+
+1. Take the names from premier.vic.gov.au (or vic.gov.au / bdm.vic.gov.au). Check that it says births registered in the new year. Time Out, McCrindle and similar articles titled with the new year use the previous year's registrations, so they don't count.
+2. `python3 ads/scripts/victoria-post.py --year <year> --girls "A,B,C,D,E" --boys "A,B,C,D,E" --queue` (needs `npm ci` in `ads/`; under a minute). It looks up last year's ranks, renders the Instagram and Facebook carousel and the TikTok video in the approved list styles, writes the captions, and copies both to the extra queues.
+3. Look at every image, then publish: `python3 scripts/social-publish.py --queue /mnt/project-files/social/extra-queue` and `python3 scripts/shorts-buffer.py --queue /mnt/project-files/social/shorts/extra-queue --time HH:MM` (Vancouver, at least 15 minutes ahead).
+4. Commit the updated `ads/src/posts/victoria.json`.
+
 ## Look
 
 The App Store screenshot style: pale mint backdrop, Poppins 600 headlines in #059669, names in Gabarito 800 over their gender underline (pink girl, blue boy, lilac unisex), white cards, the lowercase Alfa Slab One "bambino" wordmark at the foot. 1080x1350 (4:5). A new template or a different look needs George's OK first.
