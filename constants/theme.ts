@@ -125,6 +125,9 @@ const SHARED_COLORS = {
   genderNeutral: '#C4A7E7',
 };
 
+/** Error messages under fields: darker than `danger`, so small text stays readable. */
+export const ERROR_TEXT_COLOR = '#DC2626';
+
 // Shared (non-themed) gradient values
 const SHARED_GRADIENTS = {
   buttonDanger: ['#FF6B6B', '#EE5A5A'] as const,
