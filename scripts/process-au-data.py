@@ -129,6 +129,36 @@ def vic(raw):
                     yield 'vic', year, clean_name(r[i]), sex, int(r[i + 1])
 
 
+# Known typos in a registry's download, checked against its own web page:
+# (state, year, sex, lower name, count) -> the right name.
+CORRECTIONS = {
+    # The 2024 spreadsheet lists Sophie twice; bdm.vic.gov.au/popular-baby-names-victoria-2024
+    # has Sophie 18th (218) and Sophia 28th (174). See #854.
+    ('vic', 2024, 'F', 'sophie', 174): 'Sophia',
+}
+
+
+def registry_rows(raw):
+    """Every (state, year, name, sex, count) with typos corrected and each name
+    once per state, year and sex. A row repeated word for word counts once
+    (QLD 2018 lists Nevaeh twice); a name with two different counts stops the
+    run, because adding them up invents a rank (#854)."""
+    seen = {}
+    for source in (nsw, vic, qld):
+        for state, year, name, sex, count in source(raw):
+            name = CORRECTIONS.get((state, year, sex, name.lower(), count), name)
+            key = (state, year, sex, name.lower())
+            if key in seen:
+                if seen[key] != count:
+                    raise ValueError(
+                        f'{name} is listed twice for {state} {year} {sex} ({seen[key]} and {count}). '
+                        "Check the registry's web page and add the right name to CORRECTIONS."
+                    )
+                continue
+            seen[key] = count
+            yield state, year, name, sex, count
+
+
 def main():
     raw = arg('raw', os.path.join(REPO, 'data/au-raw'))
     names = json.load(open(os.path.join(REPO, 'data/names.json'), encoding='utf-8'))
@@ -140,18 +170,17 @@ def main():
     spelled = {}  # lower name -> registry spelling, for the missing-names report
     states_by_year = defaultdict(set)
     by_state = defaultdict(lambda: defaultdict(int))  # (state, year, sex) -> {lower name: births}
-    for source in (nsw, vic, qld):
-        for state, year, name, sex, count in source(raw):
-            by_state[(state, year, sex)][name.lower()] += count
-            key = name.lower()
-            if key not in pool:
-                # Registries occasionally add accents (VIC 2024 has "Nóra").
-                folded = unicodedata.normalize('NFKD', key).encode('ascii', 'ignore').decode()
-                if folded in pool:
-                    key = folded
-            counts[(year, sex, key)] += count
-            spelled.setdefault(key, name.title() if name.isupper() else name)
-            states_by_year[year].add(state)
+    for state, year, name, sex, count in registry_rows(raw):
+        by_state[(state, year, sex)][name.lower()] += count
+        key = name.lower()
+        if key not in pool:
+            # Registries occasionally add accents (VIC 2024 has "Nóra").
+            folded = unicodedata.normalize('NFKD', key).encode('ascii', 'ignore').decode()
+            if folded in pool:
+                key = folded
+        counts[(year, sex, key)] += count
+        spelled.setdefault(key, name.title() if name.isupper() else name)
+        states_by_year[year].add(state)
 
     records = []
     years = sorted(states_by_year)

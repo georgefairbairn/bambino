@@ -42,11 +42,9 @@ def load(path):
 
 
 def ranks_for(year):
-    """{(sex, lower name): rank}. A name the registry lists twice (Sophie, 2024) keeps its first row."""
-    counts = {}
-    for _, y, name, sex, count in load(REPO / "scripts/process-au-data.py").vic(str(REPO / "data/au-raw")):
-        if y == year:
-            counts.setdefault((sex, name.lower()), count)
+    """{(sex, lower name): rank}, from the registry's own list."""
+    rows_ = load(REPO / "scripts/process-au-data.py").registry_rows(str(REPO / "data/au-raw"))
+    counts = {(sex, name.lower()): count for state, y, name, sex, count in rows_ if state == "vic" and y == year}
     if not counts:
         raise SystemExit(f"no Victorian list for {year} in data/au-raw/vic")
     return {
