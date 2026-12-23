@@ -29,6 +29,8 @@ Finance: <Mondays, or when a flag was raised; otherwise "no change">
 
 Waiting on you
 - <decision or design pick, options and recommendation, link>  (or "Nothing")
+
+Usage: <link to the live dashboard>
 ```
 
 - **Today's plan** merges every lead's `## Today` list into one numbered list, most important first: things that move installs, matched couples and purchases come before housekeeping. Aim for 8 to 15 items across the leads. If the leads' lists look timid next to the growth ledger, the open `dept:*` issues or the scorecard, add the obvious next items yourself and mark them with the lead that owns them.
@@ -36,6 +38,31 @@ Waiting on you
 - **Yesterday** takes each lead's log line for yesterday's work (this morning's run logs it). A lead with no line: say "no run" and check its scheduled task's last run; a lead that failed twice in a row goes in its line as a problem. Social posts publish at 10:47 AM, so the Marketing line covers them from its "Latest social" line.
 - Figures are fine here (the digest is private), but keep them to the KPI and at most one other number per lead.
 - **Waiting on you** lists open `needs:george` issues and money asks (with Finance's payback line), each with options and a recommendation, most urgent first. If there are more than three, post the top ones as decision cards. George comes to the app daily, so nothing waits for Monday.
+- **Usage chart**, every morning (George, 2026-12-23): right after the digest message, post one chart card with `post_widget`, then nothing else. The digest's last line links the live dashboard, whose address is in the project memory file `usage-dashboard.md`.
+  - Run the query below through the PostHog connector (`execute-sql`, project 441382) with `"filters": {"filterTestAccounts": true}`.
+  - Card: `chart_display_v0`, style `bar`, title "People swiping each day", two series, "Signed up that day" and "Came back", x axis one label per day ("Dec 22"), y axis title "People", min 0. Use the 14 full days up to yesterday, and put 0 for a day the query leaves out. The card's text says yesterday's total and its new and returning split.
+  - If the query fails, say "usage chart didn't load" in the digest and still link the dashboard. Never fill in numbers.
+
+  ```sql
+  SELECT day, sum(signed_up) AS new_people, sum(1 - signed_up) AS came_back
+  FROM (
+    SELECT
+      toString(toDate(toTimeZone(timestamp, 'America/Vancouver'))) AS day,
+      person_id,
+      max(if(event = 'sign_up', 1, 0)) AS signed_up,
+      max(if(event = 'name_swiped', 1, 0)) AS swiped
+    FROM events
+    WHERE timestamp >= now() - INTERVAL 16 DAY
+      AND toDate(toTimeZone(timestamp, 'America/Vancouver')) >= toDate(toTimeZone(now(), 'America/Vancouver')) - 14
+      AND toDate(toTimeZone(timestamp, 'America/Vancouver')) < toDate(toTimeZone(now(), 'America/Vancouver'))
+      AND event IN ('name_swiped', 'sign_up')
+      AND {filters}
+    GROUP BY day, person_id
+  )
+  WHERE swiped = 1
+  GROUP BY day
+  ORDER BY day
+  ```
 - Don't redo the leads' work. If something looks wrong, say so in its line and file an issue for the lead.
 
 ## Monday brief (9:11 AM Vancouver, "Bambino Monday brief")
