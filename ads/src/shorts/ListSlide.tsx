@@ -5,6 +5,7 @@ import { Backdrop } from '../layers/Backdrop';
 import { CAST } from '../names';
 import { CardName, Wordmark, whiteCard } from '../posts/parts';
 import { ReelPhone, exploreStack } from '../reels/parts';
+import { VICTORIA, type VictoriaName, wasLine } from '../posts/victoria';
 import { GENDER_BADGES, HEADLINE_COLOR, TEXT } from '../theme';
 import { SHORT_NAMES, type ShortName } from './data';
 import { SHORT_SAFE } from './parts';
@@ -20,6 +21,8 @@ type Stat =
   | { kind: 'rank'; rank: number; label: string }
   /** Two countries' ranks side by side (UK ranks are within Bambino's names, as in the app). */
   | { kind: 'compare'; uk: number; us: number }
+  /** A state's official rank, with last year's under it. */
+  | { kind: 'state'; rank: number; label: string; line: string }
   | { kind: 'say' };
 
 interface Item {
@@ -49,7 +52,19 @@ const item = (n: ShortName, stat: Stat): Item => ({
   stat,
 });
 
+const victoriaItem = (n: VictoriaName): Item => ({
+  ...n,
+  stat: { kind: 'state', rank: n.rank, label: `in Victoria, ${VICTORIA.year}`, line: wasLine(n) },
+});
+
 export const DECKS = {
+  Victoria: {
+    eyebrow: 'Victoria, Australia',
+    title: `The top baby names of ${VICTORIA.year} are out`,
+    sub: `${VICTORIA.girls[0]!.name} and ${VICTORIA.boys[0]!.name} are #1`,
+    items: [...VICTORIA.girls.slice(0, 3), ...VICTORIA.boys.slice(0, 3)].map(victoriaItem),
+    phoneName: SHORT_NAMES.poppy,
+  },
   Risers: {
     eyebrow: 'US baby names, 2025',
     title: `${RISERS.length} names that shot up the charts this year`,
@@ -206,12 +221,19 @@ const StatRow: React.FC<{ stat: Stat; phonetic: string }> = ({ stat, phonetic })
       </div>
     );
   }
-  if (stat.kind === 'rank') {
+  if (stat.kind === 'rank' || stat.kind === 'state') {
     return (
-      <div style={{ ...statCard, marginTop: 50, width: 360 }}>
-        <span style={{ fontFamily: GABARITO, fontWeight: 800, fontSize: 84, color: HEADLINE_COLOR }}>#{stat.rank}</span>
-        <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 28, color: TEXT.secondary }}>{stat.label}</span>
-      </div>
+      <>
+        <div style={{ ...statCard, marginTop: 50, width: 360 }}>
+          <span style={{ fontFamily: GABARITO, fontWeight: 800, fontSize: 84, color: HEADLINE_COLOR }}>#{stat.rank}</span>
+          <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 28, color: TEXT.secondary }}>{stat.label}</span>
+        </div>
+        {stat.kind === 'state' && (
+          <div style={{ marginTop: 30, fontFamily: SANS, fontWeight: 700, fontSize: 40, color: HEADLINE_COLOR }}>
+            {stat.line}
+          </div>
+        )}
+      </>
     );
   }
   return (

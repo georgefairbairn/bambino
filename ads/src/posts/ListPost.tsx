@@ -3,17 +3,24 @@ import { AbsoluteFill } from 'remotion';
 import { ALFA_SLAB_ONE, GABARITO, POPPINS, SANS } from '../fonts';
 import { Backdrop } from '../layers/Backdrop';
 import { AD_THEMES, CARD, HEADLINE_COLOR, TEXT, UNDERLINE_COLORS } from '../theme';
-import { LISTS, type ListId } from './data';
+import { LISTS, type ListId, type NameList } from './data';
+import { victoriaList } from './victoria';
 
-/** Row height in px. Ten rows fill the card without crowding the footer. */
-const ROW_H = 84;
+/** Sizes in px. Ten rows fill the card without crowding the footer; five get the same card, roomier. */
+const TEN = { row: 84, index: 26, indexW: 52, name: 44, note: 22, stat: 36, underline: CARD.underlineHeight };
+const FIVE = { row: 158, index: 40, indexW: 76, name: 76, note: 32, stat: 56, underline: 10 };
 
 /**
  * A top-ten name list on a white card, each name set like the app's swipe
  * card: Gabarito over a gender underline, with the figure on the right.
  */
-export const ListPost: React.FC<{ list: ListId }> = ({ list }) => {
-  const { title, subtitle, rows } = LISTS[list];
+export const ListPost: React.FC<{ list: ListId }> = ({ list }) => <ListCard {...LISTS[list]} />;
+
+/** Victoria's (Australia) yearly top five, filled in by scripts/victoria-post.py. */
+export const VictoriaPost: React.FC<{ sex: 'girls' | 'boys' }> = ({ sex }) => <ListCard {...victoriaList(sex)} />;
+
+const ListCard: React.FC<NameList> = ({ title, subtitle, rows }) => {
+  const size = rows.length <= 5 ? FIVE : TEN;
 
   return (
     <AbsoluteFill>
@@ -67,16 +74,16 @@ export const ListPost: React.FC<{ list: ListId }> = ({ list }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                height: ROW_H,
+                height: size.row,
                 borderTop: i === 0 ? 'none' : '1.5px solid #F1ECF6',
               }}
             >
               <div
                 style={{
-                  width: 52,
+                  width: size.indexW,
                   fontFamily: SANS,
                   fontWeight: 600,
-                  fontSize: 26,
+                  fontSize: size.index,
                   color: TEXT.muted,
                 }}
               >
@@ -90,7 +97,7 @@ export const ListPost: React.FC<{ list: ListId }> = ({ list }) => {
                       zIndex: 1,
                       fontFamily: GABARITO,
                       fontWeight: 800,
-                      fontSize: 44,
+                      fontSize: size.name,
                       lineHeight: 1.05,
                       color: CARD.nameColor,
                     }}
@@ -103,7 +110,7 @@ export const ListPost: React.FC<{ list: ListId }> = ({ list }) => {
                       left: 0,
                       right: 0,
                       bottom: 2,
-                      height: CARD.underlineHeight,
+                      height: size.underline,
                       borderRadius: 3,
                       backgroundColor: UNDERLINE_COLORS[row.gender],
                     }}
@@ -114,7 +121,7 @@ export const ListPost: React.FC<{ list: ListId }> = ({ list }) => {
                     marginTop: 4,
                     fontFamily: SANS,
                     fontWeight: 500,
-                    fontSize: 22,
+                    fontSize: size.note,
                     color: TEXT.secondary,
                   }}
                 >
@@ -125,7 +132,7 @@ export const ListPost: React.FC<{ list: ListId }> = ({ list }) => {
                 style={{
                   fontFamily: POPPINS,
                   fontWeight: 600,
-                  fontSize: 36,
+                  fontSize: size.stat,
                   color: HEADLINE_COLOR,
                 }}
               >

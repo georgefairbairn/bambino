@@ -13,7 +13,7 @@ import { PREVIEW_FRAMES, PREVIEW_ID, PREVIEW_SIZE } from './app-preview';
 import { AppPreview } from './AppPreview';
 import { MatchStory } from './MatchStory';
 import { BrandPost } from './posts/BrandPost';
-import { ListPost } from './posts/ListPost';
+import { ListPost, VictoriaPost } from './posts/ListPost';
 import { SpotlightPost } from './posts/SpotlightPost';
 import { TipPost } from './posts/TipPost';
 import { VersusPost } from './posts/VersusPost';
@@ -57,6 +57,9 @@ export const RemotionRoot: React.FC = () => (
       height={1350}
       defaultProps={{ list: 'rising-girls' as const }}
     />
+    {(['girls', 'boys'] as const).map((sex) => (
+      <Still key={sex} id={`Post-Victoria-${sex}`} component={VictoriaPost} width={1080} height={1350} defaultProps={{ sex }} />
+    ))}
     <Still
       id="Post-Spotlight"
       component={SpotlightPost}

@@ -1,0 +1,97 @@
+{
+  "year": 2025,
+  "girls": [
+    {
+      "name": "Charlotte",
+      "gender": "female",
+      "origin": "French",
+      "phonetic": "SHAR-lot",
+      "meaning": "The French feminine form of Charles, meaning 'free man', with the diminutive ending '-otte'.",
+      "rank": 1,
+      "was": 2
+    },
+    {
+      "name": "Amelia",
+      "gender": "female",
+      "origin": "Germanic",
+      "phonetic": "ah-MEEL-yah",
+      "meaning": "From the Germanic word 'amal' meaning work or industrious.",
+      "rank": 2,
+      "was": 3
+    },
+    {
+      "name": "Hazel",
+      "gender": "female",
+      "origin": "English",
+      "phonetic": "HAY-zul",
+      "meaning": "From the hazel tree and the greenish-brown eye color.",
+      "rank": 3,
+      "was": 5
+    },
+    {
+      "name": "Mia",
+      "gender": "female",
+      "origin": "Nordic",
+      "phonetic": "MEE-ah",
+      "meaning": "A Scandinavian diminutive of Maria, meaning beloved or wished-for child.",
+      "rank": 4,
+      "was": 4
+    },
+    {
+      "name": "Isla",
+      "gender": "female",
+      "origin": "Scottish",
+      "phonetic": "EYE-lah",
+      "meaning": "From the Scottish island of Islay and the River Isla.",
+      "rank": 5,
+      "was": 1
+    }
+  ],
+  "boys": [
+    {
+      "name": "Noah",
+      "gender": "male",
+      "origin": "Hebrew",
+      "phonetic": "NO-ah",
+      "meaning": "From the Hebrew name Noach meaning rest or comfort.",
+      "rank": 1,
+      "was": 2
+    },
+    {
+      "name": "Oliver",
+      "gender": "male",
+      "origin": "Latin",
+      "phonetic": "OL-ih-ver",
+      "meaning": "From the Latin 'olivarius' meaning olive tree planter.",
+      "rank": 2,
+      "was": 1
+    },
+    {
+      "name": "Henry",
+      "gender": "male",
+      "origin": "English",
+      "phonetic": "HEN-ree",
+      "meaning": "From the Germanic name Heinrich meaning ruler of the home.",
+      "rank": 3,
+      "was": 3
+    },
+    {
+      "name": "Leo",
+      "gender": "male",
+      "origin": "Latin",
+      "phonetic": "LEE-oh",
+      "meaning": "From the Latin word meaning lion.",
+      "rank": 4,
+      "was": 4
+    },
+    {
+      "name": "Theodore",
+      "gender": "male",
+      "origin": "Greek",
+      "phonetic": "THEE-oh-dor",
+      "meaning": "From the Greek name Theodoros meaning gift of God.",
+      "rank": 5,
+      "was": 4
+    }
+  ]
+}
