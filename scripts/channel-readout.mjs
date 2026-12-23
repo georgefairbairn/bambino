@@ -114,12 +114,13 @@ async function codes() {
   }
 }
 
-async function reportRequest() {
+async function reportRequests() {
   const r = await api(`/apps/${APP_ID}/analyticsReportRequests`);
   if (!r.ok) throw new Error(`analyticsReportRequests: ${r.status} ${await r.text()}`);
-  return (await r.json()).data.find(
-    (x) => x.attributes.accessType === 'ONGOING' && !x.attributes.stoppedDueToInactivity,
-  );
+  // ONGOING first: its daily files win over the one-off snapshot's for the same day.
+  return (await r.json()).data
+    .filter((x) => !x.attributes.stoppedDueToInactivity)
+    .sort((a) => (a.attributes.accessType === 'ONGOING' ? -1 : 1));
 }
 
 async function request() {
@@ -140,51 +141,69 @@ async function request() {
   }
 }
 
+// Rows of one report (DAILY files) from every request, keyed by the row's own
+// Date, keeping one request's rows per day so the snapshot and ongoing files
+// don't double count.
+async function reportRows(name) {
+  const byDay = new Map();
+  for (const req of await reportRequests()) {
+    const reps = await (
+      await api(`/analyticsReportRequests/${req.id}/reports?filter[name]=${name}`)
+    ).json();
+    const rep = reps.data?.[0];
+    if (!rep) continue;
+    const seen = new Map();
+    let url = `/analyticsReports/${rep.id}/instances?filter[granularity]=DAILY&limit=200`;
+    while (url) {
+      const j = await (await api(url)).json();
+      for (const inst of j.data ?? []) {
+        const segs = await (await api(`/analyticsReportInstances/${inst.id}/segments`)).json();
+        for (const s of segs.data ?? []) {
+          const buf = Buffer.from(await (await fetch(s.attributes.url)).arrayBuffer());
+          for (const row of parseTsv(buf)) {
+            if (row['App Apple Identifier'] && row['App Apple Identifier'] !== APP_ID) continue;
+            if (row.Date < from || row.Date > to || byDay.has(row.Date)) continue;
+            if (!seen.has(row.Date)) seen.set(row.Date, []);
+            seen.get(row.Date).push(row);
+          }
+        }
+      }
+      url = j.links?.next;
+    }
+    for (const [d, rows] of seen) byDay.set(d, rows);
+  }
+  return [...byDay.values()].flat();
+}
+
 async function sources() {
-  const req = await reportRequest();
-  if (!req) {
+  if (!(await reportRequests()).length) {
     console.log(
       'No analytics report request yet. Run `channel-readout.mjs request` once with an Admin key.',
     );
     process.exit(2);
   }
-  const reps = await api(
-    `/analyticsReportRequests/${req.id}/reports?filter[name]=App Downloads Standard`,
-  );
-  const rep = (await reps.json()).data?.[0];
-  if (!rep) {
-    console.log('Apple has not produced the App Downloads report yet (takes 1 to 2 days).');
-    return;
-  }
-  const totals = new Map();
-  let url = `/analyticsReports/${rep.id}/instances?filter[granularity]=DAILY&limit=200`;
-  while (url) {
-    const j = await (await api(url)).json();
-    for (const inst of j.data ?? []) {
-      const d = inst.attributes.processingDate;
-      if (d < from || d > to) continue;
-      const segs = await (await api(`/analyticsReportInstances/${inst.id}/segments`)).json();
-      for (const s of segs.data ?? []) {
-        const buf = Buffer.from(await (await fetch(s.attributes.url)).arrayBuffer());
-        for (const row of parseTsv(buf)) {
-          if (row['App Apple Identifier'] && row['App Apple Identifier'] !== APP_ID) continue;
-          if (!/first-time/i.test(row['Download Type'] ?? '')) continue;
-          const campaign = row.Campaign && row.Campaign !== 'None' ? row.Campaign : '(no campaign)';
-          const k = `${campaign}\t${row['Source Type'] ?? ''}`;
-          totals.set(k, (totals.get(k) ?? 0) + Number(row.Counts ?? 0));
-        }
-      }
-    }
-    url = j.links?.next;
-  }
-  console.log(`First-time downloads by campaign and source, ${from} to ${to}`);
+  const first = (r) => /first-time/i.test(r['Download Type'] ?? '');
+  const sum = (rows, key) => {
+    const m = new Map();
+    for (const r of rows.filter(first)) m.set(key(r), (m.get(key(r)) ?? 0) + Number(r.Counts ?? 0));
+    return [...m].sort((a, b) => b[1] - a[1]);
+  };
+  const standard = await reportRows('App Downloads Standard');
+  const detailed = await reportRows('App Downloads Detailed');
   console.log(
-    '(Apple counts only people who share analytics with developers, and hides small numbers.)',
+    `First-time downloads, ${from} to ${to} (Apple counts only people who share analytics with developers)`,
   );
-  for (const [k, n] of [...totals].sort((a, b) => b[1] - a[1])) {
-    const [c, s] = k.split('\t');
-    console.log(`  ${c.padEnd(16)} ${s.padEnd(18)} ${n}`);
-  }
+  console.log('\nBy source type (Standard report):');
+  for (const [k, n] of sum(standard, (r) => r['Source Type']))
+    console.log(`  ${k.padEnd(20)} ${n}`);
+  console.log(
+    '\nBy campaign / referring app or site (Detailed report; Apple drops rows under its privacy threshold, so these sum to less):',
+  );
+  const label = (r) =>
+    [r['Source Type'], r.Campaign ? `ct=${r.Campaign}` : '', r['Source Info']]
+      .filter(Boolean)
+      .join('  ');
+  for (const [k, n] of sum(detailed, label)) console.log(`  ${k.padEnd(48)} ${n}`);
 }
 
 const cmd = process.argv[2];
