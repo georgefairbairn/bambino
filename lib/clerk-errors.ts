@@ -86,12 +86,13 @@ const LEAKED_PASSWORD_MESSAGE =
 
 /**
  * For accounts made with Google or Apple, which have no password. Android has
- * no Apple button, so its wording doesn't point to one.
+ * no Apple button, so its wording points to Forgot password instead: Clerk
+ * sends these accounts a code too, and they can set a password with it.
  */
 function noPasswordMessage(hasAppleButton: boolean): string {
   return hasAppleButton
     ? 'This account has no password. Continue with Google or Apple below.'
-    : 'This account has no password. If you made it with Google, continue with Google below.';
+    : 'This account has no password. Continue with Google below, or tap Forgot password to set one.';
 }
 
 /**

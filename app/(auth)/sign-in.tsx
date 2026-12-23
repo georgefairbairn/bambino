@@ -141,12 +141,10 @@ export default function SignIn() {
       });
       setResetFlow('code');
     } catch (err: unknown) {
-      const fallback = "Couldn't send the code. Try again.";
-      setError(
-        getClerkErrorCode(err) === 'strategy_for_user_invalid'
-          ? getAuthFormError(err, fallback, 'password', { hasAppleButton: HAS_APPLE_BUTTON })
-          : { spot: 'email', message: getClerkErrorMessage(err, fallback) },
-      );
+      setError({
+        spot: 'email',
+        message: getClerkErrorMessage(err, "Couldn't send the code. Try again."),
+      });
       reportClerkError(err, { flow: 'forgot_password' });
     } finally {
       setIsLoading(false);
