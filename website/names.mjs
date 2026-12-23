@@ -222,11 +222,36 @@ function bestRank(n) {
   return best;
 }
 
+// The "names for <year>" lists (climbers() in scripts/website-names-data.py): the
+// fastest climbers of the last CLIMB_YEARS years in any of the three countries.
+const isYearAhead = (list) => /-names-20\d\d$/.test(list.slug);
+const CLIMB_YEARS = 5;
+
+/** The country where a name climbed most: { c, from, to }. `from` is null below the ranks we show. */
+function biggestClimb(n) {
+  let best = null;
+  for (const c of ['us', 'uk', 'au']) {
+    const [to] = at(n, c);
+    if (!ranked(c, to) || to > 200) continue;
+    const [before] = at(n, c, LATEST[c] - CLIMB_YEARS);
+    const from = ranked(c, before) ? before : null;
+    const score = Math.log((from ?? RANK_LIMIT[c] + 1) / to);
+    if (score > 0 && (!best || score > best.score)) best = { c, from, to, score };
+  }
+  return best;
+}
+
+const climbedFrom = ({ c, from }) => (from ? `#${from}` : `below #${fmt(RANK_LIMIT[c])}`);
+
 function listRow(list, row, esc) {
   const n = NAMES[row.slug];
+  const climb = isYearAhead(list) ? biggestClimb(n) : null;
   let main;
   let note;
-  if (list.country === 'best') {
+  if (climb) {
+    main = `#${climb.to}`;
+    note = `${COUNTRY[climb.c].label}, up from ${climbedFrom(climb)}`;
+  } else if (list.country === 'best') {
     const [c, r] = bestRank(n) ?? ['us', null];
     main = r ? `#${r}` : '';
     note = `in ${COUNTRY[c].place}`;
@@ -244,8 +269,70 @@ function listRow(list, row, esc) {
       note = count ? `${fmt(count)} babies` : '';
     }
   }
-  return `<li><a href="/names/${row.slug}/" class="row"><div class="row-main"><h3>${esc(n.name)}</h3><p>${esc(firstSentence(n.meaning))}</p></div>${spark(n, list.country)}<div class="row-rank"><strong>${main}</strong><span>${esc(note)}</span></div></a></li>`;
+  return `<li><a href="/names/${row.slug}/" class="row"><div class="row-main"><h3>${esc(n.name)}</h3><p>${esc(firstSentence(n.meaning))}</p></div>${spark(n, climb?.c ?? list.country)}<div class="row-rank"><strong>${main}</strong><span>${esc(note)}</span></div></a></li>`;
 }
+
+const andList = (items) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+
+/** The most popular girl and boy name in a country's latest year. */
+function topNames(c) {
+  const top = (series) =>
+    Object.values(NAMES).find((n) => n.series === series && at(n, c)[0] === 1)?.name;
+  return [top('F'), top('M')];
+}
+
+/** Questions people search for around New Year, answered from the same figures as the list. */
+function yearAheadFaq(list) {
+  const year = list.slug.slice(-4);
+  const since = LATEST.us - CLIMB_YEARS;
+  const climbers = (g) =>
+    andList(
+      list.rows
+        .filter((r) => r.gender === g)
+        .map((r) => NAMES[r.slug])
+        // Not in highlighted spots (George's calls): Arabic names, Wren and its variants.
+        .filter((n) => n.origin !== 'Arabic' && !n.name.startsWith('Wren'))
+        .map((n) => [n, biggestClimb(n)])
+        .filter(([, climb]) => climb)
+        .slice(0, 5)
+        .map(([n, k]) => `${n.name} (${climbedFrom(k)} to #${k.to} in ${COUNTRY[k.c].place})`),
+    );
+  const rising = [
+    ['F', 'girl'],
+    ['M', 'boy'],
+  ]
+    .filter(([g]) => !list.gender || list.gender === g)
+    .map(([g, word]) => [
+      `Which ${word} names are rising into ${year}?`,
+      `Among the fastest climbers between ${since} and ${LATEST.us} are ${climbers(g)}.`,
+    ]);
+  const [us, uk, au] = ['us', 'uk', 'au'].map(topNames);
+  return [
+    ...rising,
+    [
+      'What are the most popular baby names right now?',
+      `In the latest official figures, ${us[0]} and ${us[1]} are the top girl and boy names in the US (${LATEST.us}), ${uk[0]} and ${uk[1]} in the UK (${LATEST.uk}), and ${au[0]} and ${au[1]} in Australia (${LATEST.au}).`,
+    ],
+    [
+      `How was this ${year} list made?`,
+      `It isn't a prediction. We compared each name's official rank in ${since} with its rank in ${LATEST.us} and listed the ones that climbed furthest, counting only names now in the top 200 in the US, UK or Australia. Official figures for ${year} won't be out until ${+year + 1}.`,
+    ],
+  ];
+}
+
+const faqBlock = (faq, esc) =>
+  `<div class="block compare-faq"><h2>Questions</h2>${faq.map(([q, t]) => `<h3>${esc(q)}</h3><p>${esc(t)}</p>`).join('')}</div>`;
+
+const faqPage = (faq) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(([q, t]) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: t },
+  })),
+});
 
 const chips = (items, cls = '') =>
   `<ul class="chips${cls ? ` ${cls}` : ''}">${items.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join('')}</ul>`;
@@ -363,13 +450,20 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
         esc(regionTitle(r)),
       ]),
     );
+    const faq = isYearAhead(list) ? yearAheadFaq(list) : null;
+    if (faq) {
+      more.unshift(
+        [REPORT_PATH, `Baby name report ${REPORT.year}`],
+        ['/names/couples-agree/', 'The names couples agree on'],
+      );
+    }
     const body = `    <article class="wrap names-page">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${esc(list.title)}</nav>
       <h1 class="list-title">${esc(list.title)}</h1>
       <p class="lede">${esc(list.intro)}</p>
       <ol class="rows">${list.rows.map((row) => listRow(list, row, esc)).join('')}</ol>
       ${signupForm({ variant: 'card', source: `list:${list.slug}`, esc })}${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
-      <div class="block"><h2>More lists</h2>${chips(more, 'plain')}</div>
+      ${faq ? `${faqBlock(faq, esc)}\n      ` : ''}<div class="block"><h2>More lists</h2>${chips(more, 'plain')}</div>
       <p class="source">${SOURCES}</p>
     </article>`;
     write(
@@ -385,6 +479,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
             [list.title, path],
           ]),
           itemList(siteUrl, list),
+          ...(faq ? [faqPage(faq)] : []),
         ],
       }),
     );
@@ -1018,7 +1113,7 @@ export function writeComparisons({ layout, write, esc, badge, siteUrl }) {
       ${pairStudy(pair, esc)}
       ${appCta({ title: `Torn between ${title.replace(' or ', ' and ')}?`, text: 'Swipe through both with your partner on Bambino and see which one you match on.', badge, esc })}
       ${others.length ? `<div class="block"><h2>Other names people weigh up</h2>${chips(others.map((p) => [`/names/${pairSlug(p)}/`, esc(pairTitle(p))]))}</div>` : ''}
-      <div class="block compare-faq"><h2>Questions</h2>${faq.map(([q, t]) => `<h3>${esc(q)}</h3><p>${esc(t)}</p>`).join('')}</div>
+      ${faqBlock(faq, esc)}
     </article>`;
     write(
       `names/${slug}`,
@@ -1032,15 +1127,7 @@ export function writeComparisons({ layout, write, esc, badge, siteUrl }) {
             ['Baby names', '/names/'],
             [title, path],
           ]),
-          {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: faq.map(([q, t]) => ({
-              '@type': 'Question',
-              name: q,
-              acceptedAnswer: { '@type': 'Answer', text: t },
-            })),
-          },
+          faqPage(faq),
         ],
       }),
     );
