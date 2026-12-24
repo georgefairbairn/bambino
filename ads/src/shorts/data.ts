@@ -133,7 +133,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Irish",
     "rank": 1086,
-    "meaning": "From the Irish word meaning 'freedom' or 'liberty,' this name emerged in early 20th-century Ireland as a symbol of the Irish independence movement.",
+    "meaning": "The Irish word for 'freedom'.",
     "tenYearRanks": [
       970,
       962,
@@ -193,7 +193,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Irish",
     "rank": 1968,
-    "meaning": "The Irish Gaelic equivalent of Joan or Jane, ultimately derived from the Hebrew Yochanan, meaning 'God is gracious.' One of the most beloved traditional Irish names, its unique spelling reflects the phonology of the Irish language and sets it apart as distinctly Celtic.",
+    "meaning": "The Irish form of the French Jehanne, a form of Joan, from the Hebrew for 'God is gracious'.",
     "tenYearRanks": [
       2860,
       3342,
@@ -213,7 +213,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Irish",
     "rank": 1987,
-    "meaning": "Aoife is a beautiful and ancient Irish name meaning 'beautiful,' 'radiant,' or 'joyful,' derived from the Old Irish word 'aoibh' meaning beauty or pleasure.",
+    "meaning": "An Irish name, probably from 'aoibh', meaning 'beauty'.",
     "tenYearRanks": [
       1930,
       1875,
@@ -373,7 +373,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "French",
     "rank": 316,
-    "meaning": "A French diminutive of Nicole, from the Greek 'Nikolaos' meaning 'victory of the people.' It is famously associated with the French novelist Colette (Sidonie-Gabrielle Colette), celebrated for her witty, sensuous writing in the early 20th century.",
+    "meaning": "A French pet form of Nicole, from the Greek for 'victory of the people'.",
     "tenYearRanks": [
       470,
       530,
@@ -593,7 +593,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 501,
-    "meaning": "Mae is a delightful short form of Mary or Margaret, or a variant of the month name May, which itself derives from Maia, the Roman goddess of spring, growth, and fertility.",
+    "meaning": "A spelling of May, a pet form of Mary and Margaret.",
     "tenYearRanks": [
       579,
       640,
@@ -653,7 +653,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "French",
     "rank": 461,
-    "meaning": "Elle is a French word meaning simply 'she' or 'her,' used as a given name for its chic simplicity and feminine elegance.",
+    "meaning": "The French word for 'she'.",
     "tenYearRanks": [
       399,
       375,
@@ -753,7 +753,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "French",
     "rank": 202,
-    "meaning": "Noelle is the French feminine form of Noel, from the Latin 'natalis,' meaning 'birth' or 'birthday of the Lord,' and is deeply associated with Christmas.",
+    "meaning": "The feminine form of Noel, from the French word for Christmas.",
     "tenYearRanks": [
       249,
       238,
@@ -793,7 +793,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 426,
-    "meaning": "Winter is derived from the Old English word 'winter,' referring to the coldest season of the year, which itself comes from the Proto-Germanic 'wentruz,' possibly meaning 'wet season.' As a given name it evokes crisp beauty, quiet strength, and a sense of wonder, and has grown in popularity as a nature-inspired name with a cool, ethereal quality.",
+    "meaning": "From the season.",
     "tenYearRanks": [
       504,
       446,
@@ -833,7 +833,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "French",
     "rank": 478,
-    "meaning": "Noel comes from the Old French 'nael,' derived from the Latin 'natalis,' meaning 'birth' or 'birthday,' and is traditionally associated with Christmas and the birth of Jesus.",
+    "meaning": "From the French word for Christmas, which comes from the Latin for 'birth'.",
     "tenYearRanks": [
       381,
       386,
@@ -1033,7 +1033,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Irish",
     "rank": 262,
-    "meaning": "Norah is a variant of Honora (from Latin 'honor') or a short form of Eleanor/Leonora, and has been warmly embraced in Irish culture as a standalone name.",
+    "meaning": "A spelling of Nora, a short form of Honora, from the Latin for 'honour', and of Eleanor.",
     "tenYearRanks": [
       154,
       137,
@@ -1093,7 +1093,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "Greek",
     "rank": 203,
-    "meaning": "Stevie is a warm, gender-neutral diminutive of Steven or Stephanie, rooted in the Greek Stephanos, meaning 'crown.' It carries a creative, free-spirited energy, famously associated with musical icons Stevie Wonder and Stevie Nicks.",
+    "meaning": "A pet form of Stephen and Stephanie, from the Greek for 'crown'.",
     "tenYearRanks": [
       829,
       699,
@@ -1273,7 +1273,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 352,
-    "meaning": "Taken from the Old English word 'hopa,' meaning 'trust,' 'expectation,' and 'desire for something good,' Hope is one of the oldest and most beloved virtue names in the English language.",
+    "meaning": "From the English word 'hope'.",
     "tenYearRanks": [
       239,
       250,
@@ -1327,5 +1327,25 @@ export const SHORT_NAMES = {
       75
     ],
     "phonetic": "DAY-zee"
+  },
+  "vivienne": {
+    "name": "Vivienne",
+    "gender": "female",
+    "origin": "French",
+    "rank": 172,
+    "meaning": "The French feminine form of Vivian, from the Latin 'vivus', meaning 'alive'.",
+    "tenYearRanks": [
+      246,
+      252,
+      270,
+      300,
+      261,
+      315,
+      305,
+      235,
+      184,
+      172
+    ],
+    "phonetic": "VIV-ee-en"
   }
 } as const satisfies Record<string, ShortName>;

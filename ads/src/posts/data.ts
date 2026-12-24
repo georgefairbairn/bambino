@@ -211,12 +211,12 @@ export const LIGHT_NAMES: NameList = {
   title: 'Names that mean light',
   subtitle: 'With their US rank, 2025',
   rows: [
-    rankRow('Eleanor', 'female', 12, 'Possibly Greek, “bright”'),
     rankRow('Ellie', 'female', 24, 'Greek, “bright” or “torch”'),
     rankRow('Lucy', 'female', 25, 'Latin, from lux, “light”'),
     rankRow('Elena', 'female', 42, 'Greek, “bright” or “torch”'),
     rankRow('Clara', 'female', 63, 'Latin, “clear” or “bright”'),
-    rankRow('Robert', 'male', 92, 'Germanic, “bright fame”'),
+    rankRow('Claire', 'female', 68, 'French, “clear” or “bright”'),
+    rankRow('Lucia', 'female', 83, 'Latin, from lux, “light”'),
     rankRow('Phoebe', 'female', 157, 'Greek, “bright”'),
     rankRow('Elio', 'male', 388, 'Italian, from Helios, “sun”'),
     rankRow('Uriel', 'male', 446, 'Hebrew, “God is my light”'),
@@ -269,11 +269,11 @@ export const FRESH_START: NameList = {
     rankRow('Zoe', 'female', 31, 'Greek, “life”'),
     rankRow('Nova', 'female', 46, 'Latin, “new”'),
     rankRow('Daisy', 'female', 75, 'English, “day’s eye”'),
-    rankRow('Xavier', 'male', 108, 'Basque, “the new house”'),
+    rankRow('Xavier', 'male', 108, 'Basque, “new house”'),
     rankRow('Eva', 'female', 134, 'Hebrew, “life”'),
-    rankRow('Hope', 'female', 352, 'English, the virtue itself'),
+    rankRow('Vivienne', 'female', 172, 'Latin, “alive”'),
+    rankRow('Hope', 'female', 352, 'English, the word “hope”'),
     rankRow('Renata', 'female', 481, 'Latin, “reborn”'),
-    rankRow('Asa', 'male', 483, 'Hebrew, “healer” or “born at dawn”'),
     rankRow('Nadia', 'female', 565, 'Slavic, “hope”'),
   ],
 };
@@ -430,13 +430,13 @@ export interface Tips {
 
 export const TIPS = {
   'name-tests': {
-    eyebrow: 'Before you commit',
+    eyebrow: 'Before you decide',
     title: 'Four tests for a baby name',
     items: [
       { head: 'Say it with your surname', body: 'First, middle and last, out loud, a few times.' },
-      { head: 'Call it across a park', body: 'You will. Make sure it carries.' },
-      { head: 'Check the initials', body: 'Spell them out. Then check them again.' },
-      { head: 'Meet the nickname', body: 'Picture the one it will get anyway. Still happy?' },
+      { head: 'Call it across a park', body: 'Check that it is easy to hear and to shout.' },
+      { head: 'Check the initials', body: 'Make sure they don’t spell something you don’t want.' },
+      { head: 'Think about nicknames', body: 'People may shorten it. Check you like the short version.' },
     ],
   },
   'agree-together': {
@@ -470,8 +470,8 @@ export interface Versus {
 export const VERSUS = {
   'hazel-ivy': {
     title: 'Which one would you pick?',
-    a: { name: 'Hazel', gender: 'female', rank: 18, meaning: 'The hazel tree' },
-    b: { name: 'Ivy', gender: 'female', rank: 38, meaning: 'The evergreen climber' },
+    a: { name: 'Hazel', gender: 'female', rank: 21, year: 2025, meaning: 'The hazel tree' },
+    b: { name: 'Ivy', gender: 'female', rank: 39, year: 2025, meaning: 'The climbing evergreen plant' },
   },
   'henry-theodore': {
     title: 'Which one would you pick?',

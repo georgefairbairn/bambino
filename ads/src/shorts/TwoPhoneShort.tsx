@@ -267,7 +267,7 @@ export const AGREE_PROPS: TwoPhoneProps = {
 
 /** Swipe study "underrated": liked often in Bambino, ranked outside the US top 300 (SSA 2025). */
 export const UNDERRATED_PROPS: TwoPhoneProps = {
-  hook: 'Names Bambino couples love that most parents haven’t found yet',
+  hook: 'Names Bambino couples like that are outside the US top 300',
   rounds: [
     { name: SHORT_NAMES.mae, me: true, partner: true, caption: 'Mae, US #501' },
     { name: SHORT_NAMES.indie, me: true, partner: false, caption: 'Indie, US #634' },
@@ -275,7 +275,7 @@ export const UNDERRATED_PROPS: TwoPhoneProps = {
     { name: SHORT_NAMES.elle, me: true, partner: true, caption: 'Elle, US #461' },
     { name: SHORT_NAMES.remy, me: true, partner: false, caption: 'Remy, US #408' },
   ],
-  closing: 'All outside the US top 300. Which would you keep?',
+  closing: 'US ranks are for 2025. Which would you keep?',
   match: false,
 };
 
