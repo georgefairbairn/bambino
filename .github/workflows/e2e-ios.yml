@@ -13,6 +13,11 @@ name: E2E (iOS)
 # the runner itself reached those hosts fine (#463). The app passes between
 # them through the Actions cache.
 #
+# Both jobs use GitHub's Intel Macs (free for public repos too). From 23 Dec
+# 2026 its Apple silicon Macs ran out ("not acquired by Runner", "capacity
+# constraints ... macOS arm64"), so no iOS run could start (#868, #874). Same
+# images, same flows. To go back, drop "-intel" from the two runs-on lines.
+#
 # Native builds are slow, so the built .app is cached by its iOS fingerprint.
 # When the fingerprint is unchanged (most PRs only change JS), the cached app
 # is repacked with this commit's JS bundle instead of rebuilt. PRs can only
@@ -171,8 +176,9 @@ jobs:
     # Only when the native code changed: a cached app for this fingerprint
     # gets repacked with the new JS in the test job instead.
     if: needs.changes.outputs.ios == 'true' && needs.changes.outputs.cached != 'true'
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: macos-26-intel
+    # Intel Macs compile more slowly than the Apple silicon ones.
+    timeout-minutes: 120
     outputs:
       hash: ${{ steps.fingerprint.outputs.hash }}
       built: ${{ steps.cache.outputs.cache-hit != 'true' }}
@@ -244,6 +250,7 @@ jobs:
           mkdir -p e2e-build
           rm -rf e2e-build/Bambino.app
           cp -R "ios/build/Build/Products/Release-iphonesimulator/$scheme.app" e2e-build/Bambino.app
+          echo "Architectures: $(lipo -archs "e2e-build/Bambino.app/$(basename "$scheme")")"
           echo "Simulated entitlements:"
           codesign -d --entitlements - e2e-build/Bambino.app 2>&1 | head -40 || true
 
@@ -263,7 +270,7 @@ jobs:
     # macos-15 simulators (iOS 26.2) reach Clerk, RevenueCat and Facebook;
     # macos-26 ones didn't (see the top of this file).
     # No iOS run needed: pass on Linux instead of waiting for a Mac.
-    runs-on: ${{ needs.changes.outputs.ios == 'true' && 'macos-15' || 'ubuntu-latest' }}
+    runs-on: ${{ needs.changes.outputs.ios == 'true' && 'macos-15-intel' || 'ubuntu-latest' }}
     # Includes up to 45 minutes waiting for the Convex dev lease (#403).
     timeout-minutes: 100
     # For CONVEX_DEPLOY_KEY_DEV: the job deploys its own backend to the shared
