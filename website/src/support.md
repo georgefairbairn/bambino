@@ -60,11 +60,19 @@ Can't open the app? Email hello@bambinobaby.xyz from the address you signed up w
 
 ### Why won't it accept my password when I sign up?
 
-Your password needs at least 8 characters. We also turn down passwords that have appeared in a known data breach at another company, because people try those on other accounts. It doesn't mean your Bambino account has a problem. Choose a different password, or sign up with Apple or Google instead.
+Your password needs at least 8 characters. We also turn down passwords that were in a data leak from another website, because people try those on other accounts. It doesn't mean your Bambino account has a problem. Choose a different password, or sign up with Apple or Google instead.
 
 ### Why can't I sign in?
 
-If Bambino says it couldn't find your account, you may have signed up with Apple, Google or a different email address, so try those. If it says "Invalid verification strategy", your account probably has no password because it was made with Google or Apple. Use the same Google or Apple button to sign in. If you've forgotten your password, tap **Forgot password?** on the sign-in screen. If Apple sign-in doesn't work, check that you're signed in to iCloud in your iPhone's Settings.
+If Bambino says your password is incorrect, tap **Forgot password?** on the sign-in screen. We'll email you a code, and you can use it to set a new password.
+
+If it says it couldn't find your account, you may have signed up with Apple, Google or a different email address, so try those. If it says "This account has no password" (or "Invalid verification strategy" in older versions), your account was made with Google or Apple, so use the same button to sign in.
+
+If Apple sign-in doesn't work, check that you're signed in to iCloud in your iPhone's Settings.
+
+### Why was I signed out?
+
+Bambino asks you to sign in again a week after you last signed in. Your names, matches and partner link are still there when you sign back in. Use the same method as before. The sign-in screen marks it **Last used**.
 
 ### Is my data private?
 
