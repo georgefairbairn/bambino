@@ -310,17 +310,32 @@ export const LIKED_GIRLS_PROPS: TwoPhoneProps = {
   match: true,
 };
 
-/** Swipe study "divisive", second set (3rd, 6th, 8th, 9th and 10th of its top ten). */
+/** Swipe study "divisive", second set (2026-12-19 run, all in its top ten). */
 export const DIVISIVE_2_PROPS: TwoPhoneProps = {
-  hook: 'Norah, Freya, Riley: names that split couples',
+  hook: 'Norah, Freya, Bennett: names that split couples',
   rounds: [
     { name: SHORT_NAMES.norah, me: true, partner: false },
     { name: SHORT_NAMES.freya, me: false, partner: true, caption: 'Freya' },
-    { name: SHORT_NAMES.riley, me: true, partner: false, caption: 'Riley' },
+    { name: SHORT_NAMES.bennett, me: true, partner: false, caption: 'Bennett' },
     { name: SHORT_NAMES.stevie, me: false, partner: true, caption: 'Stevie' },
     { name: SHORT_NAMES.holly, me: true, partner: false, caption: 'Holly' },
   ],
   closing: 'All in the ten names Bambino couples split on most. Which would you keep?',
+  match: false,
+  fastOpen: true,
+};
+
+/** Swipe study "agree", second set: the other five of its published top ten (2026-12-19 run). */
+export const AGREE_2_PROPS: TwoPhoneProps = {
+  hook: 'Oliver, Eleanor, Quinn: names couples agree on',
+  rounds: [
+    { name: SHORT_NAMES.oliver, me: true, partner: true },
+    { name: SHORT_NAMES.eleanor, me: true, partner: true, caption: 'Eleanor' },
+    { name: SHORT_NAMES.quinn, me: true, partner: true, caption: 'Quinn' },
+    { name: SHORT_NAMES.arlo, me: true, partner: true, caption: 'Arlo' },
+    { name: SHORT_NAMES.skylar, me: true, partner: true, caption: 'Skylar' },
+  ],
+  closing: 'Five of the names Bambino couples agree on most. Would you both keep one?',
   match: false,
   fastOpen: true,
 };
@@ -331,6 +346,7 @@ export const TWO_PHONE_SHORTS = {
   Divisive: DIVISIVE_PROPS,
   Divisive2: DIVISIVE_2_PROPS,
   Agree: AGREE_PROPS,
+  Agree2: AGREE_2_PROPS,
   Underrated: UNDERRATED_PROPS,
   LikedBoys: LIKED_BOYS_PROPS,
   LikedGirls: LIKED_GIRLS_PROPS,
