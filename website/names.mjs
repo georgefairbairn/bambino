@@ -693,11 +693,60 @@ function regionIntro(r) {
   return `The 100 most popular girl and boy names ${given} in ${r.place} in ${r.year}, from ${r.source}. ${tops}${r.prevYear ? `, and the list shows how each name moved since ${r.prevYear}` : ''}.`;
 }
 
+/** What is particular to a state or nation, from its own list set against the others. */
+function regionFaq(r) {
+  const [g, b] = [r.girls[0], r.boys[0]];
+  const both = (girls, boys) =>
+    [
+      girls.length ? `For girls: ${andList(girls)}.` : '',
+      boys.length ? `For boys: ${andList(boys)}.` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  const elsewhere = (places) => {
+    const missing = places.every((e) => !e.rank || e.rank > e.limit);
+    if (missing && places.length > 1)
+      return `outside the top ${fmt(places[0].limit)} in ${andList(places.map((e) => e.place))}`;
+    return andList(
+      places.map((e) =>
+        e.rank && e.rank <= e.limit
+          ? `#${e.rank} in ${e.place}`
+          : `outside the top ${fmt(e.limit)} in ${e.place}`,
+      ),
+    );
+  };
+  const standout = (s) => `${s.name} (#${s.rank} here, ${elsewhere(s.elsewhere)})`;
+  const riser = (s) => `${s.name} (#${s.prev} to #${s.rank})`;
+  const rest =
+    r.country === 'us'
+      ? 'the US as a whole'
+      : andList(REGIONS.filter((o) => o !== r && o.country === r.country).map((o) => o.place));
+  const { standouts, risers } = r;
+  const faq = [
+    [
+      `What are the most popular baby names in ${r.place}?`,
+      `In ${r.year}, ${g.name} was the most popular girl name in ${r.place}, given to ${fmt(g.count)} babies, and ${b.name} was the most popular boy name, given to ${fmt(b.count)}.`,
+    ],
+  ];
+  if (standouts.girls.length || standouts.boys.length)
+    faq.push([
+      `Which names are more popular in ${r.place} than in ${rest}?`,
+      `These are some of the names that rank at least 20 places higher in ${r.place}. ${both(standouts.girls.map(standout), standouts.boys.map(standout))}`,
+    ]);
+  if (risers.girls.length || risers.boys.length)
+    faq.push([
+      `Which names are getting more popular in ${r.place}?`,
+      `These are some of the names that climbed furthest within the top 100 between ${r.prevYear} and ${r.year}. ${both(risers.girls.map(riser), risers.boys.map(riser))}`,
+    ]);
+  return faq;
+}
+
 /** Writes a page per state and nation (/names/nsw-baby-names/ and so on). */
 function writeRegions({ layout, write, esc, badge, siteUrl }) {
   for (const r of REGIONS) {
     const path = `/names/${r.slug}/`;
     const title = `${regionTitle(r)}, ${r.year}`;
+    const faq = regionFaq(r);
     const country = { au: 'australia', uk: 'uk', us: 'us' }[r.country];
     const national = LISTS.filter(
       (l) => l.slug.startsWith('top-') && l.slug.endsWith(`-names-${country}`),
@@ -738,6 +787,7 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
       ${signupForm({ variant: 'card', source: `region:${r.slug}`, esc })}
       ${section('boys')}
       ${appCta({ title: 'Choosing a name with your partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${faqBlock(faq, esc)}
       <div class="block"><h2>More rankings</h2>${chips(
         [...national.map((l) => [`/names/${l.slug}/`, esc(l.title)]), ...others],
         'plain',
@@ -771,6 +821,7 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
           ]),
           list('girls'),
           list('boys'),
+          faqPage(faq),
         ],
       }),
     );
