@@ -300,10 +300,14 @@ const numberWord = (n) =>
   ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
 const STUDY_DATA = JSON.parse(readFileSync(join(SITE_DIR, 'data', 'swipe-study.json'), 'utf8'));
 // Top five names, skipping spelling twins (Nora and Norah) so the list reads well.
-const studyNames = (rows) =>
-  [...new Map(rows.map((r) => [r.name.toLowerCase().replace(/h$/, ''), r.name])).values()]
+const studyNames = (rows) => {
+  const key = (name) => name.toLowerCase().replace(/h$/, '');
+  return rows
+    .map((r) => r.name)
+    .filter((name, i, all) => all.findIndex((other) => key(other) === key(name)) === i)
     .slice(0, 5)
     .join(', ');
+};
 const press = readFileSync(join(SRC, 'press.html'), 'utf8')
   .replaceAll('{{SWIPES}}', `${Math.round(STUDY_DATA.totals.swipesRounded / 1000)},000`)
   .replaceAll('{{STUDY_DATE}}', longDate(STUDY_DATA.generatedAt))

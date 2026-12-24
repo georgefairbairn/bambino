@@ -6,11 +6,11 @@ For anything not covered below, email us at **hello@bambinobaby.xyz**. We try to
 
 ### How does the partner matching work?
 
-Each partner swipes through baby names independently. When you both like the same name, it shows up in your **Matches** tab. To link with your partner, share the 8-character code shown on your Profile screen. They enter it on their phone under Profile → **Enter Partner's Code**.
+Each partner swipes through baby names independently. When you both like the same name, it shows up in your **Matches** tab. To link with your partner, share the 8-character code shown on your Settings screen. They enter it on their phone under Settings → **Enter Partner's Code**.
 
 ### Can I change my partner?
 
-Yes. On the Profile screen, tap **Unlink Partner** to disconnect from your current partner. You can then link with someone new using their code. You keep your liked names, but your matches with your old partner are cleared.
+Yes. On the Settings screen, tap **Unlink Partner** to disconnect from your current partner. You can then link with someone new using their code. You keep your liked names, but your matches with your old partner are cleared.
 
 ### Why am I seeing names I don't like?
 
@@ -34,19 +34,19 @@ The chart uses one country's official birth records at a time, and not every nam
 
 ### Can I see name rankings for my country?
 
-Bambino has rankings for the United States, Canada, the United Kingdom, Ireland and Australia. On the Profile screen, tap **Popularity data** to choose one. Names that are popular there come up first when you swipe. If yours isn't listed, tap **Request your country** in the same place so we can count it.
+Bambino has rankings for the United States, Canada, the United Kingdom, Ireland and Australia. On the Settings screen, tap **Popularity data** to choose one. Names that are popular there come up first when you swipe. If yours isn't listed, tap **Request your country** in the same place so we can count it.
 
 ### Why can't I hear a name when I tap the speaker?
 
-Turn off Silent Mode on your iPhone and turn up the volume. You can choose a different accent and voice on the Profile screen under **Voice**.
+Turn off Silent Mode on your iPhone and turn up the volume. You can choose a different accent and voice on the Settings screen under **Voice**.
 
 ### How do I unlock Premium?
 
-You can swipe up to 100 names a day, match and link with your partner for free. Premium removes the daily swipe limit, lets you see every match, not just your first, and lets you propose or accept a name as your final pick. It's a one-time purchase with no subscription, and it covers both of you once you're linked. Tap **Go Premium** on the Profile screen to buy it.
+You can swipe up to 100 names a day, match and link with your partner for free. Premium removes the daily swipe limit, lets you see every match, not just your first, and lets you propose or accept a name as your final pick. It's a one-time purchase with no subscription, and it covers both of you once you're linked. Tap **Go Premium** on the Settings screen to buy it.
 
 ### I bought Premium but it isn't showing. What should I do?
 
-On the Profile screen, tap **Restore Purchase**. Use the same Apple ID you bought it with. If your partner bought Premium, check that your two accounts are still linked, because it covers both of you only while you're linked. If it still isn't there, email us.
+On the Settings screen, tap **Restore Purchase**. Use the same Apple ID you bought it with. If your partner bought Premium, check that your two accounts are still linked, because it covers both of you only while you're linked. If it still isn't there, email us.
 
 ### Can I get a refund for Premium?
 
@@ -54,7 +54,7 @@ Refunds for in-app purchases are handled by Apple. Visit [reportaproblem.apple.c
 
 ### How do I delete my account?
 
-Profile tab → **Delete Account**. This deletes your account, your liked names, your matches and your partner link. You can't undo this.
+Settings tab → **Delete Account**. This deletes your account, your liked names, your matches and your partner link. You can't undo this.
 
 Can't open the app? Email hello@bambinobaby.xyz from the address you signed up with and ask us to delete your account. We'll delete it and all its data within 30 days and confirm by email.
 
@@ -72,7 +72,7 @@ Yes. The only people who can see your liked names, matches, notes, and proposals
 
 ### How do I report a bug or request a feature?
 
-Profile tab → **Share Feedback** has a built-in form for bug reports, feature requests, and general feedback. Or email us directly at hello@bambinobaby.xyz.
+Settings tab → **Share Feedback** has a built-in form for bug reports, feature requests, and general feedback. Or email us directly at hello@bambinobaby.xyz.
 
 ## Still need help?
 

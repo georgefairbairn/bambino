@@ -45,12 +45,27 @@ export function alsoLiked(n) {
 }
 
 const COUNTRY = {
-  us: { label: 'US', place: 'the US', css: 'us', color: '#059669' },
-  uk: { label: 'UK', place: 'the UK', css: 'uk', color: '#a78bfa' },
-  au: { label: 'AU', place: 'Australia', css: 'au', color: '#ff5c8a' },
+  us: { label: 'US', name: 'US', place: 'the US', css: 'us' },
+  uk: { label: 'UK', name: 'UK', place: 'the UK', css: 'uk' },
+  au: { label: 'AU', name: 'Australia', place: 'Australia', css: 'au' },
 };
-const SOURCES =
-  'Sources: US Social Security Administration; Office for National Statistics and National Records of Scotland; New South Wales, Victoria and Queensland birth registries. UK figures cover England, Wales and Scotland. Australian figures add up the top 100 lists those three states publish, so ranks lower down the list are approximate.';
+const COUNTRIES = Object.keys(COUNTRY);
+const SOURCE = {
+  us: ['US Social Security Administration', ''],
+  uk: [
+    'Office for National Statistics and National Records of Scotland',
+    ' UK figures cover England, Wales and Scotland.',
+  ],
+  au: [
+    'New South Wales, Victoria and Queensland birth registries',
+    ' Australian figures add up the top 100 lists those three states publish, so ranks lower down the list are approximate.',
+  ],
+};
+/** The sources note, for the countries a page shows. */
+function sources(countries = COUNTRIES) {
+  const used = COUNTRIES.filter((c) => countries.includes(c)).map((c) => SOURCE[c]);
+  return `Source${used.length > 1 || countries.some((c) => c !== 'us') ? 's' : ''}: ${used.map(([who]) => who).join('; ')}.${used.map(([, note]) => note).join('')}`;
+}
 const GENDER_LABEL = { F: 'Girl name', M: 'Boy name', N: 'Gender-neutral name' };
 
 const fmt = (n) => n.toLocaleString('en-US');
@@ -65,7 +80,7 @@ function at(name, country, year = LATEST[country]) {
 
 const ranked = (country, rank) => rank != null && rank <= RANK_LIMIT[country];
 const rankText = (country, rank) =>
-  ranked(country, rank) ? `#${rank}` : `outside the top ${fmt(RANK_LIMIT[country])}`;
+  ranked(country, rank) ? `#${fmt(rank)}` : `outside the top ${fmt(RANK_LIMIT[country])}`;
 
 function years(name, country) {
   const s = name[country];
@@ -105,17 +120,29 @@ function story(n) {
     const since = LATEST.us - 10;
     const [then] = at(n, 'us', since);
     const lastPeak = years(n, 'us').findLast(([, r]) => r === pr)[0];
-    if (usRank === pr) {
+    const babies = `${fmt(usCount)} babies`;
+    if (!ranked('us', pr)) {
+      // Ranks past the top 1,000 aren't shown: the pool doesn't hold every name down there.
       out.push(
-        `In the US, ${name} ranked #${usRank} in ${LATEST.us}, with ${fmt(usCount)} babies given the name. It has never ranked higher since records began in 1880${py < LATEST.us ? `, and first reached #${pr} in ${py}` : ''}.`,
+        `In the US, ${babies} were named ${name} in ${LATEST.us}. It has never been in the top ${fmt(RANK_LIMIT.us)}.`,
+      );
+    } else if (usRank === pr) {
+      const before =
+        py === LATEST.us
+          ? ' It has never ranked higher since records began in 1880.'
+          : pr === 1
+            ? ` It first reached #1 in ${py}.`
+            : ` It has never ranked higher since records began in 1880, and first reached #${fmt(pr)} in ${py}.`;
+      out.push(
+        `In the US, ${name} ranked #${fmt(usRank)} in ${LATEST.us}, with ${babies} given the name.${before}`,
       );
     } else {
       const best =
         lastPeak === py
-          ? `${name} was most popular in ${py}, when it ranked #${pr}`
-          : `${name}'s highest rank is #${pr}, which it last held in ${lastPeak}`;
+          ? `${name} was most popular in ${py}, when it ranked #${fmt(pr)}`
+          : `${name}'s highest rank is #${fmt(pr)}, which it last held in ${lastPeak}`;
       out.push(
-        `In the US, ${best}. In ${LATEST.us} it was ${rankText('us', usRank)}, with ${fmt(usCount)} babies given the name.`,
+        `In the US, ${best}. In ${LATEST.us} it was ${rankText('us', usRank)}, with ${babies} given the name.`,
       );
     }
     if (usRank !== pr && ranked('us', usRank)) {
@@ -142,75 +169,153 @@ function story(n) {
   return out.join(' ');
 }
 
-function chart(n, esc) {
-  const W = 880;
-  const H = 300;
-  const [L, R, T, B] = [72, 16, 14, 34];
-  const series = ['us', 'uk', 'au'].filter((c) => years(n, c).some(([, r]) => r <= 2000));
-  const firstYear = Math.min(...series.map((c) => years(n, c).find(([, r]) => r <= 2000)[0]));
-  const x0 = Math.min(Math.floor(firstYear / 20) * 20, 1980);
-  const x1 = Math.max(...Object.values(LATEST));
-  const X = (y) => L + ((y - x0) / (x1 - x0)) * (W - L - R);
-  const Y = (r) => T + (Math.log10(Math.min(r, 2000)) / Math.log10(2000)) * (H - T - B);
-  const parts = [];
-  for (const r of [1, 10, 100, 1000]) {
-    parts.push(
-      `<line x1="${L}" x2="${W - R}" y1="${Y(r).toFixed(1)}" y2="${Y(r).toFixed(1)}" class="grid"/>`,
-      `<text x="${L - 8}" y="${(Y(r) + 4).toFixed(1)}" text-anchor="end" class="axis">#${r}</text>`,
-    );
-  }
-  const step = x1 - x0 > 80 ? 20 : 10;
-  for (let y = Math.ceil(x0 / step) * step; y <= x1; y += step) {
-    parts.push(
-      `<text x="${X(y).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="axis">${y}</text>`,
-    );
-  }
-  for (const c of series) {
-    let seg = [];
-    const segs = [];
-    for (let y = x0; y <= x1; y++) {
-      const r = at(n, c, y)[0];
-      if (r != null && r <= 2000) seg.push(`${X(y).toFixed(1)},${Y(r).toFixed(1)}`);
-      else if (seg.length) {
-        segs.push(seg);
-        seg = [];
-      }
-    }
-    if (seg.length) segs.push(seg);
-    for (const s of segs) {
-      parts.push(
-        s.length === 1
-          ? `<circle cx="${s[0].split(',')[0]}" cy="${s[0].split(',')[1]}" r="3" fill="${COUNTRY[c].color}"/>`
-          : `<polyline points="${s.join(' ')}" fill="none" stroke="${COUNTRY[c].color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`,
-      );
-    }
-  }
-  const legend = series
-    .map(
-      (c) =>
-        `<span><i style="background:${COUNTRY[c].color}"></i>${c === 'au' ? 'Australia' : COUNTRY[c].label}</span>`,
-    )
-    .join('');
-  return `<div class="legend">${legend}</div>
-      <svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(`Popularity rank of ${n.name} by year`)}">${parts.join('')}</svg>`;
+// Charts show ranks 1 to 1,000 on a log scale. The lines are an SVG stretched to fill
+// the box; the labels are HTML placed over it, so they stay the same readable size on
+// a phone, on a desktop and in the three small charts of a comparison page.
+const CHART_FLOOR = 1000;
+// A US or UK name missing from a year was given to too few babies to be listed, so it was
+// below the floor. The Australian lists stop near 100, so all we know is "not listed":
+// short gaps are joined with a dotted line and longer ones left open.
+const DOTTED_GAP = 5;
+// The first year of each country's records: a line can't start before it.
+const RECORDS_FROM = { us: 1880, uk: 1996 };
+
+/** A country's rank in `year` for a chart: a number, or null when it isn't known. */
+function chartRank(n, c, year) {
+  const [r] = at(n, c, year);
+  if (c === 'au') return r != null && r <= CHART_FLOOR ? r : null;
+  return Math.min(r ?? CHART_FLOOR, CHART_FLOOR);
 }
 
-function spark(n, country) {
-  const c = country === 'best' ? 'us' : country;
-  const s = years(n, c);
-  if (s.length < 2) return '<span class="spark"></span>';
-  const from = c === 'us' ? 1900 : s[0][0];
+const charted = (n, c) => years(n, c).filter(([, r]) => r <= RANK_LIMIT[c]);
+
+/**
+ * The points and dotted joins of one line between two years. US and UK lines start the year
+ * before the name first gets into the top 1,000 and run along the bottom while it is outside.
+ */
+function lineSegments(n, c, x0, x1) {
+  const shown = charted(n, c).filter(([y]) => y >= x0 && y <= x1);
+  if (!shown.length) return { segs: [], joins: [] };
+  const from = c === 'au' ? x0 : Math.max(x0, RECORDS_FROM[c], shown[0][0] - 1);
+  const segs = [];
+  let last = null;
+  for (let y = from; y <= x1; y++) {
+    const r = chartRank(n, c, y);
+    if (r == null) continue;
+    if (last === y - 1) segs.at(-1).push([y, r]);
+    else segs.push([[y, r]]);
+    last = y;
+  }
+  const joins = segs
+    .slice(1)
+    .map((s, i) => [segs[i].at(-1), s[0]])
+    .filter(([a, b]) => b[0] - a[0] - 1 <= DOTTED_GAP);
+  return { segs, joins };
+}
+
+/** The best rank a chart needs to fit, rounded up to #1, #10 or #100. */
+const chartTop = (lines, x0) =>
+  10 **
+  Math.min(
+    2,
+    Math.floor(
+      Math.log10(
+        Math.min(
+          ...lines.flatMap(({ n, c }) =>
+            charted(n, c)
+              .filter(([y]) => y >= x0)
+              .map(([, r]) => r),
+          ),
+        ),
+      ),
+    ),
+  );
+
+/** lines: [{ n, c, css, dot }]. Returns the chart and what its lines need explaining. */
+function rankChart({ lines, x0, x1, top, label, esc }) {
+  const X = (y) => (((y - x0) / (x1 - x0)) * 1000).toFixed(1);
+  const Y = (r) => ((Math.log(r / top) / Math.log(CHART_FLOOR / top)) * 1000).toFixed(1);
+  const pct = (v) => `${(v / 10).toFixed(2)}%`;
+  const point = ([y, r]) => `${X(y)} ${Y(r)}`;
+  const ticks = { 1: [1, 10, 100, 1000], 10: [10, 100, 1000], 100: [100, 200, 500, 1000] }[top];
+  const svg = [`<path class="grid" d="${ticks.map((r) => `M0 ${Y(r)}H1000`).join('')}"/>`];
+  let dotted = false;
+  let floor = false;
+  for (const { n, c, css, dot } of lines) {
+    const { segs, joins } = lineSegments(n, c, x0, x1);
+    if (!segs.length) continue;
+    // Two years or more along the bottom need explaining; one is only the line starting.
+    if (c !== 'au' && segs.flat().some(([, r], i, all) => r === CHART_FLOOR && all[i + 1]?.[1] === r))
+      floor = true;
+    if (joins.length) {
+      dotted = true;
+      svg.push(
+        `<path class="line join ${css}" d="${joins.map(([a, b]) => `M${point(a)}L${point(b)}`).join('')}"/>`,
+      );
+    }
+    // A year on its own is a line of no length, which the round line cap draws as a dot.
+    svg.push(
+      `<path class="line ${css}" d="${segs.map((s) => `M${s.map(point).join('L')}${s.length === 1 ? 'h0' : ''}`).join('')}"/>`,
+    );
+    const end = segs.at(-1).at(-1);
+    if (dot && end[1] < CHART_FLOOR) svg.push(`<path class="line end ${css}" d="M${point(end)}h0"/>`);
+  }
+  const step = x1 - x0 > 60 ? 20 : x1 - x0 > 20 ? 10 : 5;
+  const xs = [];
+  for (let y = Math.ceil(x0 / step) * step; y <= x1; y += step) xs.push(y);
+  const html = `<div class="chart" role="img" aria-label="${esc(label)}"><div class="plot"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none">${svg.join('')}</svg>${ticks
+    .map((r) => `<span class="y" style="top:${pct(Y(r))}">#${fmt(r)}</span>`)
+    .join('')}${xs.map((y, i) => `<span class="x${xs.length > 6 && i % 2 ? ' alt' : ''}" style="left:${pct(X(y))}">${y}</span>`).join('')}</div></div>`;
+  return { html, dotted, floor };
+}
+
+/** Says what a line along the bottom, or a dotted one, means. Empty when there are none. */
+function chartNote({ dotted, floor }) {
+  const out = [];
+  if (floor) out.push('A line along the bottom means the name was outside the top 1,000.');
+  if (dotted)
+    out.push('Dotted lines cover years when the name was not on the Australian lists.');
+  return out.length ? `${out.join(' ')} ` : '';
+}
+
+/** The name's rank by year in each country it has charted in, or null if it never has. */
+function chart(n, esc) {
+  const countries = COUNTRIES.filter((c) => charted(n, c).length);
+  if (!countries.length) return null;
+  const x1 = Math.max(...Object.values(LATEST));
+  const first = Math.min(...countries.map((c) => charted(n, c)[0][0]));
+  const x0 = Math.min(Math.floor(first / 10) * 10, 2010);
+  const lines = countries.map((c) => ({ n, c, css: c }));
+  const { html, ...notes } = rankChart({
+    lines,
+    x0,
+    x1,
+    top: chartTop(lines, x0),
+    label: `Popularity rank of ${n.name} by year in ${andList(countries.map((c) => COUNTRY[c].place))}`,
+    esc,
+  });
+  const legend = countries
+    .map((c) => `<span><i class="${c}"></i>${COUNTRY[c].name}</span>`)
+    .join('');
+  return { html: `<div class="legend">${legend}</div>\n        ${html}`, note: chartNote(notes) };
+}
+
+/** A small trend line for a list row, over the same years for every name of a country. */
+function spark(n, c) {
+  if (years(n, c).length < 2) return '<span class="spark"></span>';
+  const from = c === 'us' ? 1900 : 1996;
   const to = LATEST[c];
-  const w = 120;
-  const h = 32;
-  const Y = (r) => 2 + (Math.log10(Math.min(r, 3000)) / Math.log10(3000)) * (h - 4);
+  // Just past the end of the published lists.
+  const floor = c === 'au' ? 150 : CHART_FLOOR;
+  const [w, h, pad] = [120, 32, 2];
+  const Y = (r) => pad + (Math.log(Math.min(r, floor)) / Math.log(floor)) * (h - 2 * pad);
   const pts = [];
   for (let y = from; y <= to; y++) {
     pts.push(
-      `${(((y - from) / (to - from)) * w).toFixed(1)},${Y(at(n, c, y)[0] ?? 3000).toFixed(1)}`,
+      `${(pad + ((y - from) / (to - from)) * (w - 2 * pad)).toFixed(1)},${Y(at(n, c, y)[0] ?? floor).toFixed(1)}`,
     );
   }
-  return `<svg viewBox="0 0 ${w} ${h}" class="spark" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="${COUNTRY[c].color}" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" class="spark" aria-hidden="true"><polyline points="${pts.join(' ')}" class="line ${c}"/></svg>`;
 }
 
 const firstSentence = (text) => {
@@ -248,20 +353,24 @@ function biggestClimb(n) {
 
 const climbedFrom = ({ c, from }) => (from ? `#${from}` : `below #${fmt(RANK_LIMIT[c])}`);
 
+/** The name behind a list row, with the ranks for the sex that list is about. */
+const rowName = (row) => (row.pop ? { ...NAMES[row.slug], ...row.pop } : NAMES[row.slug]);
+
 function listRow(list, row, esc) {
-  const n = NAMES[row.slug];
+  const n = rowName(row);
   const climb = isYearAhead(list) ? biggestClimb(n) : null;
   let main;
   let note;
+  let c = climb?.c ?? list.country;
   if (climb) {
     main = `#${climb.to}`;
     note = `${COUNTRY[climb.c].label}, up from ${climbedFrom(climb)}`;
   } else if (list.country === 'best') {
-    const [c, r] = bestRank(n) ?? ['us', null];
+    const [bc, r] = bestRank(n) ?? ['us', null];
+    c = bc;
     main = r ? `#${r}` : '';
-    note = `in ${COUNTRY[c].place}`;
+    note = r ? `in ${COUNTRY[c].place}` : `outside the top ${fmt(RANK_LIMIT.us)}`;
   } else {
-    const c = list.country;
     const [r, count] = at(n, c);
     main = ranked(c, r) ? `#${r}` : '';
     if (list.slug.startsWith('vintage')) {
@@ -274,7 +383,7 @@ function listRow(list, row, esc) {
       note = count ? `${fmt(count)} babies` : '';
     }
   }
-  return `<li><a href="/names/${row.slug}/" class="row"><div class="row-main"><h3>${esc(n.name)}</h3><p>${esc(firstSentence(n.meaning))}</p></div>${spark(n, climb?.c ?? list.country)}<div class="row-rank"><strong>${main}</strong><span>${esc(note)}</span></div></a></li>`;
+  return `<li><a href="/names/${row.slug}/" class="row"><div class="row-main"><h3>${esc(n.name)}</h3><p>${esc(firstSentence(n.meaning))}</p></div>${spark(n, c)}<div class="row-rank"><strong>${main}</strong><span>${esc(note)}</span></div></a></li>`;
 }
 
 const andList = (items) =>
@@ -295,7 +404,7 @@ function yearAheadFaq(list) {
     andList(
       list.rows
         .filter((r) => r.gender === g)
-        .map((r) => NAMES[r.slug])
+        .map(rowName)
         // Not in highlighted spots (George's calls): Arabic names, Wren and its variants.
         .filter((n) => n.origin !== 'Arabic' && !n.name.startsWith('Wren'))
         .map((n) => [n, biggestClimb(n)])
@@ -381,12 +490,24 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
   for (const [slug, n] of Object.entries(NAMES)) {
     const path = `/names/${slug}/`;
     const genderWord = { F: 'girl', M: 'boy', N: 'gender-neutral' }[n.gender];
-    const tiles = ['us', 'uk', 'au']
+    // Australia's lists stop near 100, so a name past them has no figure to show.
+    const tiled = COUNTRIES.filter((c) => {
+      const [r, count] = at(n, c);
+      return count && (c !== 'au' || ranked(c, r));
+    });
+    const trend = chart(n, esc);
+    const shown = COUNTRIES.filter((c) => tiled.includes(c) || charted(n, c).length);
+    const tiles = tiled
       .map((c) => {
         const [r, count] = at(n, c);
-        if (!count || (c === 'au' && !ranked(c, r))) return '';
-        const sub = c === 'au' ? 'NSW, VIC and QLD' : `${fmt(count)} babies`;
-        return `<div class="stat"><span class="flag ${c}">${COUNTRY[c].label}</span><strong>${ranked(c, r) ? `#${r}` : '—'}</strong><span>${ranked(c, r) ? `in ${COUNTRY[c].place}, ${LATEST[c]}` : `outside the top ${fmt(RANK_LIMIT[c])} in ${COUNTRY[c].place}`}</span><small>${sub}</small></div>`;
+        const [big, line, small] = ranked(c, r)
+          ? [
+              `#${fmt(r)}`,
+              `in ${COUNTRY[c].place}, ${LATEST[c]}`,
+              c === 'au' ? 'NSW, VIC and QLD' : `${fmt(count)} babies`,
+            ]
+          : [fmt(count), `babies in ${COUNTRY[c].place}, ${LATEST[c]}`, rankText(c, r)];
+        return `<div class="stat"><span class="flag ${c}">${COUNTRY[c].label}</span><strong>${big}</strong><span>${line}</span><small>${small}</small></div>`;
       })
       .join('');
     const best = bestRank(n);
@@ -401,8 +522,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       ${tiles ? `<div class="block stats">${tiles}</div>` : ''}
       <div class="block trend"><h2>Popularity over time</h2>
         <p>${esc(story(n))}</p>
-        ${chart(n, esc)}
-        <p class="source">${SOURCES}</p>
+${trend ? `        ${trend.html}\n` : ''}        <p class="source">${trend?.note ?? ''}${sources(shown)}</p>
       </div>${
         liked.length
           ? `
@@ -469,7 +589,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       <ol class="rows">${list.rows.map((row) => listRow(list, row, esc)).join('')}</ol>
       ${signupForm({ variant: 'card', source: `list:${list.slug}`, esc })}${appCta({ title: 'Choosing a name with your partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
       ${faq ? `${faqBlock(faq, esc)}\n      ` : ''}<div class="block"><h2>More lists</h2>${chips(more, 'plain')}</div>
-      <p class="source">${SOURCES}</p>
+      <p class="source">${sources(list.country === 'best' ? COUNTRIES : [list.country])}</p>
     </article>`;
     write(
       `names/${list.slug}`,
@@ -902,7 +1022,7 @@ export function llmsGuides(siteUrl) {
   const lines = [
     '## Baby name guides',
     '',
-    `Free pages on ${siteUrl.replace('https://', '')} with popularity in the US, the UK and Australia side by side. ${SOURCES}`,
+    `Free pages on ${siteUrl.replace('https://', '')} with popularity in the US, the UK and Australia side by side. ${sources()}`,
     '',
     `- [Baby names A to Z](${siteUrl}/names/): ${Object.keys(NAMES).length} popular names, each with meaning, origin, pronunciation and rank history`,
     `- [Do we agree?](${siteUrl}/do-we-agree/): a free baby name game for two in the browser. One partner swipes through 20 names and sends a link, the other swipes the same 20, and both see the names they each liked`,
@@ -934,7 +1054,8 @@ export function llmsGuides(siteUrl) {
 const PAIRS = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'compare-pairs.json'), 'utf8'),
 ).pairs;
-const PAIR_COLORS = ['#2d1b4e', '#ff5c8a'];
+// Line and swatch colours, in styles.css.
+const PAIR_CSS = ['pair-a', 'pair-b'];
 const STUDY_BY_NAME = Object.fromEntries(
   ['agree', 'girls', 'boys', 'divisive', 'underrated'].flatMap((k) =>
     STUDY[k].map((r) => [r.name, r]),
@@ -1002,54 +1123,17 @@ function compareAnswer(pair) {
   return { answer: `${answer.replace(/\.$/, '')} (${LATEST.us} figures).`, trend };
 }
 
-function pairChart(pair, c, esc) {
-  const W = 880;
-  const H = 380;
-  const [L, R, T, B] = [72, 16, 14, 40];
-  const x0 = 1996;
-  const x1 = LATEST[c];
-  const X = (y) => L + ((y - x0) / (x1 - x0)) * (W - L - R);
-  const Y = (r) => T + (Math.log10(Math.min(r, 1000)) / 3) * (H - T - B);
-  const parts = [];
-  for (const r of [1, 10, 100, 1000]) {
-    parts.push(
-      `<line x1="${L}" x2="${W - R}" y1="${Y(r).toFixed(1)}" y2="${Y(r).toFixed(1)}" class="grid"/>`,
-      `<text x="${L - 8}" y="${(Y(r) + 4).toFixed(1)}" text-anchor="end" class="axis">#${r}</text>`,
-    );
-  }
-  for (let y = 2000; y <= x1; y += 10) {
-    parts.push(
-      `<text x="${X(y).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="axis">${y}</text>`,
-    );
-  }
-  pair.forEach((s, i) => {
-    let seg = [];
-    const segs = [];
-    for (let y = x0; y <= x1; y++) {
-      const r = at(NAMES[s], c, y)[0];
-      if (r != null && r <= 1000) seg.push([X(y), Y(r)]);
-      else if (seg.length) {
-        segs.push(seg);
-        seg = [];
-      }
-    }
-    if (seg.length) segs.push(seg);
-    const color = PAIR_COLORS[i];
-    for (const sg of segs) {
-      if (sg.length > 1) {
-        parts.push(
-          `<polyline points="${sg.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`,
-        );
-      }
-    }
-    const last = segs.at(-1)?.at(-1);
-    if (last) {
-      parts.push(
-        `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" fill="${color}"/>`,
-      );
-    }
+const PAIR_SINCE = 1996;
+
+function pairChart(pair, c, top, esc) {
+  return rankChart({
+    lines: pair.map((s, i) => ({ n: NAMES[s], c, css: PAIR_CSS[i], dot: true })),
+    x0: PAIR_SINCE,
+    x1: LATEST[c],
+    top,
+    label: `Rank of ${pairTitle(pair).replace(' or ', ' and ')} in ${COUNTRY[c].place} by year`,
+    esc,
   });
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(`Rank of ${pairTitle(pair).replace(' or ', ' and ')} in ${COUNTRY[c].place} by year`)}">${parts.join('')}</svg>`;
 }
 
 function pairStudy(pair, esc) {
@@ -1079,7 +1163,7 @@ export function writeComparisons({ layout, write, esc, badge, siteUrl }) {
     const kind = a.series === 'F' ? 'girl' : 'boy';
     const { answer, trend } = compareAnswer(pair);
     const card = (n, s, i) =>
-      `<div class="compare-card"><div class="bar" style="background:${PAIR_COLORS[i]}"></div><h2>${esc(n.name)}</h2><p class="say"><strong>${esc(n.phonetic)}</strong></p><p>${esc(n.origin)} origin. ${esc(firstSentence(n.meaning))}</p><a href="/names/${s}/">More about ${esc(n.name)} ›</a></div>`;
+      `<div class="compare-card"><div class="bar ${PAIR_CSS[i]}"></div><h2>${esc(n.name)}</h2><p class="say"><strong>${esc(n.phonetic)}</strong></p><p>${esc(n.origin)} origin. ${esc(firstSentence(n.meaning))}</p><a href="/names/${s}/">More about ${esc(n.name)} ›</a></div>`;
     const rows = ['us', 'uk', 'au']
       .map((c) => {
         const w = leader(pair, c);
@@ -1090,13 +1174,27 @@ export function writeComparisons({ layout, write, esc, badge, siteUrl }) {
         return `<tr><th scope="row">${placeTitle(c)}</th>${cell(a, pair[0])}${cell(b, pair[1])}</tr>`;
       })
       .join('');
-    const charts = ['us', 'uk', 'au']
+    const chartCountries = COUNTRIES
       // Skip a country where neither name has spent a few years in the top 500: its chart would be empty.
       .filter((c) =>
-        pair.some((s) => years(NAMES[s], c).filter(([y, r]) => y >= 1996 && r <= 500).length >= 5),
-      )
-      .map((c) => `<div><h3>${placeTitle(c)}</h3>${pairChart(pair, c, esc)}</div>`)
+        pair.some(
+          (s) =>
+            years(NAMES[s], c).filter(([y, r]) => y >= PAIR_SINCE && r <= 500).length >= 5,
+        ),
+      );
+    // One scale for all of a page's charts, so they can be read against each other.
+    const top = chartTop(
+      chartCountries.flatMap((c) => pair.map((s) => ({ n: NAMES[s], c }))),
+      PAIR_SINCE,
+    );
+    const drawn = chartCountries.map((c) => pairChart(pair, c, top, esc));
+    const charts = chartCountries
+      .map((c, i) => `<div><h3>${placeTitle(c)}</h3>${drawn[i].html}</div>`)
       .join('');
+    const note = chartNote({
+      dotted: drawn.some((d) => d.dotted),
+      floor: drawn.some((d) => d.floor),
+    });
     const others = [
       ...PAIRS.filter((p) => p !== pair && p.some((s) => pair.includes(s))),
       ...PAIRS.filter(
@@ -1118,10 +1216,10 @@ export function writeComparisons({ layout, write, esc, badge, siteUrl }) {
         <table class="compare-table"><thead><tr><td></td><th scope="col">${esc(a.name)}</th><th scope="col">${esc(b.name)}</th></tr></thead><tbody>${rows}</tbody></table>
         <p class="source">Rank among baby ${kind}s born in ${LATEST.us}. Australia covers NSW, VIC and QLD.</p>
       </div>
-      <div class="block trend"><h2>Since 1996</h2>
-        <div class="legend">${[a, b].map((n, i) => `<span><i style="background:${PAIR_COLORS[i]}"></i>${esc(n.name)}</span>`).join('')}</div>
+      <div class="block trend"><h2>Since ${PAIR_SINCE}</h2>
+        <div class="legend">${[a, b].map((n, i) => `<span><i class="${PAIR_CSS[i]}"></i>${esc(n.name)}</span>`).join('')}</div>
         <div class="compare-charts">${charts}</div>
-        <p class="source">${SOURCES}</p>
+        <p class="source">${note}${sources()}</p>
       </div>
       ${pairStudy(pair, esc)}
       ${appCta({ title: `Can't decide between ${title.replace(' or ', ' and ')}?`, text: 'Swipe through baby names and find matches with your partner.', badge, esc })}

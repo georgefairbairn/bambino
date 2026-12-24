@@ -248,8 +248,11 @@ add_list('gender-neutral-names', 'Popular gender-neutral names',
 
 
 def popularity_score(name):
+    """The best rank the site shows for a name, so lists run in the order they print."""
     G = best_gender(name)
-    return min(r for r in (rank('us', name, G), rank('uk', name, G), rank('au', name, G), 99999) if r)
+    ranks = {c: rank(c, name, G) for c in POP}
+    return min([r for c, r in ranks.items() if r and r <= RANK_LIMIT[c]]
+               or [min((r + 1000 for r in ranks.values() if r), default=99999)])
 
 
 # Names by origin: the most popular names of each common origin that have a page.
@@ -405,7 +408,14 @@ for l in lists:
     rows = []
     for n in l['names']:
         G = l['gender'] or best_gender(n)
-        rows.append({'name': n, 'slug': slugify(n) if n in chosen_set else None, 'gender': G})
+        if l['slug'] == 'gender-neutral-names':  # ranked by the better of its two US ranks
+            G = min('FM', key=lambda g: (rank('us', n, g) or 99999, g != G))
+        row = {'name': n, 'slug': slugify(n) if n in chosen_set else None, 'gender': G}
+        # A name's page follows the sex it is mostly given to. On a list for the other sex
+        # (Riley among the UK's boys) the row needs that sex's own ranks.
+        if row['slug'] and G != genders[n]:
+            row['pop'] = {k: pack(POP[k].get((n, G), {}), RANK_LIMIT[k]) for k in POP}
+        rows.append(row)
     l['rows'] = rows
     del l['names']
 

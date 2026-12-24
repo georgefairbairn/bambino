@@ -64,6 +64,13 @@
   --border: #d9f2e4;
   --border-strong: #b8e6cd;
   --glow: rgba(52, 211, 153, 0.22);
+  --us: #059669;
+  --uk: #8b5cf6;
+  --au: #f0457a;
+  --uk-soft: #ede9fe;
+  --uk-deep: #6d28d9;
+  --au-soft: #ffe4ec;
+  --au-deep: #c81e5b;
   --badge-bg: #000000;
   --badge-fg: #ffffff;
   color-scheme: light;
@@ -81,6 +88,13 @@
   --border: #1f3a2f;
   --border-strong: #2c5444;
   --glow: rgba(52, 211, 153, 0.14);
+  --us: #10b981;
+  --uk: #a78bfa;
+  --au: #ff6f98;
+  --uk-soft: #2e2354;
+  --uk-deep: #c4b5fd;
+  --au-soft: #47192c;
+  --au-deep: #ff9dba;
   --badge-bg: #ffffff;
   --badge-fg: #000000;
   color-scheme: dark;
@@ -100,6 +114,13 @@
     --border: #1f3a2f;
     --border-strong: #2c5444;
     --glow: rgba(52, 211, 153, 0.14);
+    --us: #10b981;
+    --uk: #a78bfa;
+    --au: #ff6f98;
+    --uk-soft: #2e2354;
+    --uk-deep: #c4b5fd;
+    --au-soft: #47192c;
+    --au-deep: #ff9dba;
     --badge-bg: #ffffff;
     --badge-fg: #000000;
     color-scheme: dark;
@@ -624,7 +645,7 @@ section {
 
   .tour.is-live .tour-grid {
     grid-template-columns: 1fr 1.1fr;
-    max-width: 1120px;
+    max-width: 1040px;
     margin: 0 auto;
     padding: 0 20px;
   }
@@ -1247,7 +1268,7 @@ section {
     align-items: center;
     justify-items: start;
     text-align: left;
-    max-width: 1120px;
+    max-width: 1040px;
   }
 
   .hero-live h1,
@@ -1663,6 +1684,10 @@ section {
   color: var(--ink-soft);
 }
 
+.kit-card > :last-child {
+  margin-bottom: 0;
+}
+
 .kit-link {
   display: flex;
   gap: 32px;
@@ -2030,16 +2055,16 @@ section {
 }
 
 .names-page .flag.uk {
-  background: #ede9fe;
-  color: #6d28d9;
+  background: var(--uk-soft);
+  color: var(--uk-deep);
 }
 
 .names-page .flag.au {
-  background: #ffe4ec;
-  color: #c81e5b;
+  background: var(--au-soft);
+  color: var(--au-deep);
 }
 
-.names-page .trend > p {
+.names-page .trend > p:not(.source) {
   margin: 0 0 12px;
 }
 
@@ -2059,36 +2084,105 @@ section {
   vertical-align: -1px;
 }
 
+/* One colour per country, and per name on comparison pages: --line is the colour. */
+.names-page .us {
+  --line: var(--us);
+}
+
+.names-page .uk {
+  --line: var(--uk);
+}
+
+.names-page .au {
+  --line: var(--au);
+}
+
+.names-page .pair-a {
+  --line: var(--ink);
+}
+
+.names-page .pair-b {
+  --line: var(--au);
+}
+
+.names-page .legend i,
+.names-page .compare-card .bar {
+  background: var(--line);
+}
+
+/* The padding holds the axis labels, which are placed over the plot in names.mjs. */
 .names-page .chart {
-  display: block;
-  width: 100%;
-  height: auto;
-  padding: 8px;
+  padding: 20px 22px 36px 58px;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
 }
 
-.names-page .chart .grid {
+.names-page .plot {
+  position: relative;
+  height: 250px;
+}
+
+.names-page .plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.names-page .plot path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.names-page .plot .grid {
   stroke: var(--border);
   stroke-width: 1;
 }
 
-/* Sizes are in chart units, so phones get bigger numbers to stay readable. */
-.names-page .chart .axis {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  fill: var(--ink-soft);
+.names-page .line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-@media (max-width: 640px) {
-  .names-page .chart .axis {
-    font-size: 24px;
+.names-page .line.join {
+  stroke-width: 2;
+  stroke-dasharray: 0.1 6;
+}
+
+.names-page .line.end {
+  stroke-width: 8;
+}
+
+.names-page .plot span {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.names-page .plot .y {
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+
+.names-page .plot .x {
+  top: calc(100% + 12px);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 374px) {
+  .names-page .plot .x.alt {
+    display: none;
   }
 }
 
 .names-page .source {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   font-size: 13px;
   color: var(--ink-soft);
 }
@@ -2131,6 +2225,15 @@ section {
   margin: 0 0 12px;
   font-size: 16px;
   color: var(--ink-soft);
+}
+
+/* A closing note straight after a list or the app box needs more room than one under a chart. */
+.names-page > .muted {
+  margin-top: 28px;
+}
+
+.names-page > .source {
+  margin-top: 32px;
 }
 
 .names-page .chips {
@@ -2233,9 +2336,13 @@ section {
   height: 32px;
 }
 
+.names-page .spark .line {
+  stroke-width: 2;
+}
+
 .names-page .row-rank {
   flex: none;
-  width: 140px;
+  width: 170px;
   text-align: right;
 }
 
@@ -2588,10 +2695,13 @@ section {
   margin: 18px 0 6px;
   font-size: 16px;
 }
+.names-page .compare-charts .plot {
+  height: 180px;
+}
 @media (min-width: 760px) {
   .compare-charts {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
   }
 }
@@ -2990,6 +3100,18 @@ section {
 
 .dwa-more {
   margin-top: 28px !important;
+}
+
+/* The game card runs nearly edge to edge on a phone; the text lines up with the header. */
+@media (max-width: 480px) {
+  .dwa-about > :not(.app-cta) {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+
+  .copy-row {
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 480px) {
