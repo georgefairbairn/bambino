@@ -60,12 +60,25 @@ appId: xyz.bambinobaby.app
       - extendedWaitUntil:
           visible: 'Verify your email'
           timeout: 180000
+# The alert can also turn up only now, after the verification screen (PR 880),
+# so clear it before typing the code and again while waiting for the button.
+- runFlow: dismiss-save-password.yml
 - tapOn: '000000'
 - inputText: '424242'
 # On a slow runner the screen can be blank for a while after typing the code
 # (PR 675, attempt 2), so wait for the button rather than tapping blind.
-- extendedWaitUntil:
-    visible: 'Verify Email'
-    timeout: 180000
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: dismiss-save-password.yml
+      - extendedWaitUntil:
+          visible: 'Verify Email'
+          timeout: 60000
+# The placeholder still showing means the alert swallowed the code: type it again.
+- runFlow:
+    when:
+      visible: '000000'
+    commands:
+      - tapOn: '000000'
+      - inputText: '424242'
 - tapOn: 'Verify Email'
-
