@@ -139,13 +139,13 @@ export default function SignIn() {
         strategy: 'reset_password_email_code',
         identifier: email,
       });
+      trackEvent(Events.PASSWORD_RESET_REQUESTED);
       setResetFlow('code');
     } catch (err: unknown) {
-      setError({
-        spot: 'email',
-        message: getClerkErrorMessage(err, "Couldn't send the code. Try again."),
-      });
+      const message = getClerkErrorMessage(err, "Couldn't send the code. Try again.");
+      setError({ spot: 'email', message });
       reportClerkError(err, { flow: 'forgot_password' });
+      trackEvent(Events.PASSWORD_RESET_FAILED, { step: 'request', reason: message });
     } finally {
       setIsLoading(false);
     }
@@ -167,8 +167,13 @@ export default function SignIn() {
         setResetFlow('new-password');
       }
     } catch (err: unknown) {
-      setError(getAuthFormError(err, "That code didn't work. Check it and try again.", 'code'));
+      const fallback = "That code didn't work. Check it and try again.";
+      setError(getAuthFormError(err, fallback, 'code'));
       reportClerkError(err, { flow: 'reset_password_verify' });
+      trackEvent(Events.PASSWORD_RESET_FAILED, {
+        step: 'code',
+        reason: getClerkErrorMessage(err, fallback),
+      });
     } finally {
       setIsLoading(false);
     }
@@ -185,17 +190,20 @@ export default function SignIn() {
 
       if (result.status === 'complete') {
         await setActive({ session: result.createdSessionId });
+        trackEvent(Events.SIGN_IN, { method: 'email', via: 'password_reset' });
+        void rememberAuthMethod('email');
         router.replace('/');
       }
     } catch (err: unknown) {
-      const formError = getAuthFormError(
-        err,
-        "Couldn't reset your password. Try again.",
-        'password',
-      );
+      const fallback = "Couldn't reset your password. Try again.";
+      const formError = getAuthFormError(err, fallback, 'password');
       setError(formError);
       if (formError.leakedPassword) setNewPassword('');
       reportClerkError(err, { flow: 'reset_password' });
+      trackEvent(Events.PASSWORD_RESET_FAILED, {
+        step: 'new_password',
+        reason: getClerkErrorMessage(err, fallback),
+      });
     } finally {
       setIsLoading(false);
     }
