@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { gendersFor } from './genderFilter';
 import { foldName } from './nameSpelling';
 import { internalMutation, internalQuery, query, QueryCtx } from './_generated/server';
 import {
@@ -75,12 +76,12 @@ async function getActionedSelections(ctx: QueryCtx) {
  */
 async function readOriginTotals(
   ctx: QueryCtx,
-  genderValue: 'male' | 'female' | null,
+  genders: readonly string[] | null,
 ): Promise<Record<string, number>> {
   const stats = await ctx.db.query('nameOriginStats').collect();
   const totals: Record<string, number> = {};
   for (const row of stats) {
-    if (genderValue !== null && row.gender !== genderValue) continue;
+    if (genders !== null && !genders.includes(row.gender)) continue;
     totals[row.origin] = (totals[row.origin] ?? 0) + row.count;
   }
   return totals;
@@ -95,12 +96,12 @@ async function readOriginTotals(
  */
 function tallyActionedByOrigin(
   selections: { origin?: string; gender?: string }[],
-  genderValue: 'male' | 'female' | null,
+  genders: readonly string[] | null,
 ): Record<string, number> {
   const tallied: Record<string, number> = {};
   for (const s of selections) {
     if (!s.origin || !s.gender) continue;
-    if (genderValue !== null && s.gender !== genderValue) continue;
+    if (genders !== null && !genders.includes(s.gender)) continue;
     tallied[s.origin] = (tallied[s.origin] ?? 0) + 1;
   }
   return tallied;
@@ -113,8 +114,7 @@ export const getFilteredNameCount = query({
     categoryFilter: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
-    const genderFilter = args.genderFilter ?? 'both';
-    const genderValue = genderFilter === 'boy' ? 'male' : genderFilter === 'girl' ? 'female' : null;
+    const genders = gendersFor(args.genderFilter);
 
     // undefined = no filter, [] = none selected (0 results), [...] = specific
     if (args.originFilter !== undefined && args.originFilter.length === 0) return 0;
@@ -125,9 +125,9 @@ export const getFilteredNameCount = query({
 
     // No category constraint → existing origin-only path (cheaper, common case).
     if (selectedMask === null) {
-      const totals = await readOriginTotals(ctx, genderValue);
+      const totals = await readOriginTotals(ctx, genders);
       const selections = await getActionedSelections(ctx);
-      const actioned = tallyActionedByOrigin(selections, genderValue);
+      const actioned = tallyActionedByOrigin(selections, genders);
       let count = 0;
       for (const [origin, total] of Object.entries(totals)) {
         if (originSet && !originSet.has(origin)) continue;
@@ -143,7 +143,7 @@ export const getFilteredNameCount = query({
     const statRows = await ctx.db.query('nameCategoryStats').collect();
     const totals: Record<string, number> = {};
     for (const row of statRows) {
-      if (genderValue !== null && row.gender !== genderValue) continue;
+      if (genders !== null && !genders.includes(row.gender)) continue;
       if (originSet && !originSet.has(row.origin)) continue;
       if ((row.categoryMask & selectedMask) === 0) continue;
       const key = `${row.categoryMask}|${row.gender}|${row.origin}`;
@@ -154,7 +154,7 @@ export const getFilteredNameCount = query({
     const actioned: Record<string, number> = {};
     for (const s of selections) {
       if (!s.origin || !s.gender) continue;
-      if (genderValue !== null && s.gender !== genderValue) continue;
+      if (genders !== null && !genders.includes(s.gender)) continue;
       if (originSet && !originSet.has(s.origin)) continue;
       const mask = s.categoryMask ?? 0;
       if ((mask & selectedMask) === 0) continue;
@@ -176,12 +176,11 @@ export const getOriginCounts = query({
     genderFilter: v.optional(v.union(v.literal('boy'), v.literal('girl'), v.literal('both'))),
   },
   handler: async (ctx, args) => {
-    const genderFilter = args.genderFilter ?? 'both';
-    const genderValue = genderFilter === 'boy' ? 'male' : genderFilter === 'girl' ? 'female' : null;
+    const genders = gendersFor(args.genderFilter);
 
-    const totals = await readOriginTotals(ctx, genderValue);
+    const totals = await readOriginTotals(ctx, genders);
     const selections = await getActionedSelections(ctx);
-    const actioned = tallyActionedByOrigin(selections, genderValue);
+    const actioned = tallyActionedByOrigin(selections, genders);
 
     const counts: Record<string, number> = {};
     for (const [origin, total] of Object.entries(totals)) {
