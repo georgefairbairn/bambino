@@ -1,4 +1,4 @@
-import { execSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 import { readFileSync, writeFileSync, unlinkSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -10,21 +10,74 @@ import { join } from 'path';
  * origin change (see convex/names.ts).
  *
  * The corrections file is a JSON array of:
- *   { "name": string, "origin"?: string, "meaning"?: string, "displayName"?: string }
- * Each entry must include at least one of `origin`, `meaning` or `displayName`
- * (the accented spelling shown in the app, #697; it must fold back to `name`).
+ *   { "name": string, "origin"?: string, "meaning"?: string, "displayName"?: string, "gender"?: string }
+ * Each entry must include at least one of `origin`, `meaning`, `displayName`
+ * (the accented spelling shown in the app, #697; it must fold back to `name`),
+ * or `gender` ("male", "female" or "neutral", #864). Gender goes through
+ * nameGender:applyGenderCorrections, which also moves the ranks, categories,
+ * filter counts and swipes that copy it.
  *
  * Usage:
  *   npm run apply:name-corrections -- <correctionsFile.json>
  *   npm run apply:name-corrections -- --prod <correctionsFile.json>
  */
 const BATCH_SIZE = 100;
+// Each gender correction reads the name's whole popularity history.
+const GENDER_BATCH_SIZE = 10;
+const GENDERS = ['male', 'female', 'neutral'];
 
 interface Correction {
   name: string;
   origin?: string;
   meaning?: string;
   displayName?: string;
+  gender?: string;
+}
+
+function convexRun(fn: string, args: unknown, prod: boolean) {
+  const out = execFileSync(
+    'npx',
+    ['convex', 'run', ...(prod ? ['--prod'] : []), fn, JSON.stringify(args)],
+    { encoding: 'utf-8', cwd: process.cwd() },
+  );
+  return JSON.parse(out.trim());
+}
+
+/** Newest year in each country's data file, which its ranks are built from. */
+function countryYears() {
+  const newest = (file: string) =>
+    (JSON.parse(readFileSync(file, 'utf-8')) as { year: number }[]).reduce(
+      (y, r) => Math.max(y, r.year),
+      0,
+    );
+  return {
+    au: newest('data/au/popularity.json'),
+    gb: newest('data/uk/popularity.json'),
+    ca: newest('data/ca/popularity.json'),
+    ie: newest('data/ie/popularity.json'),
+  };
+}
+
+function applyGenders(entries: { name: string; gender: string }[], prod: boolean) {
+  const years = countryYears();
+  const totals = { applied: 0, noop: 0, selectionsUpdated: 0 };
+  const notFound: string[] = [];
+  for (let i = 0; i < entries.length; i += GENDER_BATCH_SIZE) {
+    const r = convexRun(
+      'nameGender:applyGenderCorrections',
+      { corrections: entries.slice(i, i + GENDER_BATCH_SIZE), countryYears: years },
+      prod,
+    );
+    totals.applied += r.applied;
+    totals.noop += r.noop;
+    totals.selectionsUpdated += r.selectionsUpdated;
+    notFound.push(...r.notFound);
+  }
+  console.log(
+    `Genders: applied ${totals.applied}, noop ${totals.noop}, notFound ${notFound.length}, ` +
+      `swipes updated ${totals.selectionsUpdated}`,
+  );
+  if (notFound.length > 0) console.log(`Not found: ${notFound.join(', ')}`);
 }
 
 async function main() {
@@ -45,10 +98,18 @@ async function main() {
   }
 
   const corrections: Correction[] = [];
+  const genders: { name: string; gender: string }[] = [];
   for (const entry of raw as Correction[]) {
     if (!entry || typeof entry.name !== 'string') {
       console.error(`Skipping invalid entry (no name): ${JSON.stringify(entry)}`);
       continue;
+    }
+    if (entry.gender !== undefined) {
+      if (!GENDERS.includes(entry.gender)) {
+        console.error(`${entry.name}: gender must be one of ${GENDERS.join(', ')}`);
+        process.exit(1);
+      }
+      genders.push({ name: entry.name, gender: entry.gender });
     }
     const c: Correction = { name: entry.name };
     if (typeof entry.origin === 'string' && entry.origin.length > 0) c.origin = entry.origin;
@@ -56,11 +117,15 @@ async function main() {
     if (typeof entry.displayName === 'string' && entry.displayName.length > 0)
       c.displayName = entry.displayName;
     if (c.origin === undefined && c.meaning === undefined && c.displayName === undefined) {
-      console.error(`Skipping ${entry.name}: no origin, meaning or displayName provided`);
+      if (entry.gender !== undefined) continue;
+      console.error(`Skipping ${entry.name}: no origin, meaning, displayName or gender provided`);
       continue;
     }
     corrections.push(c);
   }
+
+  if (genders.length > 0) applyGenders(genders, prod);
+  if (corrections.length === 0) return;
 
   const convexFlag = prod ? '--prod ' : '';
   console.log(`Applying ${corrections.length} corrections to ${prod ? 'PRODUCTION' : 'dev'}...`);
