@@ -450,6 +450,20 @@ REGIONS = [
 ]
 # Names never put in a highlighted spot (George's calls): no Arabic names, never Wren.
 NOT_HIGHLIGHTED = {'Wren'}
+
+
+def highlightable(name):
+    v = NAMES.get(name)
+    return bool(v) and v['origin'] != 'Arabic' and not any(name.startswith(n) for n in NOT_HIGHLIGHTED)
+
+
+def risers(rows):
+    """The names already in last year's top 100 that climbed furthest, 10 places or more."""
+    up = [(r['rank'] - r['prev'], r['rank'], r['name']) for r in rows
+          if r['prev'] and r['prev'] - r['rank'] >= 10 and highlightable(r['name'])]
+    return [{'name': n, 'rank': r, 'prev': r - d} for d, r, n in sorted(up)[:4]]
+
+
 regional = {}
 for path in ('au/states.json', 'uk/nations.json', 'us/states.json'):
     if os.path.exists(os.path.join(DATA, path)):
@@ -488,7 +502,36 @@ for key, country, slug, place, short, source in REGIONS:
             only = sum(c >= up for c in climbs) == 1
             out['climber'] = {'name': n, 'up': up, 'gender': sex, 'biggest': only}
     out['prevYear'] = int(year) - 1 if prev else None
+    out['risers'] = {field: risers(out[field]) for field in ('girls', 'boys')}
     regions.append(out)
+
+# Names that rank much higher in one place than elsewhere in its country. US states
+# compare with the whole US, by the share of the country's babies with that name born in the
+# state; the other registries compare with each other, by rank.
+STANDOUT_GAP = 20
+for r in regions:
+    r['standouts'] = {}
+    for G, field in (('F', 'girls'), ('M', 'boys')):
+        found = []
+        for row in r[field]:
+            if not highlightable(row['name']):
+                continue
+            if r['country'] == 'us':
+                us_rank, us_count = POP['us'].get((row['name'], G), {}).get(r['year'], (None, 0))
+                if not us_rank or us_rank - row['rank'] < STANDOUT_GAP:
+                    continue
+                score = row['count'] / us_count
+                elsewhere = [{'place': 'the US', 'rank': us_rank, 'limit': RANK_LIMIT['us']}]
+            else:
+                elsewhere = [{'place': o['place'], 'limit': 100,
+                              'rank': next((x['rank'] for x in o[field] if x['name'] == row['name']), None)}
+                             for o in regions if o['country'] == r['country'] and o is not r]
+                nearest = min(e['rank'] or 101 for e in elsewhere)
+                if nearest - row['rank'] < STANDOUT_GAP:
+                    continue
+                score = nearest / row['rank']
+            found.append((-score, row['name'], {'name': row['name'], 'rank': row['rank'], 'elsewhere': elsewhere}))
+        r['standouts'][field] = [e for *_, e in sorted(found, key=lambda f: f[:2])[:5 if r['country'] == 'us' else 4]]
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, 'w') as f:
