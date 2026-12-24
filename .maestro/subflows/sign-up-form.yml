@@ -59,13 +59,13 @@ appId: xyz.bambinobaby.app
                       point: '32%,63%'
       - extendedWaitUntil:
           visible: 'Verify your email'
-          timeout: 60000
+          timeout: 180000
 - tapOn: '000000'
 - inputText: '424242'
 # On a slow runner the screen can be blank for a while after typing the code
 # (PR 675, attempt 2), so wait for the button rather than tapping blind.
 - extendedWaitUntil:
     visible: 'Verify Email'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'Verify Email'
 

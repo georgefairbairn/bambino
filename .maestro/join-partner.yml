@@ -13,14 +13,14 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible:
       id: 'welcome-join'
-    timeout: 60000
+    timeout: 180000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn:
     id: 'welcome-join'
 - extendedWaitUntil:
     visible: "Enter your partner's code"
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: 'join-code-input'
 - inputText: 'ZZZZ9999'
@@ -31,7 +31,7 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible: 'Partner code ZZZZ9999 saved'
     # 8s was too short on a slow runner (PR 675): the screen came up just after.
-    timeout: 60000
+    timeout: 180000
 - takeScreenshot: join-sign-up
 - runFlow: subflows/sign-up-form.yml
 
@@ -62,7 +62,7 @@ appId: xyz.bambinobaby.app
 # Before linking, the app asks for the name the partner will see.
 - extendedWaitUntil:
     visible: 'Confirm Your Profile'
-    timeout: 60000
+    timeout: 180000
 - takeScreenshot: join-confirm-profile
 - tapOn: 'Enter your first name'
 - inputText: 'Robin'
@@ -82,15 +82,15 @@ appId: xyz.bambinobaby.app
       - tapOn: 'Looks Good'
 - extendedWaitUntil:
     visible: "Enter your partner's code"
-    timeout: 60000
+    timeout: 180000
 - takeScreenshot: join-link-failed
 - tapOn: 'Skip for Now'
 # Then the last onboarding step, "Find a name you both love".
 - extendedWaitUntil:
     visible: 'Find a name you both love'
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: 'story-free'
 - extendedWaitUntil:
     visible: 'Pronounce name'
-    timeout: 60000
+    timeout: 180000
