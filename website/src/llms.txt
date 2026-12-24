@@ -9,14 +9,14 @@ Bambino is an iPhone app, free to download on the App Store. It is made by Georg
 - Swipe through more than 13,000 baby names, each with its meaning, origin and pronunciation.
 - Link with your partner using an 8-character code. You each swipe separately, and only names you both like become matches.
 - Filter names by gender and origin (English, Hebrew, Latin, Greek, Irish, Arabic, Spanish, South Asian and many more).
-- See how popular a name has been over time in the US, the UK and Australia, using official baby-name records (US data from 1880).
+- See how popular a name has been over time in the US, Canada, the UK, Ireland and Australia, using official birth records (US data from 1880).
 - With Premium, propose a match as your final pick, and your partner can accept or decline.
 - Premium is a one-time purchase, with no subscription, and covers both partners once linked.
 - No ads. Liked names and matches are visible only to you and your linked partner.
 
 ## Who it is for
 
-Expecting parents, and anyone choosing a name together, who want a simple way to agree on a name instead of sending lists back and forth.
+Expecting parents, and anyone choosing a name together.
 
 ## Links
 

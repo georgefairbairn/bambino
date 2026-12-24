@@ -56,7 +56,7 @@ The App Store screenshot style: pale mint backdrop, Poppins 600 headlines in #05
 - No pregnancy health, medical, fertility or safety advice. No pregnancy loss, no gender-reveal jokes, no politics, and no religion beyond what a name means.
 - No real babies or private people. Celebrities only as name inspiration, never gossip.
 - Stats only from the app's own data, with the year. Never invent trends, testimonials or user numbers.
-- Plain, explanatory and classy, never cheesy marketing (see `brand-voice`). No em-dashes, no exclamation marks, no emoji, three hashtags at most.
+- Plain, explanatory and classy, never cheesy marketing. Every caption, title and line on an image or video follows "Write like a person" in `brand-voice` (George, 2026-12-23): check each one against it before it is queued. No em-dashes, no exclamation marks, no emoji, three hashtags at most.
 - Comments: reply to friendly ones in voice, hide spam. Anything upsetting, about loss, or a complaint about billing or accounts: don't reply publicly, add it to the "Flagged" list in `leads/customer.md` for the Customer lead's daily pass (or tell George now, if urgent).
 - If a run can't publish twice in a row, stop and raise it in the brief.
 

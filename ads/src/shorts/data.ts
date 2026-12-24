@@ -13,7 +13,7 @@ export const SHORT_NAMES = {
     "gender": "male",
     "origin": "Greek",
     "rank": 4,
-    "meaning": "From the Greek name Theodoros meaning gift of God.",
+    "meaning": "From the Greek for 'gift of God'.",
     "tenYearRanks": [
       83,
       61,
@@ -53,7 +53,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "English",
     "rank": 148,
-    "meaning": "Arlo is a name with debated origins, possibly derived from the Old English 'eorl' meaning 'warrior' or 'nobleman,' or from a place name in Ireland mentioned in Edmund Spenser's poem 'The Faerie Queene.'",
+    "meaning": "A name of uncertain origin.",
     "tenYearRanks": [
       349,
       316,
@@ -93,7 +93,7 @@ export const SHORT_NAMES = {
     "gender": "male",
     "origin": "Latin",
     "rank": 71,
-    "meaning": "Silas is a name with dual possible origins: it may be a Latin form of Silvanus, the Roman god of forests, meaning 'of the forest,' or a short form of the Greek Silvanos.",
+    "meaning": "A short form of Silvanus, from the Latin 'silva', meaning 'wood' or 'forest'.",
     "tenYearRanks": [
       119,
       120,
@@ -113,7 +113,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Latin",
     "rank": 100,
-    "meaning": "Juniper comes from the Latin 'juniperus,' the name of the evergreen shrub known for its aromatic berries and its use in herbal medicine and spiritual purification rituals across many cultures.",
+    "meaning": "From the evergreen shrub, whose Latin name is 'juniperus'.",
     "tenYearRanks": [
       349,
       310,
@@ -193,7 +193,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Irish",
     "rank": 1968,
-    "meaning": "The Irish Gaelic equivalent of Joan or Jane, ultimately derived from the Hebrew Yochanan, meaning 'God is gracious.'",
+    "meaning": "The Irish Gaelic equivalent of Joan or Jane, ultimately derived from the Hebrew Yochanan, meaning 'God is gracious.' One of the most beloved traditional Irish names, its unique spelling reflects the phonology of the Irish language and sets it apart as distinctly Celtic.",
     "tenYearRanks": [
       2860,
       3342,
@@ -233,7 +233,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 21,
-    "meaning": "From the hazel tree and the greenish-brown eye color.",
+    "meaning": "From the hazel tree.",
     "tenYearRanks": [
       52,
       43,
@@ -253,7 +253,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 39,
-    "meaning": "From the climbing evergreen plant, symbolizing fidelity and eternity.",
+    "meaning": "From the climbing evergreen plant.",
     "tenYearRanks": [
       112,
       108,
@@ -313,7 +313,7 @@ export const SHORT_NAMES = {
     "gender": "male",
     "origin": "English",
     "rank": 5,
-    "meaning": "From the Germanic name Heinrich meaning ruler of the home.",
+    "meaning": "From the Germanic Heimrich, meaning 'ruler of the home'.",
     "tenYearRanks": [
       22,
       19,
@@ -373,7 +373,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "French",
     "rank": 316,
-    "meaning": "A French diminutive of Nicole, from the Greek 'Nikolaos' meaning 'victory of the people.'",
+    "meaning": "A French diminutive of Nicole, from the Greek 'Nikolaos' meaning 'victory of the people.' It is famously associated with the French novelist Colette (Sidonie-Gabrielle Colette), celebrated for her witty, sensuous writing in the early 20th century.",
     "tenYearRanks": [
       470,
       530,
@@ -413,7 +413,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "English",
     "rank": 40,
-    "meaning": "Madison originated as an Old English surname meaning 'son of Maud' or 'son of Matthew,' with Maud being a form of Mathilda, meaning 'strong in battle.'",
+    "meaning": "An English surname meaning 'son of Maud' or 'son of Matthew'.",
     "tenYearRanks": [
       15,
       17,
@@ -433,7 +433,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Irish",
     "rank": 20,
-    "meaning": "A short form of names like Honora or Eleanor, meaning honor or light.",
+    "meaning": "A short form of Honora, from the Latin for 'honour', and of Eleanor.",
     "tenYearRanks": [
       36,
       29,
@@ -453,7 +453,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 16,
-    "meaning": "An occupational name for someone who plays the harp.",
+    "meaning": "An English surname for someone who played the harp.",
     "tenYearRanks": [
       11,
       11,
@@ -473,7 +473,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "Latin",
     "rank": 552,
-    "meaning": "Frankie is an affectionate diminutive of Frank or Frances, sharing roots in the Germanic Frankish people and the Medieval Latin 'Franciscus,' meaning 'free one' or 'Frenchman.'",
+    "meaning": "A pet form of Frank, Francis and Frances.",
     "tenYearRanks": [
       956,
       843,
@@ -693,7 +693,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "Irish",
     "rank": 59,
-    "meaning": "From the Irish Gaelic 'ruadhán,' meaning 'little red one,' referring to the red berries of the rowan tree, and also connected to the Old Norse 'reynir' (the rowan tree).",
+    "meaning": "From the rowan tree, which has red berries, and from the Irish name Ruadhán, meaning 'little red one'.",
     "tenYearRanks": [
       182,
       140,
@@ -713,7 +713,7 @@ export const SHORT_NAMES = {
     "gender": "male",
     "origin": "Hebrew",
     "rank": 2,
-    "meaning": "From the Hebrew name Noach meaning rest or comfort.",
+    "meaning": "From the Hebrew for 'rest'.",
     "tenYearRanks": [
       1,
       2,
@@ -733,7 +733,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "Celtic",
     "rank": 87,
-    "meaning": "One of the most storied names in Western history, Arthur likely comes from the Celtic word 'artos' meaning 'bear,' symbolizing strength and power.",
+    "meaning": "A Celtic name of uncertain origin, often linked to a word for 'bear'.",
     "tenYearRanks": [
       273,
       245,
@@ -773,7 +773,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "English",
     "rank": 416,
-    "meaning": "Taken directly from the Old English word 'holegn,' referring to the holly tree, known for its glossy evergreen leaves and bright red berries that persist through winter.",
+    "meaning": "From the holly tree, which has red berries in winter.",
     "tenYearRanks": [
       527,
       493,
@@ -793,7 +793,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 426,
-    "meaning": "Winter is derived from the Old English word 'winter,' referring to the coldest season of the year, which itself comes from the Proto-Germanic 'wentruz,' possibly meaning 'wet season.'",
+    "meaning": "Winter is derived from the Old English word 'winter,' referring to the coldest season of the year, which itself comes from the Proto-Germanic 'wentruz,' possibly meaning 'wet season.' As a given name it evokes crisp beauty, quiet strength, and a sense of wonder, and has grown in popularity as a nature-inspired name with a cool, ethereal quality.",
     "tenYearRanks": [
       504,
       446,
@@ -813,7 +813,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "Hebrew",
     "rank": 37,
-    "meaning": "Gabriel comes from the Hebrew 'Gavri'el,' meaning 'God is my strength' or 'hero of God,' and is the name of the archangel who appears across Jewish, Christian, and Islamic scripture as God's chief messenger.",
+    "meaning": "From the Hebrew for 'God is my strength'.",
     "tenYearRanks": [
       25,
       31,
@@ -873,7 +873,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Germanic",
     "rank": 3,
-    "meaning": "Derived from the Germanic word 'ermen' meaning whole or universal.",
+    "meaning": "From the Germanic 'ermen', meaning 'whole' or 'universal'.",
     "tenYearRanks": [
       1,
       1,
@@ -893,7 +893,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 8,
-    "meaning": "Originally a surname derived from the French Aveline, meaning wished-for child or hazelnut.",
+    "meaning": "From an English surname based on the medieval girls' name Aveline, whose meaning is uncertain.",
     "tenYearRanks": [
       12,
       9,
@@ -913,7 +913,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "French",
     "rank": 12,
-    "meaning": "Possibly from the Greek word for bright or shining light.",
+    "meaning": "From the Old French form of an Occitan name, Aliénor.",
     "tenYearRanks": [
       41,
       36,
@@ -933,7 +933,7 @@ export const SHORT_NAMES = {
     "gender": "male",
     "origin": "Latin",
     "rank": 19,
-    "meaning": "From the Latin word meaning lion.",
+    "meaning": "The Latin word for 'lion'.",
     "tenYearRanks": [
       74,
       62,
@@ -953,7 +953,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Scottish",
     "rank": 233,
-    "meaning": "Maisie is a Scottish diminutive of Margaret, which comes from the Greek 'margaritēs' meaning 'pearl.'",
+    "meaning": "A Scottish pet form of Margaret, from the Greek for 'pearl'.",
     "tenYearRanks": [
       574,
       525,
@@ -993,7 +993,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 13,
-    "meaning": "From the purple flower name, symbolizing faithfulness and modesty.",
+    "meaning": "From the purple flower, whose name comes from the Latin 'viola'.",
     "tenYearRanks": [
       47,
       47,
@@ -1013,7 +1013,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Greek",
     "rank": 24,
-    "meaning": "Ellie is a diminutive of names like Eleanor, Elizabeth, or Ellen, most commonly traced to the Greek 'Helene' meaning 'bright' or 'torch.'",
+    "meaning": "A pet form of Eleanor, Ellen and other names beginning with El.",
     "tenYearRanks": [
       43,
       44,
@@ -1073,7 +1073,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "Irish",
     "rank": 48,
-    "meaning": "From the Irish surname O'Reilly meaning courageous or valiant.",
+    "meaning": "From an English place name meaning 'rye clearing', and from the Irish surname O'Reilly.",
     "tenYearRanks": [
       22,
       25,
@@ -1093,7 +1093,7 @@ export const SHORT_NAMES = {
     "gender": "neutral",
     "origin": "Greek",
     "rank": 203,
-    "meaning": "Stevie is a warm, gender-neutral diminutive of Steven or Stephanie, rooted in the Greek Stephanos, meaning 'crown.'",
+    "meaning": "Stevie is a warm, gender-neutral diminutive of Steven or Stephanie, rooted in the Greek Stephanos, meaning 'crown.' It carries a creative, free-spirited energy, famously associated with musical icons Stevie Wonder and Stevie Nicks.",
     "tenYearRanks": [
       829,
       699,
@@ -1113,7 +1113,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Latin",
     "rank": 391,
-    "meaning": "Florence derives from the Latin 'Florentia,' meaning 'flourishing' or 'blooming,' rooted in 'flos' (flower).",
+    "meaning": "From the Latin 'florens', meaning 'flourishing' or 'in bloom'.",
     "tenYearRanks": [
       1056,
       979,
@@ -1213,7 +1213,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Latin",
     "rank": 15,
-    "meaning": "The Latin word for dawn.",
+    "meaning": "The Latin word for 'dawn'.",
     "tenYearRanks": [
       66,
       51,
@@ -1233,7 +1233,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Latin",
     "rank": 46,
-    "meaning": "From the Latin word meaning new.",
+    "meaning": "From the Latin for 'new'.",
     "tenYearRanks": [
       136,
       94,
@@ -1253,7 +1253,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "Greek",
     "rank": 31,
-    "meaning": "Zoe is a classic Greek name meaning simply 'life,' one of the most joyful and direct meanings a name can carry.",
+    "meaning": "From the Greek for 'life'.",
     "tenYearRanks": [
       35,
       41,
@@ -1293,7 +1293,7 @@ export const SHORT_NAMES = {
     "gender": "male",
     "origin": "Hebrew",
     "rank": 483,
-    "meaning": "Asa is an ancient Hebrew name meaning 'healer' or 'physician,' with some scholars also suggesting the meaning 'born at dawn.'",
+    "meaning": "From the Hebrew for 'healer'.",
     "tenYearRanks": [
       517,
       489,
@@ -1313,7 +1313,7 @@ export const SHORT_NAMES = {
     "gender": "female",
     "origin": "English",
     "rank": 75,
-    "meaning": "Daisy comes from the Old English 'dægeseage,' meaning 'day's eye,' because the daisy flower opens its petals at dawn and closes them at dusk.",
+    "meaning": "From the Old English for 'day's eye', because the flower opens in the morning.",
     "tenYearRanks": [
       189,
       170,

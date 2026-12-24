@@ -9,14 +9,14 @@ Bambino is an iPhone app, free to download on the App Store. It is made by Georg
 - Swipe through more than 13,000 baby names, each with its meaning, origin and pronunciation.
 - Link with your partner using an 8-character code. You each swipe separately, and only names you both like become matches.
 - Filter names by gender and origin (English, Hebrew, Latin, Greek, Irish, Arabic, Spanish, South Asian and many more).
-- See how popular a name has been over time in the US, the UK and Australia, using official baby-name records (US data from 1880).
+- See how popular a name has been over time in the US, Canada, the UK, Ireland and Australia, using official birth records (US data from 1880).
 - With Premium, propose a match as your final pick, and your partner can accept or decline.
 - Premium is a one-time purchase, with no subscription, and covers both partners once linked.
 - No ads. Liked names and matches are visible only to you and your linked partner.
 
 ## Who it is for
 
-Expecting parents, and anyone choosing a name together, who want a simple way to agree on a name instead of sending lists back and forth.
+Expecting parents, and anyone choosing a name together.
 
 ## Links
 
@@ -28,12 +28,12 @@ Expecting parents, and anyone choosing a name together, who want a simple way to
 
 ## Baby name guides
 
-Free pages on bambinobaby.xyz with popularity in the US, the UK and Australia side by side. Sources: US Social Security Administration; Office for National Statistics and National Records of Scotland; New South Wales, Victoria and Queensland birth registries.
+Free pages on bambinobaby.xyz with popularity in the US, the UK and Australia side by side. Sources: US Social Security Administration; Office for National Statistics and National Records of Scotland; New South Wales, Victoria and Queensland birth registries. UK figures cover England, Wales and Scotland. Australian figures add up the top 100 lists those three states publish, so ranks lower down the list are approximate.
 
-- [Baby names A to Z](https://bambinobaby.xyz/names/): 618 popular names, each with meaning, origin, pronunciation and rank history
+- [Baby names A to Z](https://bambinobaby.xyz/names/): 634 popular names, each with meaning, origin, pronunciation and rank history
 - [Do we agree?](https://bambinobaby.xyz/do-we-agree/): a free baby name game for two in the browser. One partner swipes through 20 names and sends a link, the other swipes the same 20, and both see the names they each liked
-- [Bambino baby name report 2027](https://bambinobaby.xyz/names/2027-report/): When one partner likes a name, the other likes it too only 14% of the time, so couples go through about seven liked names for every one they share. Charlie is the girl name couples agree on most and Miles the boy name: 27% and 26% of couples who both saw them both liked them. Sage splits couples more than any other name. In 64% of couples one partner liked it and the other passed, and no couple both liked it. Lottie leads our picks for 2027: liked by 18% of Bambino users and up 148 places in the US in 2025, already #30 in the UK. Six of our eight picks already rank in the UK top 200. Elliott and Maisie are the most liked names overall, liked by 32% and 29% of the people who saw them. These figures describe Bambino users, not all parents. CSV and CC BY 4.0 licence on the page
-- [The baby names couples agree on](https://bambinobaby.xyz/names/couples-agree/): about 277,000 swipes in Bambino. 4% of names shown get a like, and when one partner likes a name, the other likes it too 14.2% of the time. These figures describe Bambino users, not all parents
+- [Bambino baby name report 2027](https://bambinobaby.xyz/names/2027-report/): When one partner likes a name, the other likes it too 14% of the time. That is about one name in seven. Charlie is the girl name couples agree on most and Miles the boy name: 27% and 26% of couples who both saw them both liked them. Sage was the name that split couples most often. In 64% of couples one partner liked it and the other passed, and no couple both liked it. Lottie is first in our picks for 2027. 18% of the Bambino users who saw it liked it, and it went up 148 places in the US in 2025. In the UK it is #30. Six of our eight picks are in the UK top 200. Elliott and Maisie were the most liked names. They were liked by 32% and 29% of the people who saw them. These figures describe Bambino users, not all parents. CSV and CC BY 4.0 licence on the page
+- [The baby names couples agree on](https://bambinobaby.xyz/names/couples-agree/): about 277,000 swipes in Bambino. 4% of swipes are a like, and when one partner likes a name, the other likes it too 14.2% of the time. These figures describe Bambino users, not all parents
 
 ### By state and nation
 
@@ -125,7 +125,7 @@ Free pages on bambinobaby.xyz with popularity in the US, the UK and Australia si
 
 ### For 2027
 
-- [Baby names for 2027: the names on the rise](https://bambinobaby.xyz/names/baby-names-2027/)
+- [Baby names for 2027: names that are rising](https://bambinobaby.xyz/names/baby-names-2027/)
 - [Baby girl names for 2027](https://bambinobaby.xyz/names/girl-names-2027/)
 - [Baby boy names for 2027](https://bambinobaby.xyz/names/boy-names-2027/)
 
@@ -149,8 +149,8 @@ Free pages on bambinobaby.xyz with popularity in the US, the UK and Australia si
 - [Fastest-rising boy names in the UK](https://bambinobaby.xyz/names/rising-boy-names-uk/)
 - [Fastest-rising boy names in Australia](https://bambinobaby.xyz/names/rising-boy-names-australia/)
 - [Popular gender-neutral names](https://bambinobaby.xyz/names/gender-neutral-names/)
-- [British and Australian girl names Americans haven't found yet](https://bambinobaby.xyz/names/british-and-australian-girl-names/)
-- [British and Australian boy names Americans haven't found yet](https://bambinobaby.xyz/names/british-and-australian-boy-names/)
+- [British and Australian girl names that are less common in the US](https://bambinobaby.xyz/names/british-and-australian-girl-names/)
+- [British and Australian boy names that are less common in the US](https://bambinobaby.xyz/names/british-and-australian-boy-names/)
 
 ### By origin
 
@@ -160,10 +160,13 @@ Free pages on bambinobaby.xyz with popularity in the US, the UK and Australia si
 - [Hebrew boy names](https://bambinobaby.xyz/names/hebrew-boy-names/)
 - [Latin girl names](https://bambinobaby.xyz/names/latin-girl-names/)
 - [Latin boy names](https://bambinobaby.xyz/names/latin-boy-names/)
+- [Greek girl names](https://bambinobaby.xyz/names/greek-girl-names/)
+- [Greek boy names](https://bambinobaby.xyz/names/greek-boy-names/)
 - [Arabic girl names](https://bambinobaby.xyz/names/arabic-girl-names/)
 - [Arabic boy names](https://bambinobaby.xyz/names/arabic-boy-names/)
-- [Greek girl names](https://bambinobaby.xyz/names/greek-girl-names/)
 - [French girl names](https://bambinobaby.xyz/names/french-girl-names/)
+- [Germanic girl names](https://bambinobaby.xyz/names/germanic-girl-names/)
+- [Germanic boy names](https://bambinobaby.xyz/names/germanic-boy-names/)
 - [Spanish boy names](https://bambinobaby.xyz/names/spanish-boy-names/)
 - [Scottish boy names](https://bambinobaby.xyz/names/scottish-boy-names/)
 
@@ -189,6 +192,7 @@ Free pages on bambinobaby.xyz with popularity in the US, the UK and Australia si
 - [Girl names starting with H](https://bambinobaby.xyz/names/girl-names-starting-with-h/)
 - [Girl names starting with L](https://bambinobaby.xyz/names/girl-names-starting-with-l/)
 - [Girl names starting with M](https://bambinobaby.xyz/names/girl-names-starting-with-m/)
+- [Girl names starting with N](https://bambinobaby.xyz/names/girl-names-starting-with-n/)
 - [Girl names starting with R](https://bambinobaby.xyz/names/girl-names-starting-with-r/)
 - [Girl names starting with S](https://bambinobaby.xyz/names/girl-names-starting-with-s/)
 - [Boy names starting with A](https://bambinobaby.xyz/names/boy-names-starting-with-a/)

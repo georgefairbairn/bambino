@@ -265,7 +265,7 @@ ${lead('Tap the button to start getting five baby name ideas from Bambino every 
   const footer = footerHtml(address, { unsubscribe: false });
   return {
     subject: 'Confirm your email for Bambino name ideas',
-    html: shell({ preheader: 'One tap and you’re in.', body, footer }),
+    html: shell({ preheader: 'Tap the button to confirm your email.', body, footer }),
     text: `Confirm your email\n\nOpen this link to start getting five baby name ideas from Bambino every Friday:\n${link}\n\nIf you didn't sign up, ignore this email and you won't hear from us. The link works for 7 days.\n\nBambino · ${address} · hello@bambinobaby.xyz\n`,
   };
 }
@@ -279,7 +279,7 @@ ${lead('Tap the button and we’ll email you the Google Play link once Bambino i
   const footer = footerHtml(address, { unsubscribe: false });
   return {
     subject: 'Confirm your email for Bambino on Android',
-    html: shell({ preheader: 'One tap and we’ll let you know.', body, footer }),
+    html: shell({ preheader: 'Tap the button to confirm your email.', body, footer }),
     text: `Confirm your email\n\nOpen this link and we'll email you the Google Play link once Bambino is on Android. That's the only email you'll get from this list:\n${link}\n\nIf you didn't sign up, ignore this email and you won't hear from us. The link works for 7 days.\n\nBambino · ${address} · hello@bambinobaby.xyz\n`,
   };
 }

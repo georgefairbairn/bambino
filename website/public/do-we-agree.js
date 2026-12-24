@@ -756,7 +756,7 @@
       '<div class="dwa-fan" aria-hidden="true">' +
       nextNames(game).map(miniCard).join('') +
       '</div>' +
-      '<h2 class="dwa-up-h">20 down. 13,000 to go.</h2>' +
+      '<h2 class="dwa-up-h">There are 13,000 more names in the app</h2>' +
       '<p class="dwa-up-p">Keep matching with ' +
       who +
       ' in the app.</p>' +

@@ -50,7 +50,7 @@ const COUNTRY = {
   au: { label: 'AU', place: 'Australia', css: 'au', color: '#ff5c8a' },
 };
 const SOURCES =
-  'Sources: US Social Security Administration; Office for National Statistics and National Records of Scotland; New South Wales, Victoria and Queensland birth registries.';
+  'Sources: US Social Security Administration; Office for National Statistics and National Records of Scotland; New South Wales, Victoria and Queensland birth registries. UK figures cover England, Wales and Scotland. Australian figures add up the top 100 lists those three states publish, so ranks lower down the list are approximate.';
 const GENDER_LABEL = { F: 'Girl name', M: 'Boy name', N: 'Gender-neutral name' };
 
 const fmt = (n) => n.toLocaleString('en-US');
@@ -104,20 +104,25 @@ function story(n) {
     const [py, pr] = peak(n, 'us');
     const since = LATEST.us - 10;
     const [then] = at(n, 'us', since);
-    if (py >= LATEST.us - 1) {
+    const lastPeak = years(n, 'us').findLast(([, r]) => r === pr)[0];
+    if (usRank === pr) {
       out.push(
-        `${name} is more popular in the US now than at any time since records began in 1880. It ranked #${usRank} in ${LATEST.us}, with ${fmt(usCount)} babies given the name.`,
+        `In the US, ${name} ranked #${usRank} in ${LATEST.us}, with ${fmt(usCount)} babies given the name. It has never ranked higher since records began in 1880${py < LATEST.us ? `, and first reached #${pr} in ${py}` : ''}.`,
       );
     } else {
+      const best =
+        lastPeak === py
+          ? `${name} was most popular in ${py}, when it ranked #${pr}`
+          : `${name}'s highest rank is #${pr}, which it last held in ${lastPeak}`;
       out.push(
-        `In the US, ${name} was most popular in ${py}, when it ranked #${pr}. In ${LATEST.us} it was ${rankText('us', usRank)}, with ${fmt(usCount)} babies given the name.`,
+        `In the US, ${best}. In ${LATEST.us} it was ${rankText('us', usRank)}, with ${fmt(usCount)} babies given the name.`,
       );
     }
-    if (py < LATEST.us - 1 && ranked('us', usRank)) {
+    if (usRank !== pr && ranked('us', usRank)) {
       const ratio = (then ?? 5000) / usRank;
       if (ratio > 1.5) out.push(`It has climbed from ${rankText('us', then)} in ${since}.`);
       else if (ratio < 0.67) out.push(`It has fallen from #${then} in ${since}.`);
-      else out.push(`It has held fairly steady over the last ten years.`);
+      else out.push(`Its rank has not changed much in the last ten years.`);
     }
   }
   const [ukRank] = at(n, 'uk');
@@ -304,19 +309,19 @@ function yearAheadFaq(list) {
   ]
     .filter(([g]) => !list.gender || list.gender === g)
     .map(([g, word]) => [
-      `Which ${word} names are rising into ${year}?`,
-      `Among the fastest climbers between ${since} and ${LATEST.us} are ${climbers(g)}.`,
+      `Which ${word} names are getting more popular?`,
+      `These are some of the ${word} names that climbed furthest between ${since} and ${LATEST.us}: ${climbers(g)}.`,
     ]);
   const [us, uk, au] = ['us', 'uk', 'au'].map(topNames);
   return [
     ...rising,
     [
       'What are the most popular baby names right now?',
-      `In the latest official figures, ${us[0]} and ${us[1]} are the top girl and boy names in the US (${LATEST.us}), ${uk[0]} and ${uk[1]} in the UK (${LATEST.uk}), and ${au[0]} and ${au[1]} in Australia (${LATEST.au}).`,
+      `In the latest birth records, ${us[0]} and ${us[1]} are the top girl and boy names in the US (${LATEST.us}), ${uk[0]} and ${uk[1]} in the UK (${LATEST.uk}), and ${au[0]} and ${au[1]} in Australia (${LATEST.au}).`,
     ],
     [
       `How was this ${year} list made?`,
-      `It isn't a prediction. We compared each name's official rank in ${since} with its rank in ${LATEST.us} and listed the ones that climbed furthest, counting only names now in the top 200 in the US, UK or Australia. Official figures for ${year} won't be out until ${+year + 1}.`,
+      `We compared each name's rank in ${since} with its rank in ${LATEST.us} and listed the ones that climbed furthest. We only counted names that are now in the top 200 in the US, the UK or Australia. The list shows what has happened so far. It doesn't predict which names will be popular in ${year}, and the birth records for ${year} won't be published until ${+year + 1}.`,
     ],
   ];
 }
@@ -406,13 +411,13 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       </div>`
           : ''
       }
-      ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${appCta({ title: `Like ${n.name}? See if your partner does too.`, text: `Swipe through names like ${n.name} and find matches with your partner.`, badge, esc })}
-      <div class="block"><h2>Names with a similar story</h2><p class="muted">Names whose popularity has followed the same path as ${esc(n.name)}.</p>
+      ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${appCta({ title: `See if your partner likes ${n.name} too`, text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      <div class="block"><h2>Names with a similar popularity pattern</h2><p class="muted">These names became more and less popular in the US at about the same times as ${esc(n.name)}, going by birth records since 1940.</p>
         ${chips(n.similar.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
       </div>
       ${
         pairsFor(slug).length
-          ? `<div class="block"><h2>Often weighed up against</h2>${chips(pairsFor(slug).map((p) => [`/names/${pairSlug(p)}/`, esc(pairTitle(p))]))}</div>`
+          ? `<div class="block"><h2>Compare ${esc(n.name)} with</h2>${chips(pairsFor(slug).map((p) => [`/names/${pairSlug(p)}/`, esc(pairTitle(p))]))}</div>`
           : ''
       }
       <div class="block"><h2>Found in</h2>
@@ -462,7 +467,7 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       <h1 class="list-title">${esc(list.title)}</h1>
       <p class="lede">${esc(list.intro)}</p>
       <ol class="rows">${list.rows.map((row) => listRow(list, row, esc)).join('')}</ol>
-      ${signupForm({ variant: 'card', source: `list:${list.slug}`, esc })}${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${signupForm({ variant: 'card', source: `list:${list.slug}`, esc })}${appCta({ title: 'Choosing a name with your partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
       ${faq ? `${faqBlock(faq, esc)}\n      ` : ''}<div class="block"><h2>More lists</h2>${chips(more, 'plain')}</div>
       <p class="source">${SOURCES}</p>
     </article>`;
@@ -546,7 +551,7 @@ const regionTitle = (r) => `Most popular baby names in ${r.place}`;
 const WORD = { girls: 'girl', boys: 'boy' };
 
 function moveText(r, row) {
-  if (row.isNew) return 'new';
+  if (row.isNew) return `not in the ${r.prevYear} top 100`;
   if (row.prev == null || row.prev === row.rank) return '';
   return row.prev > row.rank ? `up ${row.prev - row.rank}` : `down ${row.rank - row.prev}`;
 }
@@ -594,7 +599,7 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
       )
       .join('');
     const climber = r.climber
-      ? `<div class="stat"><strong>${esc(r.climber.name)}</strong><span>biggest climber in the top 50</span><small>up ${r.climber.up} places since ${r.prevYear}</small></div>`
+      ? `<div class="stat"><strong>${esc(r.climber.name)}</strong><span>${r.climber.biggest ? 'biggest climber in the top 50' : 'one of the biggest climbers in the top 50'}</span><small>up ${r.climber.up} places since ${r.prevYear}</small></div>`
       : '';
     const section = (field) =>
       `<div class="block"><h2>Top 100 ${WORD[field]} names in ${esc(r.place)}, ${r.year}</h2><ol class="rows">${r[field].map((row) => regionRow(r, row, esc)).join('')}</ol></div>`;
@@ -608,11 +613,11 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${esc(regionTitle(r))}</nav>
       <h1 class="list-title">${esc(title)}</h1>
       <p class="lede">${esc(regionIntro(r))}</p>
-      <div class="block stats">${tiles}${climber}</div>
+      <div class="block stats stats-names">${tiles}${climber}</div>
       ${section('girls')}
       ${signupForm({ variant: 'card', source: `region:${r.slug}`, esc })}
       ${section('boys')}
-      ${appCta({ title: 'Shortlisting with a partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${appCta({ title: 'Choosing a name with your partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
       <div class="block"><h2>More rankings</h2>${chips(
         [...national.map((l) => [`/names/${l.slug}/`, esc(l.title)]), ...others],
         'plain',
@@ -656,6 +661,14 @@ const STUDY = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'data', 'swipe-study.json'), 'utf8'),
 );
 const pct = (n) => `${Math.round(n)}%`;
+/** "17 December 2026" */
+export const longDate = (iso) =>
+  new Date(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 function studyRow(row, [main, note], esc) {
   const slug = row.name.toLowerCase();
@@ -675,20 +688,20 @@ export function writeStudy({ layout, write, esc, badge, siteUrl }) {
   const body = `    <article class="wrap names-page">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › The names couples agree on</nav>
       <h1 class="list-title">The baby names couples agree on</h1>
-      <p class="lede">What happens when expecting parents each swipe through baby names on their own, then compare? We looked at about ${swipes} swipes made in Bambino to see which names both partners like, and which ones split them.</p>
+      <p class="lede">In Bambino, each partner swipes through baby names separately. We looked at about ${swipes} of those swipes to see which names both partners like, and which names one likes and the other doesn't.</p>
       <div class="block stats">
         <div class="stat"><strong>${swipes}</strong><span>swipes on baby names</span></div>
-        <div class="stat"><strong>${pct(t.likePct)}</strong><span>of names shown get a like</span></div>
-        <div class="stat"><strong>${pct(t.partnerAlsoLikedPct)}</strong><span>of the time, the partner likes it too</span></div>
+        <div class="stat"><strong>${pct(t.likePct)}</strong><span>of swipes are a like</span></div>
+        <div class="stat"><strong>${pct(t.partnerAlsoLikedPct)}</strong><span>of liked names are liked by the partner too</span></div>
       </div>
       ${section('Names couples agree on most', 'Of the couples who both saw the name, the share where both partners liked it.', STUDY.agree, (r) => [pct(r.bothLikePct), 'of couples both liked it'])}
       ${section('Most liked girl names', 'The share of people who liked the name when it came up.', STUDY.girls, (r) => [pct(r.likePct), 'liked it'])}
       ${section('Most liked boy names', 'The share of people who liked the name when it came up.', STUDY.boys, (r) => [pct(r.likePct), 'liked it'])}
       ${section('Names that split couples', 'Of the couples who both saw the name, the share where one partner liked it and the other passed.', STUDY.divisive, (r) => [pct(r.splitPct), 'of couples split'])}
-      ${section('Well liked, still uncommon', 'Names our users like often that rank outside the US top 300.', STUDY.underrated, (r) => [pct(r.likePct), 'liked it'])}
-      <p class="muted">Read the <a href="${REPORT_PATH}">Bambino baby name report ${REPORT.year}</a>, with our picks for the year. Want to see where you two stand? Play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
-      ${appCta({ title: 'See which names you and your partner agree on.', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
-      <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${STUDY.generatedAt.slice(0, 10)}. A name is included only once at least ${STUDY.thresholds.minUsers} people have swiped on it, and couple figures need at least ${STUDY.thresholds.minCouples} couples. Test accounts are left out. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration. You're welcome to reuse these figures with credit to Bambino and a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>).</p>
+      ${section('Well liked, still uncommon', 'Names our users like often that are outside the US top 300.', STUDY.underrated, (r) => [pct(r.likePct), 'liked it'])}
+      <p class="muted">Read the <a href="${REPORT_PATH}">Bambino baby name report ${REPORT.year}</a>, with our picks for the year. To try it with your partner, play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
+      ${appCta({ title: 'See which names you and your partner agree on', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
+      <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${longDate(STUDY.generatedAt)}. A name is included only once at least ${STUDY.thresholds.minUsers} people have swiped on it, and couple figures need at least ${STUDY.thresholds.minCouples} couples. Some of these numbers are small, so treat the order as a rough guide. We left out test accounts and a few names we chose not to feature, so this isn't a complete ranking. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration. You're welcome to reuse these figures with credit to Bambino and a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>).</p>
     </article>`;
   write(
     'names/couples-agree',
@@ -757,7 +770,7 @@ function reportFindings() {
   const out = [
     [
       `One in ${word(oneIn)}`,
-      `When one partner likes a name, the other likes it too only ${pct(t.partnerAlsoLikedPct)} of the time, so couples go through about ${word(oneIn)} liked names for every one they share.`,
+      `When one partner likes a name, the other likes it too ${pct(t.partnerAlsoLikedPct)} of the time. That is about one name in ${word(oneIn)}.`,
     ],
   ];
   if (ag && ab)
@@ -768,19 +781,19 @@ function reportFindings() {
   if (sp)
     out.push([
       sp.name,
-      `${sp.name} splits couples more than any other name. In ${pct(sp.splitPct)} of couples one partner liked it and the other passed${sp.bothLikePct === 0 ? ', and no couple both liked it' : ''}.`,
+      `${sp.name} was the name that split couples most often. In ${pct(sp.splitPct)} of couples one partner liked it and the other passed${sp.bothLikePct === 0 ? ', and no couple both liked it' : ''}.`,
     ]);
   if (pk)
     out.push([
       ukPicks * 2 > r.picks.length ? 'British favourites' : `${pk.name}`,
-      `${pk.name} leads our picks for ${r.year}: liked by ${pct(pk.likePct)} of Bambino users and up ${pk.climb} places in the US in ${r.usYears[1]}${pk.ukRank && pk.ukRank <= 200 ? `, already #${pk.ukRank} in the UK` : ''}.${ukPicks * 2 > r.picks.length ? ` ${word(ukPicks)[0].toUpperCase()}${word(ukPicks).slice(1)} of our ${word(r.picks.length)} picks already rank in the UK top 200.` : ''}`,
+      `${pk.name} is first in our picks for ${r.year}. ${pct(pk.likePct)} of the Bambino users who saw it liked it, and it went up ${pk.climb} places in the US in ${r.usYears[1]}.${pk.ukRank && pk.ukRank <= 200 ? ` In the UK it is #${pk.ukRank}.` : ''}${ukPicks * 2 > r.picks.length ? ` ${word(ukPicks)[0].toUpperCase()}${word(ukPicks).slice(1)} of our ${word(r.picks.length)} picks are in the UK top 200.` : ''}`,
     ]);
   const g = r.girls[0];
   const b = r.boys[0];
   if (g && b)
     out.push([
       `${b.name} and ${g.name}`,
-      `${b.name} and ${g.name} are the most liked names overall, liked by ${pct(b.likePct)} and ${pct(g.likePct)} of the people who saw them.`,
+      `${b.name} and ${g.name} were the most liked names. They were liked by ${pct(b.likePct)} and ${pct(g.likePct)} of the people who saw them.`,
     ]);
   return out;
 }
@@ -807,7 +820,7 @@ export function writeReport({ layout, write, esc, badge, siteUrl, out }) {
   const t = r.totals;
   const swipes = thousands(t.swipesRounded);
   const csvName = `bambino-name-report-${r.year}.csv`;
-  const asOf = new Date(r.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const asOf = longDate(r.generatedAt);
   const findings = reportFindings();
   const gender = (x) => ({ female: 'Girl name', male: 'Boy name' })[x.gender] ?? '';
   const section = (title, intro, rows, stat) =>
@@ -822,7 +835,7 @@ export function writeReport({ layout, write, esc, badge, siteUrl, out }) {
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${r.year} report</nav>
       <p class="eyebrow">Bambino baby name report · ${r.year}</p>
       <h1 class="list-title">The baby names couples agree on for ${r.year}</h1>
-      <p class="lede">We looked at about ${swipes} swipes made by expecting parents in Bambino, each partner swiping on their own, to see which names couples agree on, which ones split them, and which names are about to take off.</p>
+      <p class="lede">In Bambino, each partner swipes through baby names separately. We looked at about ${swipes} of those swipes to see which names couples agree on and which names split them. We also picked ${word(r.picks.length)} names that our users like and that are getting more popular in the US.</p>
       <div class="findings"><h2>Key findings</h2><ol>${findings.map(([h, s]) => `<li><b>${esc(h)}.</b> ${esc(s)}</li>`).join('')}</ol></div>
       <div class="block stats">
         <div class="stat"><strong>${swipes}</strong><span>swipes on baby names</span></div>
@@ -831,12 +844,12 @@ export function writeReport({ layout, write, esc, badge, siteUrl, out }) {
       </div>
       ${section('Names couples agree on most', 'Of the couples who both saw the name, the share where both partners liked it.', r.agree, (x) => [pct(x.bothLikePct), 'of couples both liked it'])}
       ${section('Names that split couples', 'Of the couples who both saw the name, the share where one partner liked it and the other passed.', r.split, (x) => [pct(x.splitPct), 'of couples split'])}
-      <div class="block"><h2>Our picks for ${r.year}</h2><p class="muted">Names Bambino users like (${PICK_MIN}% or more liked them) that sit outside the US top 100 and climbed the US chart in ${r.usYears[1]}. Many are already well known in the UK.</p><ol class="rows">${r.picks.map(pickRow).join('')}</ol></div>
+      <div class="block"><h2>Our picks for ${r.year}</h2><p class="muted">At least ${PICK_MIN}% of the Bambino users who saw these names liked them. They are all outside the US top 100, and all went up at least 20 places in the US in ${r.usYears[1]}. The ones that climbed furthest come first.</p><ol class="rows">${r.picks.map(pickRow).join('')}</ol></div>
       ${section('Most liked girl names', 'The share of people who liked the name when it came up.', r.girls, (x) => [pct(x.likePct), 'liked it'])}
       ${section('Most liked boy names', 'The share of people who liked the name when it came up.', r.boys, (x) => [pct(x.likePct), 'liked it'])}
-      <p class="muted">More from the study: <a href="/names/couples-agree/">the names couples agree on</a>. Want to see where you two stand? Play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
-      ${appCta({ title: 'See which names you and your partner agree on.', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
-      <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${esc(asOf)}. A name is included only once at least ${r.thresholds.minUsers} people have swiped on it, and couple figures need at least ${r.thresholds.minCouples} couples. Test accounts are left out. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration (${r.usYears[1]}), UK ranks from the ONS and National Records of Scotland (${r.ukYear}). You're welcome to reuse these figures with credit to Bambino and a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>). <a href="${path}${csvName}" download>Download the data (CSV)</a>. Press questions: <a href="mailto:hello@bambinobaby.xyz">hello@bambinobaby.xyz</a>.</p>
+      <p class="muted">More from the study: <a href="/names/couples-agree/">the names couples agree on</a>. To try it with your partner, play <a href="/do-we-agree/">Do we agree?</a>, a free name game for two.</p>
+      ${appCta({ title: 'See which names you and your partner agree on', text: 'Bambino helps couples choose a baby name together. Swipe through baby names and find matches with your partner.', badge, esc })}
+      <p class="source">How we counted: anonymous totals from swipes in the Bambino app up to ${esc(asOf)}. A name is included only once at least ${r.thresholds.minUsers} people have swiped on it, and couple figures need at least ${r.thresholds.minCouples} couples. Some of these numbers are small, so treat the order as a rough guide. We left out test accounts and a few names we chose not to feature, so this isn't a complete ranking. These figures describe Bambino users, not all parents. US ranks are from the Social Security Administration (${r.usYears[1]}), UK ranks from the ONS and National Records of Scotland (${r.ukYear}). You're welcome to reuse these figures with credit to Bambino and a link to this page (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>). <a href="${path}${csvName}" download>Download the data (CSV)</a>. Press questions: <a href="mailto:hello@bambinobaby.xyz">hello@bambinobaby.xyz</a>.</p>
     </article>`;
   const description = `${findings[0][1]} The Bambino baby name report ${r.year}, from about ${swipes} swipes: the names couples agree on, the names that split them, and our picks for ${r.year}.`;
   write(
@@ -896,7 +909,7 @@ export function llmsGuides(siteUrl) {
     `- [Bambino baby name report ${REPORT.year}](${siteUrl}${REPORT_PATH}): ${reportFindings()
       .map(([, sentence]) => sentence)
       .join(' ')} These figures describe Bambino users, not all parents. CSV and CC BY 4.0 licence on the page`,
-    `- [The baby names couples agree on](${siteUrl}/names/couples-agree/): about ${swipes} swipes in Bambino. ${t.likePct}% of names shown get a like, and when one partner likes a name, the other likes it too ${t.partnerAlsoLikedPct}% of the time. These figures describe Bambino users, not all parents`,
+    `- [The baby names couples agree on](${siteUrl}/names/couples-agree/): about ${swipes} swipes in Bambino. ${t.likePct}% of swipes are a like, and when one partner likes a name, the other likes it too ${t.partnerAlsoLikedPct}% of the time. These figures describe Bambino users, not all parents`,
   ];
   if (REGIONS.length) {
     lines.push('', '### By state and nation', '');
@@ -962,7 +975,7 @@ function compareAnswer(pair) {
         ? `${NAMES[order[0]].name} is the more popular name in the US, the UK and Australia.`
         : `${NAMES[order[0]].name} is more popular in ${joinAnd(where)}.`;
   } else {
-    answer = `${NAMES[order[0]].name} is more popular in ${joinAnd(wins[order[0]])}; ${NAMES[order[1]].name} is more popular in ${joinAnd(wins[order[1]])}.`;
+    answer = `${NAMES[order[0]].name} is more popular in ${joinAnd(wins[order[0]])}, and ${NAMES[order[1]].name} is more popular in ${joinAnd(wins[order[1]])}.`;
   }
   const since = LATEST.us - 10;
   const moves = pair.map((s) => {
@@ -981,7 +994,7 @@ function compareAnswer(pair) {
     } else {
       const say = (m) =>
         m.dir === 'steady'
-          ? `${m.name} has held fairly steady (#${m.then} in ${since}, #${m.now} now)`
+          ? `${m.name} has stayed at about the same rank (#${m.then} in ${since}, #${m.now} now)`
           : `${m.name} has ${m.dir} from #${m.then} to #${m.now}`;
       trend = ` In the US since ${since}, ${say(m0)}, and ${say(m1)}.`;
     }
@@ -1044,12 +1057,12 @@ function pairStudy(pair, esc) {
   if (!sa || !sb) return '';
   const oneIn = (p) => Math.max(2, Math.round(100 / p));
   const [na, nb] = pair.map((s) => NAMES[s].name);
-  let text = `On Bambino, ${na} is liked by about 1 in ${oneIn(sa.likePct)} people who swipe past it, and ${nb} by about 1 in ${oneIn(sb.likePct)}. The average name gets a like from about 1 in ${oneIn(STUDY.totals.likePct)}.`;
+  let text = `On Bambino, ${na} is liked by about 1 in ${oneIn(sa.likePct)} people who see it, and ${nb} by about 1 in ${oneIn(sb.likePct)}. For the average name it is about 1 in ${oneIn(STUDY.totals.likePct)}.`;
   if (Math.abs(sa.bothLikePct - sb.bothLikePct) >= 5) {
     text += ` When both partners in a couple saw them, they agreed on ${sa.bothLikePct > sb.bothLikePct ? na : nb} more often.`;
   }
   return `<div class="block compare-study"><h2>On Bambino</h2><p>${esc(text)}</p>
-        <p class="source">From about ${Math.round(STUDY.totals.swipesRounded / 1000)},000 swipes in the Bambino app, up to ${STUDY.generatedAt.slice(0, 10)}. Shown only for names with enough swipes. These figures describe Bambino users, not all parents. <a href="/names/couples-agree/">More from the swipe study</a></p></div>`;
+        <p class="source">From about ${Math.round(STUDY.totals.swipesRounded / 1000)},000 swipes in the Bambino app, up to ${longDate(STUDY.generatedAt)}. Shown only for names with enough swipes. These figures describe Bambino users, not all parents. <a href="/names/couples-agree/">More from the swipe study</a></p></div>`;
 }
 
 /** Pairs a name appears in, for links from name pages. */
@@ -1111,8 +1124,8 @@ export function writeComparisons({ layout, write, esc, badge, siteUrl }) {
         <p class="source">${SOURCES}</p>
       </div>
       ${pairStudy(pair, esc)}
-      ${appCta({ title: `Torn between ${title.replace(' or ', ' and ')}?`, text: 'Swipe through both with your partner on Bambino and see which one you match on.', badge, esc })}
-      ${others.length ? `<div class="block"><h2>Other names people weigh up</h2>${chips(others.map((p) => [`/names/${pairSlug(p)}/`, esc(pairTitle(p))]))}</div>` : ''}
+      ${appCta({ title: `Can't decide between ${title.replace(' or ', ' and ')}?`, text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${others.length ? `<div class="block"><h2>Other names compared</h2>${chips(others.map((p) => [`/names/${pairSlug(p)}/`, esc(pairTitle(p))]))}</div>` : ''}
       ${faqBlock(faq, esc)}
     </article>`;
     write(
