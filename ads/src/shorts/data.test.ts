@@ -79,4 +79,13 @@ describe('shorts data', () => {
       }
     }
   });
+
+  it('swipe study sets only use names from the published top tens', () => {
+    const study: Record<'agree' | 'divisive', { name: string }[]> = JSON.parse(
+      readFileSync(join(DATA, '../website/data/swipe-study.json'), 'utf8'),
+    );
+    const names = (rows: { name: string }[]) => rows.slice(0, 10).map((r) => r.name);
+    for (const r of TWO_PHONE_SHORTS.Agree2.rounds) expect(names(study.agree)).toContain(r.name.name);
+    for (const r of TWO_PHONE_SHORTS.Divisive2.rounds) expect(names(study.divisive)).toContain(r.name.name);
+  });
 });
