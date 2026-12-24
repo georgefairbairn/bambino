@@ -42,8 +42,7 @@ on:
   push:
     branches: [master]
   schedule:
-    # Nightly, 2:17 AM Vancouver (10:17 UTC): the iOS journey on master. If no
-    # Mac was free, e2e-rerun.yml tries it again later in the day (#868).
+    # Nightly, 2:17 AM Vancouver (10:17 UTC): the iOS journey on master.
     - cron: '17 10 * * *'
   workflow_dispatch:
 
