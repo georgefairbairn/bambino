@@ -9,9 +9,10 @@ name: Swipe study
 #
 # It also refreshes the website's study figures (/names/couples-agree/ and
 # /press/, George 2026-12-19: keep the press page up to date): it runs
-# scripts/website-swipe-study.py, rebuilds the site and opens a PR from a
-# claude/swipe-study-<date> branch. A bot push starts no PR checks, so Claude
-# pushes a commit of its own to that branch, then merges it once green.
+# scripts/website-swipe-study.py, rebuilds the site and pushes a
+# claude/swipe-study-<date> branch. The repo doesn't let Actions open PRs, so
+# the Marketing run opens the PR from that branch (and a bot push starts no PR
+# checks anyway), pushes a commit of its own, then merges it once green.
 
 on:
   push:
@@ -25,7 +26,7 @@ on:
 
 permissions:
   contents: write # pushes the claude/swipe-study-<date> branch
-  pull-requests: write # opens the website refresh PR
+  pull-requests: write # opens the website refresh PR where the repo allows it
 
 jobs:
   study:
@@ -78,5 +79,5 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Refresh the website's swipe study figures ($day)" \
               -f head="$branch" -f base=master \
               -f body="Monthly swipe study run: updates website/data/swipe-study.json (via scripts/website-swipe-study.py) and the rebuilt pages, so /names/couples-agree/ and /press/ show the latest figures. Opened by swipe-study.yml; push a commit to start PR checks, then merge once green." >/dev/null \
-              || echo "::warning::Could not open the PR (is 'Allow GitHub Actions to create pull requests' off?). Open it from $branch by hand."
+              || echo "::notice::Pushed $branch. Actions can't open PRs in this repo, so the Marketing run opens it."
           fi
