@@ -50,7 +50,7 @@ export const SHORT_NAMES = {
   },
   "arlo": {
     "name": "Arlo",
-    "gender": "neutral",
+    "gender": "male",
     "origin": "English",
     "rank": 148,
     "meaning": "A name of uncertain origin.",
@@ -410,7 +410,7 @@ export const SHORT_NAMES = {
   },
   "madison": {
     "name": "Madison",
-    "gender": "neutral",
+    "gender": "female",
     "origin": "English",
     "rank": 40,
     "meaning": "An English surname meaning 'son of Maud' or 'son of Matthew'.",
@@ -570,7 +570,7 @@ export const SHORT_NAMES = {
   },
   "louis": {
     "name": "Louis",
-    "gender": "neutral",
+    "gender": "male",
     "origin": "French",
     "rank": 249,
     "meaning": "From the Old French 'Loïs' and the Frankish 'Chlodowig' (Clovis), from words meaning 'famous' and 'warrior'.",
@@ -730,7 +730,7 @@ export const SHORT_NAMES = {
   },
   "arthur": {
     "name": "Arthur",
-    "gender": "neutral",
+    "gender": "male",
     "origin": "Celtic",
     "rank": 87,
     "meaning": "A Celtic name of uncertain origin, often linked to a word for 'bear'.",
@@ -770,7 +770,7 @@ export const SHORT_NAMES = {
   },
   "holly": {
     "name": "Holly",
-    "gender": "neutral",
+    "gender": "female",
     "origin": "English",
     "rank": 416,
     "meaning": "From the holly tree, which has red berries in winter.",
@@ -810,7 +810,7 @@ export const SHORT_NAMES = {
   },
   "gabriel": {
     "name": "Gabriel",
-    "gender": "neutral",
+    "gender": "male",
     "origin": "Hebrew",
     "rank": 37,
     "meaning": "From the Hebrew for 'God is my strength'.",
@@ -1090,7 +1090,7 @@ export const SHORT_NAMES = {
   },
   "stevie": {
     "name": "Stevie",
-    "gender": "neutral",
+    "gender": "female",
     "origin": "Greek",
     "rank": 203,
     "meaning": "A pet form of Stephen and Stephanie, from the Greek for 'crown'.",
@@ -1130,7 +1130,7 @@ export const SHORT_NAMES = {
   },
   "freddie": {
     "name": "Freddie",
-    "gender": "neutral",
+    "gender": "male",
     "origin": "Germanic",
     "rank": 1491,
     "meaning": "A short form of Frederick or Frederica, from the Germanic 'frid' (peace) and 'ric' (ruler), meaning 'peaceful ruler'.",
@@ -1347,5 +1347,65 @@ export const SHORT_NAMES = {
       172
     ],
     "phonetic": "VIV-ee-en"
+  },
+  "oliver": {
+    "name": "Oliver",
+    "gender": "male",
+    "origin": "Latin",
+    "rank": 3,
+    "meaning": "The Norman French form of a Germanic or Norse name, later linked to the Latin for 'olive tree'.",
+    "tenYearRanks": [
+      12,
+      10,
+      5,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "phonetic": "OL-ih-ver"
+  },
+  "bennett": {
+    "name": "Bennett",
+    "gender": "male",
+    "origin": "English",
+    "rank": 40,
+    "meaning": "A medieval English form of Benedict, from the Latin for 'blessed'.",
+    "tenYearRanks": [
+      140,
+      123,
+      120,
+      108,
+      101,
+      90,
+      83,
+      74,
+      60,
+      40
+    ],
+    "phonetic": "BEN-et"
+  },
+  "skylar": {
+    "name": "Skylar",
+    "gender": "female",
+    "origin": "Dutch",
+    "rank": 167,
+    "meaning": "A modern spelling of the Dutch surname Schuyler, meaning 'scholar'.",
+    "tenYearRanks": [
+      42,
+      48,
+      49,
+      56,
+      64,
+      74,
+      87,
+      107,
+      134,
+      167
+    ],
+    "phonetic": "SKY-lar"
   }
 } as const satisfies Record<string, ShortName>;
