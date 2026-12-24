@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signupForm, writeAndroidPages, writeNewsletterPages } from './newsletter/site.mjs';
 import { writeGame } from './game.mjs';
-import { llmsGuides, writeComparisons, writeNames, writeReport, writeStudy } from './names.mjs';
+import { llmsGuides, longDate, writeComparisons, writeNames, writeReport, writeStudy } from './names.mjs';
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const SRC = join(SITE_DIR, 'src');
@@ -306,7 +306,7 @@ const studyNames = (rows) =>
     .join(', ');
 const press = readFileSync(join(SRC, 'press.html'), 'utf8')
   .replaceAll('{{SWIPES}}', `${Math.round(STUDY_DATA.totals.swipesRounded / 1000)},000`)
-  .replaceAll('{{STUDY_DATE}}', STUDY_DATA.generatedAt.slice(0, 10))
+  .replaceAll('{{STUDY_DATE}}', longDate(STUDY_DATA.generatedAt))
   .replaceAll('{{ONE_IN}}', numberWord(Math.round(100 / STUDY_DATA.totals.partnerAlsoLikedPct)))
   .replaceAll('{{LIKE_ONE_IN}}', String(Math.round(100 / STUDY_DATA.totals.likePct)))
   .replaceAll('{{AGREE}}', escapeHtml(studyNames(STUDY_DATA.agree)))

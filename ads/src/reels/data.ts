@@ -15,7 +15,7 @@ export const FLORENCE = {
   "gender": "female",
   "origin": "Latin",
   "rank": 391,
-  "meaning": "Florence derives from the Latin 'Florentia,' meaning 'flourishing' or 'blooming,' rooted in 'flos' (flower). It is also the name of the celebrated Italian city, a heart of Renaissance art and culture. The name was enormously popularized by Florence Nightingale, the pioneering nurse named after her birthplace, making it a name associated with compassion, brilliance, and strength.",
+  "meaning": "From the Latin 'florens', meaning 'flourishing' or 'in bloom'. The nurse Florence Nightingale was named after the Italian city, where she was born.",
   "tenYearRanks": [
     1056,
     979,
@@ -250,7 +250,7 @@ export const OSCAR = {
   "gender": "male",
   "origin": "Irish",
   "rank": 223,
-  "meaning": "Derived from the Old Irish elements 'os' meaning 'deer' and 'cara' meaning 'friend' or 'loving,' giving it the charming meaning of 'friend of deer' or 'lover of deer.' In Irish mythology, Oscar was the grandson of the great hero Fionn mac Cumhaill and a celebrated warrior, and the name was later popularized in Scandinavia through the Ossianic poems. Oscar has a joyful, golden cultural footprint, from its literary associations with Oscar Wilde to its fame as the name of the Academy Award statuette.",
+  "meaning": "Probably from the Irish for 'deer friend', or from the Old English Osgar, 'god' and 'spear'. In Irish legend, Oscar is the grandson of Fionn mac Cumhaill. Oscar Wilde is a famous bearer.",
   "tenYearRanks": [
     176,
     192,
@@ -525,7 +525,7 @@ export const MATILDA = {
   "gender": "female",
   "origin": "Germanic",
   "rank": 365,
-  "meaning": "Matilda comes from the Old High German name Mahthildis, composed of 'maht' meaning 'strength' or 'might' and 'hild' meaning 'battle,' giving it the powerful meaning 'strength in battle.' It was borne by medieval queens and empresses, including the Empress Matilda who fought for the English throne in the 12th century. This regal, spirited name has made a strong comeback and suits a child with courage and character.",
+  "meaning": "From the Germanic 'maht' (might) and 'hild' (battle). The Empress Matilda fought for the English throne in the 12th century. It is also the title of a Roald Dahl book.",
   "tenYearRanks": [
     496,
     522,
@@ -773,7 +773,7 @@ const COMEBACK_ITEMS: readonly { name: AdName; in1920: number; kept: boolean }[]
     "gender": "female",
     "origin": "French",
     "rank": 12,
-    "meaning": "Possibly from the Greek word for bright or shining light. Eleanor of Aquitaine was one of the most powerful women of the Middle Ages.",
+    "meaning": "From the Old French form of an Occitan name, Aliénor. Its meaning is uncertain. Eleanor of Aquitaine was queen of France and then of England in the 12th century.",
     "tenYearRanks": [
       41,
       36,
@@ -792,7 +792,7 @@ const COMEBACK_ITEMS: readonly { name: AdName; in1920: number; kept: boolean }[]
     "gender": "female",
     "origin": "English",
     "rank": 13,
-    "meaning": "From the purple flower name, symbolizing faithfulness and modesty. Violet has a vintage charm that feels fresh today.",
+    "meaning": "From the purple flower, whose name comes from the Latin 'viola'. It has been used as a girls' name since the 19th century.",
     "tenYearRanks": [
       47,
       47,
@@ -811,7 +811,7 @@ const COMEBACK_ITEMS: readonly { name: AdName; in1920: number; kept: boolean }[]
     "gender": "female",
     "origin": "English",
     "rank": 21,
-    "meaning": "From the hazel tree and the greenish-brown eye color. Hazel has an earthy, natural appeal with vintage charm.",
+    "meaning": "From the hazel tree. It is also the name of a greenish-brown eye colour. It has been used as a girls' name since the 19th century.",
     "tenYearRanks": [
       52,
       43,
@@ -830,7 +830,7 @@ const COMEBACK_ITEMS: readonly { name: AdName; in1920: number; kept: boolean }[]
     "gender": "male",
     "origin": "Latin",
     "rank": 19,
-    "meaning": "From the Latin word meaning lion. Leo was the name of thirteen popes and conveys strength and nobility.",
+    "meaning": "The Latin word for 'lion'. Fourteen popes have taken the name, including Leo XIV in 2025.",
     "tenYearRanks": [
       74,
       62,

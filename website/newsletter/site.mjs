@@ -41,7 +41,7 @@ export function signupForm({ variant, source, esc }) {
   if (variant === 'home') {
     return `<section class="nl-home" aria-labelledby="nl-home-title">
   <div class="wrap">
-    <p class="nl-eyebrow">Not ready to download?</p>
+    <p class="nl-eyebrow">Weekly email</p>
     <h2 class="section-title" id="nl-home-title">Get five name ideas every Friday</h2>
     <p class="nl-text">Five baby names, what they mean and how popular they are. Swipe the ones you like with your partner when you’re ready.</p>
     ${inner}
@@ -119,7 +119,7 @@ export function writeAndroidPages({ layout, write, badge }) {
       layout({
         title: `${title} | Bambino`,
         description:
-          'Bambino helps couples choose a baby name together. The Android app is on its way.',
+          'Bambino helps couples choose a baby name together. Get an email when it is on Google Play.',
         path: `/${path}/`,
         body: `    <article class="wrap nl-page wl-page">\n${body}\n    </article>`,
         noindex: true,

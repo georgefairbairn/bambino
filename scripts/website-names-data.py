@@ -69,15 +69,34 @@ def rank(country, name, gender, year=None):
     return s.get(year or LATEST[country], (None, 0))[0]
 
 
+# A name counts as gender-neutral on the site when the less common sex got at least this
+# share of its US and UK births since NEUTRAL_SINCE. The app pool's own 'neutral' label is
+# much looser (it covers Mary and Robert), so the pages go by who the name is given to.
+NEUTRAL_SHARE, NEUTRAL_SINCE = 0.10, 2016
+
+
+def births(name, gender, countries, since):
+    return sum(c for k in countries for y, (_, c) in POP[k].get((name, gender), {}).items() if y >= since)
+
+
+def site_gender(name):
+    """female, male or neutral, from birth records; the pool's label if there are none."""
+    f, m = (births(name, G, ('us', 'uk'), NEUTRAL_SINCE) for G in 'FM')
+    if not f + m:
+        return NAMES[name]['gender']
+    if min(f, m) / (f + m) >= NEUTRAL_SHARE:
+        return 'neutral'
+    return 'female' if f > m else 'male'
+
+
+GENDERS = {n: site_gender(n) for n in NAMES}
+
+
 def best_gender(name):
-    """F or M for a name's popularity series; neutral names use the bigger one."""
-    g = NAMES[name]['gender']
-    if g in ('female', 'male'):
-        return g[0].upper()
-    total = {
-        G: sum(c for k in POP for y, (_, c) in POP[k].get((name, G), {}).items() if y >= 2000)
-        for G in 'FM'
-    }
+    """F or M for a name's popularity series; neutral names use the more common one."""
+    if GENDERS[name] in ('female', 'male'):
+        return GENDERS[name][0].upper()
+    total = {G: births(name, G, ('us', 'uk'), NEUTRAL_SINCE) for G in 'FM'}
     return max(total, key=total.get)
 
 
@@ -157,7 +176,7 @@ for G in 'FM':
              f"The 100 most popular {w} names in New South Wales, Victoria and Queensland in {LATEST['au']}, combined from the state registries.",
              au_top[:100], G, 'au')
     add_list(f'vintage-{w}-names', f'Vintage {w} names that are back',
-             f"{len(back)} {w} names that were in the US top 200 before 1930, fell out of fashion for decades, and are back in the top 500 today. Ranked by {LATEST['us']} popularity.",
+             f"{len(back)} {w} names that were in the US top 200 before 1930, were outside it for decades, and are back in the top 500 today. Ranked by {LATEST['us']} popularity.",
              back, G, 'us', 'Trends')
     add_list(f'rising-{w}-names-us', f'Fastest-rising {w} names in the US',
              f"The {RISING} {w} names that climbed furthest up the US rankings between {LATEST['us'] - 5} and {LATEST['us']}, among names now in the top 500.",
@@ -203,12 +222,12 @@ ahead = {G: climbers(G, 40) for G in 'FM'}
 chosen.update(ahead['F'], ahead['M'])
 mixed = [n for pair in zip(ahead['F'][:25], ahead['M'][:25]) for n in pair]
 next_year_lists = [
-    (f'baby-names-{NEXT_YEAR}', f'Baby names for {NEXT_YEAR}: the names on the rise', mixed, None,
-     f"Thinking ahead to {NEXT_YEAR}? These girl and boy names climbed furthest up the official rankings in the US, UK or Australia {SOURCE_YEARS}, among names now in the top 200 in at least one of them. They're the names you're likely to hear more of."),
+    (f'baby-names-{NEXT_YEAR}', f'Baby names for {NEXT_YEAR}: names that are rising', mixed, None,
+     f"The 25 girl names and 25 boy names that climbed furthest in the US, the UK or Australia {SOURCE_YEARS}. Every name here is now in the top 200 in at least one of the three."),
     (f'girl-names-{NEXT_YEAR}', f'Baby girl names for {NEXT_YEAR}', ahead['F'], 'F',
-     f"The 40 girl names that climbed furthest up the official rankings in the US, UK or Australia {SOURCE_YEARS}, among names now in the top 200 in at least one of them."),
+     f"The 40 girl names that climbed furthest in the US, the UK or Australia {SOURCE_YEARS}. Every name here is now in the top 200 in at least one of the three."),
     (f'boy-names-{NEXT_YEAR}', f'Baby boy names for {NEXT_YEAR}', ahead['M'], 'M',
-     f"The 40 boy names that climbed furthest up the official rankings in the US, UK or Australia {SOURCE_YEARS}, among names now in the top 200 in at least one of them."),
+     f"The 40 boy names that climbed furthest in the US, the UK or Australia {SOURCE_YEARS}. Every name here is now in the top 200 in at least one of the three."),
 ]
 lists[0:0] = [
     {'slug': slug, 'title': title, 'intro': intro, 'names': names_, 'gender': g, 'country': 'best',
@@ -219,12 +238,12 @@ lists[0:0] = [
 # Gender-neutral names that are popular in the US.
 neutral = sorted(
     (min(rank('us', n, 'F') or 99999, rank('us', n, 'M') or 99999), n)
-    for n, v in NAMES.items() if v['gender'] == 'neutral'
+    for n in NAMES if GENDERS[n] == 'neutral'
 )
-neutral = [n for r, n in neutral if r <= 500][:50]
+neutral = [n for r, n in neutral if r <= 1000][:50]
 chosen.update(neutral)
 add_list('gender-neutral-names', 'Popular gender-neutral names',
-         f"Names given to both boys and girls, ranked by their highest US position in {LATEST['us']}.",
+         f"Names given to both girls and boys. At least one in ten babies with each name since {NEUTRAL_SINCE} was of the less common sex, in US and UK records. Ranked by their highest US position in {LATEST['us']}.",
          neutral, None, 'us', 'Trends')
 
 
@@ -237,8 +256,8 @@ def popularity_score(name):
 # "American" is skipped: it marks modern coinages rather than an origin people browse by.
 origins = defaultdict(lambda: {'F': [], 'M': []})
 for n, v in NAMES.items():
-    if v['gender'] != 'neutral' and n in chosen and v['origin'] != 'American':
-        origins[v['origin']][v['gender'][0].upper()].append(n)
+    if GENDERS[n] != 'neutral' and n in chosen and v['origin'] != 'American':
+        origins[v['origin']][best_gender(n)].append(n)
 for origin, by_gender in sorted(origins.items(), key=lambda kv: -sum(len(x) for x in kv[1].values())):
     for G, pool in by_gender.items():
         ranked = sorted((popularity_score(n), n) for n in pool)
@@ -255,34 +274,37 @@ for origin, by_gender in sorted(origins.items(), key=lambda kv: -sum(len(x) for 
 MEANING_LISTS = [
     ('names-that-mean-light', 'Names that mean light',
      'light, bright, sun or dawn',
-     ['Alba', 'Albert', 'Alina', 'Asa', 'Ayla', 'Aylani', 'Clara', 'Elena', 'Elio', 'Eliora', 'Ellie',
-      'Helena', 'Inara', 'Kiara', 'Lainey', 'Lena', 'Luca', 'Lucia', 'Lucille', 'Lucy', 'Nellie',
-      'Phoebe', 'Solana', 'Zahra', 'Zara', 'Zaviyar']),
+     ['Alba', 'Aurora', 'Ayla', 'Claire', 'Clara', 'Elena', 'Elio', 'Eliora', 'Ellie', 'Helena',
+      'Inara', 'Lainey', 'Lena', 'Lucia', 'Lucille', 'Lucy', 'Nellie', 'Noura', 'Phoebe', 'Solana',
+      'Zahra']),
     ('names-that-mean-strong', 'Names that mean strong or brave',
      'strength, bravery or a warrior',
-     ['Amari', 'Andres', 'Angus', 'Archie', 'Arlo', 'Aziel', 'Brielle', 'Callan', 'Eithan', 'Ezekiel',
-      'Finley', 'Hamza', 'Kennedy', 'Koa', 'Lenny', 'Leonardo', 'Louie', 'Louis', 'Luis', 'Madison',
-      'Matilda', 'Millie', 'Murphy', 'Ozzy', 'Ryder', 'Ryker', 'Sloane', 'Valentina', 'Valeria',
-      'Valerie']),
+     ['Andres', 'Andrew', 'Angus', 'Archie', 'Audrey', 'Aziel', 'Brielle', 'Callan', 'Eithan',
+      'Ethan', 'Ezekiel', 'Finlay', 'Finley', 'Gabriel', 'Gabriella', 'Hamza', 'Harvey', 'Koa',
+      'Lenny', 'Leonardo', 'Louie', 'Louis', 'Luis', 'Matilda', 'Millie', 'Murphy', 'Valentina',
+      'Valeria', 'Valerie', 'Wyatt']),
     ('names-that-mean-flower', 'Names that mean flower',
      'a flower, a blossom or a bloom',
-     ['Alani', 'Alyana', 'Hana', 'Leilani', 'Liliana', 'Lillian', 'Rosa', 'Rosalie', 'Zahra', 'Zainab',
-      'Zara']),
+     ['Alani', 'Daisy', 'Florence', 'Hana', 'Jasmine', 'Leilani', 'Liliana', 'Lillian',
+      'Lilly', 'Lily', 'Magnolia', 'Poppy', 'Rosa', 'Rosalie', 'Rose', 'Rosie', 'Violet', 'Zahra',
+      'Zainab', 'Zara']),
     ('names-that-mean-star-moon-sky', 'Names that mean star, moon or sky',
      'a star, the moon, the sky or heaven',
-     ['Ayla', 'Aylani', 'Celeste', 'Esther', 'Kaylani', 'Kehlani', 'Leilani', 'Luna', 'Nevaeh',
-      'Stella']),
+     ['Ailani', 'Ayla', 'Celeste', 'Esther', 'Kaylani', 'Kehlani', 'Leilani', 'Luna', 'Nevaeh',
+      'Nova', 'Stella']),
     ('nature-names-trees-meadows', 'Nature names: trees, woods and meadows',
      'a tree, a wood or a meadow',
-     ['Alani', 'Ashley', 'Ashton', 'Ayla', 'Blakely', 'Daphne', 'Elowyn', 'Everly', 'Hadley', 'Hailey',
-      'Hallie', 'Lennox', 'Oakley', 'Oaklynn', 'Olive', 'Ollie', 'Renley', 'Rylee', 'Silas',
-      'Stanley', 'Sylvie', 'Wesley', 'Wrenlee', 'Wrenley']),
+     ['Alani', 'Arley', 'Ashley', 'Ashton', 'Aspen', 'Blakely', 'Daphne', 'Elowyn', 'Everleigh', 'Everly',
+      'Hadley', 'Hailey', 'Harley', 'Hazel', 'Ivy', 'Juniper', 'Lennox', 'Magnolia', 'Marley',
+      'Oakley', 'Oaklynn', 'Olive', 'Olivia', 'Ollie', 'Rowan', 'Rylee', 'Silas', 'Stanley',
+      'Sylvie', 'Wesley', 'Willow', 'Wrenlee', 'Wrenley']),
     ('names-that-mean-king-queen-noble', 'Names that mean king, queen or noble',
      'a king, queen, prince, princess, ruler or noble',
-     ['Adelaide', 'Albert', 'Ali', 'Alice', 'Allison', 'Amir', 'Amira', 'Ariana', 'Arya', 'Aubrey',
-      'Ayra', 'Etta', 'Freddie', 'Frederick', 'Grady', 'Hallie', 'Harriet', 'Harrison', 'Harry',
-      'Hattie', 'Heidi', 'Kaylani', 'Khadija', 'Kinsley', 'Nolan', 'Orhan', 'Reggie', 'Ronnie',
-      'Rory', 'Sadie', 'Sara', 'Sarah']),
+     ['Ada', 'Adalynn', 'Adelaide', 'Adeline', 'Ailani', 'Albert', 'Ali', 'Alice', 'Alina',
+      'Allison', 'Amir', 'Amira', 'Arya', 'Aubrey', 'Audrey', 'Ayra', 'Etta', 'Freddie',
+      'Frederick', 'Grady', 'Hallie', 'Harriet', 'Harrison', 'Harry', 'Hattie', 'Heidi', 'Henry',
+      'Kaylani', 'Kinsley', 'Nolan', 'Orhan', 'Orla', 'Patrick', 'Reggie', 'Ronnie', 'Rory',
+      'Ryan', 'Sadie', 'Sara', 'Sarah', 'Syed']),
 ]
 for slug, title, theme, pool in MEANING_LISTS:
     pool = [n for n in pool if n in chosen and n in NAMES]
@@ -294,7 +316,7 @@ for slug, title, theme, pool in MEANING_LISTS:
 # Short names: four letters or fewer.
 for G in 'FM':
     w = GENDER_WORD[G]
-    pool = [n for n in chosen if n in NAMES and len(n) <= 4 and NAMES[n]['gender'] == ('female' if G == 'F' else 'male')]
+    pool = [n for n in chosen if n in NAMES and len(n) <= 4 and GENDERS[n] == ('female' if G == 'F' else 'male')]
     ranked = [n for s, n in sorted((popularity_score(n), n) for n in pool)][:40]
     add_list(f'short-{w}-names', f'Short {w} names',
              f"Popular {w} names with four letters or fewer, ranked by their best position in the US, UK or Australia in {LATEST['us']}.",
@@ -304,10 +326,9 @@ for G in 'FM':
 # with enough named pages to make a useful list.
 for G in 'FM':
     w = GENDER_WORD[G]
-    want = 'female' if G == 'F' else 'male'
     by_letter = defaultdict(list)
     for n in chosen:
-        if n in NAMES and (NAMES[n]['gender'] == want or (NAMES[n]['gender'] == 'neutral' and best_gender(n) == G)):
+        if n in NAMES and best_gender(n) == G:
             by_letter[n[0].upper()].append(n)
     for letter in sorted(by_letter):
         ranked = [n for s, n in sorted((popularity_score(n), n) for n in by_letter[letter])][:40]
@@ -329,8 +350,8 @@ for G in 'FM':
             gems.append((best_abroad, n))
     gems = [n for _, n in sorted(gems)][:40]
     chosen.update(gems)
-    add_list(f'british-and-australian-{w}-names', f'British and Australian {w} names Americans haven\'t found yet',
-             f"{w.capitalize()} names in the top 100 in the UK or Australia in {LATEST['uk']} that sit outside the US top 400. Ranked by their best position in the UK or Australia.",
+    add_list(f'british-and-australian-{w}-names', f'British and Australian {w} names that are less common in the US',
+             f"{w.capitalize()} names in the top 100 in the UK or Australia in {LATEST['uk']} that rank outside the US top 400. Ranked by their best position in the UK or Australia.",
              gems, G, 'best', 'Trends')
 
 chosen = sorted(n for n in chosen if n in NAMES)
@@ -366,14 +387,11 @@ curves = {n: curve(n, genders[n]) for n in chosen}
 out_names = {}
 for n in chosen:
     v, G = NAMES[n], genders[n]
-    if v['gender'] == 'neutral':
-        peers = [m for m in chosen if m != n and genders[m] == G]
-    else:
-        peers = [m for m in chosen if m != n and NAMES[m]['gender'] == v['gender']]
+    peers = [m for m in chosen if m != n and genders[m] == G]
     similar = sorted(peers, key=lambda m: -corr(curves[n], curves[m]))[:8]
     out_names[slugify(n)] = {
         'name': n,
-        'gender': {'female': 'F', 'male': 'M', 'neutral': 'N'}[v['gender']],
+        'gender': {'female': 'F', 'male': 'M', 'neutral': 'N'}[GENDERS[n]],
         'series': G,
         'origin': v['origin'],
         'meaning': v['meaning'],
@@ -436,6 +454,7 @@ for key, country, slug, place, short, source in REGIONS:
     out = {'slug': slug, 'key': key, 'country': country, 'place': place, 'short': short,
            'source': source, 'year': int(year), 'girls': [], 'boys': []}
     climbers_ = []
+    climbs = []  # every climb into or within the top 50, highlighted or not
     for sex, field in (('F', 'girls'), ('M', 'boys')):
         before = {n: r for n, r, _ in prev.get(sex, [])}
         for n, r, c in by_year[year][sex]:
@@ -445,6 +464,8 @@ for key, country, slug, place, short, source in REGIONS:
                    'slug': slugify(n) if n in chosen_set else None,
                    'meaning': pool_name['meaning'] if pool_name else ''}
             out[field].append(row)
+            if prev and r <= 50:
+                climbs.append((row['prev'] or len(prev[sex]) + 1) - r)
             if (row['prev'] and pool_name and pool_name['origin'] != 'Arabic'
                     and n not in NOT_HIGHLIGHTED and r <= 50):
                 climbers_.append((row['prev'] - r, n, sex))
@@ -452,7 +473,10 @@ for key, country, slug, place, short, source in REGIONS:
     if climbers_:
         up, n, sex = max(climbers_)
         if up >= 5:
-            out['climber'] = {'name': n, 'up': up, 'gender': sex}
+            # "The biggest climber" only when no other name climbed as far, counting the
+            # names we don't highlight.
+            only = sum(c >= up for c in climbs) == 1
+            out['climber'] = {'name': n, 'up': up, 'gender': sex, 'biggest': only}
     out['prevYear'] = int(year) - 1 if prev else None
     regions.append(out)
 

@@ -2264,6 +2264,11 @@ section {
     font-size: 26px;
   }
 
+  /* Names, not numbers: small enough for "Charlotte" in a third of a phone's width. */
+  .names-page .stats-names .stat strong {
+    font-size: 18px;
+  }
+
   .names-page .stat span:not(.flag) {
     font-size: 13px;
   }

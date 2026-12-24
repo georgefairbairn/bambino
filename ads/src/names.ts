@@ -58,7 +58,7 @@ export const CAST = {
     origin: 'Latin',
     rank: 1,
     meaning:
-      "Derived from the Latin word 'oliva' meaning olive tree. The olive branch is a symbol of peace, giving this name connotations of harmony and beauty.",
+      "Linked to the Latin 'oliva', meaning 'olive'. Shakespeare used it in 'Twelfth Night', which made it known in English.",
     tenYearRanks: [2, 2, 2, 1, 1, 1, 1, 1, 1, 1],
   },
   otto: {
@@ -67,7 +67,7 @@ export const CAST = {
     origin: 'Germanic',
     rank: 277,
     meaning:
-      "A strong and classic name derived directly from the Old High German element 'aud' or 'od' meaning 'wealth,' 'fortune,' or 'prosperity.' It was a royal name of the highest order in medieval Germany.",
+      "From the Germanic for 'wealth'. Otto I became Holy Roman Emperor in the 10th century.",
     tenYearRanks: [526, 478, 431, 429, 389, 335, 311, 282, 274, 277],
   },
   juniper: {
@@ -76,7 +76,7 @@ export const CAST = {
     origin: 'Latin',
     rank: 113,
     meaning:
-      "Juniper comes from the Latin 'juniperus,' the name of the evergreen shrub known for its aromatic berries and its use in herbal medicine and spiritual purification rituals across many cultures.",
+      "From the evergreen shrub, whose Latin name is 'juniperus'. Its berries give gin its flavour.",
     tenYearRanks: [488, 427, 349, 310, 281, 193, 171, 137, 113, 113],
   },
   wren: {
@@ -85,7 +85,7 @@ export const CAST = {
     origin: 'English',
     rank: 195,
     meaning:
-      "Wren is derived from the Old English word 'wrenna,' referring to the tiny but remarkably spirited songbird known for its loud, beautiful call despite its small size.",
+      "From the Old English 'wrenna', the small songbird known for its loud song. In European folklore the wren was sometimes called the 'king of birds'.",
     tenYearRanks: [702, 706, 524, 464, 468, 425, 360, 251, 184, 195],
   },
   esme: {
@@ -133,7 +133,7 @@ export const SITE_CAST = {
     origin: 'Nordic',
     rank: 6,
     meaning:
-      'A Scandinavian diminutive of Maria, meaning beloved or wished-for child. Mia is short, sweet, and internationally recognized.',
+      "A Scandinavian, Dutch and German pet form of Maria. In Italian and Spanish, 'mia' and 'mía' mean 'mine'.",
     tenYearRanks: [6, 6, 7, 8, 8, 8, 8, 6, 5, 6],
   },
   wren: {
@@ -142,7 +142,7 @@ export const SITE_CAST = {
     origin: 'Greek',
     rank: 4,
     meaning:
-      'From the Greek name Theodoros meaning gift of God. Theodore Roosevelt made this name synonymous with adventurous leadership.',
+      "From the Greek for 'gift of God'. Several early saints had the name. Theodore Roosevelt was the 26th US president.",
     tenYearRanks: [83, 61, 44, 36, 23, 10, 10, 7, 4, 4],
   },
 } as const satisfies Cast;

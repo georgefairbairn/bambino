@@ -38,6 +38,8 @@ export interface TwoPhoneProps {
    * the hook stays up until that card has gone.
    */
   fastOpen?: boolean;
+  /** The card left on screen after the last swipe. Set it when Otto would contradict the hook. */
+  rest?: AdName;
 }
 
 const HOOK_HOLD = 46;
@@ -56,7 +58,7 @@ const timing = (n: number, fastOpen: boolean) => {
   return { swipeAt, done, out: [done + 66, done + 86] as const, end: done + 90 };
 };
 
-const phoneStack = (frame: number, rounds: readonly Round[], side: 'me' | 'partner', lag: number, match: boolean, fastOpen: boolean) => {
+const phoneStack = (frame: number, rounds: readonly Round[], side: 'me' | 'partner', lag: number, match: boolean, fastOpen: boolean, rest: AdName) => {
   const { swipeAt, done: allDone } = timing(rounds.length, fastOpen);
   const i = rounds.findIndex((_, k) => frame < swipeAt(k) + lag + SWIPE);
   const last = rounds.length - 1;
@@ -67,8 +69,8 @@ const phoneStack = (frame: number, rounds: readonly Round[], side: 'me' | 'partn
   const finished = index === last && frame >= swipeAt(last) + lag + SWIPE;
   const x = finished ? 0 : t > 0 ? getSwipeX(t, kept ? 1 : -1) : 0;
   const liked = 9 + rounds.slice(0, index).filter((r) => r[side]).length + (finished && kept ? 1 : 0);
-  const next = rounds[index + 1]?.name ?? CAST.otto;
-  const stack = exploreStack(finished ? (match ? null : CAST.otto) : round.name, x, finished ? null : next, liked);
+  const next = rounds[index + 1]?.name ?? rest;
+  const stack = exploreStack(finished ? (match ? null : rest) : round.name, x, finished ? null : next, liked);
   stack.base = {
     ...stack.base,
     kind: 'explore',
@@ -110,7 +112,7 @@ const Line: React.FC<{ text: string; opacity: number; size?: number; scale?: num
   </div>
 );
 
-export const TwoPhoneShort: React.FC<TwoPhoneProps> = ({ hook, rounds, closing, match, voice = 'us-female', fastOpen = false }) => {
+export const TwoPhoneShort: React.FC<TwoPhoneProps> = ({ hook, rounds, closing, match, voice = 'us-female', fastOpen = false, rest = CAST.otto }) => {
   const frame = useCurrentFrame();
   const { swipeAt, done, out, end } = timing(rounds.length, fastOpen);
   const phoneY = PHONE.top + (1980 - PHONE.top) * ramp(frame, out[0], out[1], easeInCubic) - (fastOpen ? 0 : (1 - ramp(frame, 0, 14, easeOutCubic)) * 120);
@@ -164,7 +166,7 @@ export const TwoPhoneShort: React.FC<TwoPhoneProps> = ({ hook, rounds, closing, 
               x: k === 0 ? -PHONE.gap : PHONE.gap,
               y: phoneY,
               scale: PHONE.scale,
-              stack: phoneStack(frame, rounds, side, k === 0 ? 0 : LAG, match, fastOpen),
+              stack: phoneStack(frame, rounds, side, k === 0 ? 0 : LAG, match, fastOpen, rest),
               tap: null,
               confetti: match && frame >= done && frame < done + 45 ? (frame - done) / 45 : null,
             }}
@@ -267,7 +269,7 @@ export const AGREE_PROPS: TwoPhoneProps = {
 
 /** Swipe study "underrated": liked often in Bambino, ranked outside the US top 300 (SSA 2025). */
 export const UNDERRATED_PROPS: TwoPhoneProps = {
-  hook: 'Names Bambino couples love that most parents haven’t found yet',
+  hook: 'Names Bambino couples like that are outside the US top 300',
   rounds: [
     { name: SHORT_NAMES.mae, me: true, partner: true, caption: 'Mae, US #501' },
     { name: SHORT_NAMES.indie, me: true, partner: false, caption: 'Indie, US #634' },
@@ -275,8 +277,9 @@ export const UNDERRATED_PROPS: TwoPhoneProps = {
     { name: SHORT_NAMES.elle, me: true, partner: true, caption: 'Elle, US #461' },
     { name: SHORT_NAMES.remy, me: true, partner: false, caption: 'Remy, US #408' },
   ],
-  closing: 'All outside the US top 300. Which would you keep?',
+  closing: 'US ranks are for 2025. Which would you keep?',
   match: false,
+  rest: SHORT_NAMES.holly,
 };
 
 /** Swipe study "most liked" boys (Elliot, a second spelling, skipped). */

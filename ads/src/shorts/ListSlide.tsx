@@ -43,9 +43,12 @@ interface Deck {
   phoneName: ShortName;
 }
 
+// The app's pool calls these unisex, but US and UK births are over 90% one sex.
+const MOSTLY: Record<string, Item['gender']> = { Freddie: 'male', Gabriel: 'male', Holly: 'female' };
+
 const item = (n: ShortName, stat: Stat): Item => ({
   name: n.name,
-  gender: n.gender,
+  gender: MOSTLY[n.name] ?? n.gender,
   origin: n.origin,
   phonetic: n.phonetic,
   meaning: n.meaning,
@@ -67,7 +70,7 @@ export const DECKS = {
   },
   Risers: {
     eyebrow: 'US baby names, 2025',
-    title: `${RISERS.length} names that shot up the charts this year`,
+    title: `${RISERS.length} names that climbed the US charts fastest`,
     sub: `One went from #${RISERS[0]!.was} to #${RISERS[0]!.now}`,
     items: RISERS.map((r) => ({ ...r, stat: { kind: 'climb' as const, was: r.was, now: r.now } })),
     phoneName: SHORT_NAMES.colette,
@@ -75,7 +78,7 @@ export const DECKS = {
   Winter: {
     eyebrow: 'Baby names',
     title: '6 names for a baby born in winter',
-    sub: 'With where each one ranks in the US',
+    sub: 'And their US rank in 2025',
     items: [
       item(SHORT_NAMES.noelle, { kind: 'rank', rank: 202, label: 'US rank, 2025' }),
       item(SHORT_NAMES.holly, { kind: 'rank', rank: 416, label: 'US rank, 2025' }),
@@ -124,7 +127,7 @@ export const DECKS = {
     eyebrow: 'Baby names',
     title: '6 names for a fresh start',
     sub: 'Meanings of dawn, hope and new life',
-    items: [SHORT_NAMES.nova, SHORT_NAMES.aurora, SHORT_NAMES.asa, SHORT_NAMES.zoe, SHORT_NAMES.hope, SHORT_NAMES.daisy].map((n) =>
+    items: [SHORT_NAMES.nova, SHORT_NAMES.aurora, SHORT_NAMES.vivienne, SHORT_NAMES.zoe, SHORT_NAMES.hope, SHORT_NAMES.daisy].map((n) =>
       item(n, { kind: 'rank', rank: n.rank, label: 'US rank, 2025' }),
     ),
     phoneName: SHORT_NAMES.nova,
