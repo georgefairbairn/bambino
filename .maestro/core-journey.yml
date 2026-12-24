@@ -3,6 +3,8 @@
 # the daily swipe limit, then the paywall and a Test Store purchase. Buying
 # comes last so Premium can't affect the free-tier checks. Extend this
 # journey for new gate checks rather than adding flows that sign up again.
+# Waits for a screen allow up to 60s: they end as soon as it shows, and on
+# GitHub's Intel Macs (#874) one look at the screen can take over 15s.
 appId: xyz.bambinobaby.app
 ---
 - runFlow: sign-up-and-swipe.yml

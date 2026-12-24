@@ -16,7 +16,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Explore names'
 - extendedWaitUntil:
     visible: 'Pronounce name'
-    timeout: 30000
+    timeout: 60000
 
 # The last free swipe goes through; the next one gets the sheet.
 - swipe:
@@ -39,7 +39,7 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible:
       id: 'swipe-allowance-sheet'
-    timeout: 15000
+    timeout: 60000
 - assertVisible: 'Free swipes reset in.*'
 - assertVisible: 'Swipe limit reached'
 - assertVisible: 'Link with your partner.*'
@@ -52,7 +52,7 @@ appId: xyz.bambinobaby.app
 # The same upgrade screen as everywhere else, with the reset timer on top (#686).
 - extendedWaitUntil:
     visible: 'Find a name you both love'
-    timeout: 10000
+    timeout: 60000
 - assertVisible: 'Unlock for .*'
 - assertVisible: 'Free swipes reset in.*'
 - takeScreenshot: swipe-allowance-paywall
@@ -63,10 +63,10 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     notVisible:
       id: 'swipe-allowance-sheet'
-    timeout: 10000
+    timeout: 60000
 - extendedWaitUntil:
     visible: 'Swipe again tomorrow'
-    timeout: 10000
+    timeout: 60000
 - assertVisible: 'Notify Me'
 - waitForAnimationToEnd:
     timeout: 3000
@@ -75,4 +75,4 @@ appId: xyz.bambinobaby.app
     id: 'push-not-now'
 - extendedWaitUntil:
     notVisible: 'Swipe again tomorrow'
-    timeout: 10000
+    timeout: 60000

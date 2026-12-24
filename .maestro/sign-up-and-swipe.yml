@@ -7,10 +7,10 @@ appId: xyz.bambinobaby.app
 # Swipe screen: names load from the dev backend.
 - extendedWaitUntil:
     visible: 'Liked names'
-    timeout: 30000
+    timeout: 60000
 - extendedWaitUntil:
     visible: 'Pronounce name'
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: explore
 # iOS's late "Save Password?" alert can land mid-swipes and swallow one, so
 # clear it before each swipe.
@@ -50,5 +50,5 @@ appId: xyz.bambinobaby.app
             - tapOn: 'Shortlist'
       - extendedWaitUntil:
           visible: '2 names'
-          timeout: 15000
+          timeout: 60000
 - takeScreenshot: shortlist
