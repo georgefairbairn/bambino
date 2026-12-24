@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { gendersFor, mergeBySortKey } from './genderFilter';
 import { paginationOptsValidator } from 'convex/server';
 import { mutation, query, QueryCtx, MutationCtx } from './_generated/server';
 import { Doc, Id } from './_generated/dataModel';
@@ -704,21 +705,25 @@ export const getSwipeQueue = query({
       return existing !== null;
     };
 
-    const genderFilter = user.genderFilter ?? 'both';
+    const genders = gendersFor(user.genderFilter);
+    const passesGender = (gender: string) => genders === null || genders.includes(gender);
     const originFilter = user.originFilter;
-    const genderValue = genderFilter === 'boy' ? 'male' : genderFilter === 'girl' ? 'female' : null;
     const originSet = originFilter && originFilter.length > 0 ? new Set(originFilter) : null;
     const categoryFilter = user.categoryFilter;
     const categorySet =
       categoryFilter && categoryFilter.length > 0 ? new Set(categoryFilter) : null;
 
     const buildTierQuery = (tier: number | undefined, startKey: number) =>
-      genderValue !== null
-        ? ctx.db
-            .query('names')
-            .withIndex('by_gender_tier_sort_key', (q) =>
-              q.eq('gender', genderValue).eq('popularityTier', tier).gte('sortKey', startKey),
-            )
+      genders !== null
+        ? mergeBySortKey(
+            genders.map((gender) =>
+              ctx.db
+                .query('names')
+                .withIndex('by_gender_tier_sort_key', (q) =>
+                  q.eq('gender', gender).eq('popularityTier', tier).gte('sortKey', startKey),
+                ),
+            ),
+          )
         : ctx.db
             .query('names')
             .withIndex('by_tier_sort_key', (q) =>
@@ -824,7 +829,7 @@ export const getSwipeQueue = query({
           (row) => row.nameId,
           async (row) => {
             countryRanks.set(row.nameId, row.currentRank);
-            if (genderValue !== null && row.gender !== genderValue) return;
+            if (!passesGender(row.gender)) return;
             ranges++;
             const name = await ctx.db.get(row.nameId);
             heavyDocs++;
@@ -843,7 +848,7 @@ export const getSwipeQueue = query({
               .withIndex('by_id', (q) => (from === null ? q : q.gte('_id', from))),
           (name) => name._id,
           async (name) => {
-            if (genderValue !== null && name.gender !== genderValue) return;
+            if (!passesGender(name.gender)) return;
             await tryAccept(name);
           },
           start,
@@ -858,16 +863,20 @@ export const getSwipeQueue = query({
 
     if (country && !heavy) {
       const buildCountryQuery = (tier: number, startKey: number) =>
-        genderValue !== null
-          ? ctx.db
-              .query('nameCountryRanks')
-              .withIndex('by_country_gender_tier_sort_key', (q) =>
-                q
-                  .eq('country', country)
-                  .eq('gender', genderValue)
-                  .eq('tier', tier)
-                  .gte('sortKey', startKey),
-              )
+        genders !== null
+          ? mergeBySortKey(
+              genders.map((gender) =>
+                ctx.db
+                  .query('nameCountryRanks')
+                  .withIndex('by_country_gender_tier_sort_key', (q) =>
+                    q
+                      .eq('country', country)
+                      .eq('gender', gender)
+                      .eq('tier', tier)
+                      .gte('sortKey', startKey),
+                  ),
+              ),
+            )
           : ctx.db
               .query('nameCountryRanks')
               .withIndex('by_country_tier_sort_key', (q) =>
@@ -983,14 +992,13 @@ export const getSwipeQueue = query({
           if (inPool && !partnerNames.includes(inPool)) partnerNames.push(inPool);
           continue;
         }
-        if (genderValue !== null && sel.gender !== undefined && sel.gender !== genderValue)
-          continue;
+        if (sel.gender !== undefined && !passesGender(sel.gender)) continue;
         if (originSet && sel.origin !== undefined && !originSet.has(sel.origin)) continue;
         if (await isAlreadySwiped(sel.nameId)) continue;
         ranges++;
         const name = await ctx.db.get(sel.nameId);
         if (!name) continue;
-        if (genderValue !== null && name.gender !== genderValue) continue;
+        if (!passesGender(name.gender)) continue;
         if (originSet && !originSet.has(name.origin)) continue;
         if (categorySet && !(name.categories ?? []).some((c) => categorySet.has(c))) continue;
         if (await isAlreadySwiped(name._id)) continue;
