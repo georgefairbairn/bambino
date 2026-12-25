@@ -15,13 +15,13 @@ Runs every day at 5:53 AM Vancouver from the "Bambino Marketing: community outre
 
 - **Tracker:** Notion "Outreach tracker" under Bambino HQ (data source `collection://436d3b58-3082-81ad-8147-000b2d2f6337`). Every contact gets a row: Name, Status, Type, Region, Channel, Contact, Website, Code, Sent, Follow up, Who sends, Notes, Send here, Message, Subject.
 - **Codes:** `node scripts/asc-offer-codes.mjs list|create|deactivate`, on the half-price offer. Log each new code in project files `outreach/codes-README.md`.
-- **Email:** the Gmail connector for bambinobabynameapp@gmail.com, which sends as hello@bambinobaby.xyz. Always pass `includeSignature: true` and a plain-text body.
+- **Email:** the Gmail connector for bambinobabynameapp@gmail.com, which sends as hello@bambinobaby.xyz. Always pass `includeSignature: true`, and write the message in `htmlBody` (simple `<p>` paragraphs), never in `body`. The connector rewrites every web address to a long `https://www.google.com/url?q=...` redirect: in a plain `body` the reader sees that instead of our link, while in `htmlBody` they see the address as written (tested 2026-12-25). Write `&` as `&amp;` in links.
 - **Share kit:** bambinobaby.xyz/share (flyer, QR code, posts they can copy).
 
 ## Each run, in order
 
 1. **Replies.** Search the mailbox for replies to outreach (`in:inbox newer_than:3d`). Update the row's Status (Replied, Sharing, Declined, Wants payment) and add a note. Answer a friendly reply briefly and plainly. If they ask how to use the code, or say it didn't work, send the group's redeem link (see Codes) and mention that a new code can take a couple of days to start working. If someone asks for payment, mark it Wants payment and don't reply. If a reply needs George (a partnership, an event, a call, press), tell him in the run's thread.
-2. **Follow-ups.** For rows with Status Sent and a Follow up date on or before today, send one short nudge in the same Gmail thread (`replyThreadId`). Then clear Follow up and add "nudged <date>" to Notes. Never nudge twice.
+2. **Follow-ups.** For rows with Status Sent and a Follow up date on or before today, send one short nudge in the same Gmail thread (`replyThreadId`). Emails sent before 2026-12-28 showed the long Google redirects in place of our links, so nudges to those rows repeat the group's code and redeem link. Then clear Follow up and add "nudged <date>" to Notes. Never nudge twice.
 3. **Code clean-up.** Switch off the code for any row that is still Sent or nudged 4 weeks after Sent. Set Status to "No reply".
 4. **Find new groups.** Aim for about 15 new rows a run. Rotate regions so every country gets covered: Canada outside Vancouver, the US, and Australia (UK only if George asks). Good targets:
    - independent prenatal and childbirth classes
