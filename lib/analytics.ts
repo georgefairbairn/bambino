@@ -37,6 +37,10 @@ export const Events = {
   // Auth & identity
   SIGN_IN: 'sign_in',
   SIGN_IN_FAILED: 'sign_in_failed',
+  // layout: 'welcome_back' (only the way they signed in last time, #890) or
+  // 'all'. OTHER_WAYS is the link from the first to the second.
+  SIGN_IN_SCREEN_SHOWN: 'sign_in_screen_shown',
+  SIGN_IN_OTHER_WAYS_TAPPED: 'sign_in_other_ways_tapped',
   SIGN_UP: 'sign_up',
   SIGN_UP_FAILED: 'sign_up_failed',
   // "No account for this email" card on sign-in -> Create Account.

@@ -5,6 +5,7 @@ import { isReturningDevice, markSignedInOnDevice } from './first-launch';
 // Hoisted above the imports by vitest.
 const storage = vi.hoisted(() => new Map<string, string>());
 vi.mock('@sentry/react-native', () => ({ captureException: vi.fn() }));
+vi.mock('expo-secure-store', () => ({}));
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
     getItem: async (key: string) => storage.get(key) ?? null,

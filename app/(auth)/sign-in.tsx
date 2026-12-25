@@ -1,5 +1,5 @@
 import { useClerk, useSignIn, useSignInWithApple, useSSO } from '@clerk/clerk-expo';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BackButton } from '@/components/ui/back-button';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
@@ -15,8 +15,8 @@ import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
 import {
   type AuthMethod,
-  authMethodFromClerkStrategy,
-  getLastAuthMethod,
+  getReturningMethod,
+  getSignInEmail,
   rememberAuthMethod,
   setSignUpHandoff,
 } from '@/lib/auth-handoff';
@@ -28,6 +28,7 @@ import {
   getClerkErrorMessage,
   reportClerkError,
 } from '@/lib/clerk-errors';
+import { IS_E2E_BUILD } from '@/lib/e2e';
 import { SSO_REDIRECT_URL } from '@/lib/sso';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -50,7 +51,13 @@ export default function SignIn() {
   const [error, setError] = useState<AuthFormError | null>(null);
   // Set when Clerk has no account for the email: we offer to create one.
   const [notFoundEmail, setNotFoundEmail] = useState<string | null>(null);
-  const [lastMethod, setLastMethod] = useState<AuthMethod | null>(null);
+  // How this phone signed in last time; undefined until it has been read.
+  const [lastMethod, setLastMethod] = useState<AuthMethod | null | undefined>(undefined);
+  const [showAllMethods, setShowAllMethods] = useState(false);
+  // E2E can't sign in with Google or Apple, so screenshot flows open this screen
+  // with ?last=google to see it as someone who did. Ignored in real builds.
+  const { last } = useLocalSearchParams<{ last?: AuthMethod }>();
+  const e2eLastMethod = IS_E2E_BUILD ? last : undefined;
   const [resetFlow, setResetFlow] = useState<'idle' | 'code' | 'new-password'>('idle');
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -59,10 +66,33 @@ export default function SignIn() {
   // for people who last signed in before the app saved it (pre-1.4.0).
   const clerkLastStrategy = client?.lastAuthenticationStrategy;
   useEffect(() => {
-    getLastAuthMethod().then((saved) =>
-      setLastMethod(saved ?? authMethodFromClerkStrategy(clerkLastStrategy)),
+    let cancelled = false;
+    Promise.all([getReturningMethod(clerkLastStrategy), getSignInEmail()]).then(
+      ([method, savedEmail]) => {
+        if (cancelled) return;
+        setLastMethod(e2eLastMethod ?? method);
+        if (method === 'email' && savedEmail) setEmail((current) => current || savedEmail);
+      },
     );
-  }, [clerkLastStrategy]);
+    return () => {
+      cancelled = true;
+    };
+  }, [clerkLastStrategy, e2eLastMethod]);
+
+  // Someone coming back sees "Welcome back" and only the way they signed in
+  // last time (#890). A phone that has never signed in sees every way in, and
+  // so does anyone whose usual way just failed.
+  const returningMethod = lastMethod === 'apple' && !HAS_APPLE_BUTTON ? null : lastMethod;
+  const welcomeBack = !!returningMethod && !showAllMethods;
+  const shows = (method: AuthMethod) => !welcomeBack || returningMethod === method;
+
+  useEffect(() => {
+    if (returningMethod === undefined) return;
+    trackEvent(Events.SIGN_IN_SCREEN_SHOWN, {
+      layout: returningMethod ? 'welcome_back' : 'all',
+      last_method: returningMethod ?? 'none',
+    });
+  }, [returningMethod]);
 
   const errorAt = (spot: AuthErrorSpot) => (error?.spot === spot ? error.message : null);
   const clearErrorAt = (spot: AuthErrorSpot) =>
@@ -111,6 +141,8 @@ export default function SignIn() {
     } catch (err: unknown) {
       const fallback = "Couldn't sign you in. Check your details and try again.";
       const message = getClerkErrorMessage(err, fallback);
+      // A wrong password is worth another try; anything else may need another way in.
+      if (getClerkErrorCode(err) !== 'form_password_incorrect') setShowAllMethods(true);
       if (getClerkErrorCode(err) === 'form_identifier_not_found') {
         setNotFoundEmail(email.trim());
       } else {
@@ -232,6 +264,7 @@ export default function SignIn() {
     } catch (err: unknown) {
       const message = getClerkErrorMessage(err, "Couldn't sign in with Google. Try again.");
       setError({ spot: 'google', message });
+      setShowAllMethods(true);
       reportClerkError(err, { flow: 'sign_in', method: 'google' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'google', reason: message });
     } finally {
@@ -262,6 +295,7 @@ export default function SignIn() {
       const message =
         "Apple sign-in didn't work. Check you're signed in to iCloud in Settings, or use Google or email instead.";
       setError({ spot: 'apple', message });
+      setShowAllMethods(true);
       reportClerkError(err, { flow: 'sign_in', method: 'apple' });
       trackEvent(Events.SIGN_IN_FAILED, { method: 'apple', reason: message });
     } finally {
@@ -285,14 +319,28 @@ export default function SignIn() {
         >
           bambino
         </Animated.Text>
-        <Animated.Text
-          entering={FadeInDown.delay(100).duration(400)}
-          className="mb-8 text-center text-base text-gray-500"
-        >
-          {resetFlow === 'idle' && 'Sign in to your account'}
-          {resetFlow === 'code' && 'Enter the code sent to your email'}
-          {resetFlow === 'new-password' && 'Choose a new password'}
-        </Animated.Text>
+        {resetFlow === 'idle' && welcomeBack ? (
+          <Animated.View entering={FadeInDown.delay(100).duration(400)} className="mb-8 mt-3">
+            <Text
+              className="text-center"
+              style={{ fontFamily: Fonts?.title, fontSize: 28, color: '#2D1B4E' }}
+            >
+              Welcome back
+            </Text>
+            <Text className="mt-2 text-center text-base" style={{ color: '#6B5B7B' }}>
+              Your names are saved. Sign in to carry on.
+            </Text>
+          </Animated.View>
+        ) : (
+          <Animated.Text
+            entering={FadeInDown.delay(100).duration(400)}
+            className="mb-8 text-center text-base text-gray-500"
+          >
+            {resetFlow === 'idle' && lastMethod !== undefined && 'Sign in to your account'}
+            {resetFlow === 'code' && 'Enter the code sent to your email'}
+            {resetFlow === 'new-password' && 'Choose a new password'}
+          </Animated.Text>
+        )}
 
         {resetFlow === 'idle' && notFoundEmail ? (
           <Animated.View
@@ -314,121 +362,158 @@ export default function SignIn() {
           </Animated.View>
         ) : null}
 
-        {resetFlow === 'idle' && (
+        {resetFlow === 'idle' && lastMethod !== undefined && (
           <>
-            <Animated.View
-              entering={FadeInUp.delay(100).duration(400).springify()}
-              className="mb-4"
-            >
-              <StyledInput
-                error={error?.spot === 'email'}
-                placeholder="Email"
-                value={email}
-                onChangeText={handleEmailChange}
-                autoCapitalize="none"
-                keyboardType="email-address"
-                textContentType="username"
-                autoComplete="email"
-                autoCorrect={false}
-              />
-              <FieldError message={errorAt('email')} />
-            </Animated.View>
+            {shows('email') ? (
+              <>
+                <Animated.View
+                  entering={FadeInUp.delay(100).duration(400).springify()}
+                  className="mb-4"
+                >
+                  <StyledInput
+                    error={error?.spot === 'email'}
+                    placeholder="Email"
+                    value={email}
+                    onChangeText={handleEmailChange}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    textContentType="username"
+                    autoComplete="email"
+                    autoCorrect={false}
+                  />
+                  <FieldError message={errorAt('email')} />
+                </Animated.View>
 
-            <Animated.View
-              entering={FadeInUp.delay(200).duration(400).springify()}
-              className="mb-2"
-            >
-              <StyledInput
-                error={error?.spot === 'password'}
-                placeholder="Password"
-                value={password}
-                onChangeText={(value) => {
-                  setPassword(value);
-                  clearErrorAt('password');
-                }}
-                secureTextEntry
-                textContentType="password"
-                autoComplete="password"
-              />
-              <FieldError message={errorAt('password')} />
-            </Animated.View>
+                <Animated.View
+                  entering={FadeInUp.delay(200).duration(400).springify()}
+                  className="mb-2"
+                >
+                  <StyledInput
+                    error={error?.spot === 'password'}
+                    placeholder="Password"
+                    value={password}
+                    onChangeText={(value) => {
+                      setPassword(value);
+                      clearErrorAt('password');
+                    }}
+                    secureTextEntry
+                    textContentType="password"
+                    autoComplete="password"
+                  />
+                  <FieldError message={errorAt('password')} />
+                </Animated.View>
 
-            <Animated.View
-              entering={FadeInUp.delay(250).duration(400)}
-              className="mb-6 flex-row justify-end"
-            >
-              <Pressable onPress={handleForgotPassword}>
-                <Text style={[BUTTON_TEXT.link, { color: colors.primary }]}>Forgot password?</Text>
-              </Pressable>
-            </Animated.View>
+                <Animated.View
+                  entering={FadeInUp.delay(250).duration(400)}
+                  className="mb-6 flex-row justify-end"
+                >
+                  <Pressable onPress={handleForgotPassword}>
+                    <Text style={[BUTTON_TEXT.link, { color: colors.primary }]}>
+                      Forgot password?
+                    </Text>
+                  </Pressable>
+                </Animated.View>
 
-            <Animated.View
-              entering={FadeInUp.delay(300).duration(400).springify()}
-              className="mb-4"
-            >
-              <GradientButton
-                title="Sign In"
-                onPress={handleSignIn}
-                variant={notFoundEmail ? 'secondary' : 'primary'}
-                loading={loadingMethod === 'email'}
-                disabled={isLoading}
-              />
-              {lastMethod === 'email' ? <LastUsedBadge color={colors.primary} /> : null}
-            </Animated.View>
+                <Animated.View
+                  entering={FadeInUp.delay(300).duration(400).springify()}
+                  className="mb-4"
+                >
+                  <GradientButton
+                    title="Sign In"
+                    onPress={handleSignIn}
+                    variant={notFoundEmail ? 'secondary' : 'primary'}
+                    loading={loadingMethod === 'email'}
+                    disabled={isLoading}
+                  />
+                  {!welcomeBack && lastMethod === 'email' ? (
+                    <LastUsedBadge color={colors.primary} />
+                  ) : null}
+                </Animated.View>
+              </>
+            ) : null}
 
-            <Animated.View
-              entering={FadeInUp.delay(400).duration(400)}
-              className="mb-6 flex-row items-center"
-            >
-              <View className="h-px flex-1 bg-gray-300" />
-              <Text className="mx-4 text-gray-500">or</Text>
-              <View className="h-px flex-1 bg-gray-300" />
-            </Animated.View>
-
-            <Animated.View
-              entering={FadeInUp.delay(500).duration(400).springify()}
-              // Without the Apple button, Google is the last one.
-              className={HAS_APPLE_BUTTON ? 'mb-4' : 'mb-6'}
-            >
-              <GradientButton
-                title="Continue with Google"
-                onPress={handleGoogleSignIn}
-                variant="secondary"
-                icon="logo-google"
-                loading={loadingMethod === 'google'}
-                disabled={isLoading}
-              />
-              <FieldError message={errorAt('google')} />
-              {lastMethod === 'google' ? <LastUsedBadge color={colors.primary} filled /> : null}
-            </Animated.View>
-
-            {HAS_APPLE_BUTTON ? (
+            {!welcomeBack ? (
               <Animated.View
-                entering={FadeInUp.delay(600).duration(400).springify()}
+                entering={FadeInUp.delay(400).duration(400)}
+                className="mb-6 flex-row items-center"
+              >
+                <View className="h-px flex-1 bg-gray-300" />
+                <Text className="mx-4 text-gray-500">or</Text>
+                <View className="h-px flex-1 bg-gray-300" />
+              </Animated.View>
+            ) : null}
+
+            {shows('google') ? (
+              <Animated.View
+                entering={FadeInUp.delay(welcomeBack ? 200 : 500)
+                  .duration(400)
+                  .springify()}
+                // Without the Apple button, Google is the last one.
+                className={HAS_APPLE_BUTTON && !welcomeBack ? 'mb-4' : 'mb-6'}
+              >
+                <GradientButton
+                  title="Continue with Google"
+                  onPress={handleGoogleSignIn}
+                  variant={welcomeBack ? 'primary' : 'secondary'}
+                  icon="logo-google"
+                  loading={loadingMethod === 'google'}
+                  disabled={isLoading}
+                />
+                <FieldError message={errorAt('google')} />
+                {!welcomeBack && lastMethod === 'google' ? (
+                  <LastUsedBadge color={colors.primary} filled />
+                ) : null}
+              </Animated.View>
+            ) : null}
+
+            {HAS_APPLE_BUTTON && shows('apple') ? (
+              <Animated.View
+                entering={FadeInUp.delay(welcomeBack ? 200 : 600)
+                  .duration(400)
+                  .springify()}
                 className="mb-6"
               >
                 <GradientButton
                   title="Continue with Apple"
                   onPress={handleAppleSignIn}
-                  variant="secondary"
+                  variant={welcomeBack ? 'primary' : 'secondary'}
                   icon="logo-apple"
                   loading={loadingMethod === 'apple'}
                   disabled={isLoading}
                 />
                 <FieldError message={errorAt('apple')} />
-                {lastMethod === 'apple' ? <LastUsedBadge color={colors.primary} filled /> : null}
+                {!welcomeBack && lastMethod === 'apple' ? (
+                  <LastUsedBadge color={colors.primary} filled />
+                ) : null}
               </Animated.View>
             ) : null}
 
-            <Animated.View
-              entering={FadeInUp.delay(700).duration(400)}
-              className="flex-row justify-center"
-            >
-              <Text className="text-gray-600">Don&apos;t have an account? </Text>
-              <Pressable onPress={() => router.replace('/(auth)/sign-up')}>
-                <Text style={[BUTTON_TEXT.link, { color: colors.primary }]}>Sign Up</Text>
-              </Pressable>
-            </Animated.View>
+            {welcomeBack ? (
+              <Animated.View entering={FadeInUp.delay(400).duration(400)} className="items-center">
+                <Pressable
+                  onPress={() => {
+                    trackEvent(Events.SIGN_IN_OTHER_WAYS_TAPPED);
+                    setShowAllMethods(true);
+                  }}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                >
+                  <Text style={[BUTTON_TEXT.link, { color: colors.primary }]}>
+                    Other ways to sign in
+                  </Text>
+                </Pressable>
+              </Animated.View>
+            ) : (
+              <Animated.View
+                entering={FadeInUp.delay(700).duration(400)}
+                className="flex-row justify-center"
+              >
+                <Text className="text-gray-600">Don&apos;t have an account? </Text>
+                <Pressable onPress={() => router.replace('/(auth)/sign-up')}>
+                  <Text style={[BUTTON_TEXT.link, { color: colors.primary }]}>Sign Up</Text>
+                </Pressable>
+              </Animated.View>
+            )}
           </>
         )}
 
