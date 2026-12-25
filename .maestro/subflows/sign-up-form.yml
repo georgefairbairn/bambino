@@ -62,8 +62,12 @@ appId: xyz.bambinobaby.app
           timeout: 180000
 # The alert can also turn up only now, after the verification screen (PR 880),
 # so clear it before typing the code and again while waiting for the button.
-- runFlow: dismiss-save-password.yml
-- tapOn: '000000'
+# It can even land between that check and the tap (PR 896), so clear and retry.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: dismiss-save-password.yml
+      - tapOn: '000000'
 - inputText: '424242'
 # On a slow runner the screen can be blank for a while after typing the code
 # (PR 675, attempt 2), so wait for the button rather than tapping blind.
