@@ -67,14 +67,34 @@ appId: xyz.bambinobaby.app
     maxRetries: 3
     commands:
       - runFlow: dismiss-save-password.yml
+      # Sometimes Maestro can't see the alert at all, only that the app is gone
+      # (PR 896), so tap Not Now by its position, as above.
+      - runFlow:
+          when:
+            notVisible: 'Verify your email|Verify Email'
+            platform: iOS
+          commands:
+            - tapOn:
+                point: '32%,63%'
+            - waitForAnimationToEnd:
+                timeout: 3000
       - tapOn: '000000'
 - inputText: '424242'
 # On a slow runner the screen can be blank for a while after typing the code
-# (PR 675, attempt 2), so wait for the button rather than tapping blind.
+# (PR 675, attempt 2), so wait for the button; tap blind only for the alert.
 - retry:
     maxRetries: 3
     commands:
       - runFlow: dismiss-save-password.yml
+      - runFlow:
+          when:
+            notVisible: 'Verify your email|Verify Email'
+            platform: iOS
+          commands:
+            - tapOn:
+                point: '32%,63%'
+            - waitForAnimationToEnd:
+                timeout: 3000
       - extendedWaitUntil:
           visible: 'Verify Email'
           timeout: 60000
