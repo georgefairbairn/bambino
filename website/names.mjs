@@ -435,6 +435,96 @@ function yearAheadFaq(list) {
   ];
 }
 
+/** A list's title as it reads mid-sentence: "Greek girl names", "names that mean light". */
+function listNoun(list) {
+  const title = list.title.split(':')[0];
+  return list.group === 'By origin' ? title : title[0].toLowerCase() + title.slice(1);
+}
+
+const byRank = (c) => (a, b) => at(a, c)[0] - at(b, c)[0];
+const FAQ_NAMES = 4;
+const FAQ_GAP = 50;
+
+/**
+ * Questions about an origin, meaning, first-letter or short-name list, answered from
+ * the three countries' ranks: what is popular where, where the US and UK differ, and
+ * what has climbed.
+ */
+function listFaq(list) {
+  const noun = listNoun(list);
+  const names = list.rows.map(rowName);
+  // Not in highlighted picks (George's calls): Arabic names (except on the Arabic lists),
+  // Wren and its variants. The "most popular" answer is a plain ranking, so it leaves nobody out.
+  const picks = names.filter(
+    (n) =>
+      (n.origin !== 'Arabic' || list.slug.startsWith('arabic-')) && !n.name.startsWith('Wren'),
+  );
+  const faq = [];
+
+  // The British and Australian lists are picked for being less common in the US.
+  const abroad = list.slug.startsWith('british-and-australian-');
+  const popular = (abroad ? ['uk', 'au'] : COUNTRIES)
+    .map((c) => [c, names.filter((n) => ranked(c, at(n, c)[0])).sort(byRank(c))])
+    .filter(([, top]) => top.length >= 2)
+    .map(
+      ([c, top]) =>
+        `In ${COUNTRY[c].place}: ${andList(
+          top.slice(0, FAQ_NAMES).map((n) => `${n.name} (#${at(n, c)[0]})`),
+        )}.`,
+    );
+  if (popular.length)
+    faq.push([
+      abroad
+        ? 'Which of these names are most popular in the UK and Australia?'
+        : `What are the most popular ${noun}?`,
+      `These are the highest-ranked names on this list in ${LATEST.us}. ${popular.join(' ')}`,
+    ]);
+
+  if (abroad) {
+    const rare = picks.filter((n) => !ranked('us', at(n, 'us')[0])).slice(0, 8);
+    if (rare.length >= 2)
+      faq.push([
+        'Which of these names are rarest in the US?',
+        `${andList(rare.map((n) => n.name))} were all outside the US top ${fmt(RANK_LIMIT.us)} in ${LATEST.us}.`,
+      ]);
+  } else {
+    const place = (n, c) => (ranked(c, at(n, c)[0]) ? at(n, c)[0] : RANK_LIMIT[c] + 1);
+    const ahead = (c, other) =>
+      picks
+        .filter((n) => place(n, c) <= 200 && place(n, other) - place(n, c) >= FAQ_GAP)
+        .sort((a, b) => place(a, c) / place(a, other) - place(b, c) / place(b, other))
+        .slice(0, FAQ_NAMES)
+        .map(
+          (n) =>
+            `${n.name} (#${place(n, c)} in ${COUNTRY[c].place}, ${rankText(other, at(n, other)[0])} in ${COUNTRY[other].place})`,
+        );
+    const [uk, us] = [ahead('uk', 'us'), ahead('us', 'uk')];
+    if (uk.length || us.length)
+      faq.push([
+        `How do ${noun} differ between the UK and the US?`,
+        [
+          uk.length ? `Some rank much higher in the UK: ${andList(uk)}.` : '',
+          us.length ? `Some rank much higher in the US: ${andList(us)}.` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      ]);
+  }
+
+  const climbs = picks
+    .map((n) => [n, biggestClimb(n)])
+    .filter(([, k]) => k && (k.from ?? RANK_LIMIT[k.c] + 1) - k.to >= 10)
+    .sort(([, a], [, b]) => b.score - a.score)
+    .slice(0, FAQ_NAMES)
+    .map(([n, k]) => `${n.name} (${climbedFrom(k)} to #${k.to} in ${COUNTRY[k.c].place})`);
+  if (climbs.length)
+    faq.push([
+      `Which ${abroad ? 'of these names' : noun} are getting more popular?`,
+      `These are some of the ones that climbed furthest between ${LATEST.us - CLIMB_YEARS} and ${LATEST.us}, among names now in the top 200: ${andList(climbs)}.`,
+    ]);
+  return faq;
+}
+
 const faqBlock = (faq, esc) =>
   `<div class="block compare-faq"><h2>Questions</h2>${faq.map(([q, t]) => `<h3>${esc(q)}</h3><p>${esc(t)}</p>`).join('')}</div>`;
 
@@ -575,8 +665,12 @@ ${trend ? `        ${trend.html}\n` : ''}        <p class="source">${trend?.note
         esc(regionTitle(r)),
       ]),
     );
-    const faq = isYearAhead(list) ? yearAheadFaq(list) : null;
-    if (faq) {
+    const faq = isYearAhead(list)
+      ? yearAheadFaq(list)
+      : list.country === 'best'
+        ? listFaq(list)
+        : null;
+    if (isYearAhead(list)) {
       more.unshift(
         [REPORT_PATH, `Baby name report ${REPORT.year}`],
         ['/names/couples-agree/', 'The names couples agree on'],
