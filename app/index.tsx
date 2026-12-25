@@ -1,19 +1,30 @@
 import { useEffect, useState } from 'react';
-import { SignedIn, SignedOut } from '@clerk/clerk-expo';
+import { SignedIn, SignedOut, useClerk } from '@clerk/clerk-expo';
 import { Redirect } from 'expo-router';
 
 import { LoadingScreen } from '@/components/ui/loading-screen';
-import { hasSignedInOnDevice } from '@/lib/first-launch';
+import { Events, trackEvent } from '@/lib/analytics';
+import { isReturningDevice } from '@/lib/first-launch';
 
 /**
  * Signed out: a phone that has never signed in gets the welcome screen (new
  * or joining a partner); one that has goes straight to sign-in (#394).
  */
 function SignedOutRedirect() {
+  const { client } = useClerk();
+  const clerkLastStrategy = client?.lastAuthenticationStrategy;
   const [seenBefore, setSeenBefore] = useState<boolean | null>(null);
   useEffect(() => {
-    hasSignedInOnDevice().then(setSeenBefore);
-  }, []);
+    let cancelled = false;
+    isReturningDevice(clerkLastStrategy).then((returning) => {
+      if (cancelled) return;
+      trackEvent(Events.SIGNED_OUT_LAUNCH, { returning });
+      setSeenBefore(returning);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [clerkLastStrategy]);
   if (seenBefore === null) return null;
   return <Redirect href={seenBefore ? '/(auth)/sign-in' : '/(auth)/welcome'} />;
 }

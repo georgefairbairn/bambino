@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { authMethodFromClerkStrategy, getLastAuthMethod } from './auth-handoff';
 
 /**
  * Device-level state for the first-launch flow (#394 PR B). Kept outside the
@@ -13,12 +14,26 @@ export function normalizePartnerCode(raw: string): string | null {
   return cleaned.length === 8 ? cleaned : null;
 }
 
-export async function hasSignedInOnDevice(): Promise<boolean> {
+async function hasSignedInOnDevice(): Promise<boolean> {
   try {
     return (await AsyncStorage.getItem(SIGNED_IN_KEY)) === '1';
   } catch {
     return false;
   }
+}
+
+/**
+ * Whether anyone has signed in on this phone before. The marker above only
+ * exists since 1.4.0, so also accept the saved last sign-in method and the one
+ * Clerk keeps on the device's client, which outlives the session. Without them,
+ * someone who last signed in on an older version looks like a new user (#888).
+ */
+export async function isReturningDevice(
+  clerkLastStrategy: string | null | undefined,
+): Promise<boolean> {
+  if (authMethodFromClerkStrategy(clerkLastStrategy)) return true;
+  if (await hasSignedInOnDevice()) return true;
+  return (await getLastAuthMethod()) !== null;
 }
 
 export async function markSignedInOnDevice(): Promise<void> {
