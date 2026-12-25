@@ -41,6 +41,11 @@ export const Events = {
   SIGN_UP_FAILED: 'sign_up_failed',
   // "No account for this email" card on sign-in -> Create Account.
   SIGN_IN_CREATE_ACCOUNT_TAPPED: 'sign_in_create_account_tapped',
+  // "Forgot password?" sent a code (#876). A finished reset signs the person in,
+  // so it sends SIGN_IN with via: 'password_reset'. FAILED says which step broke:
+  // 'request' (sending the code), 'code' or 'new_password'.
+  PASSWORD_RESET_REQUESTED: 'password_reset_requested',
+  PASSWORD_RESET_FAILED: 'password_reset_failed',
   SIGNED_OUT: 'signed_out',
   ACCOUNT_DELETED: 'account_deleted',
 

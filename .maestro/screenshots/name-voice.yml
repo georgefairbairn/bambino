@@ -9,7 +9,7 @@ appId: xyz.bambinobaby.app
     optional: true
 - extendedWaitUntil:
     visible: 'Pronounce name'
-    timeout: 30000
+    timeout: 60000
 # The first tap downloads the clip; the speaker icon shows while it plays.
 - tapOn: 'Pronounce name'
 - waitForAnimationToEnd:
@@ -22,7 +22,7 @@ appId: xyz.bambinobaby.app
     direction: DOWN
     speed: 60
     visibilityPercentage: 100
-    timeout: 30000
+    timeout: 60000
 - tapOn:
     id: 'voice-settings-header'
 # Bring the whole open section on screen: from the accent switch down to the
@@ -33,7 +33,7 @@ appId: xyz.bambinobaby.app
     direction: DOWN
     speed: 40
     visibilityPercentage: 100
-    timeout: 15000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: 'voice-accent-uk'

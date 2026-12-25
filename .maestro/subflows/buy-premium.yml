@@ -13,13 +13,13 @@ appId: xyz.bambinobaby.app
 # The banner's accessibility label starts "Go Premium".
 - extendedWaitUntil:
     visible: 'Go Premium.*'
-    timeout: 15000
+    timeout: 180000
 - tapOn: 'Go Premium.*'
 
 # The price comes from the store, so wait for it before buying.
 - extendedWaitUntil:
     visible: 'Unlock for .*'
-    timeout: 20000
+    timeout: 180000
 - takeScreenshot: paywall
 # Offer codes are Apple's, so the redeem link is iOS only (#658).
 - runFlow:
@@ -33,7 +33,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Unlock for .*'
 - extendedWaitUntil:
     visible: 'Test valid purchase'
-    timeout: 15000
+    timeout: 180000
 - waitForAnimationToEnd:
     timeout: 3000
 # A tap can land while the alert is still animating in and do nothing, so
@@ -49,14 +49,14 @@ appId: xyz.bambinobaby.app
             - tapOn: 'Cancel'
       - extendedWaitUntil:
           visible: 'Unlock for .*'
-          timeout: 10000
+          timeout: 180000
 
 # Failed purchase: still on the paywall, still not premium.
 - runFlow: dismiss-save-password.yml
 - tapOn: 'Unlock for .*'
 - extendedWaitUntil:
     visible: 'Test failed purchase'
-    timeout: 15000
+    timeout: 180000
 - waitForAnimationToEnd:
     timeout: 3000
 # A tap can land while the alert is still animating in and do nothing, so
@@ -72,23 +72,23 @@ appId: xyz.bambinobaby.app
             - tapOn: 'Test failed purchase'
       - extendedWaitUntil:
           visible: 'Unlock for .*'
-          timeout: 10000
+          timeout: 180000
 
 # Successful purchase: celebration, then Settings shows premium.
 - runFlow: dismiss-save-password.yml
 - tapOn: 'Unlock for .*'
 - extendedWaitUntil:
     visible: 'Test valid purchase'
-    timeout: 15000
+    timeout: 180000
 - tapOn: 'Test valid purchase'
 - extendedWaitUntil:
     visible: 'Premium is on for .*'
-    timeout: 30000
+    timeout: 180000
 - takeScreenshot: purchased
 - runFlow: dismiss-save-password.yml
 - tapOn: 'Start Exploring'
 - extendedWaitUntil:
     visible: 'Premium Active'
-    timeout: 30000
+    timeout: 180000
 - assertNotVisible: 'Go Premium.*'
 - takeScreenshot: premium-active

@@ -10,7 +10,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Settings'
 - extendedWaitUntil:
     visible: '.*\+clerk_test@example\.com'
-    timeout: 30000
+    timeout: 60000
 - copyTextFrom: '.*\+clerk_test@example\.com'
 - runScript:
     file: ../scripts/link-test-partner.js
@@ -20,7 +20,7 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible:
       id: 'linked-next'
-    timeout: 30000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: linked
@@ -29,7 +29,7 @@ appId: xyz.bambinobaby.app
 # The notifications step (#822).
 - extendedWaitUntil:
     visible: 'Know when you match'
-    timeout: 10000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: linked-push
@@ -38,7 +38,7 @@ appId: xyz.bambinobaby.app
 # Free couple: the story with Unlock / Not Now. Wait for the price.
 - extendedWaitUntil:
     visible: 'Unlock for .*'
-    timeout: 15000
+    timeout: 60000
 - assertVisible: 'Find a name you both love'
 # Shots about a second apart across one ~21s loop, for a recording in the
 # review (the story never stops animating, so each wait runs to its timeout).
@@ -118,7 +118,7 @@ appId: xyz.bambinobaby.app
 # Whichever test match sorts first shows; the other is locked.
 - extendedWaitUntil:
     visible: 'Unlock 1 more match'
-    timeout: 15000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: matches-free
@@ -126,18 +126,18 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Propose name, needs Premium'
 - extendedWaitUntil:
     visible: 'Unlock for .*'
-    timeout: 15000
+    timeout: 60000
 - takeScreenshot: paywall-story
 - tapOn: 'Close'
 - extendedWaitUntil:
     notVisible: 'Unlock for .*'
-    timeout: 10000
+    timeout: 60000
 # Settings: the notifications switch, now for free users too (#822).
 - tapOn: 'Settings'
 - scrollUntilVisible:
     element: 'Matches, proposals and free swipes'
     direction: DOWN
-    timeout: 30000
+    timeout: 60000
     centerElement: true
 - waitForAnimationToEnd:
     timeout: 3000

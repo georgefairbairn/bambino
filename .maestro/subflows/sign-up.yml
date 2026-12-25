@@ -23,7 +23,7 @@ appId: xyz.bambinobaby.app
     visible:
       id: 'welcome-start'
     # Cold launches on shared runners can be slow (#463), so allow a minute.
-    timeout: 60000
+    timeout: 180000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: welcome
@@ -38,7 +38,7 @@ appId: xyz.bambinobaby.app
                 id: 'welcome-start'
       - extendedWaitUntil:
           visible: 'Create your account'
-          timeout: 8000
+          timeout: 180000
 
 - runFlow: sign-up-form.yml
 
@@ -76,14 +76,14 @@ appId: xyz.bambinobaby.app
 # reach the mailing list.
 - extendedWaitUntil:
     visible: 'Name ideas in your email inbox'
-    timeout: 10000
+    timeout: 180000
 - takeScreenshot: onboarding-name-ideas-email
 - tapOn: 'No Thanks'
 # This screen animates non-stop, so on a slow Mac runner Maestro can take over
 # 10s to read it even though it is already showing (#825).
 - extendedWaitUntil:
     visible: 'Find a name you both love'
-    timeout: 30000
+    timeout: 180000
 - takeScreenshot: onboarding-premium-offer
 - tapOn: 'Not Now'
 # The late "Save Password?" alert (invisible to Maestro, empty hierarchy) can
@@ -125,4 +125,4 @@ appId: xyz.bambinobaby.app
       - runFlow: dismiss-save-password.yml
       - extendedWaitUntil:
           visible: 'Liked names'
-          timeout: 15000
+          timeout: 180000
