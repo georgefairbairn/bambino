@@ -53,6 +53,23 @@ function stripConvexFraming(message: string): string {
     .trim();
 }
 
+const PARTNER_CODE_ERRORS: ReadonlySet<ConvexErrorCode> = new Set<ConvexErrorCode>([
+  'INVALID_SHARE_CODE',
+  'CODE_NOT_FOUND',
+  'CANNOT_LINK_SELF',
+  'TARGET_ALREADY_HAS_PARTNER',
+  'RATE_LIMITED',
+]);
+
+/**
+ * True when linking failed because of the code the person entered (a typo, their
+ * own code, too many tries). They see the message and can try again, so these
+ * don't go to Sentry (#884).
+ */
+export function isPartnerCodeError(code: ConvexErrorCode | undefined): boolean {
+  return code !== undefined && PARTNER_CODE_ERRORS.has(code);
+}
+
 /**
  * Sentry tags for an error thrown by a Convex function, read from the
  * `[CONVEX M(module:fn)] [Request ID: ...] Server Error` framing the Convex
@@ -60,7 +77,10 @@ function stripConvexFraming(message: string): string {
  * Used in Sentry's beforeSend so backend failures can be found with
  * `source:convex` (#411).
  */
-export function convexErrorTags(message: string | undefined): Record<string, string> | null {
+export function convexErrorTags(
+  message: string | undefined,
+  type?: string,
+): Record<string, string> | null {
   if (!message) return null;
   const match = /\[CONVEX ([QMA])\(([^)]+)\)\]/.exec(message);
   if (!match) return null;
@@ -70,9 +90,9 @@ export function convexErrorTags(message: string | undefined): Record<string, str
     source: 'convex',
     'convex.function': fn,
     'convex.type': kinds[kind] ?? 'unknown',
-    // A plain "Server Error" is an unexpected backend failure; a ConvexError
-    // carries a message we threw on purpose.
-    'convex.unexpected': String(/Server Error/.test(message)),
+    // Production Convex redacts every message to "Server Error", including the
+    // ConvexErrors we throw on purpose, so the exception type tells them apart.
+    'convex.unexpected': String(type !== 'ConvexError' && /Server Error/.test(message)),
   };
   const requestId = /\[Request ID: ([^\]]+)\]/.exec(message)?.[1];
   if (requestId) tags['convex.request_id'] = requestId;

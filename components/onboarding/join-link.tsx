@@ -20,7 +20,7 @@ import { LinkedRow } from './linked-row';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
-import { decodeConvexError } from '@/lib/convex-errors';
+import { decodeConvexError, isPartnerCodeError } from '@/lib/convex-errors';
 import { clearPendingPartnerCode, normalizePartnerCode } from '@/lib/first-launch';
 import { cleanPartnerCodeInput } from '@/lib/partner-code';
 
@@ -90,7 +90,9 @@ export function JoinLink({
           onDone();
           return;
         }
-        Sentry.captureException(err, { tags: { flow: 'onboarding_auto_link' } });
+        if (!isPartnerCodeError(errorCode)) {
+          Sentry.captureException(err, { tags: { flow: 'onboarding_auto_link' } });
+        }
         setError(message);
         setStage('entry');
       }
