@@ -47,6 +47,9 @@ export const Events = {
   PASSWORD_RESET_REQUESTED: 'password_reset_requested',
   PASSWORD_RESET_FAILED: 'password_reset_failed',
   SIGNED_OUT: 'signed_out',
+  // The app opened with nobody signed in. returning: this phone has signed in
+  // before, so it opens on Sign In (true) rather than the welcome screen.
+  SIGNED_OUT_LAUNCH: 'signed_out_launch',
   ACCOUNT_DELETED: 'account_deleted',
 
   // Onboarding
