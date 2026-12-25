@@ -17,7 +17,7 @@ import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import * as Sentry from '@sentry/react-native';
 import { useTheme } from '@/contexts/theme-context';
 import { Events, trackEvent } from '@/lib/analytics';
-import { decodeConvexError } from '@/lib/convex-errors';
+import { decodeConvexError, isPartnerCodeError } from '@/lib/convex-errors';
 import { cleanPartnerCodeInput } from '@/lib/partner-code';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { NameConfirmationModal } from './name-confirmation-modal';
@@ -90,9 +90,14 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
       // Thrown failures here are rate-limit (RATE_LIMITED) or auth errors,
       // now ConvexError. Decode so the user sees "Try again in N minutes"
       // rather than the raw "[CONVEX M(...)] ..." framing.
-      const { message } = decodeConvexError(err, 'Something went wrong. Try again.');
+      const { message, code: errorCode } = decodeConvexError(
+        err,
+        'Something went wrong. Try again.',
+      );
       setError(message);
-      Sentry.captureException(err, { tags: { flow: 'partner_preview' } });
+      if (!isPartnerCodeError(errorCode)) {
+        Sentry.captureException(err, { tags: { flow: 'partner_preview' } });
+      }
     } finally {
       setIsLookingUp(false);
     }
@@ -132,9 +137,14 @@ export function PartnerLinkModal({ visible, onClose }: PartnerLinkModalProps) {
       // linkPartner throws specific ConvexErrors (CANNOT_LINK_SELF,
       // TARGET_ALREADY_HAS_PARTNER, RATE_LIMITED, …) — decode to show the
       // actionable message instead of a generic "Failed to link partner".
-      const { message } = decodeConvexError(err, "Couldn't link your accounts. Try again.");
+      const { message, code: errorCode } = decodeConvexError(
+        err,
+        "Couldn't link your accounts. Try again.",
+      );
       setError(message);
-      Sentry.captureException(err, { tags: { flow: 'partner_link' } });
+      if (!isPartnerCodeError(errorCode)) {
+        Sentry.captureException(err, { tags: { flow: 'partner_link' } });
+      }
       setIsLinking(false);
     }
   };

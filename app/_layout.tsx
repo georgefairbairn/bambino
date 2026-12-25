@@ -56,7 +56,7 @@ Sentry.init({
   // with source:convex (#411).
   beforeSend(event) {
     for (const exception of event.exception?.values ?? []) {
-      const tags = convexErrorTags(exception.value);
+      const tags = convexErrorTags(exception.value, exception.type);
       if (tags) {
         event.tags = { ...event.tags, ...tags };
         break;
