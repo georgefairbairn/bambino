@@ -37,7 +37,7 @@
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/netinfo": "12.0.1",
-    "@sentry/react-native": "~8.40.1",
+    "@sentry/react-native": "~8.40.2",
     "convex": "~1.52.0",
     "expo": "~58.1.4",
     "expo-apple-authentication": "~58.0.3",
