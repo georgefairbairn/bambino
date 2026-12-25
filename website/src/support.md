@@ -44,6 +44,14 @@ Turn off Silent Mode on your iPhone and turn up the volume. You can choose a dif
 
 You can swipe up to 100 names a day, match and link with your partner for free. Premium removes the daily swipe limit, lets you see every match, not just your first, and lets you propose or accept a name as your final pick. It's a one-time purchase with no subscription, and it covers both of you once you're linked. Tap **Go Premium** on the Settings screen to buy it.
 
+### How do I use a discount code?
+
+If your code came with a link, open the link on your iPhone and the App Store fills in the code for you. If you only have the code, tap **Go Premium** on the Settings screen, then **Have a discount code?**, and type it in when the App Store opens.
+
+The App Store shows you the price before you pay. When you've finished, open Bambino again and Premium should be on. If it isn't, tap **Restore Purchase** on the Settings screen.
+
+A discount code only works if you haven't bought Premium before. If the App Store turns yours down, email us the code and we'll look into it.
+
 ### I bought Premium but it isn't showing. What should I do?
 
 On the Settings screen, tap **Restore Purchase**. Use the same Apple ID you bought it with. If your partner bought Premium, check that your two accounts are still linked, because it covers both of you only while you're linked. If it still isn't there, email us.
