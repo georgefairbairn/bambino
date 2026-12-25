@@ -1407,5 +1407,85 @@ export const SHORT_NAMES = {
       167
     ],
     "phonetic": "SKY-lar"
+  },
+  "mia": {
+    "name": "Mia",
+    "gender": "female",
+    "origin": "Nordic",
+    "rank": 6,
+    "meaning": "A Scandinavian, Dutch and German pet form of Maria.",
+    "tenYearRanks": [
+      6,
+      6,
+      7,
+      8,
+      8,
+      8,
+      8,
+      6,
+      5,
+      6
+    ],
+    "phonetic": "MEE-ah"
+  },
+  "ava": {
+    "name": "Ava",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 11,
+    "meaning": "Possibly from the Latin 'avis' ('bird'), or a form of Eve.",
+    "tenYearRanks": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      5,
+      7,
+      8,
+      9,
+      11
+    ],
+    "phonetic": "AY-vah"
+  },
+  "ian": {
+    "name": "Ian",
+    "gender": "male",
+    "origin": "Scottish",
+    "rank": 83,
+    "meaning": "The Scottish form of John, from the Hebrew for 'God is gracious'.",
+    "tenYearRanks": [
+      78,
+      76,
+      79,
+      81,
+      83,
+      81,
+      72,
+      69,
+      75,
+      83
+    ],
+    "phonetic": "EE-an"
+  },
+  "kai": {
+    "name": "Kai",
+    "gender": "male",
+    "origin": "Hawaiian",
+    "rank": 93,
+    "meaning": "The Hawaiian word for 'sea'.",
+    "tenYearRanks": [
+      145,
+      126,
+      112,
+      100,
+      93,
+      70,
+      59,
+      61,
+      76,
+      93
+    ],
+    "phonetic": "KY"
   }
 } as const satisfies Record<string, ShortName>;

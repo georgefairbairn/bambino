@@ -58,6 +58,12 @@ describe('shorts data', () => {
     }
   });
 
+  it('the three-letter deck has every name that short in the US top 100', () => {
+    const rows: Row[] = JSON.parse(readFileSync(join(DATA, 'ssa/popularity-2025.json'), 'utf8'));
+    const expected = rows.filter((r) => r.name.length <= 3 && r.rank <= 100).map((r) => r.name);
+    expect(DECKS.ThreeLetters.items.map((i) => i.name).sort()).toEqual(expected.sort());
+  });
+
   it('UK ranks match the ONS and NRS data', () => {
     const rows: Row[] = JSON.parse(readFileSync(join(DATA, 'uk/popularity.json'), 'utf8'));
     for (const deck of Object.values(DECKS)) {
