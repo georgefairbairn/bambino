@@ -132,6 +132,15 @@ export const DECKS = {
     ),
     phoneName: SHORT_NAMES.nova,
   },
+  ThreeLetters: {
+    eyebrow: 'US baby names, 2025',
+    title: 'The 7 shortest names in the US top 100',
+    sub: 'Three letters each. Leo is #19.',
+    items: [SHORT_NAMES.kai, SHORT_NAMES.ian, SHORT_NAMES.ivy, SHORT_NAMES.zoe, SHORT_NAMES.leo, SHORT_NAMES.ava, SHORT_NAMES.mia].map((n) =>
+      item(n, { kind: 'rank', rank: n.rank, label: 'US rank, 2025' }),
+    ),
+    phoneName: SHORT_NAMES.leo,
+  },
   Irish: {
     eyebrow: 'Say it right',
     title: '5 Irish names people often say wrong',
