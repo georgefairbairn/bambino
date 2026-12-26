@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import * as Sentry from '@sentry/react-native';
 
 export type AuthMethod = 'email' | 'google' | 'apple';
@@ -22,6 +23,9 @@ export function takeSignUpHandoff(): { email: string; password: string } | null 
 }
 
 const LAST_METHOD_KEY = 'bambino_last_sign_in_method';
+const LAST_EMAIL_KEY = 'bambino_last_sign_in_email';
+/** Saved in place of a method once the account is deleted: nothing to come back to. */
+const NO_ACCOUNT = 'none';
 
 /** Remember how this device last signed in, for the "Last used" badge. */
 export async function rememberAuthMethod(method: AuthMethod): Promise<void> {
@@ -39,6 +43,52 @@ export async function getLastAuthMethod(): Promise<AuthMethod | null> {
   } catch (error) {
     Sentry.captureException(error);
     return null;
+  }
+}
+
+/**
+ * How the last account on this device signed in, for the "Welcome back" screen
+ * (#890) and the "Last used" badge. What the app saved wins over Clerk's record,
+ * and a deleted account counts as no account even though Clerk remembers it.
+ */
+export async function getReturningMethod(
+  clerkLastStrategy: string | null | undefined,
+): Promise<AuthMethod | null> {
+  const saved = await getLastAuthMethod();
+  if (saved) return saved;
+  try {
+    if ((await AsyncStorage.getItem(LAST_METHOD_KEY)) === NO_ACCOUNT) return null;
+  } catch {
+    // Unreadable storage: Clerk's record is still good.
+  }
+  return authMethodFromClerkStrategy(clerkLastStrategy);
+}
+
+/** Remember the email of an account with a password, to fill it in next time. */
+export async function rememberSignInEmail(email: string): Promise<void> {
+  try {
+    await SecureStore.setItemAsync(LAST_EMAIL_KEY, email);
+  } catch (error) {
+    Sentry.captureException(error);
+  }
+}
+
+export async function getSignInEmail(): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(LAST_EMAIL_KEY);
+  } catch (error) {
+    Sentry.captureException(error);
+    return null;
+  }
+}
+
+/** After an account is deleted, don't welcome anyone back to it. */
+export async function forgetSignIn(): Promise<void> {
+  try {
+    await AsyncStorage.setItem(LAST_METHOD_KEY, NO_ACCOUNT);
+    await SecureStore.deleteItemAsync(LAST_EMAIL_KEY);
+  } catch (error) {
+    Sentry.captureException(error);
   }
 }
 

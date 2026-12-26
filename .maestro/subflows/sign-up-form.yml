@@ -60,25 +60,34 @@ appId: xyz.bambinobaby.app
       - extendedWaitUntil:
           visible: 'Verify your email'
           timeout: 180000
-# The alert can also turn up only now, after the verification screen (PR 880),
-# so clear it before typing the code and again while waiting for the button.
-- runFlow: dismiss-save-password.yml
-- tapOn: '000000'
-- inputText: '424242'
-# On a slow runner the screen can be blank for a while after typing the code
-# (PR 675, attempt 2), so wait for the button rather than tapping blind.
+# The alert can also turn up at any point from here to the Verify Email tap
+# (PRs 880 and 896), so these steps are one retry: whatever it interrupts, the
+# next try clears it and picks up where the screen was left.
 - retry:
     maxRetries: 3
     commands:
       - runFlow: dismiss-save-password.yml
+      # Sometimes Maestro can't see the alert at all, only that the app is gone,
+      # so tap Not Now by its position, as above. Never blind on Android.
+      - runFlow:
+          when:
+            notVisible: 'Verify your email|Verify Email'
+            platform: iOS
+          commands:
+            - tapOn:
+                point: '32%,63%'
+            - waitForAnimationToEnd:
+                timeout: 3000
+      # On a slow runner the screen can be blank for a while (PR 675, attempt 2).
       - extendedWaitUntil:
           visible: 'Verify Email'
           timeout: 60000
-# The placeholder still showing means the alert swallowed the code: type it again.
-- runFlow:
-    when:
-      visible: '000000'
-    commands:
-      - tapOn: '000000'
-      - inputText: '424242'
-- tapOn: 'Verify Email'
+      # The placeholder showing means no code yet, or the alert swallowed it.
+      - repeat:
+          times: 2
+          while:
+            visible: '000000'
+          commands:
+            - tapOn: '000000'
+            - inputText: '424242'
+      - tapOn: 'Verify Email'

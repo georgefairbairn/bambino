@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
 import { Events, identifyUser, trackEvent } from '@/lib/analytics';
 import { isAccountDeletionInProgress } from '@/lib/account-deletion';
+import { forgetSignIn, rememberSignInEmail } from '@/lib/auth-handoff';
 import { deviceLanguageProperties } from '@/lib/device-locale';
 import { logMetaRegistration } from '@/lib/meta';
 import { identifyPurchaser } from '@/hooks/use-purchases';
@@ -63,6 +64,8 @@ export function useStoreUser() {
       ...deviceLanguageProperties(),
     });
     identifyPurchaser({ id: user.id, email, name });
+    // Filled in on the "Welcome back" sign-in after the weekly sign-out (#890).
+    if (email && user.passwordEnabled) void rememberSignInEmail(email);
 
     syncUser();
   }, [isSignedIn, user, syncUser]);
@@ -81,6 +84,7 @@ export function useStoreUser() {
       } catch (error) {
         const status = isClerkAPIResponseError(error) ? error.status : undefined;
         if (status === 401 || status === 404) {
+          await forgetSignIn();
           await signOut().catch((err) => Sentry.captureException(err));
         }
         return;
