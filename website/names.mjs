@@ -435,6 +435,49 @@ function yearAheadFaq(list) {
   ];
 }
 
+/** Where in the US a name ranks highest, from the SSA's state data, or '' with no top 100 state. */
+function stateStory(n) {
+  const s = n.states;
+  if (!s) return '';
+  const word = n.series === 'F' ? 'girl' : 'boy';
+  const list = (items) => andList(items.map(([state, r]) => `${state} (#${r})`));
+  const out = [];
+  if (s.first.length > 5)
+    out.push(
+      `In ${s.year}, ${n.name} was the most popular ${word} name in ${s.first.length} states, including ${andList(s.first.slice(0, 4))}.`,
+    );
+  else if (s.first.length)
+    out.push(
+      `In ${s.year}, ${n.name} was the most popular ${word} name in ${andList(s.first)}.${s.best.length ? ` Its next highest ranks were in ${list(s.best)}.` : ''}`,
+    );
+  else if (s.best.length && s.count > s.best.length)
+    out.push(`In ${s.year}, ${n.name} ranked highest in ${list(s.best)}.`);
+  const all = s.count === 50;
+  // A name in a handful of states: name them all instead of counting them.
+  if (!s.first.length && s.count === s.best.length)
+    out.push(
+      `In ${s.year}, ${n.name} was in the top 100 ${word} names in ${s.count === 1 ? 'one state' : `${s.count} states`}: ${list(s.best)}.`,
+    );
+  else
+    out.push(
+      `${out.length ? 'It' : `In ${s.year}, ${n.name}`} was in the top 100 ${word} names in ${all ? 'all 50 states' : `${s.count} of the 50 states`}${
+        Math.abs(s.count - s.prevCount) >= 5
+          ? `, ${s.count > s.prevCount ? 'up' : 'down'} from ${s.prevCount} in ${s.prevYear}`
+          : ''
+      }.`,
+    );
+  return out.join(' ');
+}
+
+/** The state and nation rankings a name is in, as links: "#12 in California". */
+function regionChips(slug, n, esc) {
+  const field = n.series === 'F' ? 'girls' : 'boys';
+  return REGIONS.map((r) => [r, r[field].find((row) => row.slug === slug)])
+    .filter(([, row]) => row)
+    .sort(([a], [b]) => (b.country === 'us') - (a.country === 'us'))
+    .map(([r, row]) => [`/names/${r.slug}/`, esc(`#${row.rank} in ${r.short}`)]);
+}
+
 /** A list's title as it reads mid-sentence: "Greek girl names", "names that mean light". */
 function listNoun(list) {
   const title = list.title.split(':')[0];
@@ -601,6 +644,8 @@ export function writeNames({ layout, write, esc, badge, siteUrl }) {
       })
       .join('');
     const best = bestRank(n);
+    const states = stateStory(n);
+    const inRegions = regionChips(slug, n, esc);
     const liked = alsoLiked(n);
     const description = `${n.name} is a ${genderWord} name of ${n.origin} origin. ${firstSentence(n.meaning)}${best ? ` Ranked #${best[1]} in ${COUNTRY[best[0]].place} in ${LATEST[best[0]]}.` : ''}`;
     const body = `    <article class="wrap names-page">
@@ -621,7 +666,14 @@ ${trend ? `        ${trend.html}\n` : ''}        <p class="source">${trend?.note
       </div>`
           : ''
       }
-      ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${appCta({ title: `See if your partner likes ${n.name} too`, text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${signupForm({ variant: 'card', source: `name:${slug}`, esc })}${appCta({ title: `See if your partner likes ${n.name} too`, text: 'Swipe through baby names and find matches with your partner.', badge, esc })}${
+        states || inRegions.length
+          ? `
+      <div class="block"><h2>${esc(n.name)} by state and region</h2>${states ? `<p>${esc(states)}</p>` : ''}
+        ${inRegions.length ? `<p class="muted">${inRegions.length > 1 ? 'Its rank in the latest top 100 for each place:' : 'Its rank in the latest top 100:'}</p>${chips(inRegions)}` : ''}
+      </div>`
+          : ''
+      }
       <div class="block"><h2>Names with a similar popularity pattern</h2><p class="muted">These names became more and less popular in the US at about the same times as ${esc(n.name)}, going by birth records since 1940.</p>
         ${chips(n.similar.map((s) => [`/names/${s}/`, esc(NAMES[s].name)]))}
       </div>
