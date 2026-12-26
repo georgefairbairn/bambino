@@ -144,7 +144,7 @@ export function summarise(
   matches: (readonly [string, string, number])[],
   opts: { weeks: number; utcOffsetHours: number; now: number },
 ) {
-  const test = new Set(users.filter((u) => u.test).map((u) => u.id));
+  const test = new Set<string>(users.filter((u) => u.test).map((u) => u.id));
   const byWeek = new Map<number, { couples: Set<string>; matches: number }>();
   const firstMatch = new Map<string, number>();
   for (const [a, b, at] of matches) {
