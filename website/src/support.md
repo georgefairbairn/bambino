@@ -80,7 +80,13 @@ If Apple sign-in doesn't work, check that you're signed in to iCloud in your iPh
 
 ### Why was I signed out?
 
-Bambino asks you to sign in again a week after you last signed in. Your names, matches and partner link are still there when you sign back in. Use the same method as before. The sign-in screen marks it **Last used**.
+Bambino asks you to sign in again a week after you last signed in. Your names, matches and partner link are still there when you sign back in. Use the same method as before, because a different one can start a new, empty account. The sign-in screen shows you which one you used last. If it only shows one and you need another, tap **Other ways to sign in**.
+
+### Why am I not getting notifications?
+
+On the Settings screen, turn on **Notifications**. If your iPhone has blocked them, that opens your iPhone's settings, where you can allow them for Bambino.
+
+We'll tell you when your partner links with you, when you match and when a name is proposed. If you match on several names close together, you get one notification, not one for each. If you run out of swipes, you can also ask to be told when they're back.
 
 ### Is my data private?
 
