@@ -26,8 +26,6 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 
 const APP_ID = '6773164657';
-// The App Store name: its words count for search, so keywords shouldn't repeat them.
-const APP_NAME = 'Bambino: Baby Names';
 // Keep in sync with constants/links.ts. Set on every release so the listing
 // can't drift back to an old host (these fields lock once a version is live).
 const PRIVACY_URL = 'https://bambinobaby.xyz/privacy/';
@@ -100,6 +98,9 @@ function primaryListing() {
     return {};
   }
 }
+
+/** The App Store name from store-locales.json, set for every locale. Its words count for search. */
+const appName = () => primaryListing().name || '';
 
 /** The subtitle: the release file's "## Subtitle", else store-locales.json's primary one. */
 function subtitleFor(file) {
@@ -247,6 +248,10 @@ async function preflight(version, file) {
   if (/[—!]/.test(subtitle))
     problems.push('Subtitle uses an em-dash or "!" (brand voice says no).');
 
+  const name = appName();
+  if (!name || name.length > 30)
+    problems.push(`The App Store name "${name}" must be 1 to 30 characters.`);
+
   for (const [field, value] of Object.entries(listing(file))) {
     if (value.length > LISTING_LIMITS[field]) {
       problems.push(`${field} is ${value.length} characters (limit ${LISTING_LIMITS[field]}).`);
@@ -257,7 +262,7 @@ async function preflight(version, file) {
   try {
     const extra =
       JSON.parse(fs.readFileSync('releases/store-locales.json', 'utf8')).extraLocales ?? {};
-    const taken = `${APP_NAME} ${subtitle}`.toLowerCase().match(/[a-z0-9]+/g);
+    const taken = `${name} ${subtitle}`.toLowerCase().match(/[a-z0-9]+/g);
     const pageWords = (primaryListing().productPageKeywords ?? '').split(',').filter(Boolean);
     for (const locale of ['en-US', 'en-CA', 'en-GB', 'en-AU'])
       problems.push(
@@ -510,6 +515,21 @@ async function submit(version, file) {
           attributes: { privacyPolicyUrl: PRIVACY_URL, ...(subtitle ? { subtitle } : {}) },
         },
       });
+    }
+    // On its own, so a name Apple refuses (taken by another app, say) leaves
+    // the live name in place instead of stopping the release after the build.
+    const name = appName();
+    try {
+      for (const loc of infoLocs.data) {
+        if (!name || loc.attributes.name === name) continue;
+        await asc(`/v1/appInfoLocalizations/${loc.id}`, {
+          method: 'PATCH',
+          data: { type: 'appInfoLocalizations', id: loc.id, attributes: { name } },
+        });
+        console.log(`Set the ${loc.attributes.locale} App Store name to "${name}".`);
+      }
+    } catch (e) {
+      console.log(`::warning::App Store name not fully set to "${name}": ${e.message}`);
     }
     console.log(
       subtitle ? `Set privacy policy URL and subtitle "${subtitle}".` : 'Set privacy policy URL.',
