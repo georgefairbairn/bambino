@@ -533,6 +533,42 @@ for r in regions:
             found.append((-score, row['name'], {'name': row['name'], 'rank': row['rank'], 'elsewhere': elsewhere}))
         r['standouts'][field] = [e for *_, e in sorted(found, key=lambda f: f[:2])[:5 if r['country'] == 'us' else 4]]
 
+# Where in the US each name is most popular, for the name pages: the states it ranks
+# highest in, those where it is #1, and how many of the 50 states have it in their top
+# 100 (Washington, D.C. is left out). Follows the sex the name is mostly given to.
+STATE_NAMES = dict(zip(
+    'al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj '
+    'nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy'.split(),
+    'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|'
+    'Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|'
+    'Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|'
+    'New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|'
+    'Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|'
+    'West Virginia|Wisconsin|Wyoming'.split('|')))
+assert len(STATE_NAMES) == 50
+US_STATES = read('us/states.json')
+STATE_YEAR = max(US_STATES['ca'], key=int)
+STATE_PREV = str(int(STATE_YEAR) - 2)
+
+
+def state_ranks(name, sex, year):
+    """[(rank, -babies, state)] for the states with the name in their top 100, best first."""
+    return sorted((r, -c, STATE_NAMES[key]) for key in STATE_NAMES
+                  for n, r, c in US_STATES[key][year][sex] if n == name and r <= 100)
+
+
+for n in out_names.values():
+    now = state_ranks(n['name'], n['series'], STATE_YEAR)
+    if now:
+        n['states'] = {
+            'year': int(STATE_YEAR), 'count': len(now), 'prevYear': int(STATE_PREV),
+            'prevCount': len(state_ranks(n['name'], n['series'], STATE_PREV)),
+            'first': [s for _, _, s in sorted((c, r, s) for r, c, s in now if r == 1)],
+            # Whole ranks only, so a tie is never cut in half.
+            'best': [[s, r] for r, _, s in now
+                     if r > 1 and sum(q <= r for q, _, _ in now if q > 1) <= 5],
+        }
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, 'w') as f:
     json.dump({'latest': LATEST, 'rankLimit': RANK_LIMIT, 'names': out_names, 'lists': lists,
