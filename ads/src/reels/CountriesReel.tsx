@@ -5,17 +5,18 @@ import { sheetScrollFor } from '../geometry';
 import { Backdrop } from '../layers/Backdrop';
 import { type MatchedName } from '../names';
 import { CAST } from '../names';
-import { type ScreenStack, easeInCubic, easeOutCubic } from '../scene';
+import { type CountryRank, type ScreenStack, easeInCubic, easeOutCubic } from '../scene';
 import { TEXT } from '../theme';
 import { CardName, whiteCard } from '../posts/parts';
-import { FLORENCE, LATEST_YEAR } from './data';
+import { LATEST_YEAR, MATILDA, MATILDA_RANKS } from './data';
 import {
   CARD_STATS_TAP,
   ReelEndCard,
   ReelPhone,
   ReelTitle,
   SAFE,
-  countryTabCentre,
+  countryOptionCentre,
+  countryRowCentre,
   easeOutBack,
   exploreStack,
   ramp,
@@ -24,10 +25,10 @@ import {
 
 /**
  * Option A, "One name, three countries": a name's 2025 rank in the US, UK and
- * Australia, then the 1.4.0 popularity sheet stepping through the US / UK / AU
- * tabs. Frame 0 is the hook, fully legible, since it is the autoplay thumbnail.
+ * Australia, then the popularity sheet's country list (1.6.0), ending on
+ * Australia. Pass `ranks` with `name`: the list shows all five countries. Frame 0 is the hook, fully legible, since it is the autoplay thumbnail.
  */
-export const COUNTRIES_FRAMES = 500;
+export const COUNTRIES_FRAMES = 546;
 
 const T = {
   hookOut: [62, 80],
@@ -38,14 +39,13 @@ const T = {
   cardTap: 256,
   sheet: [262, 278],
   usChart: [280, 306],
-  ukTap: 318,
-  ukSlide: [322, 330],
-  ukChart: [330, 356],
-  auTap: 368,
-  auSlide: [372, 380],
-  auChart: [380, 406],
-  out: [418, 436],
-  end: 432,
+  rowTap: 320,
+  listIn: [326, 344],
+  auTap: 396,
+  listOut: [404, 420],
+  auChart: [412, 440],
+  out: [462, 480],
+  end: 476,
 } as const;
 
 const PHONE = { scale: 1.65, top: 400 } as const;
@@ -58,7 +58,10 @@ const COUNTRIES = [
 const rankIn = (name: MatchedName, key: 'us' | 'uk' | 'au') =>
   key === 'us' ? name.rank : key === 'uk' ? name.uk.rank : name.au!.rank;
 
-export const CountriesReel: React.FC<{ name?: MatchedName }> = ({ name = FLORENCE }) => {
+export const CountriesReel: React.FC<{ name?: MatchedName; ranks?: readonly CountryRank[] }> = ({
+  name = MATILDA,
+  ranks = MATILDA_RANKS,
+}) => {
   const frame = useCurrentFrame();
   const hookOut = ramp(frame, T.hookOut[0], T.hookOut[1]);
   const rowsOut = ramp(frame, T.rowsOut[0], T.rowsOut[1]);
@@ -66,24 +69,23 @@ export const CountriesReel: React.FC<{ name?: MatchedName }> = ({ name = FLORENC
   // The phone opens on the name's card, taps its rank row, and the sheet rises.
   const visiblePoints = (1920 - PHONE.top) / PHONE.scale;
   const scroll = sheetScrollFor(visiblePoints);
-  const slide = ramp(frame, T.ukSlide[0], T.ukSlide[1]) + ramp(frame, T.auSlide[0], T.auSlide[1]);
-  const country = frame >= T.auSlide[0] + 4 ? 'au' : frame >= T.ukSlide[0] + 4 ? 'gb' : 'us';
-  const chart =
-    country === 'au'
-      ? ramp(frame, T.auChart[0], T.auChart[1], easeOutCubic)
-      : country === 'gb'
-        ? ramp(frame, T.ukChart[0], T.ukChart[1], easeOutCubic)
-        : ramp(frame, T.usChart[0], T.usChart[1], easeOutCubic);
+  // The row opens the list of countries; picking Australia closes it on Australia's numbers.
+  const open = ramp(frame, T.listIn[0], T.listIn[1], easeOutCubic) * (1 - ramp(frame, T.listOut[0], T.listOut[1]));
+  const country = frame >= T.auTap + 5 ? 'au' : 'us';
+  const [from, to] = country === 'au' ? T.auChart : T.usChart;
   const stack: ScreenStack = {
     ...exploreStack(name, 0, CAST.otto, 4),
-    sheet: frame >= T.sheet[0] ? { kind: 'detail', chart, country, tabSlide: slide, scroll } : null,
+    sheet:
+      frame >= T.sheet[0]
+        ? { kind: 'detail', chart: ramp(frame, from, to, easeOutCubic), country, tabSlide: 0, scroll, picker: { open, ranks } }
+        : null,
     sheetProgress: ramp(frame, T.sheet[0], T.sheet[1], easeOutCubic),
   };
-  const uk = countryTabCentre(1, scroll);
-  const au = countryTabCentre(2, scroll);
+  const row = countryRowCentre(scroll);
+  const au = countryOptionCentre(ranks.findIndex((r) => r.code === 'au'));
   const tap =
     tapAt(frame, T.cardTap, CARD_STATS_TAP.x, CARD_STATS_TAP.y) ??
-    tapAt(frame, T.ukTap, uk.x, uk.y) ??
+    tapAt(frame, T.rowTap, row.x, row.y) ??
     tapAt(frame, T.auTap, au.x, au.y);
   const phoneY =
     1980 -
@@ -174,7 +176,7 @@ export const CountriesReel: React.FC<{ name?: MatchedName }> = ({ name = FLORENC
       {/* The app shows the same, for any name. */}
       {titleIn > 0 && (
         <ReelTitle top={SAFE.top - 20} size={64} opacity={titleIn} rise={(1 - titleIn) * 24}>
-          Every name, ranked in the US, UK and Australia
+          See how a name ranks in each country
         </ReelTitle>
       )}
       {frame >= T.phoneIn[0] && frame < T.out[1] && (

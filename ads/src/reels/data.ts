@@ -7,6 +7,7 @@
  * Meanings, origins and pronunciations are data/names.json. Don't invent any.
  */
 import { type AdName, type MatchedName } from '../names';
+import { type CountryRank } from '../scene';
 
 export const LATEST_YEAR = 2025;
 
@@ -754,6 +755,15 @@ export const MATILDA = {
     "rankedOutOf": 121
   }
 } as const satisfies MatchedName;
+
+/** Matilda in every country the app covers, in the order the app's list shows them. */
+export const MATILDA_RANKS: readonly CountryRank[] = [
+  { code: 'us', flag: '\u{1F1FA}\u{1F1F8}', label: 'United States', rank: 365, year: 2025 },
+  { code: 'au', flag: '\u{1F1E6}\u{1F1FA}', label: 'Australia', rank: 8, year: 2025 },
+  { code: 'ca', flag: '\u{1F1E8}\u{1F1E6}', label: 'Canada', rank: 302, year: 2025 },
+  { code: 'ie', flag: '\u{1F1EE}\u{1F1EA}', label: 'Ireland', rank: 108, year: 2025 },
+  { code: 'gb', flag: '\u{1F1EC}\u{1F1E7}', label: 'United Kingdom', rank: 24, year: 2025 },
+];
 
 /** data/names.json phonetic. */
 export const PHONETIC = { Florence: 'FLOR-ents', Oscar: 'OS-kar', Matilda: 'mah-TIL-dah' } as const;

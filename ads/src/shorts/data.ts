@@ -1487,5 +1487,85 @@ export const SHORT_NAMES = {
       93
     ],
     "phonetic": "KY"
+  },
+  "billie": {
+    "name": "Billie",
+    "gender": "female",
+    "origin": "Germanic",
+    "rank": 691,
+    "meaning": "A pet form of William or Wilhelmina, from the Germanic for 'will' and 'helmet'.",
+    "tenYearRanks": [
+      2033,
+      1780,
+      1463,
+      1135,
+      1009,
+      942,
+      951,
+      865,
+      695,
+      691
+    ],
+    "phonetic": "BIL-ee"
+  },
+  "blaire": {
+    "name": "Blaire",
+    "gender": "female",
+    "origin": "Scottish",
+    "rank": 384,
+    "meaning": "A feminine spelling variant of Blair, derived from the Scottish Gaelic 'blàr,' meaning 'plain,' 'field,' or 'open land.'",
+    "tenYearRanks": [
+      949,
+      909,
+      845,
+      731,
+      672,
+      641,
+      561,
+      517,
+      446,
+      384
+    ],
+    "phonetic": "BLAIR"
+  },
+  "macie": {
+    "name": "Macie",
+    "gender": "female",
+    "origin": "French",
+    "rank": 438,
+    "meaning": "Macie is a variant of Macy, with origins in the Old French surname meaning 'Matthew's estate,' ultimately connected to the Hebrew meaning 'gift of God.'",
+    "tenYearRanks": [
+      468,
+      483,
+      552,
+      479,
+      530,
+      517,
+      537,
+      474,
+      473,
+      438
+    ],
+    "phonetic": "MAY-see"
+  },
+  "harley": {
+    "name": "Harley",
+    "gender": "neutral",
+    "origin": "English",
+    "rank": 418,
+    "meaning": "An English place name and surname, from the Old English for 'hare' or 'rocks' and 'clearing'.",
+    "tenYearRanks": [
+      224,
+      202,
+      224,
+      273,
+      286,
+      306,
+      330,
+      345,
+      396,
+      418
+    ],
+    "phonetic": "HAR-lee"
   }
 } as const satisfies Record<string, ShortName>;

@@ -48,6 +48,15 @@ export interface CardView {
   x: number;
 }
 
+/** One row of the country list: this name's newest rank in that country. */
+export interface CountryRank {
+  code: 'us' | 'au' | 'ca' | 'ie' | 'gb';
+  flag: string;
+  label: string;
+  rank: number;
+  year: number;
+}
+
 export type Screen =
   | {
       kind: 'explore';
@@ -77,6 +86,12 @@ export type Screen =
       tabSlide: number;
       /** Scroll offset of the sheet content, in points. */
       scroll: number;
+      /**
+       * Set to draw the 1.6.0 "Popularity in" row and its country list in place
+       * of the 1.4.0 tabs. `open` runs 0 → 1 as the list slides up. The ads and
+       * the App Store preview still use the tabs until they are re-rendered.
+       */
+      picker?: { open: number; ranks: readonly CountryRank[] };
     };
 
 export interface ScreenStack {

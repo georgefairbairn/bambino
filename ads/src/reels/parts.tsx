@@ -1,7 +1,7 @@
 import type React from 'react';
 import { CARD_H, CARD_Y, DEVICE_W } from '../device';
 import { POPPINS } from '../fonts';
-import { SHEET } from '../geometry';
+import { COUNTRY_LIST, SHEET } from '../geometry';
 import { EndCard } from '../layers/EndCard';
 import { Phone } from '../layers/Phone';
 import { CAST, type AdName, type MatchedName } from '../names';
@@ -37,14 +37,17 @@ export const tapAt = (frame: number, start: number, x: number, y: number): Tap |
 /** Where the card's RANK / TREND row sits, in screen points: tapping it opens the sheet. */
 export const CARD_STATS_TAP = { x: DEVICE_W / 2, y: CARD_Y + CARD_H - 44 } as const;
 
-/** Centre of country tab `i` (0 US, 1 UK, 2 AU) in screen points, with the sheet fully up. */
-export const countryTabCentre = (i: number, scroll: number) => {
-  const inner = DEVICE_W - SHEET.paddingX * 2 - 8;
-  return {
-    x: SHEET.paddingX + 4 + (inner / 3) * (i + 0.5),
-    y: SHEET.top + SHEET.contentTop - scroll + SHEET.tabs.y + SHEET.tabs.h / 2,
-  };
-};
+/** Centre of the sheet's "Popularity in" row, in screen points, with the sheet fully up. */
+export const countryRowCentre = (scroll: number) => ({
+  x: DEVICE_W - SHEET.paddingX - 70,
+  y: SHEET.top + SHEET.contentTop - scroll + SHEET.tabs.y + SHEET.tabs.h / 2,
+});
+
+/** Centre of row `i` in the open country list, in screen points. */
+export const countryOptionCentre = (i: number) => ({
+  x: DEVICE_W / 2,
+  y: COUNTRY_LIST.top + COUNTRY_LIST.firstRow + i * (COUNTRY_LIST.rowH + COUNTRY_LIST.rowGap) + COUNTRY_LIST.rowH / 2,
+});
 
 /** The app's phone, placed by the reel rather than by the ad's storyboard. */
 export const ReelPhone: React.FC<{

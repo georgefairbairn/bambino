@@ -73,6 +73,12 @@ export const SHEET = {
   chartPlotBottom: 312,
 } as const;
 
+/**
+ * The country list the sheet's "Popularity in" row opens
+ * (components/popularity/country-picker.tsx), from the top of the screen.
+ */
+export const COUNTRY_LIST = { top: 330, firstRow: 118, rowH: 66, rowGap: 10, paddingX: 24 } as const;
+
 /** How far to scroll the sheet so the chart's year labels sit inside the crop. */
 export const sheetScrollFor = (visiblePoints: number): number => {
   const labelsBottom = SHEET.top + SHEET.contentTop + SHEET.chart.y + SHEET.chartPlotBottom;
