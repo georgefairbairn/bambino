@@ -340,6 +340,21 @@ export const AGREE_2_PROPS: TwoPhoneProps = {
   fastOpen: true,
 };
 
+/** Swipe study "underrated", second set (2026-12-19 run): liked often in Bambino, outside the US top 300 (SSA 2025). */
+export const UNDERRATED_2_PROPS: TwoPhoneProps = {
+  hook: 'Billie, Macie, Harley, Blaire: outside the US top 300',
+  rounds: [
+    { name: SHORT_NAMES.billie, me: true, partner: false },
+    { name: SHORT_NAMES.macie, me: false, partner: true, caption: 'Macie, US #438' },
+    { name: SHORT_NAMES.harley, me: true, partner: false, caption: 'Harley, US #418' },
+    { name: SHORT_NAMES.blaire, me: true, partner: true, caption: 'Blaire, US #384' },
+  ],
+  closing: 'Couples in Bambino often like these. Which would you keep?',
+  match: false,
+  fastOpen: true,
+  rest: SHORT_NAMES.holly,
+};
+
 /** Every short with its composition id suffix. */
 export const TWO_PHONE_SHORTS = {
   POV: POV_PROPS,
@@ -348,6 +363,7 @@ export const TWO_PHONE_SHORTS = {
   Agree: AGREE_PROPS,
   Agree2: AGREE_2_PROPS,
   Underrated: UNDERRATED_PROPS,
+  Underrated2: UNDERRATED_2_PROPS,
   LikedBoys: LIKED_BOYS_PROPS,
   LikedGirls: LIKED_GIRLS_PROPS,
 } as const;
