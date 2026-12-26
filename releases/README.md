@@ -24,7 +24,9 @@ these PRs (see the `release-charter` skill).
   primary listing's text and their own keywords. Optional listing sections:
   `## Description`, `## Promotional text`, `## Keywords` and `## Subtitle`
   (30 characters, set for every locale); a section left out keeps the live text,
-  except subtitle and keywords, which fall back to `primary` in `store-locales.json`.
+  except subtitle and keywords, which fall back to `primary` in `store-locales.json`
+  (`keywordsByLocale` there gives a language its own keywords). The preflight
+  refuses keywords that repeat the name or subtitle, or drop a custom product page word.
 
 ## What shipped in which version
 

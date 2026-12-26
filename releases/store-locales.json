@@ -1,15 +1,20 @@
 {
-  "_about": "Extra App Store listing languages that exist for their keyword slots. The US store also searches the es-MX listing's keywords and the Canadian store the fr-CA one's, so each adds 100 characters of English search terms. scripts/asc-release.mjs creates them on each store release, copying name, subtitle, description and promotional text from the primary (en-US) listing, so shoppers see the same English listing. Keywords here must not repeat words already in the name, subtitle or primary keywords. \"primary\" is the standing subtitle and keywords for the main English listings (en-US, en-CA, en-GB, en-AU), applied on every release unless the release file has its own ## Subtitle or ## Keywords. Keep the custom product page keywords in it (couples, partner, boy, girl, meaning, origin, popular, unique, modern, ideas, gender): a page can only use keywords from this field.",
+  "_about": "App Store subtitle and keywords, applied on every store release. \"primary\" is the standing listing for the main English languages; the release file's own ## Subtitle or ## Keywords wins. \"keywordsByLocale\" gives each English language its own keyword field, because a store searches more than one: the US searches en-US and es-MX, Canada en-CA and fr-CA, Australia and New Zealand en-AU and en-GB, the UK en-GB and en-AU. Apple only combines words into a phrase within one language, so a phrase needs all its words in the same field, name or subtitle (as in baby name generator). \"extraLocales\" (es-MX, fr-CA) exist only for their keyword slots: scripts/asc-release.mjs copies the rest of their text from en-US, so shoppers see the same English listing. Rules, checked by the release preflight: 100 characters each, no word twice in a field or already in the name or subtitle, and every main English field keeps the \"productPageKeywords\", since a custom product page can only use keywords from its own language's field.",
   "primary": {
     "subtitle": "Find a name you both love",
-    "keywords": "meaning,unique,popular,couples,partner,boy,girl,ideas,gender,origin,modern,swipe,match,together"
+    "keywords": "meaning,unique,popular,couples,partner,boy,girl,ideas,gender,origin,modern,swipe,match,together,list",
+    "keywordsByLocale": {
+      "en-GB": "meaning,unique,popular,couples,partner,boy,girl,ideas,gender,origin,modern,swipe,match,together,uk",
+      "en-AU": "meaning,unique,popular,couples,partner,boy,girl,ideas,gender,origin,modern,generator,finder,matcher"
+    },
+    "productPageKeywords": "meaning,unique,popular,couples,partner,boy,girl,ideas,gender,origin,modern"
   },
   "extraLocales": {
     "es-MX": {
-      "keywords": "generator,list,tracker,shortlist,picker,cute,rare,biblical,irish,pregnancy,newborn,mom,dad,family"
+      "keywords": "generator,finder,matcher,picker,newborn,pregnancy,unisex,irish,biblical,vintage,classic,rare,cute"
     },
     "fr-CA": {
-      "keywords": "generator,list,tracker,shortlist,picker,cute,rare,biblical,irish,pregnancy,newborn,mom,dad,family"
+      "keywords": "generator,finder,matcher,picker,newborn,pregnancy,unisex,irish,biblical,vintage,classic,rare,cute"
     }
   }
 }

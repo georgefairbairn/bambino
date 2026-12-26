@@ -26,6 +26,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 
 const APP_ID = '6773164657';
+// The App Store name: its words count for search, so keywords shouldn't repeat them.
+const APP_NAME = 'Bambino: Baby Names';
 // Keep in sync with constants/links.ts. Set on every release so the listing
 // can't drift back to an old host (these fields lock once a version is live).
 const PRIVACY_URL = 'https://bambinobaby.xyz/privacy/';
@@ -88,7 +90,8 @@ const whatsNew = (file) => section(file, "What's new");
  * new version copied from the live one. "## Subtitle" (30) is set on the app
  * info instead, for every locale including the extra keyword ones. Keywords
  * and subtitle fall back to "primary" in releases/store-locales.json, the
- * standing listing every release applies.
+ * standing listing every release applies ("keywordsByLocale" there gives a
+ * language its own keyword field).
  */
 function primaryListing() {
   try {
@@ -103,18 +106,42 @@ function subtitleFor(file) {
   return section(file, 'Subtitle') || primaryListing().subtitle || '';
 }
 
-function listing(file) {
+function listing(file, locale) {
   const out = {};
   const description = section(file, 'Description');
   const promo = section(file, 'Promotional text');
-  const keywords = (section(file, 'Keywords') || primaryListing().keywords || '').replace(
-    /\s*,\s*/g,
-    ',',
-  );
+  const primary = primaryListing();
+  const keywords = (
+    section(file, 'Keywords') ||
+    primary.keywordsByLocale?.[locale] ||
+    primary.keywords ||
+    ''
+  ).replace(/\s*,\s*/g, ',');
   if (description) out.description = description;
   if (promo) out.promotionalText = promo;
   if (keywords) out.keywords = keywords;
   return out;
+}
+
+/** What's wrong with a keyword field: too long, wasted words, or a product page word missing. */
+function keywordProblems(locale, keywords, taken, required = []) {
+  const problems = [];
+  const words = keywords.split(',');
+  if (keywords.length > LISTING_LIMITS.keywords)
+    problems.push(
+      `${locale} keywords are ${keywords.length} characters (limit ${LISTING_LIMITS.keywords}).`,
+    );
+  const wasted = words.filter((w, i) => taken.includes(w) || words.indexOf(w) !== i);
+  if (wasted.length)
+    problems.push(
+      `${locale} keywords repeat words from the name, the subtitle or themselves: ${wasted.join(', ')}.`,
+    );
+  const missing = required.filter((w) => !words.includes(w));
+  if (missing.length)
+    problems.push(
+      `${locale} keywords are missing custom product page words: ${missing.join(', ')}.`,
+    );
+  return problems;
 }
 
 const LISTING_LIMITS = { description: 4000, promotionalText: 170, keywords: 100 };
@@ -230,10 +257,14 @@ async function preflight(version, file) {
   try {
     const extra =
       JSON.parse(fs.readFileSync('releases/store-locales.json', 'utf8')).extraLocales ?? {};
-    for (const [locale, cfg] of Object.entries(extra)) {
-      if ((cfg.keywords ?? '').length > 100)
-        problems.push(`${locale} keywords are ${cfg.keywords.length} characters (limit 100).`);
-    }
+    const taken = `${APP_NAME} ${subtitle}`.toLowerCase().match(/[a-z0-9]+/g);
+    const pageWords = (primaryListing().productPageKeywords ?? '').split(',').filter(Boolean);
+    for (const locale of ['en-US', 'en-CA', 'en-GB', 'en-AU'])
+      problems.push(
+        ...keywordProblems(locale, listing(file, locale).keywords ?? '', taken, pageWords),
+      );
+    for (const [locale, cfg] of Object.entries(extra))
+      problems.push(...keywordProblems(locale, cfg.keywords ?? '', taken));
   } catch (e) {
     problems.push(`releases/store-locales.json could not be read: ${e.message}`);
   }
@@ -443,7 +474,7 @@ async function submit(version, file) {
           whatsNew: notes,
           supportUrl: SUPPORT_URL,
           marketingUrl: MARKETING_URL,
-          ...listing(file),
+          ...listing(file, loc.attributes.locale),
         },
       },
     });
