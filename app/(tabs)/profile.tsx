@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Events, resetAnalytics, trackEvent, trackScreen } from '@/lib/analytics';
+import { forgetSignIn } from '@/lib/auth-handoff';
 import { decodeConvexError } from '@/lib/convex-errors';
 import {
   Alert,
@@ -210,6 +211,7 @@ export default function Profile() {
               } catch (clerkErr) {
                 Sentry.captureException(clerkErr, { tags: { phase: 'clerk_delete' } });
               }
+              await forgetSignIn();
               await signOut();
               Sentry.setUser(null);
               resetAnalytics();

@@ -1,0 +1,90 @@
+# Review-only: someone who signed up with email signs out and comes back to
+# "Welcome back" with their email filled in (#890). "Other ways to sign in"
+# shows every way in, with the "Last used" pill on the email button (#627).
+# Then the same screen for someone who last used Google (Apple on iOS).
+# The "android-" prefix makes the Android job run it as well as iOS.
+appId: xyz.bambinobaby.app
+---
+- runFlow: ../subflows/sign-up.yml
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Sign Out'
+    direction: DOWN
+    timeout: 60000
+- tapOn: 'Sign Out'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: '.*clerk_test.*'
+- assertNotVisible: 'Continue with Google'
+- takeScreenshot: welcome-back-email
+
+- tapOn: 'Other ways to sign in'
+- extendedWaitUntil:
+    visible: 'Continue with Google'
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: 'Last used'
+- takeScreenshot: welcome-back-other-ways
+
+# A cold start while signed out opens straight on "Welcome back" too (#888).
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 180000
+
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - openLink: bambino://sign-in?last=google
+      - extendedWaitUntil:
+          visible: 'Continue with Google'
+          timeout: 60000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - openLink: bambino://sign-in?last=apple
+      # iOS asks before a link opens the app.
+      - tapOn:
+          text: 'Open'
+          optional: true
+      - extendedWaitUntil:
+          visible: 'Continue with Apple'
+          timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: 'Password'
+- takeScreenshot: welcome-back-one-button
+
+# Back in with only the password to type. The account is needed by later flows.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 180000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: 'Password'
+- inputText: ${output.password}
+# Drop the keyboard by tapping the title (hideKeyboard swipes on iOS).
+- tapOn: 'Welcome back'
+- tapOn:
+    text: 'Sign In'
+    index: 0
+- retry:
+    maxRetries: 3
+    commands:
+      - extendedWaitUntil:
+          visible: 'Liked names'
+          timeout: 60000
+          optional: true
+      - runFlow: ../subflows/dismiss-hidden-save-password.yml
+      - extendedWaitUntil:
+          visible: 'Liked names'
+          timeout: 60000
