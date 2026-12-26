@@ -10,8 +10,12 @@ appId: xyz.bambinobaby.app
 - retry:
     maxRetries: 3
     commands:
+      # Tap the field's right end: a tap in the middle puts the cursor inside
+      # the text, and eraseText only deletes what's before the cursor, so each
+      # retry left the end of the last try behind (PR 895).
       - tapOn:
           id: 'sign-up-email'
+          point: '97%,50%'
       - waitForAnimationToEnd:
           timeout: 3000
       - eraseText: 80
