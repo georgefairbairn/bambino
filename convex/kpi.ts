@@ -1,6 +1,8 @@
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { internalAction, internalQuery } from './_generated/server';
+import type { Id } from './_generated/dataModel';
+import type { GenderFilter } from './genderFilter';
 
 /**
  * Product & Eng KPI: matched couples per week (issue #815). A couple counts in
@@ -40,7 +42,24 @@ export const kpiUsers = internalQuery({
       id: u._id,
       partnerId: u.partnerId ?? null,
       test: isTestEmail(u.email),
+      genderFilter: u.genderFilter ?? 'both',
     }));
+  },
+});
+
+/** Which of these users have liked at least one name. One index read each. */
+export const usersWithLikes = internalQuery({
+  args: { userIds: v.array(v.id('users')) },
+  handler: async (ctx, { userIds }) => {
+    const liked = await Promise.all(
+      userIds.map((userId) =>
+        ctx.db
+          .query('selections')
+          .withIndex('by_user_type', (q) => q.eq('userId', userId).eq('selectionType', 'like'))
+          .first(),
+      ),
+    );
+    return userIds.filter((_, i) => liked[i] !== null);
   },
 });
 
@@ -63,14 +82,69 @@ type Week = {
   matches: number;
 };
 
-type KpiUser = { id: string; partnerId: string | null; test: boolean };
+type KpiUser = {
+  id: Id<'users'>;
+  partnerId: Id<'users'> | null;
+  test: boolean;
+  genderFilter: GenderFilter;
+};
+
+/** Couples linked right now, both real accounts, each listed once. */
+export function linkedCouples(users: KpiUser[]): [KpiUser, KpiUser][] {
+  const byId = new Map(users.map((u) => [u.id, u]));
+  const couples: [KpiUser, KpiUser][] = [];
+  for (const u of users) {
+    const partner = u.partnerId ? byId.get(u.partnerId) : undefined;
+    // user1Id < user2Id, the same order matches are stored in.
+    if (!partner || u.test || partner.test || u.id >= partner.id) continue;
+    couples.push([u, partner]);
+  }
+  return couples;
+}
+
+type FilterPair = 'same' | 'oneIsBoth' | 'opposite';
+
+function filterPair([a, b]: [KpiUser, KpiUser]): FilterPair {
+  if (a.genderFilter === b.genderFilter) return 'same';
+  return a.genderFilter === 'both' || b.genderFilter === 'both' ? 'oneIsBoth' : 'opposite';
+}
+
+/**
+ * Why some linked couples have no match (#902): a partner who hasn't liked
+ * anything can't match, and of the rest, do differing Boy/Girl/Both filters
+ * go with having no match? Filters are as set now, not when they swiped.
+ */
+export function matchBreakdown(
+  couples: [KpiUser, KpiUser][],
+  matched: Set<string>,
+  withLikes: Set<string>,
+) {
+  const byFilters: Record<FilterPair, { couples: number; withMatch: number }> = {
+    same: { couples: 0, withMatch: 0 },
+    oneIsBoth: { couples: 0, withMatch: 0 },
+    opposite: { couples: 0, withMatch: 0 },
+  };
+  let waitingForLikes = 0;
+  for (const couple of couples) {
+    const [a, b] = couple;
+    const hasMatch = matched.has(`${a.id}|${b.id}`);
+    if (!hasMatch && !(withLikes.has(a.id) && withLikes.has(b.id))) {
+      waitingForLikes += 1;
+      continue;
+    }
+    const entry = byFilters[filterPair(couple)];
+    entry.couples += 1;
+    if (hasMatch) entry.withMatch += 1;
+  }
+  return { waitingForLikes, byFilters };
+}
 
 export function summarise(
   users: KpiUser[],
   matches: (readonly [string, string, number])[],
   opts: { weeks: number; utcOffsetHours: number; now: number },
 ) {
-  const test = new Set(users.filter((u) => u.test).map((u) => u.id));
+  const test = new Set<string>(users.filter((u) => u.test).map((u) => u.id));
   const byWeek = new Map<number, { couples: Set<string>; matches: number }>();
   const firstMatch = new Map<string, number>();
   for (const [a, b, at] of matches) {
@@ -104,28 +178,26 @@ export function summarise(
   }
 
   // Couples linked right now (both real), and how many have 1+ match.
-  const linked = new Set<string>();
-  for (const u of users) {
-    if (u.test || !u.partnerId || test.has(u.partnerId)) continue;
-    linked.add(u.id < u.partnerId ? `${u.id}|${u.partnerId}` : `${u.partnerId}|${u.id}`);
-  }
-  let linkedWithMatch = 0;
-  for (const c of linked) if (firstMatch.has(c)) linkedWithMatch += 1;
+  const linked = linkedCouples(users);
+  const linkedWithMatch = linked.filter(([a, b]) => firstMatch.has(`${a.id}|${b.id}`)).length;
 
   return {
     timezoneUtcOffsetHours: opts.utcOffsetHours,
     currentWeekPartial: true,
     weeks, // newest first; weeks[0] is the week in progress
-    linkedCouplesNow: linked.size,
+    linkedCouplesNow: linked.length,
     linkedCouplesWithMatchNow: linkedWithMatch,
     couplesEverMatched: firstMatch.size,
   };
 }
 
+type Summary = ReturnType<typeof summarise>;
+type Breakdown = ReturnType<typeof matchBreakdown>;
+
 export const matchedCouples = internalAction({
   // Vancouver is UTC-8 (UTC-7 in summer); weeks run Monday to Sunday there.
   args: { weeks: v.optional(v.number()), utcOffsetHours: v.optional(v.number()) },
-  handler: async (ctx, args): Promise<ReturnType<typeof summarise>> => {
+  handler: async (ctx, args): Promise<Summary & { linkedCoupleBreakdown: Breakdown }> => {
     const users: KpiUser[] = await ctx.runQuery(internal.kpi.kpiUsers, {});
     const matches: (readonly [string, string, number])[] = [];
     let cursor: string | null = null;
@@ -139,10 +211,19 @@ export const matchedCouples = internalAction({
       if (page.done) break;
       cursor = page.cursor;
     }
-    return summarise(users, matches, {
-      weeks: args.weeks ?? 6,
-      utcOffsetHours: args.utcOffsetHours ?? -8,
-      now: Date.now(),
+    const couples = linkedCouples(users);
+    const matched = new Set(matches.map(([a, b]) => (a < b ? `${a}|${b}` : `${b}|${a}`)));
+    const unmatched = couples.filter(([a, b]) => !matched.has(`${a.id}|${b.id}`));
+    const withLikes: string[] = await ctx.runQuery(internal.kpi.usersWithLikes, {
+      userIds: unmatched.flatMap(([a, b]) => [a.id, b.id]),
     });
+    return {
+      ...summarise(users, matches, {
+        weeks: args.weeks ?? 6,
+        utcOffsetHours: args.utcOffsetHours ?? -8,
+        now: Date.now(),
+      }),
+      linkedCoupleBreakdown: matchBreakdown(couples, matched, new Set(withLikes)),
+    };
   },
 });
