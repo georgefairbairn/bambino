@@ -27,6 +27,7 @@ PR adds `releases/ota/<yyyy-mm-dd>-<slug>.md`. Its first line is the update mess
 - The first OTA-capable binary is the first store build after #371. Builds before that never receive updates.
 - George, or anyone with Actions access, can run the workflow by hand: `revert` undoes a rollout, `rollback` sends everyone back to the JS embedded in their build, and `progress` sets the rollout percentage.
 - Sentry events carry `expo-update-id` and `expo-is-embedded-update` tags, so you can tell a bad update from a bad build.
+- PostHog events carry `ota_update` (the running update's id, or `embedded` for the code inside the store build), so you can count how many people an update has reached: compare it with the "iOS update ID" in the "OTA publish" job log.
 
 ## Store release
 
