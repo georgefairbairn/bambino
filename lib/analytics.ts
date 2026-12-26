@@ -1,4 +1,5 @@
 import PostHog from 'posthog-react-native';
+import * as Updates from 'expo-updates';
 
 let posthog: PostHog | null = null;
 
@@ -8,8 +9,16 @@ const POSTHOG_HOST = process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posth
 export async function initAnalytics() {
   if (!POSTHOG_API_KEY || __DEV__) return;
 
+  // An OTA update keeps the build's $app_version, so put the running update on
+  // every event ('embedded' = the code inside the store build). An app property
+  // rather than register(), because reset() on sign-out clears registered ones.
+  const update = {
+    ota_update: Updates.isEmbeddedLaunch ? 'embedded' : (Updates.updateId ?? 'embedded'),
+  };
+
   posthog = new PostHog(POSTHOG_API_KEY, {
     host: POSTHOG_HOST,
+    customAppProperties: (properties) => ({ ...properties, ...update }),
   });
 }
 
