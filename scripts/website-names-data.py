@@ -12,8 +12,8 @@ Inputs (all in data/):
   popularity.json, popularity-new.json, ssa/popularity-<year>.json   US (SSA)
   uk/popularity.json          England and Wales (ONS) + Scotland (NRS)
   au/popularity.json          NSW + VIC + QLD top-100 lists summed
-  au/states.json, uk/nations.json   each state's or nation's own top 100s,
-                              with official ranks, for the regional pages
+  au/states.json, uk/nations.json, us/states.json, ca/provinces.json,
+  ie/national.json            each place's own top 100s, for the ranking pages
 
 Ranks in these files are within Bambino's names. The pool holds every name in
 the US and UK top 1000, so ranks up to 1000 match the official ones (US 2024
@@ -27,6 +27,7 @@ import json
 import math
 import os
 import re
+import unicodedata
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,6 +59,21 @@ LATEST = {k: max(y for s in v.values() for y in s) for k, v in POP.items()}
 FIRST = {k: min(y for s in v.values() for y in s) for k, v in POP.items()}
 
 NAMES = {n['name']: n for n in read('names.json')}
+
+
+def fold(name):
+    return unicodedata.normalize('NFKD', name.lower()).encode('ascii', 'ignore').decode()
+
+
+# Registries differ on accents (Éabha in Ireland's list, Eabha in Bambino's pool).
+FOLDED = {}
+for _n in NAMES:
+    FOLDED.setdefault(fold(_n), _n)
+
+
+def pool_name(name):
+    """Bambino's spelling of a registry's name, or None."""
+    return name if name in NAMES else FOLDED.get(fold(name))
 
 
 def slugify(name):
@@ -447,13 +463,22 @@ REGIONS = [
         ('nc', 'north-carolina', 'North Carolina'),
         ('mi', 'michigan', 'Michigan'),
     )
+] + [
+    ('canada', 'ca', 'canada-baby-names', 'Canada', 'Canada',
+     'the Quebec, Ontario and Alberta lists added together'),
+    ('ontario', 'ca', 'ontario-baby-names', 'Ontario', 'Ontario', 'ServiceOntario'),
+    ('quebec', 'ca', 'quebec-baby-names', 'Quebec', 'Quebec', 'Retraite Québec'),
+    ('alberta', 'ca', 'alberta-baby-names', 'Alberta', 'Alberta', 'the Government of Alberta'),
+    ('ireland', 'ie', 'ireland-baby-names', 'Ireland', 'Ireland', 'the Central Statistics Office'),
 ]
+# Pages for a whole country, which have no other places in the country to compare with.
+COUNTRYWIDE = {'canada', 'ireland'}
 # Names never put in a highlighted spot (George's calls): no Arabic names, never Wren.
 NOT_HIGHLIGHTED = {'Wren'}
 
 
 def highlightable(name):
-    v = NAMES.get(name)
+    v = NAMES.get(pool_name(name))
     return bool(v) and v['origin'] != 'Arabic' and not any(name.startswith(n) for n in NOT_HIGHLIGHTED)
 
 
@@ -465,7 +490,7 @@ def risers(rows):
 
 
 regional = {}
-for path in ('au/states.json', 'uk/nations.json', 'us/states.json'):
+for path in ('au/states.json', 'uk/nations.json', 'us/states.json', 'ca/provinces.json', 'ie/national.json'):
     if os.path.exists(os.path.join(DATA, path)):
         regional.update(read(path))
 regions = []
@@ -477,20 +502,23 @@ for key, country, slug, place, short, source in REGIONS:
     prev = by_year.get(str(int(year) - 1), {})
     out = {'slug': slug, 'key': key, 'country': country, 'place': place, 'short': short,
            'source': source, 'year': int(year), 'girls': [], 'boys': []}
+    if key in COUNTRYWIDE:
+        out['countrywide'] = True
     climbers_ = []
     climbs = []  # every climb into or within the top 50, highlighted or not
     for sex, field in (('F', 'girls'), ('M', 'boys')):
         before = {n: r for n, r, _ in prev.get(sex, [])}
         for n, r, c in by_year[year][sex]:
-            pool_name = NAMES.get(n)
+            match = pool_name(n)
+            entry = NAMES.get(match)
             row = {'name': n, 'rank': r, 'count': c,
                    'prev': before.get(n) if prev else None, 'isNew': bool(prev) and n not in before,
-                   'slug': slugify(n) if n in chosen_set else None,
-                   'meaning': pool_name['meaning'] if pool_name else ''}
+                   'slug': slugify(match) if match in chosen_set else None,
+                   'meaning': entry['meaning'] if entry else ''}
             out[field].append(row)
             if prev and r <= 50:
                 climbs.append((row['prev'] or len(prev[sex]) + 1) - r)
-            if (row['prev'] and pool_name and pool_name['origin'] != 'Arabic'
+            if (row['prev'] and entry and entry['origin'] != 'Arabic'
                     and n not in NOT_HIGHLIGHTED and r <= 50):
                 climbers_.append((row['prev'] - r, n, sex))
     out['climber'] = None
@@ -510,7 +538,9 @@ for key, country, slug, place, short, source in REGIONS:
 # state; the other registries compare with each other, by rank.
 STANDOUT_GAP = 20
 for r in regions:
-    r['standouts'] = {}
+    r['standouts'] = {'girls': [], 'boys': []}
+    if r.get('countrywide'):
+        continue
     for G, field in (('F', 'girls'), ('M', 'boys')):
         found = []
         for row in r[field]:
@@ -525,7 +555,8 @@ for r in regions:
             else:
                 elsewhere = [{'place': o['place'], 'limit': 100,
                               'rank': next((x['rank'] for x in o[field] if x['name'] == row['name']), None)}
-                             for o in regions if o['country'] == r['country'] and o is not r]
+                             for o in regions if o['country'] == r['country'] and o is not r
+                             and not o.get('countrywide')]
                 nearest = min(e['rank'] or 101 for e in elsewhere)
                 if nearest - row['rank'] < STANDOUT_GAP:
                     continue

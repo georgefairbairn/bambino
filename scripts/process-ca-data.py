@@ -23,6 +23,13 @@ least one other province have it, so the provinces summed stay comparable
 from year to year. Names in recent lists that Bambino doesn't have yet are
 written to data/ca/missing-names.json, not added.
 
+data/ca/provinces.json holds the top 100s the website's ranking pages show
+(/names/ontario-baby-names/ and so on), for the last three years: every name,
+in Bambino or not, as {place: {year: {sex: [[name, rank, count], ...]}}}. Each
+province's list is its own published figures. "canada" adds Quebec, Ontario
+and Alberta together, the three with current lists, joining spellings that
+differ only by accents, since Quebec's list has none.
+
 Needs openpyxl (pip install openpyxl).
 """
 import csv
@@ -39,6 +46,9 @@ import openpyxl
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 REQUIRED = {'qc', 'on'}
 FIRST_YEAR = 1980
+# BC's open data stops at 2023, so its pages would be two years behind the others.
+PLACES = {'qc': 'quebec', 'on': 'ontario', 'ab': 'alberta'}
+TOP, TOP_YEARS = 100, 3
 
 
 def arg(key, default=None):
@@ -117,6 +127,30 @@ def ab(raw):
             raise ValueError(f'No header row in {path}')
 
 
+def top_names(counts, spelled):
+    """[[name, rank, count], ...] for the top 100; equal counts share a rank."""
+    out, rank, last = [], 0, None
+    for i, (key, count) in enumerate(sorted(counts.items(), key=lambda e: (-e[1], e[0])), 1):
+        if count != last:
+            rank, last = i, count
+        if rank > TOP:
+            break
+        out.append([spelled[key], rank, count])
+    return out
+
+
+def write_top_lists(by_place, spelled, out_dir):
+    out = {}
+    for place, by_year in sorted(by_place.items()):
+        out[place] = {
+            str(year): {sex: top_names(by_year[year][sex], spelled) for sex in 'FM'}
+            for year in sorted(by_year)[-TOP_YEARS:]
+        }
+    with open(os.path.join(out_dir, 'provinces.json'), 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+        f.write('\n')
+
+
 def main():
     raw = arg('raw', os.path.join(REPO, 'data/ca-raw'))
     names = json.load(open(os.path.join(REPO, 'data/names.json'), encoding='utf-8'))
@@ -130,6 +164,9 @@ def main():
     counts = defaultdict(int)  # (year, sex, key) -> births
     spelled = {}
     provs_by_year = defaultdict(set)
+    # place -> year -> sex -> name key -> births, for the website's top 100s
+    by_place = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
+    top_spelled = {}
     for source in (qc, on, ab, bc):
         for prov, year, name, sex, count in source(raw):
             if year < FIRST_YEAR:
@@ -140,6 +177,13 @@ def main():
             counts[(year, sex, key)] += count
             spelled.setdefault(key, name.title() if name.isupper() else name)
             provs_by_year[year].add(prov)
+            if prov not in PLACES:
+                continue
+            shown = name.title() if name.isupper() else name
+            by_place[PLACES[prov]][year][sex][name.lower()] += count
+            top_spelled.setdefault(name.lower(), pool.get(name.lower(), shown))
+            by_place['canada'][year][sex][fold(name)] += count
+            top_spelled.setdefault(fold(name), pool.get(fold(name), shown))
 
     years = sorted(y for y, p in provs_by_year.items() if REQUIRED <= p and len(p) >= 3)
     records = []
@@ -157,6 +201,12 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, 'popularity.json'), 'w', encoding='utf-8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in records) + '\n]\n')
+
+    # Canada adds the three provinces together, so its years need all of them.
+    for year in list(by_place['canada']):
+        if not set(PLACES) <= provs_by_year[year]:
+            del by_place['canada'][year]
+    write_top_lists(by_place, top_spelled, out_dir)
 
     latest = years[-1]
     lines = [
