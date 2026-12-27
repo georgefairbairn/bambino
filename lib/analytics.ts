@@ -54,13 +54,15 @@ export const Events = {
   SIGN_UP_FAILED: 'sign_up_failed',
   // An email sign-up was sent its code (#917); SIGN_UP with method 'email'
   // follows if they get in. reason: 'first', or how they came to need another:
-  // 'same_email_again' (Back to Sign Up, then Sign Up) or 'changed_email'.
+  // 'new_code_button', 'same_email_again' (Back to Sign Up, then Sign Up) or
+  // 'changed_email'.
   SIGN_UP_CODE_SENT: 'sign_up_code_sent',
   // "No account for this email" card on sign-in -> Create Account.
   SIGN_IN_CREATE_ACCOUNT_TAPPED: 'sign_in_create_account_tapped',
   // "Forgot password?" sent a code (#876). A finished reset signs the person in,
   // so it sends SIGN_IN with via: 'password_reset'. FAILED says which step broke:
-  // 'request' (sending the code), 'code' or 'new_password'.
+  // 'request' (sending the code), 'resend', 'code' or 'new_password'. resend on
+  // REQUESTED: this code came from "Send a New Code" (#917).
   PASSWORD_RESET_REQUESTED: 'password_reset_requested',
   PASSWORD_RESET_FAILED: 'password_reset_failed',
   SIGNED_OUT: 'signed_out',

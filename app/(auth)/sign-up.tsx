@@ -9,6 +9,7 @@ import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { FieldError } from '@/components/ui/field-error';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { ResendCodeButton } from '@/components/ui/resend-code-button';
 import { StyledInput } from '@/components/ui/styled-input';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
@@ -46,6 +47,9 @@ export default function SignUp() {
   // Where the last code went, to tell a second code for the same email (it
   // never arrived) from one sent after fixing a typo (#917).
   const codeSentTo = useRef<string | null>(null);
+  const [codeSentAt, setCodeSentAt] = useState(0);
+  const [codeResent, setCodeResent] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMethod, setLoadingMethod] = useState<'email' | 'google' | 'apple' | null>(null);
   const [error, setError] = useState<AuthFormError | null>(null);
@@ -83,6 +87,8 @@ export default function SignUp() {
               : 'changed_email',
       });
       codeSentTo.current = sentTo;
+      setCodeSentAt(Date.now());
+      setCodeResent(false);
       setPendingVerification(true);
     } catch (err: unknown) {
       const fallback = "Couldn't create your account. Check your details and try again.";
@@ -102,6 +108,28 @@ export default function SignUp() {
       setLoadingMethod(null);
     }
   }, [isLoaded, signUp, email, password]);
+
+  const handleResendCode = useCallback(async () => {
+    if (!isLoaded) return;
+
+    setIsResending(true);
+    setError(null);
+
+    try {
+      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      trackEvent(Events.SIGN_UP_CODE_SENT, { reason: 'new_code_button' });
+      setCode('');
+      setCodeSentAt(Date.now());
+      setCodeResent(true);
+    } catch (err: unknown) {
+      const message = getClerkErrorMessage(err, "Couldn't send a new code. Try again.");
+      setError({ spot: 'resend', message });
+      reportClerkError(err, { flow: 'sign_up_resend', method: 'email' });
+      trackEvent(Events.SIGN_UP_FAILED, { method: 'email', reason: message });
+    } finally {
+      setIsResending(false);
+    }
+  }, [isLoaded, signUp]);
 
   const handleVerification = useCallback(async () => {
     if (!isLoaded) return;
@@ -214,8 +242,10 @@ export default function SignUp() {
           <Animated.Text
             entering={FadeInDown.delay(100).duration(400)}
             className="mb-8 text-center text-gray-600"
+            style={codeResent ? { fontWeight: '600', color: '#2D1B4E' } : undefined}
+            accessibilityLiveRegion="polite"
           >
-            We sent a verification code to {email}
+            {codeResent ? 'We sent a new code to' : 'We sent a verification code to'} {email}
           </Animated.Text>
 
           <Animated.View entering={FadeInUp.delay(200).duration(400).springify()} className="mb-6">
@@ -242,13 +272,23 @@ export default function SignUp() {
               onPress={handleVerification}
               variant="primary"
               loading={isLoading}
-              disabled={isLoading}
+              disabled={isLoading || isResending}
+            />
+          </Animated.View>
+
+          <Animated.View entering={FadeInUp.delay(350).duration(400).springify()} className="mt-3">
+            <ResendCodeButton
+              sentAt={codeSentAt}
+              onPress={handleResendCode}
+              loading={isResending}
+              disabled={isLoading || isResending}
+              error={errorAt('resend')}
             />
           </Animated.View>
 
           <Animated.View
             entering={FadeInUp.delay(400).duration(400)}
-            className="mt-4 flex-row justify-center"
+            className="mt-6 flex-row justify-center"
           >
             <Pressable
               onPress={() => {
