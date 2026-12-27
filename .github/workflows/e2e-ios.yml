@@ -491,14 +491,41 @@ jobs:
             # attempt.
             ok=false
             backend_retried=false
+            crash_retried=false
             attempt=0
             while [ "$attempt" -lt 3 ]; do
               attempt=$((attempt + 1))
               scripts/e2e-convex-dev.sh ensure
-              if maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
+              rc=0
+              scripts/e2e-maestro-run.sh "e2e-artifacts/$name.log" \
+                maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" --test-output-dir "e2e-artifacts/$name" || rc=$?
+              if [ "$rc" = 0 ]; then
                 ok=true; break
               fi
-              if ! grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log"; then
+              # The driver died in the middle of the flow (#910): run the flow
+              # once more on a restarted simulator. That is when Maestro quit
+              # without a failed step and the driver no longer answers. A
+              # failed step, or a crash of the app itself, is a real failure.
+              driver_crash=false
+              if [ "$rc" != 124 ] && ! grep -qE '\.\.\. FAILED' "e2e-artifacts/$name.log" \
+                && ! grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log"; then
+                echo "::group::Why Maestro quit without a failed step (its own log)"
+                find "$HOME/.maestro/tests" e2e-artifacts -name maestro.log -mmin -10 2>/dev/null | while read -r f; do
+                  echo "--- $f"
+                  grep -v "driver status check" "$f" | grep -iE "error|fail|exception|timed out|timeout" | cut -c1-400 | tail -30 || true
+                done
+                echo "::endgroup::"
+                LIMIT_SECONDS=120 scripts/e2e-maestro-run.sh /tmp/driver-probe.log maestro hierarchy >/dev/null || true
+                if grep -q '"attributes"' /tmp/driver-probe.log; then
+                  echo "The driver still answers, so this isn't a driver crash."
+                elif ls "$HOME"/Library/Logs/DiagnosticReports/Bambino*.ips >/dev/null 2>&1; then
+                  echo "The app crashed (report below), so this isn't a driver crash."
+                elif [ "$crash_retried" = false ]; then
+                  driver_crash=true
+                  crash_retried=true
+                fi
+              fi
+              if [ "$driver_crash" = false ] && ! grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log"; then
                 # A real failure, unless another branch deployed over this
                 # commit's backend mid-flow (#526): then run the flow once more.
                 if [ "$backend_retried" = false ] && ! scripts/e2e-convex-dev.sh check; then
@@ -528,7 +555,7 @@ jobs:
                 --predicate 'process CONTAINS "maestro-driver" OR process == "testmanagerd" OR eventMessage CONTAINS "maestro-driver"' 2>/dev/null | tail -60 || true
               echo "::endgroup::"
               [ "$attempt" -lt 3 ] || break
-              echo "::warning::Maestro driver didn't start; retrying $flow."
+              echo "::warning::Maestro's driver didn't start or died mid-flow; retrying $flow."
               # Killing xcodebuild alone wasn't enough on some runners (all
               # three attempts failed on #496), so also restart the simulator.
               # The app stays installed.
@@ -540,7 +567,9 @@ jobs:
             if [ "$ok" != true ]; then
               echo "::endgroup::"
               echo "::error::$flow failed. Screen at the point of failure:"
-              maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true
+              # Time-limited: a dead driver never answers this (#910).
+              LIMIT_SECONDS=120 scripts/e2e-maestro-run.sh /tmp/hierarchy.log maestro hierarchy >/dev/null || true
+              node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)));console.log(out.join('\\n'))})" </tmp/hierarchy.log || true
               # The app's own warnings and errors from the simulator (RevenueCat,
               # Clerk, React Native), since a Release build has no JS console.
               echo "::group::App log, last 10 minutes (warnings and errors)"
