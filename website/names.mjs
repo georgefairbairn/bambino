@@ -472,7 +472,9 @@ function stateStory(n) {
 /** The state and nation rankings a name is in, as links: "#12 in California". */
 function regionChips(slug, n, esc) {
   const field = n.series === 'F' ? 'girls' : 'boys';
-  return REGIONS.map((r) => [r, r[field].find((row) => row.slug === slug)])
+  // Canada stands in for its provinces here, so popular names don't get a wall of links.
+  return REGIONS.filter((r) => r.country !== 'ca' || r.countrywide)
+    .map((r) => [r, r[field].find((row) => row.slug === slug)])
     .filter(([, row]) => row)
     .sort(([a], [b]) => (b.country === 'us') - (a.country === 'us'))
     .map(([r, row]) => [`/names/${r.slug}/`, esc(`#${row.rank} in ${r.short}`)]);
