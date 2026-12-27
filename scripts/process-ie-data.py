@@ -28,6 +28,7 @@ from collections import defaultdict
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TABLES = {'VSA50': 'M', 'VSA60': 'F'}
+TOP, TOP_YEARS = 100, 3
 
 
 def arg(key, default=None):
@@ -72,6 +73,18 @@ def read_table(path, sex, labels):
         yield int(r[year][:4]), n, sex, int(float(v))
 
 
+def top_names(counts):
+    """[[name, rank, count], ...] for the top 100; equal counts share a rank."""
+    out, rank, last = [], 0, None
+    for i, (name, count) in enumerate(sorted(counts.items(), key=lambda e: (-e[1], e[0])), 1):
+        if count != last:
+            rank, last = i, count
+        if rank > TOP:
+            break
+        out.append([name, rank, count])
+    return out
+
+
 def main():
     raw = arg('raw', os.path.join(REPO, 'data/ie-raw'))
     names = json.load(open(os.path.join(REPO, 'data/names.json'), encoding='utf-8'))
@@ -81,12 +94,14 @@ def main():
 
     counts = defaultdict(int)  # (year, sex, key) -> births
     by_spelling = defaultdict(int)  # (key, spelling) -> births since 2015
+    published = defaultdict(lambda: defaultdict(int))  # (year, sex) -> spelling -> births
     labels = set()
     years = set()
     for table, sex in TABLES.items():
         for year, name, s, count in read_table(os.path.join(raw, f'{table}.csv'), sex, labels):
             key = fold(name)
             counts[(year, s, key)] += count
+            published[(year, s)][name] += count
             if year >= 2015:
                 by_spelling[(key, name)] += count
             years.add(year)
@@ -111,6 +126,15 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, 'popularity.json'), 'w', encoding='utf-8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in records) + '\n]\n')
+
+    # The top 100s for the website's /names/ireland-baby-names/: every name, in Bambino or
+    # not, with spellings counted separately (Rían and Rian) as the CSO ranks them.
+    with open(os.path.join(out_dir, 'national.json'), 'w', encoding='utf-8') as f:
+        json.dump(
+            {'ireland': {str(y): {sex: top_names(published[(y, sex)]) for sex in 'FM'} for y in years[-TOP_YEARS:]}},
+            f, ensure_ascii=False, separators=(',', ':'),
+        )
+        f.write('\n')
 
     latest = years[-1]
     lines = [
