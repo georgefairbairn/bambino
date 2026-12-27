@@ -2,7 +2,7 @@ import { useSignInWithApple, useSignUp, useSSO } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import { BackButton } from '@/components/ui/back-button';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 
@@ -43,6 +43,9 @@ export default function SignUp() {
   const [password, setPassword] = useState(handoff?.password ?? '');
   const [code, setCode] = useState('');
   const [pendingVerification, setPendingVerification] = useState(false);
+  // Where the last code went, to tell a second code for the same email (it
+  // never arrived) from one sent after fixing a typo (#917).
+  const codeSentTo = useRef<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMethod, setLoadingMethod] = useState<'email' | 'google' | 'apple' | null>(null);
   const [error, setError] = useState<AuthFormError | null>(null);
@@ -70,6 +73,16 @@ export default function SignUp() {
       });
 
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      const sentTo = email.trim().toLowerCase();
+      trackEvent(Events.SIGN_UP_CODE_SENT, {
+        reason:
+          codeSentTo.current === null
+            ? 'first'
+            : codeSentTo.current === sentTo
+              ? 'same_email_again'
+              : 'changed_email',
+      });
+      codeSentTo.current = sentTo;
       setPendingVerification(true);
     } catch (err: unknown) {
       const fallback = "Couldn't create your account. Check your details and try again.";
