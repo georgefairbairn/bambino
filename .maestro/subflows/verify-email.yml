@@ -28,8 +28,8 @@ appId: xyz.bambinobaby.app
       - repeat:
           times: 2
           while:
-            visible: '000000'
+            visible: 'Verification code'
           commands:
-            - tapOn: '000000'
+            - tapOn: 'Verification code'
             - inputText: '424242'
       - tapOn: 'Verify Email'

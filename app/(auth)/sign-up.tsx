@@ -252,7 +252,7 @@ export default function SignUp() {
             <StyledInput
               error={error?.spot === 'code'}
               style={{ textAlign: 'center', fontSize: 24, letterSpacing: 8 }}
-              placeholder="000000"
+              placeholder="Verification code"
               value={code}
               onChangeText={(value) => {
                 setCode(value);
