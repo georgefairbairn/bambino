@@ -26,8 +26,9 @@ written to data/ca/missing-names.json, not added.
 data/ca/provinces.json holds the top 100s the website's ranking pages show
 (/names/ontario-baby-names/ and so on), for the last three years: every name,
 in Bambino or not, as {place: {year: {sex: [[name, rank, count], ...]}}}. Each
-province's list is its own published figures. "canada" adds the four together,
-joining spellings that differ only by accents, since Quebec's list has none.
+province's list is its own published figures. "canada" adds Quebec, Ontario
+and Alberta together, the three with current lists, joining spellings that
+differ only by accents, since Quebec's list has none.
 
 Needs openpyxl (pip install openpyxl).
 """
@@ -45,7 +46,8 @@ import openpyxl
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 REQUIRED = {'qc', 'on'}
 FIRST_YEAR = 1980
-PLACES = {'qc': 'quebec', 'on': 'ontario', 'ab': 'alberta', 'bc': 'british-columbia'}
+# BC's open data stops at 2023, so its pages would be two years behind the others.
+PLACES = {'qc': 'quebec', 'on': 'ontario', 'ab': 'alberta'}
 TOP, TOP_YEARS = 100, 3
 
 
@@ -175,6 +177,8 @@ def main():
             counts[(year, sex, key)] += count
             spelled.setdefault(key, name.title() if name.isupper() else name)
             provs_by_year[year].add(prov)
+            if prov not in PLACES:
+                continue
             shown = name.title() if name.isupper() else name
             by_place[PLACES[prov]][year][sex][name.lower()] += count
             top_spelled.setdefault(name.lower(), pool.get(name.lower(), shown))
@@ -198,9 +202,9 @@ def main():
     with open(os.path.join(out_dir, 'popularity.json'), 'w', encoding='utf-8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in records) + '\n]\n')
 
-    # Canada is only the four provinces together, so its years need all of them.
+    # Canada adds the three provinces together, so its years need all of them.
     for year in list(by_place['canada']):
-        if provs_by_year[year] != set(PLACES):
+        if not set(PLACES) <= provs_by_year[year]:
             del by_place['canada'][year]
     write_top_lists(by_place, top_spelled, out_dir)
 

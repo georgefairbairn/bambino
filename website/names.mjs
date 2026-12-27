@@ -779,7 +779,7 @@ ${trend ? `        ${trend.html}\n` : ''}        <p class="source">${trend?.note
         .join('\n      ')}
       ${
         REGIONS.length
-          ? `<div class="block"><h2>By state and nation</h2>${chips(
+          ? `<div class="block"><h2>By state, province and country</h2>${chips(
               REGIONS.map((r) => [`/names/${r.slug}/`, esc(regionTitle(r))]),
               'plain',
             )}</div>`
@@ -835,7 +835,7 @@ function regionIntro(r) {
     held(g) && held(b)
       ? `${g.name} and ${b.name} stayed the most popular names`
       : `${g.name} was the most popular girl name${held(g) ? ' again' : ''} and ${b.name} the most popular boy name${held(b) ? ' again' : ''}`;
-  const given = r.country === 'us' ? 'given to babies born' : 'registered';
+  const given = ['us', 'ca'].includes(r.country) ? 'given to babies born' : 'registered';
   return `The 100 most popular girl and boy names ${given} in ${r.place} in ${r.year}, from ${r.source}. ${tops}${r.prevYear ? `, and the list shows how each name moved since ${r.prevYear}` : ''}.`;
 }
 
@@ -866,12 +866,12 @@ function regionFaq(r) {
   const rest =
     r.country === 'us'
       ? 'the US as a whole'
-      : andList(REGIONS.filter((o) => o !== r && o.country === r.country).map((o) => o.place));
+      : andList(REGIONS.filter((o) => o !== r && o.country === r.country && !o.countrywide).map((o) => o.place));
   const { standouts, risers } = r;
   const faq = [
     [
       `What are the most popular baby names in ${r.place}?`,
-      `In ${r.year}, ${g.name} was the most popular girl name in ${r.place}, given to ${fmt(g.count)} babies, and ${b.name} was the most popular boy name, given to ${fmt(b.count)}.`,
+      `In ${r.year}, ${g.name} was the most popular girl name in ${r.place}, given to ${fmt(g.count)} babies, and ${b.name} was the most popular boy name, given to ${fmt(b.count)}.${r.slug === 'canada-baby-names' ? ' Those counts cover Quebec, Ontario and Alberta, where most babies in Canada are born.' : ''}`,
     ],
   ];
   if (standouts.girls.length || standouts.boys.length)
@@ -897,10 +897,10 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
     const national = LISTS.filter(
       (l) => l.slug.startsWith('top-') && l.slug.endsWith(`-names-${country}`),
     );
-    // US state pages link the other US states; the Australian and UK pages link each other.
-    const others = REGIONS.filter(
-      (o) => o !== r && (o.country === 'us') === (r.country === 'us'),
-    ).map((o) => [
+    // US states link US states and Canadian pages link each other; the Australian, UK and
+    // Irish pages link one another.
+    const family = (x) => (['us', 'ca'].includes(x.country) ? x.country : 'other');
+    const others = REGIONS.filter((o) => o !== r && family(o) === family(r)).map((o) => [
       `/names/${o.slug}/`,
       esc(regionTitle(o)),
     ]);
@@ -923,6 +923,10 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
         ? `Source: ${r.source}, ${r.year} baby names by state, from applications for Social Security cards. Ranks are by the number of babies given each name in ${r.place}, and names with the same count share a rank. Spellings are counted separately, as in the official figures. Moves compare with ${r.prevYear}. For the whole country, see the US top 100.`
         : r.country === 'au'
         ? `Source: ${r.source}, ${r.year} top 100 names. Ranks and counts are the registry's own; names with the same count share a rank, so a list can run a little past 100. Moves compare with the registry's ${r.prevYear} list. For Australia as a whole, see our combined New South Wales, Victoria and Queensland rankings.`
+        : r.slug === 'canada-baby-names'
+        ? `Sources: Retraite Québec, ServiceOntario and the Government of Alberta, ${r.year} baby names. We added up the number of babies given each name in the three provinces that have published ${r.year} lists, so the ranks are ours, not an official national list. Spellings that differ only by an accent are counted together, because the Quebec list has no accents. Names with the same count share a rank, and moves compare with ${r.prevYear}.`
+        : r.slug === 'quebec-baby-names'
+        ? `Source: ${r.source}, ${r.year} baby names. Ranks are by the number of babies given each name, and names with the same count share a rank. The published list has no accents, so Édouard appears as Edouard. Moves compare with ${r.prevYear}.`
         : `Source: ${r.source}, ${r.year} baby names. Ranks are by the number of babies given each name, and names with the same count share a rank. Spellings are counted separately, as in the official figures. Moves compare with ${r.prevYear}.`;
     const body = `    <article class="wrap names-page">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${esc(regionTitle(r))}</nav>
@@ -940,7 +944,7 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
       )}</div>
       <p class="source">${esc(note)}</p>
     </article>`;
-    const description = `The top 100 girl and boy names in ${r.place} in ${r.year}, with official ranks, the number of babies and how each name moved since ${r.prevYear ?? 'the year before'}. #1: ${r.girls[0].name} and ${r.boys[0].name}.`;
+    const description = `The top 100 girl and boy names in ${r.place} in ${r.year}, with ${r.slug === 'canada-baby-names' ? 'ranks' : 'official ranks'}, the number of babies and how each name moved since ${r.prevYear ?? 'the year before'}. #1: ${r.girls[0].name} and ${r.boys[0].name}.`;
     const list = (field) => ({
       '@context': 'https://schema.org',
       '@type': 'ItemList',
@@ -1229,10 +1233,10 @@ export function llmsGuides(siteUrl) {
     `- [The baby names couples agree on](${siteUrl}/names/couples-agree/): about ${swipes} swipes in Bambino. ${t.likePct}% of swipes are a like, and when one partner likes a name, the other likes it too ${t.partnerAlsoLikedPct}% of the time. These figures describe Bambino users, not all parents`,
   ];
   if (REGIONS.length) {
-    lines.push('', '### By state and nation', '');
+    lines.push('', '### By state, province and country', '');
     for (const r of REGIONS)
       lines.push(
-        `- [${regionTitle(r)}, ${r.year}](${siteUrl}/names/${r.slug}/): the official top 100 girl and boy names, from ${r.source}`,
+        `- [${regionTitle(r)}, ${r.year}](${siteUrl}/names/${r.slug}/): the ${r.slug === 'canada-baby-names' ? '' : 'official '}top 100 girl and boy names, from ${r.source}`,
       );
   }
   lines.push('', '### Names compared', '');
