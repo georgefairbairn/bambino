@@ -491,14 +491,29 @@ jobs:
             # attempt.
             ok=false
             backend_retried=false
+            crash_retried=false
             attempt=0
             while [ "$attempt" -lt 3 ]; do
               attempt=$((attempt + 1))
               scripts/e2e-convex-dev.sh ensure
-              if maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" --test-output-dir "e2e-artifacts/$name" 2>&1 | tee "e2e-artifacts/$name.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
+              rc=0
+              scripts/e2e-maestro-run.sh "e2e-artifacts/$name.log" \
+                maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" --test-output-dir "e2e-artifacts/$name" || rc=$?
+              if [ "$rc" = 0 ]; then
                 ok=true; break
               fi
-              if ! grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log"; then
+              # The driver died in the middle of the flow (#910): run the flow
+              # once more on a restarted simulator. Not if a step failed or the
+              # app itself crashed: those are real failures.
+              driver_crash=false
+              if [ "$rc" = 75 ] && [ "$crash_retried" = false ] \
+                && grep -q "XCTPerformOnMainRunLoop work timed out" "e2e-artifacts/$name.log" \
+                && ! grep -qE '\.\.\. FAILED' "e2e-artifacts/$name.log" \
+                && ! ls "$HOME"/Library/Logs/DiagnosticReports/Bambino*.ips >/dev/null 2>&1; then
+                driver_crash=true
+                crash_retried=true
+              fi
+              if [ "$driver_crash" = false ] && ! grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log"; then
                 # A real failure, unless another branch deployed over this
                 # commit's backend mid-flow (#526): then run the flow once more.
                 if [ "$backend_retried" = false ] && ! scripts/e2e-convex-dev.sh check; then
@@ -528,7 +543,7 @@ jobs:
                 --predicate 'process CONTAINS "maestro-driver" OR process == "testmanagerd" OR eventMessage CONTAINS "maestro-driver"' 2>/dev/null | tail -60 || true
               echo "::endgroup::"
               [ "$attempt" -lt 3 ] || break
-              echo "::warning::Maestro driver didn't start; retrying $flow."
+              echo "::warning::Maestro's driver didn't start or died mid-flow; retrying $flow."
               # Killing xcodebuild alone wasn't enough on some runners (all
               # three attempts failed on #496), so also restart the simulator.
               # The app stays installed.
@@ -540,7 +555,8 @@ jobs:
             if [ "$ok" != true ]; then
               echo "::endgroup::"
               echo "::error::$flow failed. Screen at the point of failure:"
-              maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true
+              # A crashed or stuck driver would hang this too (#910).
+              [ "$rc" = 75 ] || [ "$rc" = 124 ] || maestro hierarchy 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const out=[];(function w(n){if(!n)return;const a=n.attributes||{};const t=[a.text,a.accessibilityText,a['resource-id']].filter(Boolean).join(' | ');if(t)out.push(t);(n.children||[]).forEach(w)})(JSON.parse(s.slice(s.indexOf('{'))));console.log(out.join('\\n'))})" || true
               # The app's own warnings and errors from the simulator (RevenueCat,
               # Clerk, React Native), since a Release build has no JS console.
               echo "::group::App log, last 10 minutes (warnings and errors)"
