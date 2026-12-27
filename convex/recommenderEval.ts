@@ -139,7 +139,7 @@ export function auc(scores: number[], labels: number[]): number | null {
   // Rank-sum (Mann-Whitney) with ties counted as half.
   const all = scores.map((s, i) => ({ s, l: labels[i] })).sort((a, b) => a.s - b.s);
   let rankSumPos = 0;
-  for (let i = 0; i < all.length; ) {
+  for (let i = 0; i < all.length;) {
     let j = i + 1;
     while (j < all.length && all[j]!.s === all[i]!.s) j++;
     const avgRank = (i + 1 + j) / 2;
@@ -452,9 +452,10 @@ function roundTo(x: number, step: number): number {
 export type QueueSource = 'ranked' | 'explore' | 'partner';
 
 /**
- * Interleave the live queue: about 1 card in 4 comes from `explore` (today's
+ * Interleave the live queue: about 1 card in 8 comes from `explore` (the
  * popularity-walk order, so the queue never narrows into one style and the
- * ranked cards have a within-user baseline), up to 1 in 5 from `partner`
+ * ranked cards have a within-user baseline; it was 1 in 4 until the first
+ * two weeks showed people like ranked names clearly more often, #913), up to 1 in 5 from `partner`
  * (names the partner liked; George's pick, 15 Dec 2026), the rest from
  * `ranked`. A name appears once, tagged with the list it came from. When a
  * list runs out, the others fill in.
@@ -481,7 +482,7 @@ export function mixQueue<T extends { _id: string }>(
     return false;
   };
   for (let pos = 0; out.length < limit; pos++) {
-    const first: QueueSource = pos % 5 === 2 ? 'partner' : pos % 4 === 3 ? 'explore' : 'ranked';
+    const first: QueueSource = pos % 5 === 2 ? 'partner' : pos % 8 === 3 ? 'explore' : 'ranked';
     const order: QueueSource[] = [first, 'ranked', 'explore', 'partner'];
     if (!order.some((src) => take(src))) break;
   }

@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { internal } from './_generated/api';
 import {
+  mixQueue,
   auc,
   contentKeys,
   contentScore,
@@ -156,5 +157,26 @@ describe('recommender:replay', () => {
 
     // A second run with nothing new writes nothing.
     expect((await t.action(internal.recommender.rebuildModel, {})).namesChanged).toBe(0);
+  });
+});
+
+describe('mixQueue', () => {
+  const list = (prefix: string, n: number) =>
+    Array.from({ length: n }, (_, i) => ({ _id: `${prefix}${i}` }));
+  const share = (queue: { queueSource: string }[], source: string) =>
+    queue.filter((c) => c.queueSource === source).length / queue.length;
+
+  test('about 1 card in 8 explores when there are no partner cards', () => {
+    const queue = mixQueue(list('r', 200), list('e', 200), [], 80);
+    expect(queue).toHaveLength(80);
+    expect(share(queue, 'explore')).toBeCloseTo(0.1, 1);
+    expect(share(queue, 'explore')).toBeGreaterThan(0);
+    expect(share(queue, 'explore')).toBeLessThanOrEqual(1 / 8);
+  });
+
+  test('partner cards keep 1 slot in 5', () => {
+    const queue = mixQueue(list('r', 200), list('e', 200), list('p', 200), 80);
+    expect(share(queue, 'partner')).toBe(1 / 5);
+    expect(share(queue, 'explore')).toBeLessThanOrEqual(1 / 8);
   });
 });
