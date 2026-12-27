@@ -70,6 +70,14 @@ Can't open the app? Email hello@bambinobaby.xyz from the address you signed up w
 
 Your password needs at least 8 characters. We also turn down passwords that were in a data leak from another website, because people try those on other accounts. It doesn't mean your Bambino account has a problem. Choose a different password, or sign up with Apple or Google instead.
 
+### Why haven't I received my code?
+
+The code comes by email and can take a minute or two. Check your junk or spam folder, and check that you typed your email address correctly.
+
+To get a new code when you're signing up, tap **Back to Sign Up**, then tap **Sign Up** again. If you're resetting your password, tap **Back to Sign In**, then **Forgot password?**. Use the code from the newest email, because older ones may not work.
+
+If it still doesn't arrive, you can sign up with Apple or Google instead, or email us.
+
 ### Why can't I sign in?
 
 If Bambino says your password is incorrect, tap **Forgot password?** on the sign-in screen. We'll email you a code, and you can use it to set a new password.
