@@ -3,7 +3,6 @@ import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
 import * as Sentry from '@sentry/react-native';
-import { REVIEW_LIKE_THRESHOLD } from '@/constants/swipe';
 import { Events, trackEvent } from '@/lib/analytics';
 
 // Our own record of when we've called Apple's review prompt. Apple shows it
@@ -19,6 +18,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_ASKS_PER_YEAR = 3;
 const MIN_GAP_MS = 60 * DAY_MS;
 const YEAR_MS = 365 * DAY_MS;
+
+// Fire after the user has liked this many names. Deliberately NOT 10: the
+// one-time partner-invite nudge fires at 10 likes on the same screen, and the
+// two stacked on top of each other. Keep these thresholds apart.
+const LIKE_THRESHOLD = 25;
 
 // Don't ask the moment a match lands: give people time to look at the match
 // and what it means first. The ask waits for a later session (app launch or
@@ -157,7 +161,7 @@ export function useReviewPrompt(likedCount: number | undefined) {
 
   useEffect(() => {
     if (attemptedRef.current) return;
-    if (likedCount === undefined || likedCount < REVIEW_LIKE_THRESHOLD) return;
+    if (likedCount === undefined || likedCount < LIKE_THRESHOLD) return;
     attemptedRef.current = true;
     void maybeRequestReview('likes', { like_count: likedCount });
   }, [likedCount]);

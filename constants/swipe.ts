@@ -10,10 +10,6 @@ export const SWIPE_VELOCITY = 800; // velocity threshold for quick swipes
 // the one-time "Adjust your filters" nudge on the swipe screen.
 export const FILTER_NUDGE_REJECT_THRESHOLD = 5;
 
-// Likes that trigger the one-off App Store review ask. The partner invite
-// (lib/invite-nudge.ts) skips this like so the two can't stack.
-export const REVIEW_LIKE_THRESHOLD = 25;
-
 // Layout heights (approximate safe area + header + tab bar)
 export const HEADER_HEIGHT = 64; // Compact header row
 export const TAB_BAR_HEIGHT = 80; // Bottom tab bar

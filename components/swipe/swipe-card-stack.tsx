@@ -102,7 +102,7 @@ export function SwipeCardStack({
   );
 
   // Reactive like count → drives the one-off App Store review ask at 25 likes
-  // (REVIEW_LIKE_THRESHOLD; matches ask in a later session, see
+  // (LIKE_THRESHOLD in use-review-prompt; matches ask in a later session, see
   // useDeferredMatchReview). The optimistic update above bumps this in
   // lockstep with the swipe, so it fires right as the 25th like lands.
   const selectionStats = useQuery(api.selections.getSelectionStats);

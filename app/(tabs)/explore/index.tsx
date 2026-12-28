@@ -9,7 +9,6 @@ import { useOutOfSwipes } from '@/hooks/use-out-of-swipes';
 import { useFilterNudge } from '@/hooks/use-filter-nudge';
 import { SwipeCardStack } from '@/components/swipe/swipe-card-stack';
 import { InviteNudge } from '@/components/partner/invite-nudge';
-import type { SavedSwipe } from '@/lib/invite-nudge';
 import { ResetPill } from '@/components/swipe/reset-pill';
 import { Paywall } from '@/components/paywall';
 import { ExploreHeader } from '@/components/swipe/explore-header';
@@ -66,15 +65,6 @@ export default function ExploreView() {
   const outOfSwipes = useOutOfSwipes();
   const [showPaywall, setShowPaywall] = useState(false);
 
-  const [lastSwipe, setLastSwipe] = useState<SavedSwipe | null>(null);
-  const handleSwipeSaved = useCallback(
-    (type: SavedSwipe['type']) => {
-      registerSwipe(type);
-      setLastSwipe({ type });
-    },
-    [registerSwipe],
-  );
-
   const handleFilterPress = useCallback(() => {
     if (pulseActive || bannerVisible) {
       trackEvent(Events.FILTER_NUDGE_TAPPED);
@@ -105,18 +95,17 @@ export default function ExploreView() {
         <ErrorBoundary>
           <SwipeCardStack
             key={swipeQueueKey}
-            onSwipeResult={handleSwipeSaved}
+            onSwipeResult={registerSwipe}
             nudgeBannerVisible={bannerVisible}
             onNudgeBannerPress={handleFilterPress}
             outOfSwipes={outOfSwipes}
             onExplorePremium={() => setShowPaywall(true)}
           />
         </ErrorBoundary>
-        {/* One-time partner invite. Held back while the filter banner is up so
-            the two never stack. Not for the Filters pill's pulse: that lasts
-            all session for people who ignore it, who'd then never see this.
-            The out-of-swipes screen already shows their code. */}
-        <InviteNudge lastSwipe={lastSwipe} suppressed={bannerVisible || outOfSwipes !== false} />
+        {/* One-time partner-invite nudge. Held back while the filter nudge owns
+            the screen so the two can never stack; it re-qualifies next session.
+            Also while out of swipes: that screen already shows the code. */}
+        <InviteNudge suppressed={bannerVisible || pulseActive || outOfSwipes !== false} />
         {/* Here rather than on the out-of-swipes screen, which goes away the
             moment Premium starts and would take the confirmation with it. */}
         <Paywall

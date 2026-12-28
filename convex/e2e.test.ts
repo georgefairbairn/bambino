@@ -45,27 +45,6 @@ describe('e2e.setSwipesRemaining', () => {
   });
 });
 
-describe('e2e.setSwipeTotal', () => {
-  test('refuses when the hooks are off', async () => {
-    vi.stubEnv('CONVEX_CLOUD_URL', 'https://prod-example-123.convex.cloud');
-    const t = newTest();
-    await seedUser(t, { clerkId: 'c1', email });
-    await expect(t.mutation(api.e2e.setSwipeTotal, { email, total: 39 })).rejects.toThrow(
-      'hooks are off',
-    );
-  });
-
-  test('tops the count up with passes and keeps the likes', async () => {
-    vi.stubEnv('CONVEX_CLOUD_URL', E2E_DEPLOYMENTS[0]);
-    const t = newTest();
-    const id = await seedUser(t, { clerkId: 'c1', email, likedCount: 2, rejectedCount: 1 });
-    await t.mutation(api.e2e.setSwipeTotal, { email, total: 39 });
-    const user = await getUser(t, id);
-    expect(user?.likedCount).toBe(2);
-    expect(user?.rejectedCount).toBe(37);
-  });
-});
-
 describe('e2e.setPopularityCountry', () => {
   test('refuses when the hooks are off', async () => {
     vi.stubEnv('CONVEX_CLOUD_URL', 'https://prod-example-123.convex.cloud');

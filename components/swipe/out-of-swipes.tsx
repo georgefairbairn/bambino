@@ -78,7 +78,6 @@ export function OutOfSwipes({ onExplorePremium }: OutOfSwipesProps) {
           <PartnerCodeBox
             code={shareCode}
             source="swipe_allowance"
-            white
             onSharePress={() => trackEvent(Events.SWIPE_ALLOWANCE_ACTION, { action: 'invite' })}
             // Without notifications they never hear that their partner joined (#725).
             onShared={() => promptForPush('invite')}
