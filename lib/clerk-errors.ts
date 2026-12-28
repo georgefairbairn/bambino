@@ -84,6 +84,23 @@ export interface AuthFormError {
 const LEAKED_PASSWORD_MESSAGE =
   "That password was in a data leak from another website, so it isn't safe to use. Choose a different one.";
 
+const MISTYPED_EMAIL_MESSAGE = "That doesn't look like a full email address. Check it for typos.";
+
+/**
+ * Our wording when Clerk can't read the email address, or null for any other
+ * error. Clerk's own message is only "is invalid" (#932).
+ */
+export function getMistypedEmailMessage(err: unknown): string | null {
+  const clerkError = firstClerkError(err);
+  if (clerkError?.code !== 'form_param_format_invalid') return null;
+  return isEmailParam(clerkError) ? MISTYPED_EMAIL_MESSAGE : null;
+}
+
+function isEmailParam(clerkError: ClerkAPIError | undefined): boolean {
+  const param = clerkError?.meta?.paramName;
+  return param === 'email_address' || param === 'identifier';
+}
+
 /**
  * For accounts made with Google or Apple, which have no password. Android has
  * no Apple button, so its wording points to Forgot password instead: Clerk
@@ -113,11 +130,9 @@ export function getAuthFormError(
   if (clerkError?.code === 'form_password_pwned') {
     return { spot: 'password', message: LEAKED_PASSWORD_MESSAGE, leakedPassword: true };
   }
-  const param = clerkError?.meta?.paramName;
-  const isEmail = param === 'email_address' || param === 'identifier';
   return {
-    spot: isEmail && fallbackSpot === 'password' ? 'email' : fallbackSpot,
-    message: getClerkErrorMessage(err, fallback),
+    spot: isEmailParam(clerkError) && fallbackSpot === 'password' ? 'email' : fallbackSpot,
+    message: getMistypedEmailMessage(err) ?? getClerkErrorMessage(err, fallback),
   };
 }
 
