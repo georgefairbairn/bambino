@@ -873,7 +873,7 @@ function regionFaq(r) {
   const faq = [
     [
       `What are the most popular baby names in ${r.place}?`,
-      `In ${r.year}, ${g.name} was the most popular girl name in ${r.place}, given to ${fmt(g.count)} babies, and ${b.name} was the most popular boy name, given to ${fmt(b.count)}.${r.slug === 'canada-baby-names' ? ' Those counts cover Quebec, Ontario and Alberta, where most babies in Canada are born.' : ''}`,
+      `In ${r.year}, ${g.name} was the most popular girl name in ${r.place}, given to ${fmt(g.count)} babies, and ${b.name} was the most popular boy name, given to ${fmt(b.count)}.`,
     ],
   ];
   if (standouts.girls.length || standouts.boys.length)
@@ -926,7 +926,7 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
         : r.country === 'au'
         ? `Source: ${r.source}, ${r.year} top 100 names. Ranks and counts are the registry's own; names with the same count share a rank, so a list can run a little past 100. Moves compare with the registry's ${r.prevYear} list. For Australia as a whole, see our combined New South Wales, Victoria and Queensland rankings.`
         : r.slug === 'canada-baby-names'
-        ? `Sources: Retraite Québec, ServiceOntario and the Government of Alberta, ${r.year} baby names. We added up the number of babies given each name in the three provinces that have published ${r.year} lists, so the ranks are ours, not an official national list. Spellings that differ only by an accent are counted together, because the Quebec list has no accents. Names with the same count share a rank, and moves compare with ${r.prevYear}.`
+        ? `Source: Statistics Canada, first names at birth, ${r.year}. Ranks are by the number of babies given each name across Canada, and names with the same count share a rank. The published list has no accents, so Chloé appears as Chloe. Spellings are otherwise counted separately, as in the official figures. Moves compare with ${r.prevYear}.`
         : r.slug === 'quebec-baby-names'
         ? `Source: ${r.source}, ${r.year} baby names. Ranks are by the number of babies given each name, and names with the same count share a rank. The published list has no accents, so Édouard appears as Edouard. Moves compare with ${r.prevYear}.`
         : `Source: ${r.source}, ${r.year} baby names. Ranks are by the number of babies given each name, and names with the same count share a rank. Spellings are counted separately, as in the official figures. Moves compare with ${r.prevYear}.`;

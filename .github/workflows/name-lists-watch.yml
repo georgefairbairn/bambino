@@ -3,7 +3,9 @@
 # Marketing lead refreshes the data and the website's ranking pages
 # (/names/nsw-baby-names/ and the rest) the same day. The Australian states
 # publish the previous year in January (Victoria on 13 Jan in 2026), Scotland
-# in March, and ONS (England and Wales) in the second half of the year.
+# in March, and ONS (England and Wales) in the second half of the year. The
+# Canadian provinces and Ireland publish from December to spring, and
+# Statistics Canada's national table comes out in September.
 #
 # Refresh steps are in the issue body and data/name-data-refresh.txt.
 name: Name lists watch
@@ -31,12 +33,13 @@ jobs:
           set +e -uo pipefail
           have() { jq -r --arg r "$2" '.[$r] | keys | map(tonumber) | max' "$1" 2>/dev/null || echo 0; }
           maxyear() { grep -oE '(19|20)[0-9]{2}' | sort -n | tail -1; }
-          ckan() { curl -sSf --max-time 60 "$1/api/3/action/package_show?id=$2"; }
+          ckan() { curl -sSf --retry 4 --retry-delay 10 --retry-all-errors --max-time 60 "$1/api/3/action/package_show?id=$2"; }
           # Some portals answer 200 with an empty body; only accept a real CKAN reply.
           ckanok() { local out; out=$(ckan "$@") && jq -e '.success' >/dev/null 2>&1 <<<"$out" && printf '%s' "$out"; }
           new=""
           note() {  # region, label, ours, theirs
             echo "$2: ours $3, published ${4:-unknown}"
+            [ -n "${4:-}" ] || echo "::warning::Couldn't read the newest year for $2"
             if [ -n "${4:-}" ] && [ "$4" -gt "$3" ]; then new="$new- $2: $4 list is out (we have $3)"$'\n'; fi
           }
 
@@ -45,7 +48,7 @@ jobs:
           nsw=$(curl -sSfL --max-time 120 "$nsw_url" | tr -d '\r' | awk -F, 'NR>1 {print $NF}' | maxyear)
           note nsw "New South Wales" "$(have data/au/states.json nsw)" "$nsw"
 
-          vic=$(ckan https://data.gov.au/data popular-baby-names1 \
+          vic=$( (ckanok https://discover.data.vic.gov.au popular-baby-names || ckanok https://data.gov.au/data popular-baby-names1) \
             | jq -r '.result.resources[] | select(.format|test("xlsx";"i")) | .name' | maxyear)
           note vic "Victoria" "$(have data/au/states.json vic)" "$vic"
 
@@ -65,6 +68,41 @@ jobs:
           ons=$(curl -sSfL --max-time 60 https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesinenglandandwalesfrom1996 \
             | grep -oE '1996 ?to ?(19|20)[0-9]{2}' | maxyear)
           note ew "England and Wales" "$(have data/uk/nations.json ew)" "$ons"
+
+          # Canadian provinces, through their open-data catalogues.
+          urls() { ckanok "$1" "$2" | jq -r --arg f "$3" '.result.resources[] | select(.format|test($f;"i")) | .url'; }
+          on=$(urls https://data.ontario.ca ontario-top-baby-names-female '^csv$' | while read -r u; do
+            curl -sSfL --retry 4 --retry-delay 10 --retry-all-errors --max-time 120 "$u" | cut -d, -f1; done | maxyear)
+          note ontario "Ontario" "$(have data/ca/provinces.json ontario)" "$on"
+
+          # Quebec has a column per year, named A_2025.
+          qc=$(urls https://open.canada.ca/data 13db2583-427a-4e5f-b679-8532d3df571f '^csv$' | while read -r u; do
+            curl -sSfL --retry 4 --retry-delay 10 --retry-all-errors --max-time 120 "$u" | sed -n 1p; done | grep -oE 'A_[0-9]{4}' | maxyear)
+          note quebec "Quebec" "$(have data/ca/provinces.json quebec)" "$qc"
+
+          pip install --quiet openpyxl
+          ab=$(urls https://open.canada.ca/data 11245675-b047-49fc-8bd1-cc2ce8314a6d '^xlsx$' | while read -r u; do
+            curl -sSfL --retry 4 --retry-delay 10 --retry-all-errors --max-time 120 -o /tmp/ab.xlsx "$u" && python3 - <<'PY'
+          import openpyxl
+          col = None
+          for row in openpyxl.load_workbook('/tmp/ab.xlsx', read_only=True).active.iter_rows(values_only=True):
+              if col is None:
+                  header = [str(c or '').strip().lower() for c in row]
+                  col = header.index('year') if 'first name' in header else None
+              elif len(row) > col and row[col]:
+                  print(row[col])
+          PY
+          done | maxyear)
+          note alberta "Alberta" "$(have data/ca/provinces.json alberta)" "$ab"
+
+          can=$(curl -sSf --retry 4 --retry-delay 10 --retry-all-errors --max-time 60 -H 'Content-Type: application/json' -d '[{"productId":17100147}]' \
+            https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata | jq -r '.[0].object.cubeEndDate' | maxyear)
+          note canada "Canada" "$(have data/ca/provinces.json canada)" "$can"
+
+          # The year is in the CSO table's TLIST(A1) column.
+          ie=$(curl -sSfL --retry 4 --retry-delay 10 --retry-all-errors --max-time 180 https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA60/CSV/1.0/en \
+            | python3 -c 'import csv, sys; r = csv.DictReader(sys.stdin); print("\n".join({v for row in r for k, v in row.items() if k and "TLIST" in k}))' | maxyear)
+          note ireland "Ireland" "$(have data/ie/national.json ireland)" "$ie"
 
           {
             echo 'new<<EOF'
@@ -88,8 +126,9 @@ jobs:
           Refresh the data and the website's state and nation ranking pages today, while people are searching for them:
 
           1. On a fresh \`claude/\` branch, change the date line in \`data/name-data-refresh.txt\` and push. That runs \`au-name-data.yml\` and \`uk-name-data.yml\`, which download the newest lists and commit \`data/au\` and \`data/uk\` to the branch (check their step summaries).
-          2. Pull, then run \`python3 scripts/website-names-data.py && node website/build.mjs\`, commit and push (a bot commit doesn't trigger PR checks, so this push does).
-          3. Open a PR (\`Closes\` this issue). Read the new pages, check the Convex staging import, and merge per CLAUDE.md. Merging imports the popularity into production and IndexNow submits the changed pages; also send them to Bing SubmitUrlbatch.
+          2. For Canada or Ireland, also change a comment in \`ca-name-data.yml\` or \`ie-name-data.yml\` in the same push; those jobs commit \`data/ca\` and \`data/ie\`.
+          3. Pull, then run \`python3 scripts/website-names-data.py && node website/build.mjs\`, commit and push (a bot commit doesn't trigger PR checks, so this push does).
+          4. Open a PR (\`Closes\` this issue). Read the new pages, check the Convex staging import, and merge per CLAUDE.md. Merging imports the popularity into production and IndexNow submits the changed pages; also send them to Bing SubmitUrlbatch.
 
           Opened by name-lists-watch.yml.
           EOF

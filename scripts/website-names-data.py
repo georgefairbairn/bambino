@@ -465,7 +465,7 @@ REGIONS = [
     )
 ] + [
     ('canada', 'ca', 'canada-baby-names', 'Canada', 'Canada',
-     'the Quebec, Ontario and Alberta lists added together'),
+     'Statistics Canada'),
     ('ontario', 'ca', 'ontario-baby-names', 'Ontario', 'Ontario', 'ServiceOntario'),
     ('quebec', 'ca', 'quebec-baby-names', 'Quebec', 'Quebec', 'Retraite Québec'),
     ('alberta', 'ca', 'alberta-baby-names', 'Alberta', 'Alberta', 'the Government of Alberta'),
