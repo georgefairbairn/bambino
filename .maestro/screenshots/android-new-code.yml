@@ -1,0 +1,44 @@
+# Review-only (#917): someone whose sign-up code didn't arrive waits out the 30
+# seconds, sends a new one and gets in with it. The "android-" prefix makes the
+# Android job run it as well as iOS.
+appId: xyz.bambinobaby.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      all: allow
+      notifications: unset
+- runScript: ../scripts/new-account.js
+- extendedWaitUntil:
+    visible:
+      id: 'welcome-start'
+    timeout: 180000
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Create your account'
+          commands:
+            - tapOn:
+                id: 'welcome-start'
+      - extendedWaitUntil:
+          visible: 'Create your account'
+          timeout: 60000
+- runFlow: ../subflows/sign-up-details.yml
+- takeScreenshot: new-code-waiting
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: ../subflows/dismiss-save-password.yml
+      - extendedWaitUntil:
+          visible: 'Send a New Code'
+          timeout: 60000
+- takeScreenshot: new-code-ready
+- tapOn: 'Send a New Code'
+- extendedWaitUntil:
+    visible: 'We sent a new code to .*'
+    timeout: 60000
+- takeScreenshot: new-code-sent
+- runFlow: ../subflows/verify-email.yml

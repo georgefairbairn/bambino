@@ -72,7 +72,7 @@ export function getClerkErrorMessage(err: unknown, fallback: string): string {
 }
 
 /** Where on an auth form an error belongs: the message shows right under it. */
-export type AuthErrorSpot = 'email' | 'password' | 'code' | 'google' | 'apple';
+export type AuthErrorSpot = 'email' | 'password' | 'code' | 'resend' | 'google' | 'apple';
 
 export interface AuthFormError {
   spot: AuthErrorSpot;

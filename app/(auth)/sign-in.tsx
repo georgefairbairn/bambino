@@ -9,6 +9,7 @@ import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { FieldError } from '@/components/ui/field-error';
 import { GradientBackground } from '@/components/ui/gradient-background';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { ResendCodeButton } from '@/components/ui/resend-code-button';
 import { StyledInput } from '@/components/ui/styled-input';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
@@ -61,6 +62,9 @@ export default function SignIn() {
   const [resetFlow, setResetFlow] = useState<'idle' | 'code' | 'new-password'>('idle');
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [codeSentAt, setCodeSentAt] = useState(0);
+  const [codeResent, setCodeResent] = useState(false);
+  const [isResending, setIsResending] = useState(false);
 
   // Prefer what this app saved at the last sign-in; fall back to Clerk's record
   // for people who last signed in before the app saved it (pre-1.4.0).
@@ -171,7 +175,9 @@ export default function SignIn() {
         strategy: 'reset_password_email_code',
         identifier: email,
       });
-      trackEvent(Events.PASSWORD_RESET_REQUESTED);
+      trackEvent(Events.PASSWORD_RESET_REQUESTED, { resend: false });
+      setCodeSentAt(Date.now());
+      setCodeResent(false);
       setResetFlow('code');
     } catch (err: unknown) {
       const message = getClerkErrorMessage(err, "Couldn't send the code. Try again.");
@@ -180,6 +186,31 @@ export default function SignIn() {
       trackEvent(Events.PASSWORD_RESET_FAILED, { step: 'request', reason: message });
     } finally {
       setIsLoading(false);
+    }
+  }, [isLoaded, signIn, email]);
+
+  const handleResendCode = useCallback(async () => {
+    if (!isLoaded) return;
+
+    setIsResending(true);
+    setError(null);
+
+    try {
+      await signIn.create({
+        strategy: 'reset_password_email_code',
+        identifier: email,
+      });
+      trackEvent(Events.PASSWORD_RESET_REQUESTED, { resend: true });
+      setCode('');
+      setCodeSentAt(Date.now());
+      setCodeResent(true);
+    } catch (err: unknown) {
+      const message = getClerkErrorMessage(err, "Couldn't send a new code. Try again.");
+      setError({ spot: 'resend', message });
+      reportClerkError(err, { flow: 'reset_password_resend' });
+      trackEvent(Events.PASSWORD_RESET_FAILED, { step: 'resend', reason: message });
+    } finally {
+      setIsResending(false);
     }
   }, [isLoaded, signIn, email]);
 
@@ -334,13 +365,23 @@ export default function SignIn() {
         ) : (
           <Animated.Text
             entering={FadeInDown.delay(100).duration(400)}
-            className="mb-8 text-center text-base text-gray-500"
+            className={`${resetFlow === 'code' ? 'mb-4' : 'mb-8'} text-center text-base text-gray-500`}
           >
             {resetFlow === 'idle' && lastMethod !== undefined && 'Sign in to your account'}
-            {resetFlow === 'code' && 'Enter the code sent to your email'}
+            {resetFlow === 'code' && 'Reset your password'}
             {resetFlow === 'new-password' && 'Choose a new password'}
           </Animated.Text>
         )}
+        {resetFlow === 'code' ? (
+          <Animated.Text
+            entering={FadeInDown.duration(400)}
+            className="mb-8 text-center text-gray-600"
+            style={codeResent ? { fontWeight: '600', color: '#2D1B4E' } : undefined}
+            accessibilityLiveRegion="polite"
+          >
+            {codeResent ? 'We sent a new code to' : 'We sent a code to'} {email}
+          </Animated.Text>
+        ) : null}
 
         {resetFlow === 'idle' && notFoundEmail ? (
           <Animated.View
@@ -537,14 +578,27 @@ export default function SignIn() {
 
             <Animated.View
               entering={FadeInUp.delay(100).duration(400).springify()}
-              className="mb-4"
+              className="mb-3"
             >
               <GradientButton
                 title="Verify Code"
                 onPress={handleVerifyCode}
                 variant="primary"
                 loading={isLoading}
-                disabled={isLoading}
+                disabled={isLoading || isResending}
+              />
+            </Animated.View>
+
+            <Animated.View
+              entering={FadeInUp.delay(150).duration(400).springify()}
+              className="mb-6"
+            >
+              <ResendCodeButton
+                sentAt={codeSentAt}
+                onPress={handleResendCode}
+                loading={isResending}
+                disabled={isLoading || isResending}
+                error={errorAt('resend')}
               />
             </Animated.View>
 
