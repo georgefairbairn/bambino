@@ -148,15 +148,13 @@ export default defineSchema({
     name: v.string(),
     gender: v.string(), // 'M' | 'F'
     year: v.number(),
+    // Negative when a newer data file no longer has this row (#929): the old
+    // rank with its sign flipped, kept rather than deleted. Reads skip those.
     rank: v.number(),
     count: v.number(),
-    // Set when a newer data file no longer has this row (#929). Kept rather
-    // than deleted; every read skips it.
-    retired: v.optional(v.boolean()),
   })
     .index('by_country_name_gender_year', ['country', 'name', 'gender', 'year'])
-    .index('by_country_year_gender_rank', ['country', 'year', 'gender', 'rank'])
-    .index('by_country_year_gender_retired_rank', ['country', 'year', 'gender', 'retired', 'rank']),
+    .index('by_country_year_gender_rank', ['country', 'year', 'gender', 'rank']),
 
   // Per-country swipe order and rank for names that are popular there (#449).
   // getSwipeQueue walks these tiers first for a user whose popularityCountry

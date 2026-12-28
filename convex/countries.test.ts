@@ -172,7 +172,7 @@ describe('popularity country', () => {
     });
     expect(summary?.totalRankedNames).toBe(1);
     const stored = await t.run((ctx) => ctx.db.query('countryPopularity').collect());
-    expect(stored.find((r) => r.name === 'Baker')).toMatchObject({ rank: 2, retired: true });
+    expect(stored.find((r) => r.name === 'Baker')).toMatchObject({ rank: -2, count: 30 });
     const ranked = await t.run((ctx) => ctx.db.query('nameCountryRanks').collect());
     expect(ranked).toHaveLength(1);
 
