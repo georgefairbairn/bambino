@@ -13,15 +13,17 @@ their lists as open data, and Statistics Canada publishes a national table.
     bc/F-*.csv, bc/M-*.csv    NAME,1924,...,TOTAL (names given 5+)     1924-
     statcan/names.zip         table 17-10-0147, whole country, 5+      1991-
 
-For the app's popularity, each year's provincial counts are summed across the provinces, then ranked within
-Bambino's own names (the same way the SSA data is ranked), and written one
-record per line to data/ca/popularity.json:
+The app's popularity uses the national table from its first year, 1991
+(issue #929). Before that the provincial counts are summed. Each year is
+ranked within Bambino's own names (the same way the SSA data is ranked), and
+written one record per line to data/ca/popularity.json:
 
     {"name": "Olivia", "gender": "F", "year": 2024, "rank": 1, "count": 1234}
 
-A year is only published when Quebec and Ontario (the two largest) and at
-least one other province have it, so the provinces summed stay comparable
-from year to year. Names in recent lists that Bambino doesn't have yet are
+A provincial year is only used when Quebec and Ontario (the two largest) and
+at least one other province have it, so the provinces summed stay comparable
+from year to year. Provincial years newer than the national table are left
+out, so the newest years never switch source. Names in recent lists that Bambino doesn't have yet are
 written to data/ca/missing-names.json, not added.
 
 data/ca/provinces.json holds the top 100s the website's ranking pages show
@@ -47,6 +49,7 @@ import openpyxl
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 REQUIRED = {'qc', 'on'}
+NATIONAL = 'national'
 FIRST_YEAR = 1980
 # BC's open data stops at 2023, so its pages would be two years behind the others.
 PLACES = {'qc': 'quebec', 'on': 'ontario', 'ab': 'alberta'}
@@ -195,23 +198,33 @@ def main():
     # place -> year -> sex -> name key -> births, for the website's top 100s
     by_place = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int))))
     top_spelled = {}
+    # The first year of the national table, where the app's counts switch to it.
+    national = list(statcan(raw))
+    national_from = min(year for year, *_ in national)
+
+    def add(year, name, sex, count):
+        key = name.lower()
+        if key not in pool and fold(key) in pool:
+            key = fold(key)
+        counts[(year, sex, key)] += count
+        spelled.setdefault(key, name.title() if name.isupper() else name)
+
     for source in (qc, on, ab, bc):
         for prov, year, name, sex, count in source(raw):
             if year < FIRST_YEAR:
                 continue
-            key = name.lower()
-            if key not in pool and fold(key) in pool:
-                key = fold(key)
-            counts[(year, sex, key)] += count
-            spelled.setdefault(key, name.title() if name.isupper() else name)
-            provs_by_year[year].add(prov)
+            if year < national_from:
+                add(year, name, sex, count)
+                provs_by_year[year].add(prov)
             if prov not in PLACES:
                 continue
             shown = name.title() if name.isupper() else name
             by_place[PLACES[prov]][year][sex][name.lower()] += count
             top_spelled.setdefault(name.lower(), pool.get(name.lower(), shown))
 
-    for year, name, sex, count in statcan(raw):
+    for year, name, sex, count in national:
+        add(year, name, sex, count)
+        provs_by_year[year].add(NATIONAL)
         by_place['canada'][year][sex][name.lower()] += count
         top_spelled.setdefault(name.lower(), pool.get(name.lower(), name.title() if name.isupper() else name))
     for sex in 'FM':
@@ -219,7 +232,7 @@ def main():
         if len(by_place['canada'][latest_national][sex]) < TOP:
             raise ValueError(f'Statistics Canada table has too few {sex} names for {latest_national}')
 
-    years = sorted(y for y, p in provs_by_year.items() if REQUIRED <= p and len(p) >= 3)
+    years = sorted(y for y, p in provs_by_year.items() if NATIONAL in p or (REQUIRED <= p and len(p) >= 3))
     records = []
     for year in years:
         for sex in ('M', 'F'):
@@ -243,7 +256,7 @@ def main():
         f'Canadian popularity: {years[0]}-{latest}, {len(records):,} records '
         f'({len({r["name"] for r in records}):,} Bambino names).',
         '',
-        'Provinces per year: '
+        'Sources per year: '
         + '; '.join(f'{a}-{b} {"+".join(sorted(s)).upper()}' for a, b, s in _spans(years, provs_by_year)),
         '',
     ]

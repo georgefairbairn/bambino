@@ -2,9 +2,9 @@
 # data/ca/popularity.json with scripts/process-ca-data.py, and commits the
 # output (not the 25 MB of raw files) to the branch it runs on (issue #696).
 # Provinces publish the previous year in spring; run it then on a fresh branch
-# and open a PR. The app's Canadian popularity sums the provinces, as
-# Australia's states are; the website's Canada page uses Statistics Canada's
-# national table, out each September (#927). Sources (all open data, the
+# and open a PR. The app's Canadian popularity (#929) and the website's Canada
+# page (#927) use Statistics Canada's national table, out each September; the
+# app sums the provinces for years before the table starts in 1991. Sources (all open data, the
 # provinces' found through the federal CKAN catalogue at open.canada.ca):
 #   Retraite Québec, Banque de prénoms (CC BY 4.0, names given 5+ times, 1980-)
 #   Ontario top baby names (Open Government Licence - Ontario, names 5+, 1917-)
