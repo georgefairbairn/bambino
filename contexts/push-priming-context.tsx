@@ -15,15 +15,10 @@ import * as Sentry from '@sentry/react-native';
 import { api } from '@/convex/_generated/api';
 import { PushPrimingSheet, type PushPrimingReason } from '@/components/push/push-priming-sheet';
 import { useEffectivePremium } from '@/hooks/use-effective-premium';
-import { useLatestRef } from '@/hooks/use-latest-ref';
 import { usePushPriming } from '@/hooks/use-push-priming';
 import { usePushRequestPermission } from '@/hooks/use-push-registration';
 import { Events, trackEvent } from '@/lib/analytics';
-import {
-  cancelSwipesReminder,
-  cancelSwipesReminderIfBack,
-  scheduleSwipesReminder,
-} from '@/lib/swipes-reminder';
+import { cancelSwipesReminder, cancelSwipesReminderIfBack } from '@/lib/swipes-reminder';
 
 // Give a just-closed native share sheet or bottom sheet time to finish
 // animating out. iOS drops a modal presented mid-dismissal.
@@ -33,10 +28,10 @@ interface PushPrimingContextValue {
   /** Show the priming sheet if this user hasn't been asked yet (or the cooldown is up). */
   promptForPush: (reason: PushPrimingReason, partnerName?: string | null) => Promise<void>;
   /**
-   * Out of free swipes: remind them when they're back. Asks for permission
-   * first if needed; never for Premium, or with notifications switched off.
+   * Show the system prompt so the "swipes are back" reminder can be sent.
+   * True if allowed. The caller's own button is the ask, so no sheet first.
    */
-  offerSwipesReminder: () => Promise<void>;
+  requestSwipesReminder: () => Promise<boolean>;
   /** Whether to ask now, for a screen that draws its own ask (the linked flow). */
   shouldPrime: (reason: PushPrimingReason) => Promise<boolean>;
   /** The answer to an ask: opens the system prompt, or records the "Not Now". */
@@ -52,10 +47,9 @@ const PushPrimingContext = createContext<PushPrimingContextValue | undefined>(un
 
 /**
  * Owns the single push-priming sheet for the tab tree, so any screen can ask
- * at the moment notifications become valuable: a fresh match, right after
- * sharing a partner code (we'll tell them when their partner joins), or when
- * they run out of free swipes. The linked flow asks on a step of its own
- * (PartnerLinkedModal) but shares the state here.
+ * at the moment notifications become valuable: a fresh match, or right after
+ * sharing a partner code (we'll tell them when their partner joins). The linked
+ * flow asks on a step of its own (PartnerLinkedModal) but shares the state here.
  *
  * Mount inside the Convex provider — the Allow button registers the token.
  */
@@ -65,7 +59,6 @@ export function PushPrimingProvider({ children }: { children: React.ReactNode })
   const user = useQuery(api.users.getCurrentUser);
   const { isPremium } = useEffectivePremium();
   const switchedOff = user?.pushNotificationsEnabled === false;
-  const wantsReminderRef = useLatestRef(!isPremium && !switchedOff);
 
   const [reason, setReason] = useState<PushPrimingReason | null>(null);
   const [partnerName, setPartnerName] = useState<string | null>(null);
@@ -114,28 +107,16 @@ export function PushPrimingProvider({ children }: { children: React.ReactNode })
     [shouldPrime],
   );
 
-  const offerSwipesReminder = useCallback(async () => {
-    if (!wantsReminderRef.current) return;
-    try {
-      const { status } = await Notifications.getPermissionsAsync();
-      if (status === Notifications.PermissionStatus.GRANTED) {
-        await scheduleSwipesReminder();
-        return;
-      }
-    } catch (error) {
-      Sentry.captureException(error);
-      return;
-    }
-    await promptForPush('swipes');
-  }, [promptForPush, wantsReminderRef]);
+  const requestSwipesReminder = useCallback(async () => {
+    const status = await requestPermission('swipes');
+    await markAsked();
+    return status === Notifications.PermissionStatus.GRANTED;
+  }, [requestPermission, markAsked]);
 
   const allowPush = useCallback(
     async (from: PushPrimingReason) => {
-      const status = await requestPermission(from);
+      await requestPermission(from);
       await markAsked();
-      if (from === 'swipes' && status === Notifications.PermissionStatus.GRANTED) {
-        await scheduleSwipesReminder();
-      }
     },
     [requestPermission, markAsked],
   );
@@ -157,7 +138,7 @@ export function PushPrimingProvider({ children }: { children: React.ReactNode })
   const value = useMemo(
     () => ({
       promptForPush,
-      offerSwipesReminder,
+      requestSwipesReminder,
       shouldPrime,
       allowPush,
       declinePush,
@@ -166,7 +147,7 @@ export function PushPrimingProvider({ children }: { children: React.ReactNode })
     }),
     [
       promptForPush,
-      offerSwipesReminder,
+      requestSwipesReminder,
       shouldPrime,
       allowPush,
       declinePush,

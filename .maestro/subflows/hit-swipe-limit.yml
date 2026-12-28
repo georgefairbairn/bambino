@@ -1,11 +1,12 @@
-# Shared steps (#394, #502): a free user without a partner uses up today's
-# swipes, sees the "Swipe limit reached" sheet with its reset countdown and
-# the user's code with Copy and Share (#735) and Premium, and opens the Premium page from it, then closes it.
+# Shared steps (#394, #502, #921): a free user without a partner uses up
+# today's swipes and gets the out-of-swipes screen in place of the cards: reset
+# countdown, their code with Copy and Share, Premium and a reminder. Opens the
+# Premium page from it and closes it again.
 #
 # Starts where sign-up-and-swipe ends (Shortlist, 3 swipes counted today).
-# A dev-only Convex hook leaves the account 1 swipe, so the 2nd swipe is
-# refused with the sheet (swiping all 100 took 30 minutes on CI runners).
-# Left swipes avoid the like-based nudges (invite sheet, review prompt).
+# A dev-only Convex hook leaves the account 1 swipe, so the next swipe is the
+# last (swiping all 100 took 30 minutes on CI runners). A left swipe avoids the
+# like-based nudges (partner invite, review prompt).
 appId: xyz.bambinobaby.app
 ---
 - runScript:
@@ -17,38 +18,38 @@ appId: xyz.bambinobaby.app
 - extendedWaitUntil:
     visible: 'Pronounce name'
     timeout: 180000
+- assertNotVisible: 'Swipe limit reached'
 
-# The last free swipe goes through; the next one gets the sheet.
-- swipe:
-    direction: LEFT
-    duration: 400
-- waitForAnimationToEnd:
-    timeout: 3000
+# The last free swipe goes through and the cards give way to the screen. The
+# loop is for a swipe lost to iOS's late "Save Password?" alert.
 - repeat:
     times: 3
     while:
-      notVisible:
-        id: 'swipe-allowance-sheet'
+      notVisible: 'Swipe limit reached'
     commands:
       - runFlow: dismiss-save-password.yml
       - swipe:
           direction: LEFT
           duration: 400
-      - waitForAnimationToEnd:
-          timeout: 3000
+      - extendedWaitUntil:
+          visible: 'Swipe limit reached'
+          timeout: 15000
+          optional: true
 - extendedWaitUntil:
-    visible:
-      id: 'swipe-allowance-sheet'
+    visible: 'Swipe limit reached'
     timeout: 180000
+- assertNotVisible: 'Pronounce name'
 - assertVisible: 'Free swipes reset in.*'
-- assertVisible: 'Swipe limit reached'
 - assertVisible: 'Link with your partner.*'
 - assertVisible:
-    id: 'swipe-allowance-share'
-- takeScreenshot: swipe-allowance-sheet
+    id: 'out-of-swipes-share'
+- assertVisible: 'Remind Me Tomorrow'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: out-of-swipes
 
 - tapOn:
-    id: 'swipe-allowance-premium'
+    id: 'out-of-swipes-premium'
 # The same upgrade screen as everywhere else, with the reset timer on top (#686).
 - extendedWaitUntil:
     visible: 'Find a name you both love'
@@ -56,23 +57,15 @@ appId: xyz.bambinobaby.app
 - assertVisible: 'Unlock for .*'
 - assertVisible: 'Free swipes reset in.*'
 - takeScreenshot: swipe-allowance-paywall
-# Not Now on the upgrade screen closes the sheet too, then the app offers to
-# say when the free swipes are back (#822).
+# Not Now goes back to the same screen: still no cards to swipe.
 - tapOn:
     id: 'story-free'
 - extendedWaitUntil:
-    notVisible:
-      id: 'swipe-allowance-sheet'
+    notVisible: 'Unlock for .*'
     timeout: 180000
 - extendedWaitUntil:
-    visible: 'Swipe again tomorrow'
+    visible: 'Swipe limit reached'
     timeout: 180000
-- assertVisible: 'Notify Me'
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: swipe-reminder-sheet
-- tapOn:
-    id: 'push-not-now'
-- extendedWaitUntil:
-    notVisible: 'Swipe again tomorrow'
-    timeout: 180000
+- assertVisible:
+    id: 'out-of-swipes-share'
+- assertNotVisible: 'Pronounce name'

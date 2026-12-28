@@ -1,126 +1,120 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
-import { GradientButton } from '@/components/ui/gradient-button';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/contexts/theme-context';
-import { usePushPrimingPrompt } from '@/contexts/push-priming-context';
-import { shareInvite } from '@/lib/share-invite';
-import { ShareCodeDisplay } from '@/components/partner/share-code-display';
-import { Events, trackEvent } from '@/lib/analytics';
 import { PlainButton } from '@/components/ui/plain-button';
-
-const LIKES_BEFORE_NUDGE = 10;
+import { PartnerCodeBox } from '@/components/partner/partner-code-box';
+import { LINK_BONUS_SWIPES } from '@/constants/purchases';
+import { Fonts } from '@/constants/theme';
+import { usePushPrimingContext } from '@/contexts/push-priming-context';
+import { Events, trackEvent } from '@/lib/analytics';
+import { isInviteNudgeMoment, type SavedSwipe } from '@/lib/invite-nudge';
 
 interface InviteNudgeProps {
-  /** Hold the nudge back this session — e.g. while the filter nudge is on screen. */
+  /** The latest swipe saved since this screen opened; null before the first. */
+  lastSwipe: SavedSwipe | null;
+  /** Hold the nudge back for now, e.g. while the filter banner is showing. */
   suppressed?: boolean;
 }
 
 /**
- * One-time partner-invite nudge. Slides up over the swipe screen once an
- * unpartnered user has liked {@link LIKES_BEFORE_NUDGE} names — the point where
- * they've shown intent but have nothing to match against.
+ * One-time partner invite (#823). Slides up over the swipe screen around swipe
+ * 40, once an unpartnered user has liked a few names, with their code. See isInviteNudgeMoment for the exact timing.
  *
  * "Once" is enforced on the user row (`inviteNudgeShown`), not local state, so
- * it survives reinstalls and doesn't reappear on a second device. Both the
- * share path and the dismiss path mark it shown, so it never returns either way.
+ * it survives reinstalls and doesn't reappear on a second device. Opening it
+ * marks it shown, so it never returns whichever way it's closed.
  */
-export function InviteNudge({ suppressed = false }: InviteNudgeProps) {
-  const { colors } = useTheme();
+export function InviteNudge({ lastSwipe, suppressed = false }: InviteNudgeProps) {
   const [open, setOpen] = useState(false);
-  const [isSharing, setIsSharing] = useState(false);
   const latchedRef = useRef(false);
 
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
-  const promptForPush = usePushPrimingPrompt();
+  const { promptForPush, isSheetBusy } = usePushPrimingContext();
   const stats = useQuery(api.selections.getSelectionStats);
   const markShown = useMutation(api.users.markInviteNudgeShown);
-
-  const likedCount = stats?.liked ?? 0;
 
   // partnerInfo is `null` for a signed-in user whose row hasn't synced yet, and
   // `undefined` while loading — neither is eligible.
   const eligible =
     !suppressed &&
+    !isSheetBusy &&
     partnerInfo != null &&
     !partnerInfo.partner &&
     partnerInfo.inviteNudgeShown !== true &&
     !!partnerInfo.shareCode &&
-    likedCount >= LIKES_BEFORE_NUDGE;
+    isInviteNudgeMoment(lastSwipe, stats);
 
   // Open once, then latch. Visibility deliberately does NOT track `eligible`:
-  // markShown() below sets inviteNudgeShown, which makes `eligible` false on the
-  // next query round-trip — driving the sheet off that would snap it shut a
-  // frame after it opened. `open` is owned by the user from here on.
+  // markShown() below sets inviteNudgeShown, which makes `eligible` false on
+  // the next query round-trip, and driving the sheet off that would snap it
+  // shut a frame after it opened. `open` is owned by the user from here on.
   useEffect(() => {
     if (!eligible || latchedRef.current) return;
     latchedRef.current = true;
     setOpen(true);
-    trackEvent(Events.INVITE_NUDGE_SHOWN, { liked_count: likedCount });
+    trackEvent(Events.INVITE_NUDGE_SHOWN, {
+      liked_count: stats?.liked ?? 0,
+      swipe_count: stats?.total ?? 0,
+    });
     // Persist immediately rather than on dismiss, so force-quitting the app
     // while it's on screen doesn't bring it back.
     void markShown();
-  }, [eligible, likedCount, markShown]);
+  }, [eligible, stats, markShown]);
 
   const close = () => setOpen(false);
 
+  // Not Now, a swipe down and a tap outside all count as dismissing it.
   const handleDismiss = () => {
     trackEvent(Events.INVITE_NUDGE_DISMISSED);
     close();
   };
 
-  const handleShare = async () => {
-    if (!partnerInfo?.shareCode) return;
-    setIsSharing(true);
-    const shared = await shareInvite(partnerInfo.shareCode, 'invite_nudge');
-    setIsSharing(false);
+  const handleShared = async () => {
     close();
     // After close(): the provider waits for this sheet to animate out.
-    if (shared) await promptForPush('invite');
+    await promptForPush('invite');
   };
 
   return (
-    <AnimatedBottomSheet
-      visible={open}
-      onClose={close}
-      style={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 }}
-    >
-      <View style={styles.header}>
-        <Text style={styles.headline}>Invite your partner</Text>
+    <AnimatedBottomSheet visible={open} onClose={handleDismiss} style={styles.sheet}>
+      <View style={styles.header} testID="invite-nudge">
+        <Text style={styles.headline}>Swipe with your partner</Text>
         <Text style={styles.subcopy}>
-          You&apos;ve liked {likedCount} names. Invite your partner to start matching. The names you
-          both like show up together.
+          Send them your code. Any name you both like becomes a match.
         </Text>
       </View>
 
-      {partnerInfo?.shareCode && (
-        <View style={styles.codeWrap}>
-          <ShareCodeDisplay code={partnerInfo.shareCode} source="invite_nudge" />
-        </View>
-      )}
+      {partnerInfo?.shareCode ? (
+        <PartnerCodeBox
+          code={partnerInfo.shareCode}
+          source="invite_nudge"
+          onShared={handleShared}
+          shareTestID="invite-nudge-share"
+        />
+      ) : null}
 
-      <View style={styles.buttonWrap}>
-        {isSharing ? (
-          <ActivityIndicator size="small" color={colors.primary} />
-        ) : (
-          <GradientButton title="Share Your Code" onPress={handleShare} />
-        )}
-      </View>
+      {partnerInfo?.linkBonusAvailable ? (
+        <Text style={styles.bonus}>
+          You each get {LINK_BONUS_SWIPES} extra swipes when you link.
+        </Text>
+      ) : null}
 
-      <View style={styles.dismissButton}>
-        <PlainButton title="Not Now" onPress={handleDismiss} />
-      </View>
+      <PlainButton title="Not Now" onPress={handleDismiss} testID="invite-nudge-not-now" />
     </AnimatedBottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
+  sheet: {
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 36,
+  },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   headline: {
     fontSize: 24,
@@ -130,21 +124,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   subcopy: {
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: Fonts?.sans,
     color: '#6B5B7B',
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 23,
   },
-  codeWrap: {
-    marginBottom: 20,
-  },
-  buttonWrap: {
-    marginBottom: 8,
-    minHeight: 52,
-    justifyContent: 'center',
-  },
-  dismissButton: {
-    marginTop: 10,
+  bonus: {
+    fontSize: 14,
+    fontFamily: Fonts?.sans,
+    color: '#6B5B7B',
+    textAlign: 'center',
+    marginBottom: 14,
   },
 });
