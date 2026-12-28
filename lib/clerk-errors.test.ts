@@ -1,6 +1,11 @@
 import * as Sentry from '@sentry/react-native';
 import { describe, expect, test, vi } from 'vitest';
-import { getAuthFormError, isExpectedClerkError, reportClerkError } from './clerk-errors';
+import {
+  getAuthFormError,
+  getMistypedEmailMessage,
+  isExpectedClerkError,
+  reportClerkError,
+} from './clerk-errors';
 
 // Hoisted above the imports by vitest.
 vi.mock('@sentry/react-native', () => ({ captureException: vi.fn() }));
@@ -50,6 +55,19 @@ describe('where an auth form error shows (#843)', () => {
     const error = getAuthFormError(withParam('password', 'form_password_pwned'), 'x', 'password');
     expect(error).toMatchObject({ spot: 'password', leakedPassword: true });
     expect(error.message).toContain('data leak from another website');
+  });
+
+  test('a mistyped email gets our wording, not "is invalid" (#932)', () => {
+    for (const param of ['email_address', 'identifier']) {
+      const err = withParam(param, 'form_param_format_invalid');
+      const error = getAuthFormError(err, 'Fallback', 'password');
+      expect(error.spot).toBe('email');
+      expect(error.message).toContain("doesn't look like a full email address");
+      expect(getMistypedEmailMessage(err)).toBe(error.message);
+    }
+    // Another field in the wrong format isn't about the email.
+    expect(getMistypedEmailMessage(withParam('code', 'form_param_format_invalid'))).toBeNull();
+    expect(getMistypedEmailMessage(withParam('email_address'))).toBeNull();
   });
 
   test('an account with no password points to the buttons that exist (#847)', () => {

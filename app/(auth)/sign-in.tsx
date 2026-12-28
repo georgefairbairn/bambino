@@ -27,6 +27,7 @@ import {
   getAuthFormError,
   getClerkErrorCode,
   getClerkErrorMessage,
+  getMistypedEmailMessage,
   reportClerkError,
 } from '@/lib/clerk-errors';
 import { IS_E2E_BUILD } from '@/lib/e2e';
@@ -181,7 +182,7 @@ export default function SignIn() {
       setResetFlow('code');
     } catch (err: unknown) {
       const message = getClerkErrorMessage(err, "Couldn't send the code. Try again.");
-      setError({ spot: 'email', message });
+      setError({ spot: 'email', message: getMistypedEmailMessage(err) ?? message });
       reportClerkError(err, { flow: 'forgot_password' });
       trackEvent(Events.PASSWORD_RESET_FAILED, { step: 'request', reason: message });
     } finally {
