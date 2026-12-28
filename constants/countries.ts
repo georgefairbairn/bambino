@@ -43,7 +43,7 @@ export const SUPPORTED_COUNTRIES: SupportedCountry[] = [
     tab: 'CA',
     phrase: 'Canada',
     flag: '🇨🇦',
-    source: 'Provincial birth registries',
+    source: 'Statistics Canada',
   },
   {
     code: 'ie',
