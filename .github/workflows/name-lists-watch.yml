@@ -33,7 +33,7 @@ jobs:
           set +e -uo pipefail
           have() { jq -r --arg r "$2" '.[$r] | keys | map(tonumber) | max' "$1" 2>/dev/null || echo 0; }
           maxyear() { grep -oE '(19|20)[0-9]{2}' | sort -n | tail -1; }
-          ckan() { curl -sSf --max-time 60 "$1/api/3/action/package_show?id=$2"; }
+          ckan() { curl -sSf --retry 4 --retry-delay 10 --retry-all-errors --max-time 60 "$1/api/3/action/package_show?id=$2"; }
           # Some portals answer 200 with an empty body; only accept a real CKAN reply.
           ckanok() { local out; out=$(ckan "$@") && jq -e '.success' >/dev/null 2>&1 <<<"$out" && printf '%s' "$out"; }
           new=""
@@ -71,17 +71,17 @@ jobs:
           # Canadian provinces, through their open-data catalogues.
           urls() { ckanok "$1" "$2" | jq -r --arg f "$3" '.result.resources[] | select(.format|test($f;"i")) | .url'; }
           on=$(urls https://data.ontario.ca ontario-top-baby-names-female '^csv$' | while read -r u; do
-            curl -sSfL --max-time 120 "$u" | cut -d, -f1; done | maxyear)
+            curl -sSfL --retry 4 --retry-delay 10 --retry-all-errors --max-time 120 "$u" | cut -d, -f1; done | maxyear)
           note ontario "Ontario" "$(have data/ca/provinces.json ontario)" "$on"
 
           # Quebec has a column per year, named A_2025.
           qc=$(urls https://open.canada.ca/data 13db2583-427a-4e5f-b679-8532d3df571f '^csv$' | while read -r u; do
-            curl -sSfL --max-time 120 "$u" | sed -n 1p; done | grep -oE 'A_[0-9]{4}' | maxyear)
+            curl -sSfL --retry 4 --retry-delay 10 --retry-all-errors --max-time 120 "$u" | sed -n 1p; done | grep -oE 'A_[0-9]{4}' | maxyear)
           note quebec "Quebec" "$(have data/ca/provinces.json quebec)" "$qc"
 
           pip install --quiet openpyxl
           ab=$(urls https://open.canada.ca/data 11245675-b047-49fc-8bd1-cc2ce8314a6d '^xlsx$' | while read -r u; do
-            curl -sSfL --max-time 120 -o /tmp/ab.xlsx "$u" && python3 - <<'PY'
+            curl -sSfL --retry 4 --retry-delay 10 --retry-all-errors --max-time 120 -o /tmp/ab.xlsx "$u" && python3 - <<'PY'
           import openpyxl
           col = None
           for row in openpyxl.load_workbook('/tmp/ab.xlsx', read_only=True).active.iter_rows(values_only=True):
@@ -94,12 +94,12 @@ jobs:
           done | maxyear)
           note alberta "Alberta" "$(have data/ca/provinces.json alberta)" "$ab"
 
-          can=$(curl -sSf --max-time 60 -H 'Content-Type: application/json' -d '[{"productId":17100147}]' \
+          can=$(curl -sSf --retry 4 --retry-delay 10 --retry-all-errors --max-time 60 -H 'Content-Type: application/json' -d '[{"productId":17100147}]' \
             https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata | jq -r '.[0].object.cubeEndDate' | maxyear)
           note canada "Canada" "$(have data/ca/provinces.json canada)" "$can"
 
           # The year is in the CSO table's TLIST(A1) column.
-          ie=$(curl -sSfL --max-time 180 https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA60/CSV/1.0/en \
+          ie=$(curl -sSfL --retry 4 --retry-delay 10 --retry-all-errors --max-time 180 https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA60/CSV/1.0/en \
             | python3 -c 'import csv, sys; r = csv.DictReader(sys.stdin); print("\n".join({v for row in r for k, v in row.items() if k and "TLIST" in k}))' | maxyear)
           note ireland "Ireland" "$(have data/ie/national.json ireland)" "$ie"
 
