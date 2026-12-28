@@ -10,6 +10,10 @@ export const SWIPE_VELOCITY = 800; // velocity threshold for quick swipes
 // the one-time "Adjust your filters" nudge on the swipe screen.
 export const FILTER_NUDGE_REJECT_THRESHOLD = 5;
 
+// Likes that trigger the one-off App Store review ask. The partner invite
+// (lib/invite-nudge.ts) skips this like so the two can't stack.
+export const REVIEW_LIKE_THRESHOLD = 25;
+
 // Layout heights (approximate safe area + header + tab bar)
 export const HEADER_HEIGHT = 64; // Compact header row
 export const TAB_BAR_HEIGHT = 80; // Bottom tab bar
@@ -18,8 +22,7 @@ export const SAFE_AREA_TOP = 50; // Approximate safe area (status bar)
 // Card dimensions
 export const CARD_WIDTH = SCREEN_WIDTH - 32; // Almost full width with 16px margins
 export const CARD_HEIGHT = 420;
-export const CARD_HEIGHT_FULL =
-  SCREEN_HEIGHT - SAFE_AREA_TOP - HEADER_HEIGHT - TAB_BAR_HEIGHT - 32;
+export const CARD_HEIGHT_FULL = SCREEN_HEIGHT - SAFE_AREA_TOP - HEADER_HEIGHT - TAB_BAR_HEIGHT - 32;
 
 // Animation constants
 export const ROTATION_FACTOR = 0.08; // rotation per px of horizontal movement

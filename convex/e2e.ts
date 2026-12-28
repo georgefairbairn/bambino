@@ -47,6 +47,32 @@ export const setSwipesRemaining = mutation({
 });
 
 /**
+ * Make a test account look as if it has swiped `total` names, by adding
+ * passes, so a flow can reach the partner invite around swipe 40 (#823) in a
+ * swipe or two. Only the running counter changes; today's allowance doesn't.
+ */
+export const setSwipeTotal = mutation({
+  args: { email: v.string(), total: v.number() },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user) throw new Error('No such user');
+    const rejected = args.total - (user.likedCount ?? 0) - (user.skippedCount ?? 0);
+    if (!Number.isInteger(rejected) || rejected < 0) {
+      throw new Error('total must be a whole number, at least the likes and skips so far');
+    }
+    await ctx.db.patch(user._id, { rejectedCount: rejected, updatedAt: Date.now() });
+    return null;
+  },
+});
+
+/**
  * Set a test account's popularity country (#534), for review shots of how a
  * name reads in a country with no data for it, without the long scroll to
  * the country picker in Filters.
