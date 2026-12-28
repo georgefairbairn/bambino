@@ -143,7 +143,8 @@ async function request() {
 
 // Rows of one report (DAILY files) from every request, keyed by the row's own
 // Date, keeping one request's rows per day so the snapshot and ongoing files
-// don't double count.
+// don't double count. Within a request, each daily file repeats the day before
+// it, so a later file replaces the earlier one's rows for the same day.
 async function reportRows(name) {
   const byDay = new Map();
   for (const req of await reportRequests()) {
@@ -152,23 +153,30 @@ async function reportRows(name) {
     ).json();
     const rep = reps.data?.[0];
     if (!rep) continue;
-    const seen = new Map();
+    const instances = [];
     let url = `/analyticsReports/${rep.id}/instances?filter[granularity]=DAILY&limit=200`;
     while (url) {
       const j = await (await api(url)).json();
-      for (const inst of j.data ?? []) {
-        const segs = await (await api(`/analyticsReportInstances/${inst.id}/segments`)).json();
-        for (const s of segs.data ?? []) {
-          const buf = Buffer.from(await (await fetch(s.attributes.url)).arrayBuffer());
-          for (const row of parseTsv(buf)) {
-            if (row['App Apple Identifier'] && row['App Apple Identifier'] !== APP_ID) continue;
-            if (row.Date < from || row.Date > to || byDay.has(row.Date)) continue;
-            if (!seen.has(row.Date)) seen.set(row.Date, []);
-            seen.get(row.Date).push(row);
-          }
+      instances.push(...(j.data ?? []));
+      url = j.links?.next;
+    }
+    instances.sort((a, b) =>
+      a.attributes.processingDate.localeCompare(b.attributes.processingDate),
+    );
+    const seen = new Map();
+    for (const inst of instances) {
+      const file = new Map();
+      const segs = await (await api(`/analyticsReportInstances/${inst.id}/segments`)).json();
+      for (const s of segs.data ?? []) {
+        const buf = Buffer.from(await (await fetch(s.attributes.url)).arrayBuffer());
+        for (const row of parseTsv(buf)) {
+          if (row['App Apple Identifier'] && row['App Apple Identifier'] !== APP_ID) continue;
+          if (row.Date < from || row.Date > to || byDay.has(row.Date)) continue;
+          if (!file.has(row.Date)) file.set(row.Date, []);
+          file.get(row.Date).push(row);
         }
       }
-      url = j.links?.next;
+      for (const [d, rows] of file) seen.set(d, rows);
     }
     for (const [d, rows] of seen) byDay.set(d, rows);
   }
