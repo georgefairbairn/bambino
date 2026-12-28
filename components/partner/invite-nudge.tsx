@@ -46,11 +46,10 @@ export function InviteNudge({ lastSwipe, suppressed = false }: InviteNudgeProps)
     !!partnerInfo.shareCode &&
     isInviteNudgeMoment(lastSwipe, stats);
 
-  // Open once, then latch. Visibility deliberately does NOT
-  // track `eligible`: markShown() below sets inviteNudgeShown, which makes
-  // `eligible` false on the next query round-trip — driving the sheet off that
-  // would snap it shut a frame after it opened. `open` is owned by the user
-  // from here on.
+  // Open once, then latch. Visibility deliberately does NOT track `eligible`:
+  // markShown() below sets inviteNudgeShown, which makes `eligible` false on
+  // the next query round-trip, and driving the sheet off that would snap it
+  // shut a frame after it opened. `open` is owned by the user from here on.
   useEffect(() => {
     if (!eligible || latchedRef.current) return;
     latchedRef.current = true;
