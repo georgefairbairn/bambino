@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf data/ca-raw
-          get() { curl -sSfL --retry 4 --retry-delay 15 --retry-all-errors --max-time 180 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
+          get() { curl -sSfL --retry 10 --retry-delay 30 --retry-all-errors --max-time 180 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
           # province, sex (or "all"), CKAN API, dataset id. Files are saved as
           # data/ca-raw/<province>/<sex>-<n>.<format>.
           while read -r prov sex api id; do
