@@ -8,6 +8,7 @@ import { getHeadlineWordProgress } from '../motion';
 import { getScene } from '../scene';
 import { getBeat, getHeadlines } from '../timeline';
 import {
+  ANIMALS,
   BIG_IN_UK,
   CHRISTMAS,
   COMEBACKS,
@@ -147,7 +148,7 @@ describe('social batch data', () => {
       expect(US.get(`${row.name}|F|2025`)).toBe(i + 1);
       expect(row.stat).toBe(`#${i + 1}`);
     }
-    for (const row of [...CHRISTMAS.rows, ...FRESH_START.rows]) {
+    for (const row of [...CHRISTMAS.rows, ...FRESH_START.rows, ...ANIMALS.rows]) {
       expect(US.get(`${row.name}|${row.gender === 'male' ? 'M' : 'F'}|2025`)).toBe(ranks(row.stat)[0]);
     }
     for (const row of RISING_2025.rows) {
