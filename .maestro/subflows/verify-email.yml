@@ -1,19 +1,22 @@
-# Shared steps: types the code on the "Verify your email" screen and taps
-# Verify Email.
+# Shared steps: types the code on the "Verify your email" screen, taps Verify
+# Email and waits for the onboarding carousel.
 appId: xyz.bambinobaby.app
 ---
-# The alert can also turn up at any point up to the Verify Email tap
-# (PRs 880 and 896), so these steps are one retry: whatever it interrupts, the
-# next try clears it and picks up where the screen was left.
+# iOS's "Save Password?" alert can turn up at any point here (PRs 880 and
+# 896), so these steps are one retry: whatever it interrupts, the next try
+# clears it and picks up where the app was left. That can be the carousel: a
+# try can fail even though its tap went through, and the next one then looked
+# for a Verify Email button that was gone (PR 920).
 - retry:
     maxRetries: 3
     commands:
       - runFlow: dismiss-save-password.yml
       # Sometimes Maestro can't see the alert at all, only that the app is gone,
-      # so tap Not Now by its position, as above. Never blind on Android.
+      # so tap Not Now by its position, as sign-up-details.yml does. Never blind
+      # on Android.
       - runFlow:
           when:
-            notVisible: 'Verify your email|Verify Email'
+            notVisible: "Verify your email|Verify Email|Next|Continue|I'll Do This Later"
             platform: iOS
           commands:
             - tapOn:
@@ -22,14 +25,22 @@ appId: xyz.bambinobaby.app
                 timeout: 3000
       # On a slow runner the screen can be blank for a while (PR 675, attempt 2).
       - extendedWaitUntil:
-          visible: 'Verify Email'
+          visible: "Verify Email|Next|Continue|I'll Do This Later"
           timeout: 60000
-      # The placeholder showing means no code yet, or the alert swallowed it.
-      - repeat:
-          times: 2
-          while:
-            visible: 'Verification code'
+      - runFlow:
+          when:
+            visible: 'Verify Email'
           commands:
-            - tapOn: 'Verification code'
-            - inputText: '424242'
-      - tapOn: 'Verify Email'
+            # The placeholder showing means no code yet, or the alert swallowed it.
+            - repeat:
+                times: 2
+                while:
+                  visible: 'Verification code'
+                commands:
+                  - tapOn: 'Verification code'
+                  - inputText: '424242'
+            - tapOn: 'Verify Email'
+      # Signed up only once the carousel shows.
+      - extendedWaitUntil:
+          visible: "Next|Continue|I'll Do This Later"
+          timeout: 60000

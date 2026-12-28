@@ -42,6 +42,3 @@ appId: xyz.bambinobaby.app
     timeout: 60000
 - takeScreenshot: new-code-sent
 - runFlow: ../subflows/verify-email.yml
-- extendedWaitUntil:
-    visible: "Next|I'll Do This Later"
-    timeout: 180000
