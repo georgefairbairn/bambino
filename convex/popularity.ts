@@ -549,8 +549,12 @@ export const getNamePopularitySummary = query({
     const highestRankRecord = country
       ? await ctx.db
           .query('countryPopularity')
-          .withIndex('by_country_year_gender_rank', (q) =>
-            q.eq('country', country).eq('year', mostRecent.year).eq('gender', mostRecent.gender),
+          .withIndex('by_country_year_gender_retired_rank', (q) =>
+            q
+              .eq('country', country)
+              .eq('year', mostRecent.year)
+              .eq('gender', mostRecent.gender)
+              .eq('retired', undefined),
           )
           .order('desc')
           .first()
@@ -624,6 +628,7 @@ export const getNameDataCountries = query({
               .withIndex('by_country_name_gender_year', (q) =>
                 q.eq('country', country).eq('name', args.name).eq('gender', g),
               )
+              .filter((q) => q.neq(q.field('retired'), true))
               .first()
           : await ctx.db
               .query('namePopularity')
