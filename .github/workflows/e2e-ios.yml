@@ -271,10 +271,12 @@ jobs:
     # macos-26 ones didn't (see the top of this file).
     # No iOS run needed: pass on Linux instead of waiting for a Mac.
     runs-on: ${{ needs.changes.outputs.ios == 'true' && 'macos-15-intel' || 'ubuntu-latest' }}
-    # Includes up to 45 minutes waiting for the Convex dev lease (#403). On a
-    # slow Mac, setup takes 40 minutes and a PR with three screenshot flows
-    # another 57, so 100 minutes cut off two runs whose flows had all passed (#920).
-    timeout-minutes: 130
+    # Only a backstop: a hung flow is stopped after 45 minutes (#910). It has to
+    # fit a slow Mac (40 minutes of setup, then 57 for a PR with three screenshot
+    # flows) plus waiting for the Convex dev lease (#403), which took 82 minutes
+    # when another PR was testing a different backend. Shorter limits cancelled
+    # three runs in which no flow had failed (#920).
+    timeout-minutes: 180
     # For CONVEX_DEPLOY_KEY_DEV: the job deploys its own backend to the shared
     # dev deployment before the flows run (#526).
     environment: development
