@@ -3,16 +3,17 @@
 
     python3 scripts/process-ca-data.py [--raw=data/ca-raw] [--summary=out.md]
 
-Canada has no national baby-name list. Quebec, Ontario, Alberta and British
-Columbia (about 85% of births) publish theirs as open data, downloaded into
-data/ca-raw/ by .github/workflows/ca-name-data.yml:
+Quebec, Ontario, Alberta and British Columbia (about 85% of births) publish
+their lists as open data, and Statistics Canada publishes a national table.
+.github/workflows/ca-name-data.yml downloads them into data/ca-raw/:
 
     qc/F-*.csv, qc/M-*.csv    PRENOMS,A_1980,...  counts, "<5" or "."   1980-
     on/F-*.csv, on/M-*.csv    Year,Name,Frequency (names given 5+)     1913-
     ab/all-*.xlsx             Rank,First Name,Frequency,Gender,Year    1980-
     bc/F-*.csv, bc/M-*.csv    NAME,1924,...,TOTAL (names given 5+)     1924-
+    statcan/names.zip         table 17-10-0147, whole country, 5+      1991-
 
-For each year the counts are summed across the provinces, then ranked within
+For the app's popularity, each year's provincial counts are summed across the provinces, then ranked within
 Bambino's own names (the same way the SSA data is ranked), and written one
 record per line to data/ca/popularity.json:
 
@@ -26,19 +27,20 @@ written to data/ca/missing-names.json, not added.
 data/ca/provinces.json holds the top 100s the website's ranking pages show
 (/names/ontario-baby-names/ and so on), for the last three years: every name,
 in Bambino or not, as {place: {year: {sex: [[name, rank, count], ...]}}}. Each
-province's list is its own published figures. "canada" adds Quebec, Ontario
-and Alberta together, the three with current lists, joining spellings that
-differ only by accents, since Quebec's list has none.
+province's list is its own published figures, and "canada" is Statistics
+Canada's national table, which has no accents (issue #927).
 
 Needs openpyxl (pip install openpyxl).
 """
 import csv
 import glob
+import io
 import json
 import os
 import re
 import sys
 import unicodedata
+import zipfile
 from collections import defaultdict
 
 import openpyxl
@@ -127,6 +129,32 @@ def ab(raw):
             raise ValueError(f'No header row in {path}')
 
 
+def statcan(raw):
+    """Statistics Canada's national counts: (year, name, sex, births)."""
+    with zipfile.ZipFile(os.path.join(raw, 'statcan/names.zip')) as z:
+        # The zip also holds a small metadata file.
+        table = next(n for n in z.namelist() if n.lower().endswith('.csv') and 'metadata' not in n.lower())
+        with z.open(table) as f:
+            rows = csv.reader(io.TextIOWrapper(f, encoding='utf-8-sig', newline=''))
+            header = [h.strip().lower() for h in next(rows)]
+
+            def col(start):
+                found = [i for i, h in enumerate(header) if h.startswith(start)]
+                if len(found) != 1:
+                    raise ValueError(f'Expected one {start!r} column in {header}')
+                return found[0]
+
+            date, geo, name, sex, indicator, value = map(
+                col, ('ref_date', 'geo', 'first name', 'sex', 'indicator', 'value'))
+            for r in rows:
+                if r[geo].strip() != 'Canada' or r[indicator].strip().lower() != 'frequency' or not r[value].strip():
+                    continue
+                s = {'male': 'M', 'female': 'F', 'boy': 'M', 'girl': 'F'}.get(r[sex].strip().lower())
+                if s is None:
+                    raise ValueError(f'Unknown sex {r[sex]!r}')
+                yield int(r[date][:4]), clean_name(r[name]), s, int(float(r[value]))
+
+
 def top_names(counts, spelled):
     """[[name, rank, count], ...] for the top 100; equal counts share a rank."""
     out, rank, last = [], 0, None
@@ -182,8 +210,14 @@ def main():
             shown = name.title() if name.isupper() else name
             by_place[PLACES[prov]][year][sex][name.lower()] += count
             top_spelled.setdefault(name.lower(), pool.get(name.lower(), shown))
-            by_place['canada'][year][sex][fold(name)] += count
-            top_spelled.setdefault(fold(name), pool.get(fold(name), shown))
+
+    for year, name, sex, count in statcan(raw):
+        by_place['canada'][year][sex][name.lower()] += count
+        top_spelled.setdefault(name.lower(), pool.get(name.lower(), name.title() if name.isupper() else name))
+    for sex in 'FM':
+        latest_national = max(by_place['canada'])
+        if len(by_place['canada'][latest_national][sex]) < TOP:
+            raise ValueError(f'Statistics Canada table has too few {sex} names for {latest_national}')
 
     years = sorted(y for y, p in provs_by_year.items() if REQUIRED <= p and len(p) >= 3)
     records = []
@@ -202,10 +236,6 @@ def main():
     with open(os.path.join(out_dir, 'popularity.json'), 'w', encoding='utf-8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in records) + '\n]\n')
 
-    # Canada adds the three provinces together, so its years need all of them.
-    for year in list(by_place['canada']):
-        if not set(PLACES) <= provs_by_year[year]:
-            del by_place['canada'][year]
     write_top_lists(by_place, top_spelled, out_dir)
 
     latest = years[-1]
@@ -220,6 +250,12 @@ def main():
     for sex, label in (('F', 'girls'), ('M', 'boys')):
         top = [r['name'] for r in records if r['year'] == latest and r['gender'] == sex][:10]
         lines.append(f'- {latest} top {label}: {", ".join(top)}')
+
+    for sex, label in (('F', 'girls'), ('M', 'boys')):
+        year = max(by_place['canada'])
+        top = top_names(by_place['canada'][year][sex], top_spelled)[:10]
+        lines.append(f'- Statistics Canada {year} top {label}: '
+                     + ', '.join(f'{r} {n} ({c:,})' for n, r, c in top))
 
     # Names Bambino lacks, with their births over the last five published years.
     recent = defaultdict(int)
