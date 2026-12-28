@@ -251,7 +251,6 @@ export default function SignUp() {
           <Animated.View entering={FadeInUp.delay(200).duration(400).springify()} className="mb-6">
             <StyledInput
               error={error?.spot === 'code'}
-              style={{ textAlign: 'center', fontSize: 24, letterSpacing: 8 }}
               placeholder="Verification code"
               value={code}
               onChangeText={(value) => {
