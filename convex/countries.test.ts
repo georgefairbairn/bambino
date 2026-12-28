@@ -135,6 +135,50 @@ describe('popularity country', () => {
     expect(first).toEqual({ inserted: 1, updated: 0, unchanged: 0 });
     expect(again).toEqual({ inserted: 0, updated: 0, unchanged: 1 });
   });
+
+  test('a row missing from the new file is kept but hidden, and comes back if re-imported', async () => {
+    const t = newTest();
+    await seedUser(t, { clerkId: 'clerk_country' });
+    await seedNames(t, [
+      { name: 'Isla', tier: 0, sortKey: 0.1 },
+      { name: 'Baker', tier: 0, sortKey: 0.2 },
+    ]);
+    const isla = { name: 'Isla', gender: 'F', year: 2025, rank: 1, count: 900 };
+    const baker = { name: 'Baker', gender: 'F', year: 2025, rank: 2, count: 30 };
+    await importCountry(t, [isla, baker]);
+
+    const retire = () =>
+      t.mutation(internal.countries.retireMissingCountryPopularity, {
+        country: 'au',
+        lists: [{ year: 2025, gender: 'F', names: ['Isla'] }],
+      });
+    expect(await retire()).toEqual({ retired: 1 });
+    expect(await retire()).toEqual({ retired: 0 });
+    await importCountry(t, [isla]);
+
+    const auRank = async (name: string) =>
+      (await as(t).query(api.popularity.getNameCountryRanks, { name, gender: 'female' })).find(
+        (r) => r.country === 'au',
+      )?.rank;
+    expect(await auRank('Baker')).toBeUndefined();
+    expect(await auRank('Isla')).toBe(1);
+    expect(
+      await as(t).query(api.popularity.getNameDataCountries, { name: 'Baker', gender: 'female' }),
+    ).not.toContain('au');
+    const summary = await as(t).query(api.popularity.getNamePopularitySummary, {
+      name: 'Isla',
+      gender: 'female',
+      country: 'au',
+    });
+    expect(summary?.totalRankedNames).toBe(1);
+    const stored = await t.run((ctx) => ctx.db.query('countryPopularity').collect());
+    expect(stored.find((r) => r.name === 'Baker')).toMatchObject({ rank: -2, count: 30 });
+    const ranked = await t.run((ctx) => ctx.db.query('nameCountryRanks').collect());
+    expect(ranked).toHaveLength(1);
+
+    await importCountry(t, [isla, baker]);
+    expect(await auRank('Baker')).toBe(2);
+  });
 });
 
 describe('getSwipeQueue with a country', () => {

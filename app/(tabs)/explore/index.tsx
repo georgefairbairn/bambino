@@ -1,13 +1,17 @@
-import { useCallback, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useQuery } from 'convex/react';
 import { trackScreen, trackEvent, Events } from '@/lib/analytics';
 import { api } from '@/convex/_generated/api';
+import { useOutOfSwipes } from '@/hooks/use-out-of-swipes';
 import { useFilterNudge } from '@/hooks/use-filter-nudge';
 import { SwipeCardStack } from '@/components/swipe/swipe-card-stack';
 import { InviteNudge } from '@/components/partner/invite-nudge';
+import type { SavedSwipe } from '@/lib/invite-nudge';
+import { ResetPill } from '@/components/swipe/reset-pill';
+import { Paywall } from '@/components/paywall';
 import { ExploreHeader } from '@/components/swipe/explore-header';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { GradientBackground } from '@/components/ui/gradient-background';
@@ -59,6 +63,18 @@ export default function ExploreView() {
     filterNudgeShown: user?.filterNudgeShown,
   });
 
+  const outOfSwipes = useOutOfSwipes();
+  const [showPaywall, setShowPaywall] = useState(false);
+
+  const [lastSwipe, setLastSwipe] = useState<SavedSwipe | null>(null);
+  const handleSwipeSaved = useCallback(
+    (type: SavedSwipe['type']) => {
+      registerSwipe(type);
+      setLastSwipe({ type });
+    },
+    [registerSwipe],
+  );
+
   const handleFilterPress = useCallback(() => {
     if (pulseActive || bannerVisible) {
       trackEvent(Events.FILTER_NUDGE_TAPPED);
@@ -89,20 +105,40 @@ export default function ExploreView() {
         <ErrorBoundary>
           <SwipeCardStack
             key={swipeQueueKey}
-            onSwipeResult={registerSwipe}
+            onSwipeResult={handleSwipeSaved}
             nudgeBannerVisible={bannerVisible}
             onNudgeBannerPress={handleFilterPress}
+            outOfSwipes={outOfSwipes}
+            onExplorePremium={() => setShowPaywall(true)}
           />
         </ErrorBoundary>
-        {/* One-time partner-invite nudge. Held back while the filter nudge owns
-            the screen so the two can never stack; it re-qualifies next session. */}
-        <InviteNudge suppressed={bannerVisible || pulseActive} />
+        {/* One-time partner invite. Held back while the filter banner is up so
+            the two never stack. Not for the Filters pill's pulse: that lasts
+            all session for people who ignore it, who'd then never see this.
+            The out-of-swipes screen already shows their code. */}
+        <InviteNudge lastSwipe={lastSwipe} suppressed={bannerVisible || outOfSwipes !== false} />
+        {/* Here rather than on the out-of-swipes screen, which goes away the
+            moment Premium starts and would take the confirmation with it. */}
+        <Paywall
+          visible={showPaywall}
+          trigger="swipe_allowance"
+          notNow
+          top={
+            <View style={styles.paywallPill}>
+              <ResetPill />
+            </View>
+          }
+          onClose={() => setShowPaywall(false)}
+        />
       </SafeAreaView>
     </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
+  paywallPill: {
+    marginTop: 8,
+  },
   flexContainer: {
     flex: 1,
   },

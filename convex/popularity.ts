@@ -624,6 +624,7 @@ export const getNameDataCountries = query({
               .withIndex('by_country_name_gender_year', (q) =>
                 q.eq('country', country).eq('name', args.name).eq('gender', g),
               )
+              .filter((q) => q.gt(q.field('rank'), 0))
               .first()
           : await ctx.db
               .query('namePopularity')

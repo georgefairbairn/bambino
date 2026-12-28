@@ -1,15 +1,12 @@
-import { useCallback } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
-import * as Sentry from '@sentry/react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
-import { Events, trackEvent } from '@/lib/analytics';
+import { copyShareCode, type ShareCodeSource } from '@/lib/copy-share-code';
 
 interface ShareCodeDisplayProps {
   code: string;
   /** Where this instance is rendered, for PARTNER_CODE_COPIED attribution. */
-  source: 'settings' | 'matches_empty' | 'invite_nudge' | 'swipe_allowance';
+  source: ShareCodeSource;
   /** Hide the "Your Code" caption when the surrounding copy already says it. */
   showLabel?: boolean;
 }
@@ -26,19 +23,6 @@ interface ShareCodeDisplayProps {
 export function ShareCodeDisplay({ code, source, showLabel = true }: ShareCodeDisplayProps) {
   const { colors } = useTheme();
 
-  const handleCopy = useCallback(async () => {
-    try {
-      await Clipboard.setStringAsync(code);
-      trackEvent(Events.PARTNER_CODE_COPIED, { source });
-      Alert.alert('Code copied');
-    } catch (err) {
-      // Clipboard writes can fail (restricted device profile, sandbox). Don't
-      // claim success when nothing landed on the clipboard (#223).
-      Sentry.captureException(err, { tags: { flow: 'copy_share_code' } });
-      Alert.alert("Couldn't copy", 'Tap and hold the code to copy it manually.');
-    }
-  }, [code, source]);
-
   return (
     <View style={styles.container}>
       {/* "Your Code", not "Your Partner Code": the latter reads as the code
@@ -46,7 +30,7 @@ export function ShareCodeDisplay({ code, source, showLabel = true }: ShareCodeDi
           Partner's Code" button on the same screen. */}
       {showLabel && <Text style={styles.label}>Your Code</Text>}
       <Pressable
-        onPress={handleCopy}
+        onPress={() => void copyShareCode(code, source)}
         accessibilityRole="button"
         accessibilityLabel={`Your code, ${code.split('').join(' ')}. Tap to copy.`}
         style={({ pressed }) => [styles.codeWrap, pressed && styles.codeWrapPressed]}

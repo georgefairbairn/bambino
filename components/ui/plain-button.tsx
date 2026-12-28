@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { BUTTON_TEXT } from '@/constants/theme';
 
 interface PlainButtonProps {
@@ -6,11 +7,12 @@ interface PlainButtonProps {
   onPress: () => void;
   compact?: boolean;
   disabled?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
   testID?: string;
 }
 
 /** The quiet secondary action (Not Now, Later): a real button with a grey outline. */
-export function PlainButton({ title, onPress, compact, disabled, testID }: PlainButtonProps) {
+export function PlainButton({ title, onPress, compact, disabled, icon, testID }: PlainButtonProps) {
   return (
     // Style goes on an inner View: NativeWind's Pressable wrapper drops a
     // style function, which left this button unstyled on device.
@@ -25,6 +27,7 @@ export function PlainButton({ title, onPress, compact, disabled, testID }: Plain
         <View
           style={[styles.button, compact && styles.compact, (pressed || disabled) && styles.dim]}
         >
+          {icon && <Ionicons name={icon} size={18} color="#6B5B7B" />}
           <Text style={styles.text}>{title}</Text>
         </View>
       )}
@@ -34,6 +37,8 @@ export function PlainButton({ title, onPress, compact, disabled, testID }: Plain
 
 const styles = StyleSheet.create({
   button: {
+    flexDirection: 'row',
+    gap: 7,
     height: 50,
     borderRadius: 14,
     borderWidth: 1.5,

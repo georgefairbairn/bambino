@@ -2,13 +2,15 @@
 # data/ca/popularity.json with scripts/process-ca-data.py, and commits the
 # output (not the 25 MB of raw files) to the branch it runs on (issue #696).
 # Provinces publish the previous year in spring; run it then on a fresh branch
-# and open a PR. Canada has no national list, so the
-# provinces are summed, as Australia's states are. Sources (all open data,
-# found through the federal CKAN catalogue at open.canada.ca):
+# and open a PR. The app's Canadian popularity (#929) and the website's Canada
+# page (#927) use Statistics Canada's national table, out each September; the
+# app sums the provinces for years before the table starts in 1991. Sources (all open data, the
+# provinces' found through the federal CKAN catalogue at open.canada.ca):
 #   Retraite Québec, Banque de prénoms (CC BY 4.0, names given 5+ times, 1980-)
 #   Ontario top baby names (Open Government Licence - Ontario, names 5+, 1917-)
 #   Alberta frequency and ranking of baby names (Open Government Licence - Alberta, 1980-)
 #   BC most popular names for the past 100 years (Open Government Licence - BC)
+#   Statistics Canada table 17-10-0147 (Statistics Canada Open Licence, names 5+, 1991-)
 # Our cloud sandbox can't reach these hosts, so the download runs here.
 name: Canadian name data
 on:
@@ -40,12 +42,12 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf data/ca-raw
-          get() { curl -sSfL --retry 4 --retry-delay 15 --max-time 180 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
+          get() { curl -sSfL --retry 10 --retry-delay 30 --retry-all-errors --max-time 180 -o "$2" "$1"; echo "$(wc -c <"$2") bytes  $2"; }
           # province, sex (or "all"), CKAN API, dataset id. Files are saved as
           # data/ca-raw/<province>/<sex>-<n>.<format>.
           while read -r prov sex api id; do
             mkdir -p "data/ca-raw/$prov"
-            curl -sSf --retry 4 --retry-delay 15 --max-time 60 "$api/package_show?id=$id" > /tmp/pkg.json
+            curl -sSf --retry 4 --retry-delay 15 --retry-all-errors --max-time 60 "$api/package_show?id=$id" > /tmp/pkg.json
             echo "--- $prov $sex: $(jq -r '.result.title_translated.en // .result.title' /tmp/pkg.json) [$(jq -r .result.license_id /tmp/pkg.json)]"
             n=0
             jq -r '.result.resources[] | select(.format|test("^(csv|xlsx?)$";"i")) | "\(.format|ascii_downcase)\t\(.url)"' /tmp/pkg.json \
@@ -61,6 +63,9 @@ jobs:
           bc M https://open.canada.ca/data/api/action bfcdd4d7-056b-4069-a09e-5dbda4d11841
           bc F https://open.canada.ca/data/api/action db803d65-bcfa-44e8-b98d-76e7b02f3500
           LIST
+          mkdir -p data/ca-raw/statcan
+          get https://www150.statcan.gc.ca/n1/tbl/csv/17100147-eng.zip data/ca-raw/statcan/names.zip
+          unzip -p data/ca-raw/statcan/names.zip 17100147.csv | awk 'NR<=4'
           du -sh data/ca-raw/*
       - name: Build popularity
         if: steps.check.outputs.run == 'true'

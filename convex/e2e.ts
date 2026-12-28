@@ -18,7 +18,7 @@ const CLERK_TEST_EMAIL = /\+clerk_test@/i;
 
 /**
  * Leave a test account with only `remaining` free swipes today, so a flow can
- * reach the "Swipe limit reached" sheet in a swipe or two instead of 100
+ * reach the "Swipe limit reached" screen in a swipe or two instead of 100
  * (each Maestro swipe costs ~18s on CI runners). Today is the account's own
  * local day, taken from its last counted swipe, so it must have swiped once.
  */
@@ -43,6 +43,32 @@ export const setSwipesRemaining = mutation({
       updatedAt: Date.now(),
     });
     return { day: user.swipeAllowanceDay };
+  },
+});
+
+/**
+ * Make a test account look as if it has swiped `total` names, by adding
+ * passes, so a flow can reach the partner invite around swipe 40 (#823) in a
+ * swipe or two. Only the running counter changes; today's allowance doesn't.
+ */
+export const setSwipeTotal = mutation({
+  args: { email: v.string(), total: v.number() },
+  handler: async (ctx, args) => {
+    if (!E2E_DEPLOYMENTS.includes(process.env.CONVEX_CLOUD_URL ?? '')) {
+      throw new Error('E2E test hooks are off on this deployment');
+    }
+    if (!CLERK_TEST_EMAIL.test(args.email)) throw new Error('Not a Clerk test account');
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', args.email))
+      .unique();
+    if (!user) throw new Error('No such user');
+    const rejected = args.total - (user.likedCount ?? 0) - (user.skippedCount ?? 0);
+    if (!Number.isInteger(rejected) || rejected < 0) {
+      throw new Error('total must be a whole number, at least the likes and skips so far');
+    }
+    await ctx.db.patch(user._id, { rejectedCount: rejected, updatedAt: Date.now() });
+    return null;
   },
 });
 
