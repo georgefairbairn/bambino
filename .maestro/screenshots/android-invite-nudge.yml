@@ -19,10 +19,9 @@ appId: xyz.bambinobaby.app
     direction: RIGHT
     duration: 400
 - extendedWaitUntil:
-    visible: 'Would your partner like these too\?'
+    visible:
+      id: 'invite-nudge-share'
     timeout: 180000
-- assertVisible:
-    id: 'invite-nudge-share'
 - assertVisible: 'You each get 100 extra swipes when you link.'
 - waitForAnimationToEnd:
     timeout: 5000

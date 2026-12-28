@@ -97,7 +97,8 @@ export function InviteNudge({ lastSwipe, suppressed = false }: InviteNudgeProps)
   return (
     <AnimatedBottomSheet visible={open} onClose={handleDismiss} style={styles.sheet}>
       <View style={styles.header} testID="invite-nudge">
-        <Text style={styles.headline}>Would your partner like these too?</Text>
+        {/* Fixed break: left to wrap, "too?" lands on a line of its own. */}
+        <Text style={styles.headline}>Would your partner{'\n'}like these too?</Text>
         <Text style={styles.subcopy}>
           Invite them to swipe. Any name you both like becomes a match.
         </Text>
