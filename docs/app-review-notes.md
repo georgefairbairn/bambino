@@ -10,7 +10,7 @@ details, never stored here: this repo is public).
 WHAT'S NEW IN {{VERSION}}
 {{WHATS_NEW}}
 
-Pricing: one non-subscription purchase, shared by linked partners, unlocks every match after the first, proposing or accepting a final name, and unlimited swipes. Free: the shortlist, partner linking, 100 swipes a day (+100 once when partners link). When swipes run out, a sheet offers to invite a partner or open Premium. The Premium page has "Have a discount code?", which opens Apple's offer code redemption.
+Pricing: one non-subscription purchase, shared by linked partners, unlocks every match after the first, proposing or accepting a final name, and unlimited swipes. Free: the shortlist, partner linking, 100 swipes a day (+100 once when partners link). When swipes run out, a screen replaces the cards with a countdown, the partner code (if not linked), Explore Premium and Remind Me Tomorrow. The Premium page has "Have a discount code?", which opens Apple's offer code redemption.
 
 DEMO ACCOUNT (Guideline 2.1: the in-app purchase is testable here)
 
