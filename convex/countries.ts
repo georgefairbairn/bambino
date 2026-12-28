@@ -50,12 +50,13 @@ export async function countrySeries(
   name: string,
   gender: 'M' | 'F',
 ) {
-  return ctx.db
+  const rows = await ctx.db
     .query('countryPopularity')
     .withIndex('by_country_name_gender_year', (q) =>
       q.eq('country', country).eq('name', name).eq('gender', gender),
     )
     .collect();
+  return rows.filter((r) => r.rank > 0);
 }
 
 /**
@@ -194,6 +195,38 @@ export const upsertCountryPopularity = internalMutation({
       }
     }
     return { inserted, updated, unchanged };
+  },
+});
+
+/**
+ * Retire rows the data file no longer has, for whole years at a time: each
+ * list names everyone the file has for that year and gender. A changed source
+ * drops some names, and the upsert alone would leave their old ranks showing
+ * (#929). Rows are kept with their rank negated, which every read skips and
+ * which sorts them below the live ranks; a later upsert brings them back.
+ */
+export const retireMissingCountryPopularity = internalMutation({
+  args: {
+    country: dataCountryValidator,
+    lists: v.array(v.object({ year: v.number(), gender: v.string(), names: v.array(v.string()) })),
+  },
+  handler: async (ctx, args) => {
+    let retired = 0;
+    for (const { year, gender, names } of args.lists) {
+      const keep = new Set(names);
+      const rows = await ctx.db
+        .query('countryPopularity')
+        .withIndex('by_country_year_gender_rank', (q) =>
+          q.eq('country', args.country).eq('year', year).eq('gender', gender).gt('rank', 0),
+        )
+        .collect();
+      for (const row of rows) {
+        if (keep.has(row.name)) continue;
+        await ctx.db.patch(row._id, { rank: -row.rank });
+        retired++;
+      }
+    }
+    return { retired };
   },
 });
 

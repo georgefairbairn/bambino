@@ -139,7 +139,7 @@ export default defineSchema({
 
   // Popularity by year for countries other than the US (#449): 'au' (NSW, VIC
   // and QLD summed), 'gb' (England and Wales plus Scotland) and 'ca' (#696:
-  // Quebec, Ontario, Alberta and BC summed) and 'ie' (#698: CSO, all of Ireland). Same shape as
+  // Statistics Canada, provinces summed before 1991) and 'ie' (#698: CSO, all of Ireland). Same shape as
   // namePopularity, ranked within Bambino's own names. Kept separate so every
   // US query on namePopularity stays as it is. Loaded by
   // scripts/import-country-data.ts from data/au, data/uk, data/ca and data/ie.
@@ -148,6 +148,8 @@ export default defineSchema({
     name: v.string(),
     gender: v.string(), // 'M' | 'F'
     year: v.number(),
+    // Negative when a newer data file no longer has this row (#929): the old
+    // rank with its sign flipped, kept rather than deleted. Reads skip those.
     rank: v.number(),
     count: v.number(),
   })

@@ -2,7 +2,8 @@
  * Loads Australian, UK and Canadian popularity (data/au/popularity.json,
  * data/uk/popularity.json, data/ca/popularity.json) into Convex's countryPopularity table, then rebuilds
  * nameCountryRanks, which orders the swipe deck and gives the rank on cards for
- * users who picked that country (#449). Upserts and rebuilds are idempotent, so
+ * users who picked that country (#449). Rows the file no longer has are marked
+ * retired, never deleted (#929). Upserts and rebuilds are idempotent, so
  * re-running only writes what changed.
  *
  *   npx tsx scripts/import-country-data.ts          # deployment from CONVEX_DEPLOY_KEY or .env.local
@@ -18,6 +19,7 @@ import * as path from 'path';
 const repoRoot = path.join(__dirname, '..');
 const prod = process.argv.includes('--prod');
 const BATCH_SIZE = 1500;
+const RETIRE_BATCH_NAMES = 6000;
 const MAX_RETRIES = 4;
 
 const SOURCES = [
@@ -104,6 +106,27 @@ for (const { country, file } of SOURCES) {
   console.log(
     `  Records: ${totals.inserted} inserted, ${totals.updated} updated, ${totals.unchanged} unchanged`,
   );
+
+  // Retire rows an earlier import loaded that this file no longer has, a few
+  // years per call to stay inside Convex's read limit and the shell's argument size.
+  const byYear = new Map<string, { year: number; gender: string; names: string[] }>();
+  for (const { name, gender, year } of records) {
+    const key = `${year}|${gender}`;
+    if (!byYear.has(key)) byYear.set(key, { year, gender, names: [] });
+    byYear.get(key)!.names.push(name);
+  }
+  const lists = [...byYear.values()];
+  let retired = 0;
+  while (lists.length > 0) {
+    const batch = [lists.shift()!];
+    let size = batch[0]!.names.length;
+    while (lists.length > 0 && size + lists[0]!.names.length <= RETIRE_BATCH_NAMES) {
+      size += lists[0]!.names.length;
+      batch.push(lists.shift()!);
+    }
+    retired += run('countries:retireMissingCountryPopularity', { country, lists: batch }).retired;
+  }
+  console.log(`  Retired: ${retired} rows no longer in the file`);
 
   let cursor: string | null = null;
   let ranked = 0;
