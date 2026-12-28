@@ -39,6 +39,7 @@ jobs:
           new=""
           note() {  # region, label, ours, theirs
             echo "$2: ours $3, published ${4:-unknown}"
+            [ -n "${4:-}" ] || echo "::warning::Couldn't read the newest year for $2"
             if [ -n "${4:-}" ] && [ "$4" -gt "$3" ]; then new="$new- $2: $4 list is out (we have $3)"$'\n'; fi
           }
 
@@ -47,7 +48,7 @@ jobs:
           nsw=$(curl -sSfL --max-time 120 "$nsw_url" | tr -d '\r' | awk -F, 'NR>1 {print $NF}' | maxyear)
           note nsw "New South Wales" "$(have data/au/states.json nsw)" "$nsw"
 
-          vic=$(ckan https://data.gov.au/data popular-baby-names1 \
+          vic=$( (ckanok https://discover.data.vic.gov.au popular-baby-names || ckanok https://data.gov.au/data popular-baby-names1) \
             | jq -r '.result.resources[] | select(.format|test("xlsx";"i")) | .name' | maxyear)
           note vic "Victoria" "$(have data/au/states.json vic)" "$vic"
 
