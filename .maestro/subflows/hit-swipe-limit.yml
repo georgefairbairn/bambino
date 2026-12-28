@@ -43,12 +43,7 @@ appId: xyz.bambinobaby.app
 - assertVisible: 'Link with your partner.*'
 - assertVisible:
     id: 'out-of-swipes-share'
-# Not on Android: CI builds have no google-services.json, so no notifications.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - assertVisible: 'Remind Me Tomorrow'
+- assertVisible: 'Remind Me Tomorrow'
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: out-of-swipes
