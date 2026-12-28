@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -8,6 +8,7 @@ import { api } from '@/convex/_generated/api';
 import { useFilterNudge } from '@/hooks/use-filter-nudge';
 import { SwipeCardStack } from '@/components/swipe/swipe-card-stack';
 import { InviteNudge } from '@/components/partner/invite-nudge';
+import type { SavedSwipe } from '@/lib/invite-nudge';
 import { ExploreHeader } from '@/components/swipe/explore-header';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { GradientBackground } from '@/components/ui/gradient-background';
@@ -59,6 +60,15 @@ export default function ExploreView() {
     filterNudgeShown: user?.filterNudgeShown,
   });
 
+  const [lastSwipe, setLastSwipe] = useState<SavedSwipe | null>(null);
+  const handleSwipeSaved = useCallback(
+    (type: SavedSwipe['type']) => {
+      registerSwipe(type);
+      setLastSwipe({ type });
+    },
+    [registerSwipe],
+  );
+
   const handleFilterPress = useCallback(() => {
     if (pulseActive || bannerVisible) {
       trackEvent(Events.FILTER_NUDGE_TAPPED);
@@ -89,14 +99,15 @@ export default function ExploreView() {
         <ErrorBoundary>
           <SwipeCardStack
             key={swipeQueueKey}
-            onSwipeResult={registerSwipe}
+            onSwipeResult={handleSwipeSaved}
             nudgeBannerVisible={bannerVisible}
             onNudgeBannerPress={handleFilterPress}
           />
         </ErrorBoundary>
-        {/* One-time partner-invite nudge. Held back while the filter nudge owns
-            the screen so the two can never stack; it re-qualifies next session. */}
-        <InviteNudge suppressed={bannerVisible || pulseActive} />
+        {/* One-time partner invite. Held back while the filter banner is up so
+            the two never stack. Not for the Filters pill's pulse: that lasts
+            all session for people who ignore it, who'd then never see this. */}
+        <InviteNudge lastSwipe={lastSwipe} suppressed={bannerVisible} />
       </SafeAreaView>
     </GradientBackground>
   );

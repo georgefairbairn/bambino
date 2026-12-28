@@ -1,0 +1,44 @@
+# Review-only: the one-time partner invite at swipe 40 (#823). Two likes and a
+# pass, a dev hook tops the count up to 39, then a third like opens it.
+# The "android-" prefix makes the Android job run it as well as iOS.
+appId: xyz.bambinobaby.app
+---
+- runFlow: ../sign-up-and-swipe.yml
+- runScript:
+    file: ../scripts/set-swipe-total.js
+    env:
+      TOTAL: '39'
+- tapOn: 'Explore names'
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 180000
+- assertNotVisible:
+    id: 'invite-nudge'
+- runFlow: ../subflows/dismiss-hidden-save-password.yml
+- swipe:
+    direction: RIGHT
+    duration: 400
+- extendedWaitUntil:
+    visible: 'Would your partner like these too\?'
+    timeout: 180000
+- assertVisible:
+    id: 'invite-nudge-share'
+- assertVisible: 'You each get 100 extra swipes when you link.'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: invite-nudge
+
+# Not Now closes it, and the next swipe doesn't bring it back.
+- tapOn:
+    id: 'invite-nudge-not-now'
+- extendedWaitUntil:
+    notVisible:
+      id: 'invite-nudge'
+    timeout: 60000
+- swipe:
+    direction: LEFT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    id: 'invite-nudge'

@@ -181,6 +181,8 @@ export const getPartnerInfo = query({
       shareCode: user.shareCode ?? null,
       partner,
       inviteNudgeShown: user.inviteNudgeShown === true,
+      // The link bonus is once per account, so only promise it if it's unused.
+      linkBonusAvailable: user.linkBonusGranted !== true,
     };
   },
 });

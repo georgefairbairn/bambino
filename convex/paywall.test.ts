@@ -332,6 +332,23 @@ describe('partner invite nudge', () => {
     expect(info?.shareCode).toBe('AAAA2222');
   });
 
+  test('getPartnerInfo offers the link bonus only while it is unused', async () => {
+    const t = convexTest(schema, modules);
+    await seedUser(t, { clerkId: 'clerk_bonus_a', shareCode: 'CCCC2222' });
+    const usedId = await seedUser(t, { clerkId: 'clerk_bonus_b', shareCode: 'DDDD2222' });
+    await t.run(async (ctx) => ctx.db.patch(usedId, { linkBonusGranted: true }));
+
+    const fresh = await t
+      .withIdentity({ subject: 'clerk_bonus_a' })
+      .query(api.partners.getPartnerInfo, {});
+    const used = await t
+      .withIdentity({ subject: 'clerk_bonus_b' })
+      .query(api.partners.getPartnerInfo, {});
+
+    expect(fresh?.linkBonusAvailable).toBe(true);
+    expect(used?.linkBonusAvailable).toBe(false);
+  });
+
   test('markInviteNudgeShown latches the flag and is idempotent', async () => {
     const t = convexTest(schema, modules);
     const userId = await seedUser(t, { clerkId: 'clerk_nudge_b', shareCode: 'BBBB3333' });

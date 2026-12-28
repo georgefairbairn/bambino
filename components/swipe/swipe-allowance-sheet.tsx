@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
-import * as Sentry from '@sentry/react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { GradientButton } from '@/components/ui/gradient-button';
-import { ShareCodeDisplay } from '@/components/partner/share-code-display';
+import { PartnerCodeBox } from '@/components/partner/partner-code-box';
 import { PlainButton } from '@/components/ui/plain-button';
 import { Paywall } from '@/components/paywall';
-import { BUTTON_TEXT, Fonts } from '@/constants/theme';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
-import { shareInvite } from '@/lib/share-invite';
 import { usePushPrimingContext } from '@/contexts/push-priming-context';
 import { Events, trackEvent } from '@/lib/analytics';
 import { formatCountdown, msUntilLocalMidnight } from '@/lib/local-day';
@@ -46,7 +43,6 @@ function ResetCountdown() {
 export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetProps) {
   const { colors } = useTheme();
   const partnerInfo = useQuery(api.partners.getPartnerInfo);
-  const [isSharing, setIsSharing] = useState(false);
   const { promptForPush, offerSwipesReminder } = usePushPrimingContext();
   const purchasedRef = useRef(false);
   const [showPaywall, setShowPaywall] = useState(false);
@@ -61,29 +57,6 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
   const close = () => {
     onClose();
     if (!purchasedRef.current) offerSwipesReminder();
-  };
-
-  const handleInvite = async () => {
-    if (!partnerInfo?.shareCode) return;
-    trackEvent(Events.SWIPE_ALLOWANCE_ACTION, { action: 'invite' });
-    setIsSharing(true);
-    const shared = await shareInvite(partnerInfo.shareCode, 'swipe_allowance');
-    setIsSharing(false);
-    // Without notifications they never hear that their partner joined (#725).
-    if (shared) await promptForPush('invite');
-  };
-
-  const handleCopy = async () => {
-    if (!partnerInfo?.shareCode) return;
-    try {
-      await Clipboard.setStringAsync(partnerInfo.shareCode);
-      trackEvent(Events.PARTNER_CODE_COPIED, { source: 'swipe_allowance' });
-      Alert.alert('Code copied');
-    } catch (err) {
-      // Don't claim success when nothing landed on the clipboard (#223).
-      Sentry.captureException(err, { tags: { flow: 'copy_share_code' } });
-      Alert.alert("Couldn't copy", 'Tap and hold the code to copy it manually.');
-    }
   };
 
   const handleSeePremium = () => {
@@ -117,47 +90,14 @@ export function SwipeAllowanceSheet({ visible, onClose }: SwipeAllowanceSheetPro
         </View>
 
         {partnerInfo?.shareCode ? (
-          <View style={[styles.codeBox, { backgroundColor: colors.primaryLight }]}>
-            <ShareCodeDisplay code={partnerInfo.shareCode} source="swipe_allowance" />
-            <View style={styles.codeActions}>
-              <Pressable
-                onPress={handleCopy}
-                accessibilityRole="button"
-                accessibilityLabel="Copy"
-                style={styles.codeActionWrap}
-              >
-                {({ pressed }) => (
-                  <View style={[styles.codeAction, pressed && styles.pressed]}>
-                    <Ionicons name="copy-outline" size={16} color={colors.primary} />
-                    <Text style={[styles.codeActionText, { color: colors.primary }]}>Copy</Text>
-                  </View>
-                )}
-              </Pressable>
-              <Pressable
-                onPress={handleInvite}
-                disabled={isSharing}
-                accessibilityRole="button"
-                accessibilityLabel="Share"
-                testID="swipe-allowance-share"
-                style={styles.codeActionWrap}
-              >
-                {({ pressed }) => (
-                  <View style={[styles.codeAction, pressed && styles.pressed]}>
-                    {isSharing ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
-                    ) : (
-                      <>
-                        <Ionicons name="share-outline" size={16} color={colors.primary} />
-                        <Text style={[styles.codeActionText, { color: colors.primary }]}>
-                          Share
-                        </Text>
-                      </>
-                    )}
-                  </View>
-                )}
-              </Pressable>
-            </View>
-          </View>
+          <PartnerCodeBox
+            code={partnerInfo.shareCode}
+            source="swipe_allowance"
+            onSharePress={() => trackEvent(Events.SWIPE_ALLOWANCE_ACTION, { action: 'invite' })}
+            // Without notifications they never hear that their partner joined (#725).
+            onShared={() => promptForPush('invite')}
+            shareTestID="swipe-allowance-share"
+          />
         ) : null}
 
         <View style={styles.choices}>
@@ -240,35 +180,6 @@ const styles = StyleSheet.create({
     color: '#6B5B7B',
     textAlign: 'center',
     lineHeight: 23,
-  },
-  codeBox: {
-    borderRadius: 18,
-    paddingTop: 14,
-    paddingHorizontal: 14,
-    paddingBottom: 14,
-    marginBottom: 12,
-  },
-  codeActions: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 10,
-  },
-  codeActionWrap: {
-    flex: 1,
-  },
-  // Settings' Copy/Share pills, white so they stand out on the green box.
-  codeAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    height: 42,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-  },
-  codeActionText: BUTTON_TEXT.pill,
-  pressed: {
-    opacity: 0.7,
   },
   premiumDetail: {
     fontSize: 14,
