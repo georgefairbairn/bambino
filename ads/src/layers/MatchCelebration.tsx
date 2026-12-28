@@ -94,7 +94,7 @@ export const MatchCelebration: React.FC<{ name: string; theme: AdTheme; progress
           opacity: rest,
         }}
       >
-        {"You and your partner both love this name — it's on your shortlist!"}
+        {"You both liked this name, so it's on your shortlist."}
       </div>
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, opacity: rest }}>
         <div

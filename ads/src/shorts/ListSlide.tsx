@@ -141,6 +141,15 @@ export const DECKS = {
     ),
     phoneName: SHORT_NAMES.leo,
   },
+  Jewels: {
+    eyebrow: 'Baby names',
+    title: '6 names that come from jewels',
+    sub: 'Margot and Maisie both go back to “pearl”',
+    items: [SHORT_NAMES.ruby, SHORT_NAMES.margot, SHORT_NAMES.jett, SHORT_NAMES.gemma, SHORT_NAMES.maisie, SHORT_NAMES.opal].map((n) =>
+      item(n, { kind: 'rank', rank: n.rank, label: 'US rank, 2025' }),
+    ),
+    phoneName: SHORT_NAMES.ruby,
+  },
   Irish: {
     eyebrow: 'Say it right',
     title: '5 Irish names people often say wrong',

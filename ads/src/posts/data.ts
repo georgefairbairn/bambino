@@ -278,6 +278,24 @@ export const FRESH_START: NameList = {
   ],
 };
 
+/** Names whose meanings are animals, by US rank in 2025 (data/ssa/popularity-2025.json). */
+export const ANIMALS: NameList = {
+  title: 'Names with animal meanings',
+  subtitle: 'With their US rank, 2025',
+  rows: [
+    rankRow('Leo', 'male', 19, 'Latin, “lion”'),
+    rankRow('Callum', 'male', 118, 'Scottish, “dove”'),
+    rankRow('Jonah', 'male', 128, 'Hebrew, “dove”'),
+    rankRow('Leon', 'male', 138, 'Greek, “lion”'),
+    rankRow('Ariella', 'female', 174, 'Hebrew, “lion of God”'),
+    rankRow('Ronan', 'male', 247, 'Irish, “little seal”'),
+    rankRow('Rachel', 'female', 250, 'Hebrew, “ewe”'),
+    rankRow('Melissa', 'female', 420, 'Greek, “honeybee”'),
+    rankRow('Leona', 'female', 429, 'Latin, “lion”'),
+    rankRow('Paloma', 'female', 792, 'Spanish, “dove”'),
+  ],
+};
+
 const ukRow = (name: string, gender: Gender, uk: number, us: number): ListRow => ({
   name,
   gender,
@@ -320,6 +338,7 @@ export const LISTS = {
   'rising-2025': RISING_2025,
   'fresh-start': FRESH_START,
   'big-in-uk': BIG_IN_UK,
+  animals: ANIMALS,
 } as const;
 export type ListId = keyof typeof LISTS;
 

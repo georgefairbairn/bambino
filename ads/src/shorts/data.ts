@@ -1567,5 +1567,85 @@ export const SHORT_NAMES = {
       418
     ],
     "phonetic": "HAR-lee"
+  },
+  "ruby": {
+    "name": "Ruby",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 64,
+    "meaning": "From the red gemstone, whose name comes from the Latin 'rubeus', meaning 'red'.",
+    "tenYearRanks": [
+      71,
+      79,
+      74,
+      66,
+      74,
+      62,
+      62,
+      65,
+      62,
+      64
+    ],
+    "phonetic": "ROO-bee"
+  },
+  "jett": {
+    "name": "Jett",
+    "gender": "male",
+    "origin": "English",
+    "rank": 169,
+    "meaning": "From jet, a black stone used in jewellery.",
+    "tenYearRanks": [
+      314,
+      301,
+      304,
+      286,
+      278,
+      245,
+      210,
+      207,
+      161,
+      169
+    ],
+    "phonetic": "JET"
+  },
+  "gemma": {
+    "name": "Gemma",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 170,
+    "meaning": "From the Latin 'gemma', meaning 'gem' or 'jewel'.",
+    "tenYearRanks": [
+      248,
+      255,
+      228,
+      198,
+      208,
+      190,
+      197,
+      177,
+      203,
+      170
+    ],
+    "phonetic": "JEM-ah"
+  },
+  "opal": {
+    "name": "Opal",
+    "gender": "female",
+    "origin": "South Asian",
+    "rank": 423,
+    "meaning": "From the gemstone.",
+    "tenYearRanks": [
+      1016,
+      848,
+      809,
+      682,
+      649,
+      545,
+      525,
+      486,
+      449,
+      423
+    ],
+    "phonetic": "OH-pul"
   }
 } as const satisfies Record<string, ShortName>;
