@@ -1,18 +1,17 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { FREE_DAILY_SWIPES } from '@/constants/purchases';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { AnimatedBottomSheet } from '@/components/ui/animated-bottom-sheet';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 
-export type PushPrimingReason = 'match' | 'invite' | 'linked' | 'swipes';
+export type PushPrimingReason = 'match' | 'invite' | 'linked';
 
 const COPY: Record<
   PushPrimingReason,
-  { icon: keyof typeof Ionicons.glyphMap; title: string; subtitle: string; allow?: string }
+  { icon: keyof typeof Ionicons.glyphMap; title: string; subtitle: string }
 > = {
   match: {
     icon: 'heart',
@@ -28,12 +27,6 @@ const COPY: Record<
     icon: 'heart',
     title: "You're linked",
     subtitle: "Turn on notifications and we'll tell you the moment you both like the same name.",
-  },
-  swipes: {
-    icon: 'notifications',
-    title: 'Swipe again tomorrow',
-    subtitle: `We'll let you know when your ${FREE_DAILY_SWIPES} free swipes are back.`,
-    allow: 'Notify Me',
   },
 };
 
@@ -80,7 +73,7 @@ export function PushPrimingSheet({
 
         <View style={styles.buttons}>
           <GradientButton
-            title={copy.allow ?? 'Allow Notifications'}
+            title="Allow Notifications"
             onPress={handleAllow}
             loading={isRequesting}
           />

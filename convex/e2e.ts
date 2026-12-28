@@ -18,7 +18,7 @@ const CLERK_TEST_EMAIL = /\+clerk_test@/i;
 
 /**
  * Leave a test account with only `remaining` free swipes today, so a flow can
- * reach the "Swipe limit reached" sheet in a swipe or two instead of 100
+ * reach the "Swipe limit reached" screen in a swipe or two instead of 100
  * (each Maestro swipe costs ~18s on CI runners). Today is the account's own
  * local day, taken from its last counted swipe, so it must have swiped once.
  */

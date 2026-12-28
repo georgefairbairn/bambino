@@ -133,7 +133,9 @@ export function usePushRequestPermission() {
   const setPushToken = useMutation(api.users.setPushToken);
 
   return useCallback(
-    async (reason: PushPrimingReason | 'settings'): Promise<Notifications.PermissionStatus> => {
+    async (
+      reason: PushPrimingReason | 'settings' | 'swipes',
+    ): Promise<Notifications.PermissionStatus> => {
       const platform = pushPlatform();
       if (!platform || !Device.isDevice) {
         return Notifications.PermissionStatus.DENIED;

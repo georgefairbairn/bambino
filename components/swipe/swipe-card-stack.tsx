@@ -27,7 +27,7 @@ import {
   useReviewPrompt,
 } from '@/hooks/use-review-prompt';
 import { localDayKey } from '@/lib/local-day';
-import { SwipeAllowanceSheet } from './swipe-allowance-sheet';
+import { OutOfSwipes } from './out-of-swipes';
 import { useLatestRef } from '@/hooks/use-latest-ref';
 import { nameLabel } from '@/convex/nameSpelling';
 
@@ -39,6 +39,10 @@ interface SwipeCardStackProps {
   // trigger swipe, removed on the next swipe.
   nudgeBannerVisible?: boolean;
   onNudgeBannerPress?: () => void;
+  // No free swipes left today: the out-of-swipes screen takes the cards'
+  // place (#921). undefined while that's still loading.
+  outOfSwipes: boolean | undefined;
+  onExplorePremium: () => void;
 }
 
 // One-time flag: the silent-mode listen hint is shown on the user's first-ever
@@ -49,6 +53,8 @@ export function SwipeCardStack({
   onSwipeResult,
   nudgeBannerVisible = false,
   onNudgeBannerPress,
+  outOfSwipes,
+  onExplorePremium,
 }: SwipeCardStackProps) {
   const router = useRouter();
 
@@ -123,7 +129,6 @@ export function SwipeCardStack({
   const [errorToastMessage, setErrorToastMessage] = useState("That swipe didn't save. Try again.");
   const [hintEligible, setHintEligible] = useState(true);
   const [showListenHint, setShowListenHint] = useState(false);
-  const [showAllowanceSheet, setShowAllowanceSheet] = useState(false);
 
   const promptForPush = usePushPrimingPrompt();
 
@@ -284,12 +289,10 @@ export function SwipeCardStack({
         setLocalQueue((prev) => [currentName, ...prev]);
         if (optimisticMatch) setShowMatchToast(false);
         const { code, message } = decodeConvexError(error, "That swipe didn't save. Try again.");
-        // Out of today's free swipes (#394): expected, not an error. Offer the
-        // ways to keep going instead of a toast.
-        if (code === 'DAILY_SWIPE_LIMIT') {
-          setShowAllowanceSheet(true);
-          return;
-        }
+        // Out of today's free swipes (#394): expected, not an error. It takes
+        // a swipe made before the last one was saved; the out-of-swipes screen
+        // covers the returned card.
+        if (code === 'DAILY_SWIPE_LIMIT') return;
         Sentry.captureException(error);
         setErrorToastMessage(message);
         setShowErrorToast(true);
@@ -301,13 +304,13 @@ export function SwipeCardStack({
   // Check for empty state
   const isEmpty = localQueue.length === 0 && serverQueue !== undefined;
 
-  if (isEmpty) {
+  if (isEmpty && !outOfSwipes) {
     return <EmptyState onOpenFilters={() => router.push('/(tabs)/explore/filters')} />;
   }
 
   // Loading state — full-screen Bambino loader while the first queue fetch
   // resolves (matches the loader shown elsewhere on initial data loads).
-  if (serverQueue === undefined) {
+  if (serverQueue === undefined || outOfSwipes === undefined) {
     return <LoadingScreen isLoading />;
   }
 
@@ -315,7 +318,8 @@ export function SwipeCardStack({
     <View style={styles.container}>
       {/* Card stack */}
       <View style={styles.cardContainer}>
-        {localQueue.slice(0, 2).map((name, index) => (
+        {outOfSwipes ? <OutOfSwipes onExplorePremium={onExplorePremium} /> : null}
+        {(outOfSwipes ? [] : localQueue).slice(0, 2).map((name, index) => (
           <SwipeCard
             key={name._id}
             name={name}
@@ -337,7 +341,7 @@ export function SwipeCardStack({
 
       {/* Accessibility-only Pass/Like buttons — pan gesture conflicts with
           VoiceOver, and Reduce Motion users may also prefer explicit taps (#162). */}
-      {needsButtons && (
+      {needsButtons && !outOfSwipes && (
         <SwipeActionButtons
           onLike={() => handleSelection('like')}
           onNope={() => handleSelection('reject')}
@@ -347,7 +351,10 @@ export function SwipeCardStack({
       )}
 
       {/* Filter-discovery nudge banner (same drop-down family as MatchToast) */}
-      <FilterNudgeBanner visible={nudgeBannerVisible} onPress={onNudgeBannerPress ?? (() => {})} />
+      <FilterNudgeBanner
+        visible={nudgeBannerVisible && !outOfSwipes}
+        onPress={onNudgeBannerPress ?? (() => {})}
+      />
 
       {/* One-time silent-mode hint on first Listen tap (same drop-down family) */}
       <ListenHintBanner visible={showListenHint} onDismiss={() => setShowListenHint(false)} />
@@ -383,10 +390,6 @@ export function SwipeCardStack({
         name={localQueue[0] ?? null}
         context="swipe"
         onClose={() => setShowDetailModal(false)}
-      />
-      <SwipeAllowanceSheet
-        visible={showAllowanceSheet}
-        onClose={() => setShowAllowanceSheet(false)}
       />
     </View>
   );

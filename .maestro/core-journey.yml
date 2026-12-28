@@ -23,3 +23,9 @@ appId: xyz.bambinobaby.app
           timeout: 3000
       - assertNotVisible: '.*Unmatched Route.*'
       - assertVisible: 'Premium Active'
+# Premium has no swipe limit, so the cards are back (#921).
+- tapOn: 'Explore names'
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 180000
+- assertNotVisible: 'Swipe limit reached'

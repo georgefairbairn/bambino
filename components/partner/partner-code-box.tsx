@@ -14,23 +14,30 @@ interface PartnerCodeBoxProps {
   onSharePress?: () => void;
   /** The invite was actually sent, not just the share sheet opened. */
   onShared?: () => void | Promise<void>;
+  /** White box with tinted buttons, for a tinted background. Default: the reverse. */
+  white?: boolean;
   shareTestID?: string;
 }
 
 /**
  * The user's partner code on a tinted box with Copy and Share under it:
  * readable for a partner sitting nearby, one tap from the invite for one who
- * isn't. Shared by the swipe-limit sheet (#735) and the invite pop-up (#823).
+ * isn't. Shared by the out-of-swipes screen (#921) and the invite pop-up (#823).
  */
 export function PartnerCodeBox({
   code,
   source,
   onSharePress,
   onShared,
+  white,
   shareTestID,
 }: PartnerCodeBoxProps) {
   const { colors } = useTheme();
   const [isSharing, setIsSharing] = useState(false);
+
+  const boxColor = white ? '#FFFFFF' : colors.primaryLight;
+  const action = [styles.action, { backgroundColor: white ? colors.primaryLight : '#FFFFFF' }];
+  const actionColor = white ? colors.tabActive : colors.primary;
 
   const handleShare = async () => {
     onSharePress?.();
@@ -41,7 +48,7 @@ export function PartnerCodeBox({
   };
 
   return (
-    <View style={[styles.box, { backgroundColor: colors.primaryLight }]}>
+    <View style={[styles.box, { backgroundColor: boxColor }]}>
       <ShareCodeDisplay code={code} source={source} />
       <View style={styles.actions}>
         <Pressable
@@ -51,9 +58,9 @@ export function PartnerCodeBox({
           style={styles.actionWrap}
         >
           {({ pressed }) => (
-            <View style={[styles.action, pressed && styles.pressed]}>
-              <Ionicons name="copy-outline" size={16} color={colors.primary} />
-              <Text style={[styles.actionText, { color: colors.primary }]}>Copy</Text>
+            <View style={[action, pressed && styles.pressed]}>
+              <Ionicons name="copy-outline" size={16} color={actionColor} />
+              <Text style={[styles.actionText, { color: actionColor }]}>Copy</Text>
             </View>
           )}
         </Pressable>
@@ -66,13 +73,13 @@ export function PartnerCodeBox({
           style={styles.actionWrap}
         >
           {({ pressed }) => (
-            <View style={[styles.action, pressed && styles.pressed]}>
+            <View style={[action, pressed && styles.pressed]}>
               {isSharing ? (
-                <ActivityIndicator size="small" color={colors.primary} />
+                <ActivityIndicator size="small" color={actionColor} />
               ) : (
                 <>
-                  <Ionicons name="share-outline" size={16} color={colors.primary} />
-                  <Text style={[styles.actionText, { color: colors.primary }]}>Share</Text>
+                  <Ionicons name="share-outline" size={16} color={actionColor} />
+                  <Text style={[styles.actionText, { color: actionColor }]}>Share</Text>
                 </>
               )}
             </View>
@@ -97,7 +104,7 @@ const styles = StyleSheet.create({
   actionWrap: {
     flex: 1,
   },
-  // Settings' Copy/Share pills, white so they stand out on the tinted box.
+  // Settings' Copy/Share pills, coloured to stand out on the box.
   action: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -105,7 +112,6 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 42,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
   },
   actionText: BUTTON_TEXT.pill,
   pressed: {
