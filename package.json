@@ -99,7 +99,7 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "node-forge": "^1.4.4",
+    "node-forge": "^1.5.0",
     "viem": "2.52.0",
     "tar": "^7.5.11",
     "@xmldom/xmldom": "^0.8.15",
