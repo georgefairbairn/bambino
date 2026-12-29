@@ -30,6 +30,7 @@ import { localDayKey } from '@/lib/local-day';
 import { OutOfSwipes } from './out-of-swipes';
 import { useLatestRef } from '@/hooks/use-latest-ref';
 import { nameLabel } from '@/convex/nameSpelling';
+import { updateDeck } from '@/lib/swipe-deck';
 
 interface SwipeCardStackProps {
   // Fired once per successfully-recorded swipe. Used by the filter-discovery
@@ -182,17 +183,16 @@ export function SwipeCardStack({
   const partnerLikedSet = useMemo(() => new Set(partnerLikedIds ?? []), [partnerLikedIds]);
   const partnerLikedSetRef = useLatestRef(partnerLikedSet);
 
-  // Append newly-eligible names from the reactive query to localQueue. The
-  // query re-runs on every swipe (and whenever selections change), returning
-  // the current eligible set minus already-seen names; we append only the
-  // genuinely-new ones, preserving the references of cards already on screen
-  // so the swipe animation never re-renders mid-gesture.
+  // Fold the reactive query's result into localQueue. The query re-runs on
+  // every swipe (and whenever selections change, the partner's included). New
+  // names go on the end and the cards on screen keep their references, so the
+  // swipe animation never re-renders mid-gesture; names the partner liked go in
+  // just behind them (updateDeck, #946).
   useEffect(() => {
     if (!serverQueue) return;
-    const fresh = serverQueue.filter((name) => !seenNameIdsRef.current.has(name._id));
-    if (fresh.length === 0) return;
-    fresh.forEach((name) => seenNameIdsRef.current.add(name._id));
-    setLocalQueue((prev) => [...prev, ...fresh]);
+    const seen = new Set(seenNameIdsRef.current);
+    serverQueue.forEach((name) => seenNameIdsRef.current.add(name._id));
+    setLocalQueue((prev) => updateDeck(prev, serverQueue, seen));
   }, [serverQueue]);
 
   // When the user returns to the swipe screen after the queue emptied (e.g.
