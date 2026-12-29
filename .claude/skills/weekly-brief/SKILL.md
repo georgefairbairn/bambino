@@ -27,6 +27,9 @@ Customer: ...
 Ops & Release: ...
 Finance: <Mondays, or when a flag was raised; otherwise "no change">
 
+UI shipping in 24h
+- <one line: what changes and why, PR link> (picture below)  (leave the section out when there are none)
+
 Waiting on you
 - <decision or design pick, options and recommendation, link>  (or "Nothing")
 
@@ -38,6 +41,7 @@ Usage: <link to the live dashboard>
 - **Yesterday** takes each lead's log line for yesterday's work (this morning's run logs it). A lead with no line: say "no run" and check its scheduled task's last run; a lead that failed twice in a row goes in its line as a problem. Social posts publish at 10:47 AM, so the Marketing line covers them from its "Latest social" line.
 - Figures are fine here (the digest is private), but keep them to the KPI and at most one other number per lead.
 - **Waiting on you** lists open `needs:george` issues and money asks (with Finance's payback line), each with options and a recommendation, most urgent first. If there are more than three, post the top ones as decision cards. George comes to the app daily, so nothing waits for Monday.
+- **UI shipping in 24h** lists open PRs labelled `ui:veto` that no earlier digest has shown (CLAUDE.md, "Small UI changes"). Attach the after screenshot of each, at most five; any more wait for tomorrow. Say "Reply stop on any of these to hold it." Once a PR has been shown, note the digest's time on the PR so its lead knows when the 24 hours end.
 - **Usage chart**, every morning (George, 2026-12-23): right after the digest message, post one chart card with `post_widget`, then nothing else. The digest's last line links the live dashboard, whose address is in the project memory file `usage-dashboard.md`.
   - Run the query below through the PostHog connector (`execute-sql`, project 441382) with `"filters": {"filterTestAccounts": true}`.
   - Card: `chart_display_v0`, style `bar`, title "People swiping each day", two series, "Signed up that day" and "Came back", x axis one label per day ("Dec 22"), y axis title "People", min 0. Use the 14 full days up to yesterday, and put 0 for a day the query leaves out. The card's text says yesterday's total and its new and returning split.
