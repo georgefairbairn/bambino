@@ -8,6 +8,46 @@ import type { AdName } from '../names';
 export type ShortName = AdName & { phonetic: string };
 
 export const SHORT_NAMES = {
+  "sadie": {
+    "name": "Sadie",
+    "gender": "female",
+    "origin": "Hebrew",
+    "rank": 50,
+    "meaning": "A pet form of Sarah, from the Hebrew for 'princess'.",
+    "tenYearRanks": [
+      60,
+      71,
+      87,
+      87,
+      78,
+      78,
+      68,
+      59,
+      57,
+      50
+    ],
+    "phonetic": "SAY-dee"
+  },
+  "noa": {
+    "name": "Noa",
+    "gender": "neutral",
+    "origin": "Hebrew",
+    "rank": 226,
+    "meaning": "A Hebrew name meaning 'movement'.",
+    "tenYearRanks": [
+      725,
+      727,
+      656,
+      566,
+      465,
+      329,
+      298,
+      298,
+      253,
+      226
+    ],
+    "phonetic": "NOH-ah"
+  },
   "theodore": {
     "name": "Theodore",
     "gender": "male",

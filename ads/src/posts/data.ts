@@ -428,10 +428,10 @@ export const SPOTLIGHTS = {
   atlas: {
     name: 'Atlas',
     gender: 'male',
-    phonetic: 'AT-lus',
+    phonetic: 'AT-lass',
     origin: 'Greek',
     meaning:
-      'The Titan of Greek myth who held up the sky. Often linked to the Greek tla, “to carry” or “to endure”.',
+      'The Titan of Greek myth who had to hold up the sky. The name may come from a Greek word meaning “to endure”.',
     ranks: [
       { year: 2000, rank: 4426 },
       { year: 2015, rank: 487 },
@@ -496,6 +496,11 @@ export const VERSUS = {
     title: 'Which one would you pick?',
     a: { name: 'Henry', gender: 'male', rank: 5, year: 2025, meaning: 'Ruler of the home' },
     b: { name: 'Theodore', gender: 'male', rank: 4, year: 2025, meaning: 'Gift of God' },
+  },
+  'felix-jasper': {
+    title: 'Which one would you pick?',
+    a: { name: 'Felix', gender: 'male', rank: 175, year: 2025, meaning: 'Happy or lucky' },
+    b: { name: 'Jasper', gender: 'male', rank: 129, year: 2025, meaning: 'Treasurer' },
   },
 } as const satisfies Record<string, Versus>;
 export type VersusId = keyof typeof VERSUS;

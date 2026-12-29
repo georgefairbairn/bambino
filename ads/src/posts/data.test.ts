@@ -158,8 +158,11 @@ describe('social batch data', () => {
       expect(US.get(`${row.name}|${sex}|2025`)).toBe(now);
     }
     for (const r of SPOTLIGHTS.silas.ranks) expect(US.get(`Silas|M|${r.year}`)).toBe(r.rank);
-    for (const side of [VERSUS['henry-theodore'].a, VERSUS['henry-theodore'].b]) {
-      expect(US.get(`${side.name}|M|${side.year}`)).toBe(side.rank);
+    for (const r of SPOTLIGHTS.atlas.ranks) expect(US.get(`Atlas|M|${r.year}`)).toBe(r.rank);
+    for (const { a, b } of Object.values(VERSUS)) {
+      for (const side of [a, b]) {
+        expect(US.get(`${side.name}|${side.gender === 'male' ? 'M' : 'F'}|${side.year}`)).toBe(side.rank);
+      }
     }
   });
 

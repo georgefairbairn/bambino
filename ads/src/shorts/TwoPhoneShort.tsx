@@ -355,6 +355,21 @@ export const UNDERRATED_2_PROPS: TwoPhoneProps = {
   rest: SHORT_NAMES.holly,
 };
 
+/** Swipe study "most liked" girls, second set: five more of its top ten (2026-12-19 run). */
+export const LIKED_GIRLS_2_PROPS: TwoPhoneProps = {
+  hook: 'Maeve, Nora, Charlie: girl names people like most',
+  rounds: [
+    { name: SHORT_NAMES.maeve, me: true, partner: false },
+    { name: SHORT_NAMES.nora, me: false, partner: true, caption: 'Nora' },
+    { name: SHORT_NAMES.charlie, me: true, partner: false, caption: 'Charlie' },
+    { name: SHORT_NAMES.noa, me: false, partner: true, caption: 'Noa' },
+    { name: SHORT_NAMES.sadie, me: true, partner: true, caption: 'Sadie' },
+  ],
+  closing: 'All five are in the ten most-liked girl names in Bambino. Which would you keep?',
+  match: true,
+  fastOpen: true,
+};
+
 /** Every short with its composition id suffix. */
 export const TWO_PHONE_SHORTS = {
   POV: POV_PROPS,
@@ -366,4 +381,5 @@ export const TWO_PHONE_SHORTS = {
   Underrated2: UNDERRATED_2_PROPS,
   LikedBoys: LIKED_BOYS_PROPS,
   LikedGirls: LIKED_GIRLS_PROPS,
+  LikedGirls2: LIKED_GIRLS_2_PROPS,
 } as const;
