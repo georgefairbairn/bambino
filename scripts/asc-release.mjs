@@ -627,7 +627,9 @@ async function submit(version, file) {
     method: 'PATCH',
     data: { type: 'reviewSubmissions', id: submission.data.id, attributes: { submitted: true } },
   });
-  console.log(`Submitted ${version} for review. It releases in phases after approval.`);
+  console.log(
+    `Submitted ${version} for review. After approval it goes ${phasedOn ? 'out in phases over 7 days' : 'to everyone at once'}.`,
+  );
 }
 
 const [cmd, version, file] = process.argv.slice(2);

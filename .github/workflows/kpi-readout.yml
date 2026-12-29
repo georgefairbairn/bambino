@@ -9,6 +9,10 @@ name: KPI readout
 #   environment). Sentry's MCP returns no session data, so this calls the
 #   sessions API with the Sentry token the OTA job uses. If the token lacks
 #   the scope, the step says so and the job still passes.
+# - Ops: Sentry issues seen in the last 48 hours, app and backend, so the
+#   daily check still works when the Sentry connector is signed out. This repo
+#   and its logs are public, so it prints ids, error types and counts only:
+#   issue titles can hold emails or user ids.
 
 on:
   push:
@@ -78,3 +82,26 @@ jobs:
           echo "KPI_CRASH_FREE_BY_RELEASE_BEGIN (HTTP $code)"
           jq -c '[.groups[]? | {release: .by.release, totals}]' sessions-release.json || head -c 300 sessions-release.json
           echo "KPI_CRASH_FREE_BY_RELEASE_END"
+      - name: Sentry issues seen in the last 48 hours
+        continue-on-error: true
+        env:
+          SENTRY_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN || secrets.SENTRY_UPLOAD_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_TOKEN" ]; then
+            echo "No Sentry token secret; skipping."
+            exit 0
+          fi
+          for environment in production convex; do
+            code=$(curl -s -G -o issues.json -w '%{http_code}' \
+              -H "Authorization: Bearer $SENTRY_TOKEN" \
+              --data-urlencode "query=lastSeen:-48h" \
+              --data-urlencode "environment=$environment" \
+              --data-urlencode "statsPeriod=14d" \
+              --data-urlencode "limit=50" \
+              "https://us.sentry.io/api/0/projects/george-k5/bambino/issues/")
+            echo "KPI_SENTRY_ISSUES_${environment}_BEGIN (HTTP $code)"
+            if [ "$code" = 200 ]; then
+              jq -c '{issues: length}, (.[] | {id: .shortId, type: .metadata.type, level, status, events: .count, users: .userCount, firstSeen, lastSeen})' issues.json
+            fi
+            echo "KPI_SENTRY_ISSUES_${environment}_END"
+          done
