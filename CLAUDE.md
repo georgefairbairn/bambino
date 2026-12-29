@@ -192,11 +192,37 @@ Merging to master deploys Convex to production and redeploys the website (Netlif
 | --- | --- | --- |
 | Claude alone | Branches, PRs, issues, triage, drafts, analysis | None |
 | Claude merges | Any PR that Claude has reviewed and judges correct: `website/`, `ads/`, docs, `.claude/`, Dependabot, app code, `convex/` | CI green, no conflicts, plus Convex tests and Maestro e2e once those gates exist |
-| George in the loop | Design decisions and anything that changes what users see in the app UI | George OKs the design (screenshots in the PR) before merge |
+| George in the loop | Design decisions and anything that changes what users see in the app UI, except small UI changes | George OKs the design (screenshots in the PR) before merge |
+| Veto window | Small UI changes (see "Small UI changes" below) | Screenshots in the morning digest; merges 24 hours after the digest that showed it, unless George says stop |
 | Gated release | OTA updates, store builds | Gates above, then a merged release file (`releases/`), staged OTA rollout or 7-day phased release, and the release watchdog. No George step (his call, 2026-12-11); see `release-charter` |
 | George only | Raising ad spend, pricing/paywall, deleting user data, credentials and account settings | Always George |
 
 George gave standing approval on 2026-12-11 for Claude to merge PRs it judges correct. Judging means reading the diff against its issue, not just waiting for green checks, since tests are still thin.
+
+### Small UI changes (veto window)
+
+George OK'd this wording on 2026-12-29. A small UI change keeps what a screen is for and how its flow goes, and uses components and styles the app already has. Only these count:
+
+- Copy fixes in `brand-voice`: typos, clearer or more accurate wording, a label that matches what a button does. Not new selling or pricing copy.
+- Fixes that bring a screen back to its agreed design: spacing, alignment, clipping, contrast, dark-mode colours, accessibility labels, text sizes.
+- Empty, loading and error states that reuse existing components.
+- Small tweaks inside an existing screen: swapping an icon for its filled version, reordering or hiding a settings row, bringing Android in line with the iOS design.
+
+Always to George first, mockups before code (his rules of 2026-12-12 and 2026-12-28):
+
+- A new screen, sheet, pop-up, prompt or onboarding step, or a change to a flow's steps or to what a screen is for.
+- Paywall, price, purchase button, offers and codes (these stay George only).
+- The swipe card, tab bar and home layout; new colours, fonts, illustrations or visual styles; the app icon, store screenshots and store listing.
+- Anything George picked before: show him the picture again rather than build on an old pick.
+- Anything the lead isn't sure about.
+
+How it works:
+
+1. The PR carries the label `ui:veto` and before and after screenshots from the E2E run (Android always; iOS when the run has them).
+2. The next morning digest lists it under **UI shipping in 24h**: one picture each, one line on what changes and why. At most five a day.
+3. The 24 hours start when that digest posts, not when the PR opens. If George says stop (a word in any thread, or a comment on the PR), the change becomes a normal mockups-first item. If nobody stops it, the lead merges it once its gates are green and it ships with the next release.
+4. If George stops something that already shipped, revert it in the next OTA.
+5. The GM counts veto-window changes and stops each month. If George stops two in a row, the GM narrows this list and tells him.
 
 ### Hard rules
 
