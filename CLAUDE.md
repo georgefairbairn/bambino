@@ -201,7 +201,7 @@ George gave standing approval on 2026-12-11 for Claude to merge PRs it judges co
 
 ### Small UI changes (veto window)
 
-George OK'd this wording on <date>. A small UI change keeps what a screen is for and how its flow goes, and uses components and styles the app already has. Only these count:
+George OK'd this wording on 2026-12-29. A small UI change keeps what a screen is for and how its flow goes, and uses components and styles the app already has. Only these count:
 
 - Copy fixes in `brand-voice`: typos, clearer or more accurate wording, a label that matches what a button does. Not new selling or pricing copy.
 - Fixes that bring a screen back to its agreed design: spacing, alignment, clipping, contrast, dark-mode colours, accessibility labels, text sizes.
