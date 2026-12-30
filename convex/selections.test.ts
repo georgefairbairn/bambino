@@ -303,3 +303,36 @@ describe('counters for users predating them', () => {
     expect(user?.lifetimeSwipeCount).toBe(2);
   });
 });
+
+describe('getLatestPartnerLike', () => {
+  test('changes when the partner likes a name, not on passes or own swipes', async () => {
+    const t = newTest();
+    const { asA, asB } = await seedPair(t);
+    const [one, two, three] = [
+      await seedName(t, 'Ada'),
+      await seedName(t, 'Bea'),
+      await seedName(t, 'Cleo'),
+    ];
+    const latest = () => asA.query(api.selections.getLatestPartnerLike, {});
+    expect(await latest()).toBeNull();
+
+    await asB.mutation(api.selections.recordSelection, { nameId: one, selectionType: 'like' });
+    const first = await latest();
+    expect(first).not.toBeNull();
+
+    await asB.mutation(api.selections.recordSelection, { nameId: two, selectionType: 'reject' });
+    await asA.mutation(api.selections.recordSelection, { nameId: three, selectionType: 'like' });
+    expect(await latest()).toBe(first);
+
+    await asB.mutation(api.selections.recordSelection, { nameId: three, selectionType: 'like' });
+    expect(await latest()).not.toBe(first);
+  });
+
+  test('is null without a partner or signed out', async () => {
+    const t = newTest();
+    await seedUser(t, { clerkId: 'clerk_solo' });
+    const solo = t.withIdentity({ subject: 'clerk_solo' });
+    expect(await solo.query(api.selections.getLatestPartnerLike, {})).toBeNull();
+    expect(await t.query(api.selections.getLatestPartnerLike, {})).toBeNull();
+  });
+});

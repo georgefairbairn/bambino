@@ -75,3 +75,33 @@ export function updateDeck<T extends DeckCard>(
   }
   return out;
 }
+
+/** Ask for more cards once the deck is down to this many. */
+export const REFILL_AT = 20;
+
+/** How the last getSwipeQueue fetch went. */
+export interface LastBatch {
+  /** Cards left in the deck when it was asked for. */
+  askedAt: number;
+  /** It brought at least one name the deck hadn't held. */
+  hadNew: boolean;
+}
+
+/**
+ * Whether the deck should fetch another batch now. A batch is 50 cards, so
+ * this comes to about one fetch every 30 swipes.
+ *
+ * When a batch brings nothing new the filters are (nearly) used up, so ask
+ * again only each time the deck halves, and once more when it's empty.
+ */
+export function needsBatch(remaining: number, last: LastBatch | null): boolean {
+  if (!last) return true;
+  if (remaining > REFILL_AT) return false;
+  if (last.hadNew) return true;
+  return remaining < last.askedAt && remaining <= last.askedAt / 2;
+}
+
+/** Nothing left to show: an empty deck asked for more and got nothing. */
+export function isUsedUp(remaining: number, last: LastBatch | null): boolean {
+  return remaining === 0 && last !== null && !needsBatch(0, last);
+}

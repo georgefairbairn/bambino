@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useMutation } from 'convex/react';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter } from 'expo-router';
 import * as Sentry from '@sentry/react-native';
 import { trackEvent, Events } from '@/lib/analytics';
 import { decodeConvexError } from '@/lib/convex-errors';
@@ -30,7 +30,7 @@ import { localDayKey } from '@/lib/local-day';
 import { OutOfSwipes } from './out-of-swipes';
 import { useLatestRef } from '@/hooks/use-latest-ref';
 import { nameLabel } from '@/convex/nameSpelling';
-import { updateDeck } from '@/lib/swipe-deck';
+import { useSwipeDeck } from '@/hooks/use-swipe-deck';
 
 interface SwipeCardStackProps {
   // Fired once per successfully-recorded swipe. Used by the filter-discovery
@@ -58,21 +58,6 @@ export function SwipeCardStack({
   onExplorePremium,
 }: SwipeCardStackProps) {
   const router = useRouter();
-
-  // Stable per mount. getSwipeQueue is reactive: every recordSelection
-  // invalidates it, so it re-runs with the SAME seed and returns the same
-  // ordered set minus the just-swiped name, sliding one more name in from
-  // the limit:50 tail. That auto-tops-up the queue without ever changing
-  // the query args — so serverQueue only goes `undefined` on the very first
-  // load, never mid-session. (Rotating the seed would churn the args and
-  // flash the loading state — don't.) Component remounts via the key in
-  // explore/index when filters change, giving a fresh seed then.
-  const [randomSeed] = useState(() => Math.random());
-
-  const serverQueue = useQuery(api.selections.getSwipeQueue, {
-    limit: 50,
-    randomSeed,
-  });
 
   // Mutations. The optimistic update bumps getSelectionStats immediately so
   // the liked/rejected count in the header ticks up in lockstep with the
@@ -111,17 +96,9 @@ export function SwipeCardStack({
   // A match from an earlier session → App Store rating ask now (paced).
   useDeferredMatchReview();
 
-  // Local state for optimistic updates
-  const [localQueue, setLocalQueue] = useState<Doc<'names'>[]>([]);
+  // Swiped cards leave the deck right away; useSwipeDeck tops it up.
+  const { deck: localQueue, setDeck: setLocalQueue, ready, usedUp } = useSwipeDeck();
   const localQueueRef = useLatestRef(localQueue);
-  // Mirror serverQueue into a ref so the focus effect can read it without
-  // taking it as a dependency (which would re-run the effect on every
-  // swipe and create a seed-rotation feedback loop).
-  const serverQueueRef = useLatestRef(serverQueue);
-  // Track which name IDs are already in localQueue so the reactive query's
-  // re-runs (which return overlapping results) only append genuinely new
-  // names rather than duplicating what's already shown.
-  const seenNameIdsRef = useRef<Set<string>>(new Set());
 
   const [showMatchToast, setShowMatchToast] = useState(false);
   const [matchToastName, setMatchToastName] = useState<string | null>(null);
@@ -182,44 +159,6 @@ export function SwipeCardStack({
   );
   const partnerLikedSet = useMemo(() => new Set(partnerLikedIds ?? []), [partnerLikedIds]);
   const partnerLikedSetRef = useLatestRef(partnerLikedSet);
-
-  // Fold the reactive query's result into localQueue. The query re-runs on
-  // every swipe (and whenever selections change, the partner's included). New
-  // names go on the end and the cards on screen keep their references, so the
-  // swipe animation never re-renders mid-gesture; names the partner liked go in
-  // just behind them (updateDeck, #946).
-  useEffect(() => {
-    if (!serverQueue) return;
-    const seen = new Set(seenNameIdsRef.current);
-    serverQueue.forEach((name) => seenNameIdsRef.current.add(name._id));
-    setLocalQueue((prev) => updateDeck(prev, serverQueue, seen));
-  }, [serverQueue]);
-
-  // When the user returns to the swipe screen after the queue emptied (e.g.
-  // they exhausted a filter, then went to History and un-liked/deleted some
-  // names so they're swipe-eligible again), clear the seen-set so the
-  // reactive query's restored names get appended. The query already
-  // re-includes them — we just need to stop filtering them as "seen".
-  // Only fires when the queue is empty, so returning mid-stack preserves
-  // the user's position.
-  //
-  // Empty dep array is deliberate: run once per focus transition, reading
-  // current state via refs. Depending on serverQueue would re-fire on every
-  // swipe.
-  useFocusEffect(
-    useCallback(() => {
-      if (localQueueRef.current.length === 0 && serverQueueRef.current !== undefined) {
-        seenNameIdsRef.current.clear();
-        // Re-append whatever the current query already holds (its names were
-        // being filtered out as "seen" until we cleared the set above).
-        const current = serverQueueRef.current;
-        if (current.length > 0) {
-          current.forEach((name) => seenNameIdsRef.current.add(name._id));
-          setLocalQueue(current);
-        }
-      }
-    }, [localQueueRef, serverQueueRef]),
-  );
 
   // Handle recording a selection — uses ref to avoid recreating on every queue change
   const handleSelection = useCallback(
@@ -298,19 +237,17 @@ export function SwipeCardStack({
         setShowErrorToast(true);
       }
     },
-    [recordSelection, onSwipeResult, localQueueRef, partnerLikedSetRef],
+    [recordSelection, onSwipeResult, localQueueRef, setLocalQueue, partnerLikedSetRef],
   );
 
-  // Check for empty state
-  const isEmpty = localQueue.length === 0 && serverQueue !== undefined;
-
-  if (isEmpty && !outOfSwipes) {
+  if (usedUp && !outOfSwipes) {
     return <EmptyState onOpenFilters={() => router.push('/(tabs)/explore/filters')} />;
   }
 
   // Loading state — full-screen Bambino loader while the first queue fetch
-  // resolves (matches the loader shown elsewhere on initial data loads).
-  if (serverQueue === undefined || outOfSwipes === undefined) {
+  // resolves (matches the loader shown elsewhere on initial data loads), or if
+  // someone swipes the last card before more arrive.
+  if (!ready || outOfSwipes === undefined || (localQueue.length === 0 && !outOfSwipes)) {
     return <LoadingScreen isLoading />;
   }
 
