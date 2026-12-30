@@ -81,7 +81,7 @@ export function PremiumOfferTable({
             {'One purchase for you and your partner.\nFor life.'}
           </Text>
 
-          <View style={compact ? styles.tableCompact : styles.table}>
+          <View style={[styles.table, compact && styles.tableCompact]}>
             {/* Each row reads out its own columns, so the headings are visual only. */}
             <View
               style={styles.row}
@@ -99,9 +99,15 @@ export function PremiumOfferTable({
                 accessible
                 accessibilityLabel={`${row.label}. Free: ${row.free}. Premium: ${row.premium}.`}
               >
-                <Text style={[styles.labelCol, styles.label]}>{row.label}</Text>
-                <Text style={[styles.cell, styles.free]}>{row.free}</Text>
-                <Text style={[styles.cell, styles.premium]}>{row.premium}</Text>
+                <Text style={[styles.labelCol, styles.label, compact && styles.textCompact]}>
+                  {row.label}
+                </Text>
+                <Text style={[styles.cell, styles.free, compact && styles.textCompact]}>
+                  {row.free}
+                </Text>
+                <Text style={[styles.cell, styles.premium, compact && styles.textCompact]}>
+                  {row.premium}
+                </Text>
               </View>
             ))}
           </View>
@@ -144,7 +150,7 @@ const ICON_COMPACT = { width: 60, height: 60, borderRadius: 14 };
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  body: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 26, paddingVertical: 12 },
+  body: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 12 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -179,8 +185,20 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   subtitleCompact: { fontSize: 16, lineHeight: 22, marginTop: 10 },
-  table: { marginTop: 22 },
-  tableCompact: { marginTop: 10 },
+  table: {
+    marginTop: 20,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 4,
+    borderRadius: 18,
+    backgroundColor: '#fff',
+    shadowColor: '#34D399',
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  tableCompact: { marginTop: 12, paddingTop: 8, paddingBottom: 2 },
   row: { flexDirection: 'row', alignItems: 'center' },
   divider: { borderTopWidth: 1, borderTopColor: 'rgba(45,27,78,0.13)' },
   pad: { paddingVertical: 12 },
@@ -188,10 +206,18 @@ const styles = StyleSheet.create({
   labelCol: { flex: 4 },
   label: { fontFamily: Fonts?.sans, fontSize: 16, fontWeight: '600', color: '#2D1B4E' },
   cell: { flex: 3, fontFamily: Fonts?.sans, fontSize: 16, textAlign: 'center' },
+  // Keeps "Propose a name" and "100 per day" on one line on narrow phones.
+  textCompact: { fontSize: 15 },
   heading: { fontSize: 14, fontWeight: '600', color: '#6B5B7B', paddingBottom: 6 },
   free: { color: '#6B5B7B' },
   premium: { fontWeight: '700', color: '#047857' },
-  learnMore: { alignSelf: 'flex-end', paddingVertical: 8, marginTop: 4, marginBottom: 22 },
+  learnMore: {
+    alignSelf: 'flex-end',
+    paddingVertical: 8,
+    paddingRight: 4,
+    marginTop: 4,
+    marginBottom: 18,
+  },
   learnMoreCompact: { marginTop: 0, marginBottom: 8 },
   learnMoreText: { ...BUTTON_TEXT.link, color: '#6B5B7B' },
   actions: { paddingHorizontal: 24, paddingBottom: 16, gap: 10 },
