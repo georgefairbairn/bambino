@@ -1,0 +1,21 @@
+# Tap the paywall's Unlock button and wait for the Test Store's sheet. On the
+# Mac runners a tap is sometimes lost while the story animates (PR 959: no
+# spinner, no sheet for 3 minutes), so tap once more if nothing came up. The
+# button is disabled during a purchase, so a second tap can't buy twice.
+appId: xyz.bambinobaby.app
+---
+- runFlow: dismiss-save-password.yml
+- tapOn: 'Unlock for .*'
+- extendedWaitUntil:
+    visible: 'Test valid purchase'
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Test valid purchase'
+    commands:
+      - runFlow: dismiss-save-password.yml
+      - tapOn: 'Unlock for .*'
+- extendedWaitUntil:
+    visible: 'Test valid purchase'
+    timeout: 180000
