@@ -33,8 +33,10 @@ export function PremiumOfferTable({
   onContinueFree: () => void;
   onLearnMore: () => void;
 }) {
-  // Small phones (iPhone SE) get tighter spacing so it all fits without scrolling.
-  const compact = useWindowDimensions().height < 740;
+  // Small phones (iPhone SE, 360-wide Androids) get tighter spacing and type, so
+  // it all fits without scrolling.
+  const { width, height } = useWindowDimensions();
+  const compact = height < 740 || width < 375;
   const actions = usePaywallActions({ trigger: TRIGGER, onPurchased, onRestored: onPurchased });
 
   useEffect(() => {
@@ -70,14 +72,13 @@ export function PremiumOfferTable({
             <Text
               style={[styles.title, compact && styles.titleCompact]}
               accessibilityRole="header"
-              numberOfLines={1}
-              adjustsFontSizeToFit
+              accessibilityLabel="Bambino Premium"
             >
-              Bambino Premium
+              {'Bambino\nPremium'}
             </Text>
           </View>
           <Text style={[styles.subtitle, compact && styles.subtitleCompact]}>
-            One payment covers you both for life.
+            {'One purchase for you and your partner.\nFor life.'}
           </Text>
 
           <View style={compact ? styles.tableCompact : styles.table}>
@@ -138,8 +139,8 @@ export function PremiumOfferTable({
   );
 }
 
-const ICON = { width: 64, height: 64, borderRadius: 15 };
-const ICON_COMPACT = { width: 54, height: 54, borderRadius: 13 };
+const ICON = { width: 72, height: 72, borderRadius: 17 };
+const ICON_COMPACT = { width: 60, height: 60, borderRadius: 14 };
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     gap: 16,
   },
   icon: ICON,
@@ -163,19 +164,21 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
-    fontSize: 31,
+    fontSize: 33,
+    lineHeight: 35,
     color: '#2D1B4E',
     flexShrink: 1,
-    textAlign: 'right',
   },
-  titleCompact: { fontSize: 29 },
+  titleCompact: { fontSize: 27, lineHeight: 29 },
   subtitle: {
     fontFamily: Fonts?.sans,
     fontSize: 17,
+    lineHeight: 24,
     color: '#4B3B5E',
+    textAlign: 'center',
     marginTop: 16,
   },
-  subtitleCompact: { fontSize: 16, marginTop: 10 },
+  subtitleCompact: { fontSize: 16, lineHeight: 22, marginTop: 10 },
   table: { marginTop: 22 },
   tableCompact: { marginTop: 10 },
   row: { flexDirection: 'row', alignItems: 'center' },
@@ -188,8 +191,8 @@ const styles = StyleSheet.create({
   heading: { fontSize: 14, fontWeight: '600', color: '#6B5B7B', paddingBottom: 6 },
   free: { color: '#6B5B7B' },
   premium: { fontWeight: '700', color: '#047857' },
-  learnMore: { alignSelf: 'flex-end', paddingVertical: 8, marginTop: 4, marginBottom: 28 },
-  learnMoreCompact: { marginTop: 0, marginBottom: 14 },
+  learnMore: { alignSelf: 'center', padding: 8, marginTop: 4, marginBottom: 22 },
+  learnMoreCompact: { marginTop: 0, marginBottom: 8 },
   learnMoreText: { ...BUTTON_TEXT.link, color: '#6B5B7B' },
   actions: { paddingHorizontal: 24, paddingBottom: 16, gap: 10 },
   actionsCompact: { paddingBottom: 8, gap: 8 },
