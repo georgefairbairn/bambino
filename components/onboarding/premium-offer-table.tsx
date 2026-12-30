@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 14, fontWeight: '600', color: '#6B5B7B', paddingBottom: 6 },
   free: { color: '#6B5B7B' },
   premium: { fontWeight: '700', color: '#047857' },
-  learnMore: { alignSelf: 'center', padding: 8, marginTop: 4, marginBottom: 22 },
+  learnMore: { alignSelf: 'flex-end', paddingVertical: 8, marginTop: 4, marginBottom: 22 },
   learnMoreCompact: { marginTop: 0, marginBottom: 8 },
   learnMoreText: { ...BUTTON_TEXT.link, color: '#6B5B7B' },
   actions: { paddingHorizontal: 24, paddingBottom: 16, gap: 10 },
