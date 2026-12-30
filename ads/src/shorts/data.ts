@@ -1687,5 +1687,105 @@ export const SHORT_NAMES = {
       423
     ],
     "phonetic": "OH-pul"
+  },
+  "luna": {
+    "name": "Luna",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 27,
+    "meaning": "The Latin word for 'moon'.",
+    "tenYearRanks": [
+      77,
+      37,
+      23,
+      16,
+      14,
+      11,
+      10,
+      10,
+      13,
+      27
+    ],
+    "phonetic": "LOO-nah"
+  },
+  "stella": {
+    "name": "Stella",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 52,
+    "meaning": "The Latin word for 'star'.",
+    "tenYearRanks": [
+      45,
+      42,
+      38,
+      40,
+      42,
+      41,
+      40,
+      46,
+      49,
+      52
+    ],
+    "phonetic": "STEL-ah"
+  },
+  "iris": {
+    "name": "Iris",
+    "gender": "female",
+    "origin": "Greek",
+    "rank": 61,
+    "meaning": "From the Greek for 'rainbow'.",
+    "tenYearRanks": [
+      186,
+      149,
+      138,
+      128,
+      127,
+      108,
+      84,
+      78,
+      72,
+      61
+    ],
+    "phonetic": "EYE-ris"
+  },
+  "elio": {
+    "name": "Elio",
+    "gender": "male",
+    "origin": "Italian",
+    "rank": 388,
+    "meaning": "An Italian name linked to the Greek 'Helios', meaning 'sun', the name of the Greek sun god.",
+    "tenYearRanks": [
+      2373,
+      2051,
+      1377,
+      1259,
+      1078,
+      836,
+      876,
+      646,
+      507,
+      388
+    ],
+    "phonetic": "EH-lyo"
+  },
+  "celeste": {
+    "name": "Celeste",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 188,
+    "meaning": "From the Latin 'caelestis', meaning 'heavenly', from 'caelum' ('sky' or 'heaven').",
+    "tenYearRanks": [
+      493,
+      465,
+      446,
+      374,
+      352,
+      327,
+      292,
+      275,
+      197,
+      188
+    ],
+    "phonetic": "seh-LEST"
   }
 } as const satisfies Record<string, ShortName>;
