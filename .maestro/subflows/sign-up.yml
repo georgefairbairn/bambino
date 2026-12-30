@@ -81,7 +81,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'No Thanks'
 # The Premium offer (#955). The first look can be slow on a Mac runner (#825).
 - extendedWaitUntil:
-    visible: 'Get Bambino Premium'
+    visible: 'Bambino Premium'
     timeout: 180000
 - extendedWaitUntil:
     visible: 'Unlock for .*'
@@ -103,7 +103,7 @@ appId: xyz.bambinobaby.app
       - tapOn:
           id: 'story-back'
       - extendedWaitUntil:
-          visible: 'Get Bambino Premium'
+          visible: 'Bambino Premium'
           timeout: 180000
 - tapOn: 'Not Now'
 # The late "Save Password?" alert (invisible to Maestro, empty hierarchy) can

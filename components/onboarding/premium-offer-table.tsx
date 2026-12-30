@@ -10,7 +10,6 @@ import { LAUNCH_REVIEW, ReviewLine } from '@/components/ui/review-line';
 import { StepDots } from '@/components/ui/step-dots';
 import { FREE_DAILY_SWIPES } from '@/constants/purchases';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
-import { useTheme } from '@/contexts/theme-context';
 import { usePaywallActions } from '@/hooks/use-paywall-actions';
 import { Events, trackEvent } from '@/lib/analytics';
 
@@ -34,7 +33,6 @@ export function PremiumOfferTable({
   onContinueFree: () => void;
   onLearnMore: () => void;
 }) {
-  const { colors } = useTheme();
   // Small phones (iPhone SE) get tighter spacing so it all fits without scrolling.
   const compact = useWindowDimensions().height < 740;
   const actions = usePaywallActions({ trigger: TRIGGER, onPurchased, onRestored: onPurchased });
@@ -60,17 +58,24 @@ export function PremiumOfferTable({
           contentContainerStyle={styles.body}
           alwaysBounceVertical={false}
         >
-          <View style={[styles.iconShadow, compact && styles.iconShadowCompact]}>
-            <Image
-              source={require('@/assets/images/icon.png')}
-              style={compact ? styles.iconCompact : styles.icon}
-              contentFit="cover"
-              accessible={false}
-            />
+          <View style={styles.header}>
+            <View style={[styles.iconShadow, compact && styles.iconCompact]}>
+              <Image
+                source={require('@/assets/images/icon.png')}
+                style={compact ? styles.iconCompact : styles.icon}
+                contentFit="cover"
+                accessible={false}
+              />
+            </View>
+            <Text
+              style={[styles.title, compact && styles.titleCompact]}
+              accessibilityRole="header"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              Bambino Premium
+            </Text>
           </View>
-          <Text style={[styles.title, compact && styles.titleCompact]} accessibilityRole="header">
-            Get Bambino Premium
-          </Text>
           <Text style={[styles.subtitle, compact && styles.subtitleCompact]}>
             One payment covers you both for life.
           </Text>
@@ -108,7 +113,7 @@ export function PremiumOfferTable({
             accessibilityRole="button"
             hitSlop={8}
           >
-            <Text style={[styles.learnMoreText, { color: colors.tabActive }]}>Learn More</Text>
+            <Text style={styles.learnMoreText}>Learn More</Text>
           </Pressable>
 
           <ReviewLine stacked />
@@ -133,18 +138,22 @@ export function PremiumOfferTable({
   );
 }
 
-const ICON = { width: 84, height: 84, borderRadius: 19 };
-const ICON_COMPACT = { width: 60, height: 60, borderRadius: 14 };
+const ICON = { width: 64, height: 64, borderRadius: 15 };
+const ICON_COMPACT = { width: 54, height: 54, borderRadius: 13 };
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   body: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 26, paddingVertical: 12 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
   icon: ICON,
   iconCompact: ICON_COMPACT,
   iconShadow: {
     ...ICON,
-    alignSelf: 'center',
-    marginBottom: 22,
     backgroundColor: '#D1FAE5',
     shadowColor: '#34D399',
     shadowOpacity: 0.25,
@@ -152,22 +161,21 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 5 },
     elevation: 3,
   },
-  iconShadowCompact: { ...ICON_COMPACT, marginBottom: 10 },
   title: {
     fontFamily: Fonts?.title || 'Gabarito_800ExtraBold',
     fontSize: 31,
     color: '#2D1B4E',
-    textAlign: 'center',
+    flexShrink: 1,
+    textAlign: 'right',
   },
-  titleCompact: { fontSize: 26 },
+  titleCompact: { fontSize: 29 },
   subtitle: {
     fontFamily: Fonts?.sans,
     fontSize: 17,
     color: '#4B3B5E',
-    textAlign: 'center',
-    marginTop: 8,
+    marginTop: 16,
   },
-  subtitleCompact: { fontSize: 15, marginTop: 4 },
+  subtitleCompact: { fontSize: 16, marginTop: 10 },
   table: { marginTop: 22 },
   tableCompact: { marginTop: 10 },
   row: { flexDirection: 'row', alignItems: 'center' },
@@ -180,9 +188,9 @@ const styles = StyleSheet.create({
   heading: { fontSize: 14, fontWeight: '600', color: '#6B5B7B', paddingBottom: 6 },
   free: { color: '#6B5B7B' },
   premium: { fontWeight: '700', color: '#047857' },
-  learnMore: { alignSelf: 'center', padding: 8, marginTop: 4, marginBottom: 14 },
-  learnMoreCompact: { marginTop: 0, marginBottom: 4 },
-  learnMoreText: { ...BUTTON_TEXT.link },
+  learnMore: { alignSelf: 'flex-end', paddingVertical: 8, marginTop: 4, marginBottom: 28 },
+  learnMoreCompact: { marginTop: 0, marginBottom: 14 },
+  learnMoreText: { ...BUTTON_TEXT.link, color: '#6B5B7B' },
   actions: { paddingHorizontal: 24, paddingBottom: 16, gap: 10 },
   actionsCompact: { paddingBottom: 8, gap: 8 },
   dots: { marginBottom: 6 },

@@ -100,7 +100,7 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: have-code-5-email
 - tapOn: 'No Thanks'
 - extendedWaitUntil:
-    visible: 'Get Bambino Premium'
+    visible: 'Bambino Premium'
     timeout: 10000
 - takeScreenshot: have-code-6-offer
 - tapOn:
@@ -112,5 +112,5 @@ appId: xyz.bambinobaby.app
 - tapOn:
     id: 'story-back'
 - extendedWaitUntil:
-    visible: 'Get Bambino Premium'
+    visible: 'Bambino Premium'
     timeout: 60000

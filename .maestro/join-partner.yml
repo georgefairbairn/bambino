@@ -87,7 +87,7 @@ appId: xyz.bambinobaby.app
 - tapOn: 'Skip for Now'
 # Then the last onboarding step, the Premium offer.
 - extendedWaitUntil:
-    visible: 'Get Bambino Premium'
+    visible: 'Bambino Premium'
     timeout: 180000
 - tapOn:
     id: 'story-free'
