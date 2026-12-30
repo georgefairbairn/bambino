@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
@@ -7,6 +7,7 @@ import { api } from '@/convex/_generated/api';
 import { BUTTON_TEXT, Fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/theme-context';
 import { GradientBackground } from '@/components/ui/gradient-background';
+import { DiscountLink, HAS_DISCOUNT_LINK, UnlockButton } from '@/components/paywall-buttons';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { PlainButton } from '@/components/ui/plain-button';
 import { CoupleAvatars } from '@/components/ui/couple-avatars';
@@ -15,6 +16,7 @@ import { StepDots } from '@/components/ui/step-dots';
 import { LAUNCH_REVIEW, ReviewLine } from '@/components/ui/review-line';
 import { trackEvent, Events } from '@/lib/analytics';
 import { usePaywallActions } from '@/hooks/use-paywall-actions';
+import { useLatestRef } from '@/hooks/use-latest-ref';
 
 export const STORY_TITLE = 'Find a name you both love';
 
@@ -27,10 +29,11 @@ function firstName(name?: string | null) {
 
 /**
  * "Find a name you both love" (#674): the animated Matches story with a way to
- * buy Premium under it. The only upgrade screen in the app:
+ * buy Premium under it. The upgrade screen everywhere but the end of onboarding:
  * - the paywall from the Matches tab (onClose: an X and the small print),
- * - after linking, at the end of onboarding and at the swipe limit
- *   (onContinueFree: "Not Now" instead of the X, plus the discount link).
+ * - after linking and at the swipe limit (onContinueFree: "Not Now" instead
+ *   of the X, plus the discount link),
+ * - Learn More on the onboarding offer (onBack: "Back" instead of the X).
  * Profile's Premium banner opens it the same way as the Matches tab.
  * No Modal here; callers present it.
  */
@@ -39,6 +42,7 @@ export function PremiumStoryScreen({
   onPurchased,
   onClose,
   onContinueFree,
+  onBack,
   top,
   progress,
 }: {
@@ -46,6 +50,8 @@ export function PremiumStoryScreen({
   onPurchased: () => void;
   onClose?: () => void;
   onContinueFree?: () => void;
+  /** Opened from Learn More: "Back" returns to the screen it came from. */
+  onBack?: () => void;
   /** Shown above the title, e.g. the swipe limit's reset timer. */
   top?: ReactNode;
   progress?: StoryProgress;
@@ -67,33 +73,28 @@ export function PremiumStoryScreen({
     trackEvent(Events.PAYWALL_SHOWN, { trigger, review: LAUNCH_REVIEW?.author ?? 'none' });
   }, [trigger]);
 
-  const dismiss = (via: 'close' | 'not_now', then?: () => void) => {
+  const dismiss = (via: 'close' | 'not_now' | 'back', then?: () => void) => {
     trackEvent(Events.PAYWALL_DISMISSED, { trigger, via, ...actions.priceStats() });
     then?.();
   };
+  const goBack = () => dismiss('back', onBack);
 
-  // Apple offer codes; Google Play has its own promo codes, so iOS only.
-  const discountLink =
-    Platform.OS === 'ios' ? (
-      <Pressable
-        style={styles.link}
-        onPress={actions.redeemCode}
-        disabled={actions.busy}
-        accessibilityRole="link"
-        hitSlop={8}
-      >
-        {actions.isCheckingCode ? (
-          <ActivityIndicator size="small" color={colors.tabActive} />
-        ) : (
-          <Text style={[styles.linkText, { color: colors.tabActive }]}>Have a discount code?</Text>
-        )}
-      </Pressable>
-    ) : null;
+  // Android's back button does the same as Back.
+  const goBackRef = useLatestRef(goBack);
+  const canGoBack = !!onBack;
+  useEffect(() => {
+    if (!canGoBack) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      goBackRef.current();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [canGoBack, goBackRef]);
 
   return (
     <GradientBackground animateEntrance={false}>
       <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
-        {onClose && !onContinueFree && (
+        {onClose && !onContinueFree && !onBack && (
           <Pressable
             style={styles.close}
             onPress={() => dismiss('close', onClose)}
@@ -133,19 +134,10 @@ export function PremiumStoryScreen({
               .
             </Text>
           </View>
-          {!actions.hasPackages && !actions.isLoading ? (
-            <Text style={styles.small}>Couldn&apos;t load the price. Check your connection.</Text>
-          ) : (
-            <GradientButton
-              testID="story-unlock"
-              title={actions.ctaLabel}
-              onPress={actions.purchase}
-              loading={actions.isPurchasing}
-              disabled={actions.busy || actions.isLoading}
-              shimmer
-            />
-          )}
-          {onContinueFree ? (
+          <UnlockButton actions={actions} />
+          {onBack ? (
+            <PlainButton testID="story-back" title="Back" onPress={goBack} />
+          ) : onContinueFree ? (
             <>
               <PlainButton
                 testID="story-free"
@@ -153,7 +145,7 @@ export function PremiumStoryScreen({
                 onPress={() => dismiss('not_now', onContinueFree)}
               />
               {/* Parent-group code holders mostly land here, in onboarding (#686). */}
-              {discountLink && <View style={styles.linkRow}>{discountLink}</View>}
+              <DiscountLink actions={actions} />
             </>
           ) : (
             <>
@@ -172,10 +164,10 @@ export function PremiumStoryScreen({
                     <Text style={styles.linkText}>Restore Purchase</Text>
                   )}
                 </Pressable>
-                {discountLink && (
+                {HAS_DISCOUNT_LINK && (
                   <>
                     <Text style={styles.dot}>·</Text>
-                    {discountLink}
+                    <DiscountLink actions={actions} />
                   </>
                 )}
               </View>

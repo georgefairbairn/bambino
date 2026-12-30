@@ -21,7 +21,7 @@ Linked to partner "Alex", with 8 matches and a pending proposal. Free tier, so t
 
 SUGGESTED REVIEW FLOW
 
-1. On the welcome screen, tap Log In and use the account above. (New users choose "Start on my own" or "My partner sent me a code", which links them to their partner on sign-up.)
+1. On the welcome screen, tap Log In and use the account above. (New users choose "Start on my own" or "My partner sent me a code", which links them to their partner on sign-up. Setup ends with an optional Premium offer comparing Free and Premium; Not Now skips it.)
 2. Explore: swipe right to like, left to pass (100 free a day). Tap a name for its meaning and popularity. Filters narrow by gender, origin or category, and switch popularity data between the US, Canada, the UK, Ireland and Australia. The speaker button reads a name aloud.
 3. Matches: the first match shows in full; the other 7 are blurred, and Propose shows a lock.
 4. Tap a blurred row or the locked Propose to open the paywall (a short animated story of matches and proposals) and buy with a Sandbox Apple ID. All 8 unlock, as does Propose.

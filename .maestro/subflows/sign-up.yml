@@ -79,12 +79,32 @@ appId: xyz.bambinobaby.app
     timeout: 180000
 - takeScreenshot: onboarding-name-ideas-email
 - tapOn: 'No Thanks'
-# This screen animates non-stop, so on a slow Mac runner Maestro can take over
-# 10s to read it even though it is already showing (#825).
+# The Premium offer (#955). The first look can be slow on a Mac runner (#825).
 - extendedWaitUntil:
-    visible: 'Find a name you both love'
+    visible: 'Get Bambino Premium'
+    timeout: 180000
+- extendedWaitUntil:
+    visible: 'Unlock for .*'
     timeout: 180000
 - takeScreenshot: onboarding-premium-offer
+# Learn More opens the animated story and Back returns. Android only here,
+# because iOS's late "Save Password?" alert can swallow a tap at this point;
+# screenshots/onboarding-have-code.yml covers iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: 'offer-learn-more'
+      - extendedWaitUntil:
+          visible: 'Find a name you both love'
+          timeout: 180000
+      - takeScreenshot: onboarding-learn-more
+      - tapOn:
+          id: 'story-back'
+      - extendedWaitUntil:
+          visible: 'Get Bambino Premium'
+          timeout: 180000
 - tapOn: 'Not Now'
 # The late "Save Password?" alert (invisible to Maestro, empty hierarchy) can
 # land on top of the swipe screen or swallow the tap above. Clear it blind

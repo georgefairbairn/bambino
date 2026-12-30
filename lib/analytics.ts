@@ -37,6 +37,15 @@ export function trackScreen(screenName: string) {
   posthog?.screen(screenName);
 }
 
+/**
+ * Whether a PostHog feature flag is on for this person. False until the flags
+ * have loaded, or if the flag doesn't exist, so use flags to switch something
+ * off (the everyday behaviour must be the one you get with no flag).
+ */
+export function isFlagOn(flag: string): boolean {
+  return posthog?.isFeatureEnabled(flag) === true;
+}
+
 export function resetAnalytics() {
   posthog?.reset();
 }
