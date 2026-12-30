@@ -594,6 +594,25 @@ function appCta({ title, text, badge, esc }) {
   return `<aside class="app-cta"><img src="/icon.png" alt="" width="56" height="56"><div><h2>${esc(title)}</h2><p>${esc(text)}</p></div>${badge}</aside>`;
 }
 
+/** The app box for the name lists. */
+const listCta = ({ badge, esc }) =>
+  appCta({
+    title: 'Choosing a name with your partner?',
+    text: 'Swipe through baby names and find matches with your partner.',
+    badge,
+    esc,
+  });
+
+/** Long lists show the app box after this many names as well as at the end (#954). */
+const LIST_CTA_AFTER = 10;
+
+function rowsWithCta(rows, { badge, esc }) {
+  if (rows.length < LIST_CTA_AFTER * 2) return `<ol class="rows">${rows.join('')}</ol>`;
+  const head = rows.slice(0, LIST_CTA_AFTER).join('');
+  const tail = rows.slice(LIST_CTA_AFTER).join('');
+  return `<ol class="rows">${head}</ol>${listCta({ badge, esc })}<ol class="rows rows-more" start="${LIST_CTA_AFTER + 1}">${tail}</ol>`;
+}
+
 function breadcrumbs(siteUrl, trail) {
   return {
     '@context': 'https://schema.org',
@@ -738,8 +757,11 @@ ${trend ? `        ${trend.html}\n` : ''}        <p class="source">${trend?.note
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/names/">Baby names</a> › ${esc(list.title)}</nav>
       <h1 class="list-title">${esc(list.title)}</h1>
       <p class="lede">${esc(list.intro)}</p>
-      <ol class="rows">${list.rows.map((row) => listRow(list, row, esc)).join('')}</ol>
-      ${signupForm({ variant: 'card', source: `list:${list.slug}`, esc })}${appCta({ title: 'Choosing a name with your partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${rowsWithCta(
+        list.rows.map((row) => listRow(list, row, esc)),
+        { badge, esc },
+      )}
+      ${signupForm({ variant: 'card', source: `list:${list.slug}`, esc })}${listCta({ badge, esc })}
       ${faq ? `${faqBlock(faq, esc)}\n      ` : ''}<div class="block"><h2>More lists</h2>${chips(more, 'plain')}</div>
       <p class="source">${sources(list.country === 'best' ? COUNTRIES : [list.country])}</p>
     </article>`;
@@ -922,8 +944,15 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
     const climber = r.climber
       ? `<div class="stat"><strong>${esc(r.climber.name)}</strong><span>${r.climber.biggest ? 'biggest climber in the top 50' : 'one of the biggest climbers in the top 50'}</span><small>up ${r.climber.up} places since ${r.prevYear}</small></div>`
       : '';
-    const section = (field) =>
-      `<div class="block"><h2>Top 100 ${WORD[field]} names in ${esc(r.place)}, ${r.year}</h2><ol class="rows">${r[field].map((row) => regionRow(r, row, esc)).join('')}</ol></div>`;
+    // Only the first list gets the extra app box; one also follows the second.
+    const section = (field) => {
+      const rows = r[field].map((row) => regionRow(r, row, esc));
+      const list =
+        field === 'girls'
+          ? rowsWithCta(rows, { badge, esc })
+          : `<ol class="rows">${rows.join('')}</ol>`;
+      return `<div class="block"><h2>Top 100 ${WORD[field]} names in ${esc(r.place)}, ${r.year}</h2>${list}</div>`;
+    };
     const note =
       r.country === 'us'
         ? `Source: ${r.source}, ${r.year} baby names by state, from applications for Social Security cards. Ranks are by the number of babies given each name in ${r.place}, and names with the same count share a rank. Spellings are counted separately, as in the official figures. Moves compare with ${r.prevYear}. For the whole country, see the US top 100.`
@@ -942,7 +971,7 @@ function writeRegions({ layout, write, esc, badge, siteUrl }) {
       ${section('girls')}
       ${signupForm({ variant: 'card', source: `region:${r.slug}`, esc })}
       ${section('boys')}
-      ${appCta({ title: 'Choosing a name with your partner?', text: 'Swipe through baby names and find matches with your partner.', badge, esc })}
+      ${listCta({ badge, esc })}
       ${faqBlock(faq, esc)}
       <div class="block"><h2>More rankings</h2>${chips(
         [...national.map((l) => [`/names/${l.slug}/`, esc(l.title)]), ...others],
