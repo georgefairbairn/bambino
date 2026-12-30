@@ -2198,6 +2198,11 @@ section {
   background: var(--mint-wash);
 }
 
+/* The app box after a list's first ten names sits closer to the rows either side. */
+.names-page .rows + .app-cta:has(+ .rows-more) {
+  margin: 24px 0;
+}
+
 .names-page .app-cta > img {
   border-radius: 14px;
 }
