@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { QueueSource } from '@/convex/recommenderEval';
-import { updateDeck } from './swipe-deck';
+import { isUsedUp, needsBatch, updateDeck } from './swipe-deck';
 
 type Card = { _id: string; queueSource?: QueueSource };
 
@@ -86,5 +86,51 @@ describe('updateDeck', () => {
     const deck = cards('r', 5);
     const next = updateDeck(deck, [...deck, card('new')], seenIn(deck));
     expect(ids(next)).toEqual([...ids(deck), 'new']);
+  });
+});
+
+describe('needsBatch', () => {
+  it('fetches the first batch, then again only when the deck runs low', () => {
+    expect(needsBatch(0, null)).toBe(true);
+    const last = { askedAt: 0, hadNew: true };
+    expect(needsBatch(50, last)).toBe(false);
+    expect(needsBatch(21, last)).toBe(false);
+    expect(needsBatch(20, last)).toBe(true);
+  });
+
+  it('fetches about once every 30 swipes, not once a swipe', () => {
+    let deck = 50;
+    let last = { askedAt: 0, hadNew: true };
+    let fetches = 1;
+    for (let swipe = 0; swipe < 300; swipe++) {
+      deck--;
+      if (needsBatch(deck, last)) {
+        fetches++;
+        last = { askedAt: deck, hadNew: true };
+        deck = 50; // the server returns 50 unswiped names, those in the deck included
+      }
+    }
+    expect(fetches).toBe(11);
+  });
+
+  it('backs off when the filters have no more names, and still checks at the end', () => {
+    let last = { askedAt: 20, hadNew: false };
+    const askedAt: number[] = [];
+    for (let deck = 20; deck >= 0; deck--) {
+      if (needsBatch(deck, last)) {
+        askedAt.push(deck);
+        last = { askedAt: deck, hadNew: false };
+      }
+    }
+    expect(askedAt).toEqual([10, 5, 2, 1, 0]);
+    expect(needsBatch(0, last)).toBe(false);
+  });
+
+  it('is used up only after an empty deck asked and got nothing', () => {
+    expect(isUsedUp(0, null)).toBe(false);
+    expect(isUsedUp(0, { askedAt: 3, hadNew: false })).toBe(false);
+    expect(isUsedUp(0, { askedAt: 0, hadNew: true })).toBe(false);
+    expect(isUsedUp(5, { askedAt: 0, hadNew: false })).toBe(false);
+    expect(isUsedUp(0, { askedAt: 0, hadNew: false })).toBe(true);
   });
 });

@@ -1102,6 +1102,27 @@ export const getPartnerLikedNames = query({
   },
 });
 
+/**
+ * The partner's newest like, or null with no partner or no likes. The swipe
+ * screen watches this to know when to fetch cards again, so it reads two
+ * small documents rather than the whole queue. Same order as the partner cards
+ * in getSwipeQueue.
+ */
+export const getLatestPartnerLike = query({
+  args: {},
+  handler: async (ctx): Promise<Id<'selections'> | null> => {
+    const user = await getCurrentUserOrNull(ctx);
+    const partnerId = user?.partnerId;
+    if (!partnerId) return null;
+    const like = await ctx.db
+      .query('selections')
+      .withIndex('by_user_type', (q) => q.eq('userId', partnerId).eq('selectionType', 'like'))
+      .order('desc')
+      .first();
+    return like?._id ?? null;
+  },
+});
+
 export const undoLastSelection = mutation({
   args: {},
   handler: async (ctx) => {
