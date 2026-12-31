@@ -508,8 +508,11 @@ jobs:
               fi
               # The driver died in the middle of the flow (#910): run the flow
               # once more on a restarted simulator. That is when Maestro quit
-              # without a failed step and the driver no longer answers. A
-              # failed step, or a crash of the app itself, is a real failure.
+              # without a failed step, and its own log says it lost the driver
+              # or the driver no longer answers. The log counts on its own,
+              # because `maestro hierarchy` can start a new driver and get an
+              # answer from that one (#961). A failed step, or a crash of the
+              # app itself, is a real failure.
               driver_crash=false
               if [ "$rc" != 124 ] && ! grep -qE '\.\.\. FAILED' "e2e-artifacts/$name.log" \
                 && ! grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log"; then
@@ -519,12 +522,19 @@ jobs:
                   grep -v "driver status check" "$f" | grep -iE "error|fail|exception|timed out|timeout" | cut -c1-400 | tail -30 || true
                 done
                 echo "::endgroup::"
+                # This attempt's own log, read before the probe adds a newer one.
+                run_dir=$(ls -td "$HOME"/.maestro/tests/*/ 2>/dev/null | head -1)
+                driver_lost=false
+                if [ -n "$run_dir" ] && grep -qE 'DeviceUnreachableException|XCUITestServerError\$Unreachable' "$run_dir/maestro.log"; then
+                  driver_lost=true
+                fi
                 LIMIT_SECONDS=120 scripts/e2e-maestro-run.sh /tmp/driver-probe.log maestro hierarchy >/dev/null || true
-                if grep -q '"attributes"' /tmp/driver-probe.log; then
-                  echo "The driver still answers, so this isn't a driver crash."
-                elif ls "$HOME"/Library/Logs/DiagnosticReports/Bambino*.ips >/dev/null 2>&1; then
+                if ls "$HOME"/Library/Logs/DiagnosticReports/Bambino*.ips >/dev/null 2>&1; then
                   echo "The app crashed (report below), so this isn't a driver crash."
+                elif [ "$driver_lost" = false ] && grep -q '"attributes"' /tmp/driver-probe.log; then
+                  echo "The driver still answers, so this isn't a driver crash."
                 elif [ "$crash_retried" = false ]; then
+                  echo "Maestro lost its driver mid-flow."
                   driver_crash=true
                   crash_retried=true
                 fi
