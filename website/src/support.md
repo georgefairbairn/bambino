@@ -74,7 +74,9 @@ Your password needs at least 8 characters. We also turn down passwords that were
 
 The code comes by email and can take a minute or two. Check your junk or spam folder, and check that you typed your email address correctly.
 
-To get a new code when you're signing up, tap **Back to Sign Up**, then tap **Sign Up** again. If you're resetting your password, tap **Back to Sign In**, then **Forgot password?**. Use the code from the newest email, because older ones may not work.
+To get another one, tap **Send a New Code** on the screen that asks for the code. Use the code from the newest email, because older ones may not work.
+
+If you don't see **Send a New Code**, update Bambino in the App Store. You can also go back and start again: tap **Back to Sign Up**, then **Sign Up**, or if you're resetting your password, tap **Back to Sign In**, then **Forgot password?**.
 
 If it still doesn't arrive, you can sign up with Apple or Google instead, or email us.
 
