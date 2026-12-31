@@ -18,10 +18,10 @@ type Stage = 'loading' | 'carousel' | 'link' | 'email' | 'offer';
  * Onboarding after sign-up (#394), one flow with step dots throughout:
  * - New users (4 steps): Swipe to Decide, "works best with two" (invite, enter
  *   a partner's code in a sheet, or later), the weekly name-ideas email (#682),
- *   then "Find a name you both love" (#674), the one explainer of matches,
- *   proposing and Premium.
+ *   then the Premium offer (#955), whose Learn More explains matches and
+ *   proposing.
  * - Partners who came with a code (3 steps): Swipe to Decide, linking with the
- *   saved code, then "Find a name you both love".
+ *   saved code, then the Premium offer.
  * "How It Works" in Settings replays it.
  */
 export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
@@ -48,8 +48,8 @@ export function OnboardingFlow({ onComplete }: { onComplete: () => void }) {
     if (await shareInvite(shareCode, 'onboarding')) setPendingPush({ reason: 'invite' });
   }, [partnerInfo?.shareCode]);
 
-  // Onboarding already showed "Find a name you both love", so a link made
-  // during it doesn't need the "You're linked" screens again afterwards. Those
+  // Onboarding already showed the Premium offer, so a link made during it
+  // doesn't need the "You're linked" screens again afterwards. Those
   // hold the notifications ask, so leave that for when the tabs open (#822).
   const finish = useCallback(async () => {
     if (linked) {

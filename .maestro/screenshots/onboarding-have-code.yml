@@ -100,6 +100,17 @@ appId: xyz.bambinobaby.app
 - takeScreenshot: have-code-5-email
 - tapOn: 'No Thanks'
 - extendedWaitUntil:
-    visible: 'Find a name you both love'
+    visible: 'Bambino Premium'
     timeout: 10000
 - takeScreenshot: have-code-6-offer
+- tapOn:
+    id: 'offer-learn-more'
+- extendedWaitUntil:
+    visible: 'Find a name you both love'
+    timeout: 60000
+- takeScreenshot: have-code-7-learn-more
+- tapOn:
+    id: 'story-back'
+- extendedWaitUntil:
+    visible: 'Bambino Premium'
+    timeout: 60000

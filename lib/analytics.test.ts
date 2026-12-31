@@ -47,3 +47,23 @@ describe('initAnalytics', () => {
     });
   });
 });
+
+describe('isFlagOn', () => {
+  it('is off before PostHog has started, or when the flag is unknown', async () => {
+    vi.resetModules();
+    vi.stubEnv('EXPO_PUBLIC_POSTHOG_API_KEY', 'phc_test');
+    vi.stubGlobal('__DEV__', false);
+    const { initAnalytics, isFlagOn } = await import('./analytics');
+    expect(isFlagOn('some-flag')).toBe(false);
+
+    const isFeatureEnabled = vi.fn((flag: string) => (flag === 'on-flag' ? true : undefined));
+    PostHogMock.mockImplementation(function () {
+      return { isFeatureEnabled };
+    });
+    await initAnalytics();
+    expect(isFlagOn('some-flag')).toBe(false);
+    expect(isFlagOn('on-flag')).toBe(true);
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+});
