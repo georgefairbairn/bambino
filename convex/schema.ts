@@ -322,6 +322,14 @@ export default defineSchema({
     .index('by_name_users', ['nameId', 'user1Id', 'user2Id'])
     .index('by_user1_user2', ['user1Id', 'user2Id']),
 
+  // One row per "your partner liked new names" push (#968). The newest row
+  // spaces the next one; the rest are for partnerNudge:readout.
+  partnerNudges: defineTable({
+    userId: v.id('users'),
+    names: v.number(),
+    sentAt: v.number(),
+  }).index('by_user', ['userId']),
+
   // Who is using the shared dev deployment for CI right now (#403): E2E and
   // Convex staging jobs take a lease here before deploying their backend, so
   // a job never deploys different functions under another job's flows. Jobs

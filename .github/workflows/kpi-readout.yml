@@ -58,6 +58,10 @@ jobs:
           echo "KPI_MATCHED_COUPLES_BEGIN"
           cat kpi.json
           echo "KPI_MATCHED_COUPLES_END"
+          # Partner nudge (#968): did people come back within a day of one?
+          echo "KPI_PARTNER_NUDGE_BEGIN"
+          npx convex run partnerNudge:readout
+          echo "KPI_PARTNER_NUDGE_END"
       - name: Crash-free sessions (Sentry release health)
         continue-on-error: true
         env:

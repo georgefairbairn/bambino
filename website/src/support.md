@@ -94,7 +94,7 @@ Bambino asks you to sign in again a week after you last signed in. Your names, m
 
 On the Settings screen, turn on **Notifications**. If your iPhone has blocked them, that opens your iPhone's settings, where you can allow them for Bambino.
 
-We'll tell you when your partner links with you, when you match and when a name is proposed. If you match on several names close together, you get one notification, not one for each. If you run out of swipes, you can also ask to be told when they're back.
+We'll tell you when your partner links with you, when you match and when a name is proposed. If you match on several names close together, you get one notification, not one for each. If you haven't opened Bambino for a day and your partner has liked new names, we may tell you how many, at most once every three days. If you run out of swipes, you can also ask to be told when they're back.
 
 ### Is my data private?
 

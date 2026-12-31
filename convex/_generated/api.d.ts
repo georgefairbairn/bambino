@@ -25,6 +25,7 @@ import type * as matches from "../matches.js";
 import type * as names from "../names.js";
 import type * as nameGender from "../nameGender.js";
 import type * as notifications from "../notifications.js";
+import type * as partnerNudge from "../partnerNudge.js";
 import type * as partners from "../partners.js";
 import type * as popularity from "../popularity.js";
 import type * as premium from "../premium.js";
@@ -59,6 +60,7 @@ declare const fullApi: ApiFromModules<{
   names: typeof names;
   nameGender: typeof nameGender;
   notifications: typeof notifications;
+  partnerNudge: typeof partnerNudge;
   partners: typeof partners;
   popularity: typeof popularity;
   premium: typeof premium;

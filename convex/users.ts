@@ -253,6 +253,12 @@ export const deleteAccount = mutation({
       await ctx.db.delete(match._id);
     }
 
+    const nudges = await ctx.db
+      .query('partnerNudges')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .collect();
+    for (const nudge of nudges) await ctx.db.delete(nudge._id);
+
     // Delete the user record itself
     await ctx.db.delete(user._id);
 
