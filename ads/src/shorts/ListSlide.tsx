@@ -150,6 +150,15 @@ export const DECKS = {
     ),
     phoneName: SHORT_NAMES.ruby,
   },
+  Sky: {
+    eyebrow: 'Baby names',
+    title: '5 names that come from the sky',
+    sub: 'Luna is the Latin word for “moon”',
+    items: [SHORT_NAMES.luna, SHORT_NAMES.stella, SHORT_NAMES.iris, SHORT_NAMES.elio, SHORT_NAMES.celeste].map((n) =>
+      item(n, { kind: 'rank', rank: n.rank, label: 'US rank, 2025' }),
+    ),
+    phoneName: SHORT_NAMES.luna,
+  },
   Irish: {
     eyebrow: 'Say it right',
     title: '5 Irish names people often say wrong',
