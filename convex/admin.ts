@@ -885,6 +885,12 @@ export const deleteUsersExcept = internalMutation({
         .collect();
       for (const l of limits) await ctx.db.delete(l._id);
 
+      const nudges = await ctx.db
+        .query('partnerNudges')
+        .withIndex('by_user', (q) => q.eq('userId', user._id))
+        .collect();
+      for (const n of nudges) await ctx.db.delete(n._id);
+
       // Delete the user record itself.
       await ctx.db.delete(user._id);
       deleted.push(user.email);
