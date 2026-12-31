@@ -9,6 +9,7 @@ import { getScene } from '../scene';
 import { getBeat, getHeadlines } from '../timeline';
 import {
   ANIMALS,
+  BIG_IN_AUSTRALIA,
   BIG_IN_UK,
   CHRISTMAS,
   COMEBACKS,
@@ -164,6 +165,25 @@ describe('social batch data', () => {
         expect(US.get(`${side.name}|${side.gender === 'male' ? 'M' : 'F'}|${side.year}`)).toBe(side.rank);
       }
     }
+  });
+
+  it('lists every Australian top 50 name outside the UK top 125 as big in Australia', () => {
+    type Row = { name: string; gender: string; year: number; rank: number };
+    const load = (country: string): Row[] =>
+      JSON.parse(readFileSync(join(__dirname, `../../../data/${country}/popularity.json`), 'utf8'));
+    const uk = new Map(load('uk').filter((r) => r.year === 2025).map((r) => [`${r.name}|${r.gender}`, r.rank]));
+    const expected = load('au')
+      .filter((r) => r.year === 2025 && r.rank <= 50)
+      .map((r) => ({ name: r.name, sex: r.gender, au: r.rank, uk: uk.get(`${r.name}|${r.gender}`) }))
+      .filter((r) => r.uk === undefined || r.uk > 125)
+      .sort((a, b) => a.au - b.au);
+    const listed = BIG_IN_AUSTRALIA.rows.map((row) => ({
+      name: row.name,
+      sex: row.gender === 'male' ? 'M' : 'F',
+      au: ranks(row.stat)[0],
+      uk: ranks(row.note)[0],
+    }));
+    expect(listed).toEqual(expected);
   });
 
   it('only lists UK top 50 names outside the US top 250 as big in the UK', () => {

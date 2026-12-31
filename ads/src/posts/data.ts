@@ -324,6 +324,34 @@ export const BIG_IN_UK: NameList = {
   ],
 };
 
+const auRow = (name: string, gender: Gender, au: number, uk: number): ListRow => ({
+  name,
+  gender,
+  stat: `#${au}`,
+  note: `#${uk} in the UK`,
+});
+
+/**
+ * Every name in the Australian top 50 but outside the UK top 125, both 2025, by Australian rank.
+ * Australia is the NSW, Victoria and Queensland top 100 lists added together (data/au/popularity.json).
+ */
+export const BIG_IN_AUSTRALIA: NameList = {
+  title: 'Big in Australia, not in the UK',
+  subtitle: 'With their Australian rank, 2025',
+  rows: [
+    auRow('Harvey', 'male', 18, 139),
+    auRow('Archer', 'male', 27, 154),
+    auRow('Audrey', 'female', 31, 324),
+    auRow('Billie', 'female', 33, 145),
+    auRow('Patrick', 'male', 39, 131),
+    auRow('Lachlan', 'male', 40, 238),
+    auRow('Xavier', 'male', 41, 277),
+    auRow('Remi', 'female', 46, 146),
+    auRow('Lainey', 'female', 47, 219),
+    auRow('Spencer', 'male', 48, 175),
+  ],
+};
+
 export const LISTS = {
   'rising-girls': RISING_GIRLS,
   'rising-boys': RISING_BOYS,
@@ -338,6 +366,7 @@ export const LISTS = {
   'rising-2025': RISING_2025,
   'fresh-start': FRESH_START,
   'big-in-uk': BIG_IN_UK,
+  'big-in-australia': BIG_IN_AUSTRALIA,
   animals: ANIMALS,
 } as const;
 export type ListId = keyof typeof LISTS;
