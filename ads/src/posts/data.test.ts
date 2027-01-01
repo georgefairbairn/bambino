@@ -25,6 +25,7 @@ import {
   RISING_GIRLS,
   SPOTLIGHTS,
   TIPS,
+  TOP_BOYS_2025,
   TOP_GIRLS_2025,
   VERSUS,
   type NameList,
@@ -147,6 +148,10 @@ describe('social batch data', () => {
   it('takes every 2025-era figure from the app data', () => {
     for (const [i, row] of TOP_GIRLS_2025.rows.entries()) {
       expect(US.get(`${row.name}|F|2025`)).toBe(i + 1);
+      expect(row.stat).toBe(`#${i + 1}`);
+    }
+    for (const [i, row] of TOP_BOYS_2025.rows.entries()) {
+      expect(US.get(`${row.name}|M|2025`)).toBe(i + 1);
       expect(row.stat).toBe(`#${i + 1}`);
     }
     for (const row of [...CHRISTMAS.rows, ...FRESH_START.rows, ...ANIMALS.rows]) {

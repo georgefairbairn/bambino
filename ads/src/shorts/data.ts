@@ -1787,5 +1787,85 @@ export const SHORT_NAMES = {
       188
     ],
     "phonetic": "seh-LEST"
+  },
+  "willow": {
+    "name": "Willow",
+    "gender": "female",
+    "origin": "English",
+    "rank": 44,
+    "meaning": "From the willow tree, from the Old English 'welig'.",
+    "tenYearRanks": [
+      96,
+      80,
+      60,
+      45,
+      48,
+      39,
+      37,
+      41,
+      41,
+      44
+    ],
+    "phonetic": "WIL-oh"
+  },
+  "magnolia": {
+    "name": "Magnolia",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 124,
+    "meaning": "From the flowering tree, which was named in the early 18th century after the French botanist Pierre Magnol.",
+    "tenYearRanks": [
+      507,
+      384,
+      314,
+      237,
+      176,
+      140,
+      151,
+      144,
+      138,
+      124
+    ],
+    "phonetic": "mag-NOH-lee-ah"
+  },
+  "oakley": {
+    "name": "Oakley",
+    "gender": "neutral",
+    "origin": "English",
+    "rank": 156,
+    "meaning": "An English surname and place name from the Old English 'āc' (oak) and 'lēah' (clearing), meaning 'oak clearing'.",
+    "tenYearRanks": [
+      578,
+      475,
+      389,
+      349,
+      284,
+      193,
+      157,
+      153,
+      157,
+      156
+    ],
+    "phonetic": "OHK-lee"
+  },
+  "olive": {
+    "name": "Olive",
+    "gender": "female",
+    "origin": "Latin",
+    "rank": 197,
+    "meaning": "From the Latin 'oliva', meaning 'olive tree'.",
+    "tenYearRanks": [
+      273,
+      256,
+      268,
+      214,
+      196,
+      182,
+      158,
+      180,
+      170,
+      197
+    ],
+    "phonetic": "OL-iv"
   }
 } as const satisfies Record<string, ShortName>;
