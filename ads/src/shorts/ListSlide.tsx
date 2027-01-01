@@ -159,6 +159,15 @@ export const DECKS = {
     ),
     phoneName: SHORT_NAMES.luna,
   },
+  Trees: {
+    eyebrow: 'Baby names',
+    title: '6 names that come from trees',
+    sub: 'From Hazel at #21 in the US to Olive at #197',
+    items: [SHORT_NAMES.hazel, SHORT_NAMES.rowan, SHORT_NAMES.willow, SHORT_NAMES.magnolia, SHORT_NAMES.oakley, SHORT_NAMES.olive].map((n) =>
+      item(n, { kind: 'rank', rank: n.rank, label: 'US rank, 2025' }),
+    ),
+    phoneName: SHORT_NAMES.willow,
+  },
   Irish: {
     eyebrow: 'Say it right',
     title: '5 Irish names people often say wrong',

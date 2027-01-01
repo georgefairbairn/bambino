@@ -206,6 +206,24 @@ export const TOP_GIRLS_2025: NameList = {
   ],
 };
 
+/** The boys' half of TOP_GIRLS_2025, from the same file. */
+export const TOP_BOYS_2025: NameList = {
+  title: 'The top 10 boy names',
+  subtitle: 'US, 2025, the newest Social Security data',
+  rows: [
+    rankRow('Liam', 'male', 1, 'Irish, short for William'),
+    rankRow('Noah', 'male', 2, 'Hebrew, “rest”'),
+    rankRow('Oliver', 'male', 3, 'Norman French, linked to “olive tree”'),
+    rankRow('Theodore', 'male', 4, 'Greek, “gift of God”'),
+    rankRow('Henry', 'male', 5, 'Germanic, “ruler of the home”'),
+    rankRow('James', 'male', 6, 'English, a form of Jacob'),
+    rankRow('Elijah', 'male', 7, 'Hebrew, “my God is Yahweh”'),
+    rankRow('Mateo', 'male', 8, 'Spanish, a form of Matthew'),
+    rankRow('William', 'male', 9, 'Germanic, “will” and “helmet”'),
+    rankRow('Lucas', 'male', 10, 'Latin, a form of Luke'),
+  ],
+};
+
 /** Names whose meanings are about light or brightness, by US rank in 2025 (data/ssa/popularity-2025.json). */
 export const LIGHT_NAMES: NameList = {
   title: 'Names that mean light',
@@ -361,6 +379,7 @@ export const LISTS = {
   'couples-split': COUPLES_SPLIT,
   'most-liked': MOST_LIKED,
   'top-girls-2025': TOP_GIRLS_2025,
+  'top-boys-2025': TOP_BOYS_2025,
   'light-names': LIGHT_NAMES,
   christmas: CHRISTMAS,
   'rising-2025': RISING_2025,

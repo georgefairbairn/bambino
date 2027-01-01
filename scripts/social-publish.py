@@ -88,6 +88,21 @@ def wait_for(container, token):
     raise SystemExit(f"Instagram container {container} still processing after 5 minutes")
 
 
+def publish_container(container, token):
+    """Publish a finished Instagram container. Just after it finishes, Instagram can still answer
+    "Media Not Found" (2207006) for a few seconds (1 Jan 2027): nothing went out, so wait and retry."""
+    for wait in (10, 20, 40, None):
+        try:
+            return call("POST", f"{IG_ID}/media_publish", token, {"creation_id": container})["id"]
+        except SystemExit as e:
+            if wait is None or "2207006" not in str(e):
+                raise
+        time.sleep(wait)
+        status = call("GET", container, token, {"fields": "status_code"}).get("status_code")
+        if status != "FINISHED":
+            raise SystemExit(f"Instagram container {container} is {status} after a failed publish: check the profile before a rerun")
+
+
 def publish_reel(folder, video, token, page_token):
     ig_cap, fb_cap = captions_of(folder)
     check(ig_cap, fb_cap)
@@ -100,7 +115,7 @@ def publish_reel(folder, video, token, page_token):
     )
     rupload(ig["uri"], token, data)
     wait_for(ig["id"], token)
-    ids["instagram"] = call("POST", f"{IG_ID}/media_publish", token, {"creation_id": ig["id"]})["id"]
+    ids["instagram"] = publish_container(ig["id"], token)
 
     fb = call("POST", f"{PAGE_ID}/video_reels", page_token, {"upload_phase": "start"})
     rupload(fb["upload_url"], page_token, data)
@@ -168,7 +183,7 @@ def publish(folder, token, page_token):
             {"media_type": "CAROUSEL", "children": ",".join(children), "caption": ig_cap},
         )["id"]
     wait_for(container, token)
-    ids["instagram"] = call("POST", f"{IG_ID}/media_publish", token, {"creation_id": container})["id"]
+    ids["instagram"] = publish_container(container, token)
 
     # Facebook
     media = {f"attached_media[{i}]": json.dumps({"media_fbid": pid}) for i, pid in enumerate(photos)}
