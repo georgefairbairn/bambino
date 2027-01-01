@@ -511,8 +511,10 @@ jobs:
               # without a failed step, and its own log says it lost the driver
               # or the driver no longer answers. The log counts on its own,
               # because `maestro hierarchy` can start a new driver and get an
-              # answer from that one (#961). A failed step, or a crash of the
-              # app itself, is a real failure.
+              # answer from that one (#961). On a very slow runner the driver
+              # can also stall for 60s and answer again later (#971): Maestro
+              # quits on that timeout, so it counts too. A failed step, or a
+              # crash of the app itself, is a real failure.
               driver_crash=false
               if [ "$rc" != 124 ] && ! grep -qE '\.\.\. FAILED' "e2e-artifacts/$name.log" \
                 && ! grep -q "iOS driver not ready in time" "e2e-artifacts/$name.log"; then
@@ -525,7 +527,7 @@ jobs:
                 # This attempt's own log, read before the probe adds a newer one.
                 run_dir=$(ls -td "$HOME"/.maestro/tests/*/ 2>/dev/null | head -1)
                 driver_lost=false
-                if [ -n "$run_dir" ] && grep -qE 'DeviceUnreachableException|XCUITestServerError\$Unreachable' "$run_dir/maestro.log"; then
+                if [ -n "$run_dir" ] && grep -qE 'DeviceUnreachableException|XCUITestServerError\$Unreachable|XCTPerformOnMainRunLoop work timed out' "$run_dir/maestro.log"; then
                   driver_lost=true
                 fi
                 LIMIT_SECONDS=120 scripts/e2e-maestro-run.sh /tmp/driver-probe.log maestro hierarchy >/dev/null || true
