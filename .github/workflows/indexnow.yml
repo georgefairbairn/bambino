@@ -36,10 +36,12 @@ jobs:
           if [ "${{ inputs.all }}" = "true" ]; then
             cat website/public/sitemap-*.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' > urls.txt
           else
-            git diff --name-only HEAD^ HEAD -- 'website/public/**index.html' \
-              | sed -e 's#^website/public/##' -e 's#index.html$##' \
-              | grep -v '^share/flyer/' \
-              | sed "s#^#https://${HOST}/#" > urls.txt || true
+            # Pages whose content hash moved (or is new) in page-dates.json. The
+            # HTML files themselves all change when the footer year does.
+            git show HEAD^:website/data/page-dates.json > before.json
+            jq -r --slurpfile b before.json --arg host "https://${HOST}" \
+              'to_entries[] | select(.value.hash != $b[0][.key].hash) | $host + .key' \
+              website/data/page-dates.json > urls.txt
           fi
           echo "count=$(grep -c . urls.txt || true)" >> "$GITHUB_OUTPUT"
           head -20 urls.txt
