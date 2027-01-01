@@ -64,6 +64,10 @@ After changing the flyer or `kit/square.html`, re-render the PDFs and images (ne
 node website/build.mjs && node website/kit/render.mjs && node website/build.mjs
 ```
 
+### Partner cards (/cards/)
+
+`src/cards/<code>.pdf` is a printable A4 page of four cards carrying a partner's own offer code, sent to partners who have written to us and asked for something to hand out. Nothing on the site links to these files, they aren't in the sitemap, and `netlify.toml` marks them `noindex`. George picked the design (with the app screen) on 2027-01-01; the script that draws them is in the project files under `outreach/partner-cards/`.
+
 ## Baby name pages (/names/)
 
 `/names/<name>/` (one page per name), `/names/<list>/` (top 100s, vintage, rising, by origin) and the `/names/` hub are built by `names.mjs` from `data/names.json`. That file comes from the app's name and popularity data:
