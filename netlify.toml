@@ -28,3 +28,9 @@
     Content-Type = "audio/mp4"
     Cache-Control = "public, max-age=604800"
     Access-Control-Allow-Origin = "*"
+
+# Printable partner cards, shared by email only.
+[[headers]]
+  for = "/cards/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

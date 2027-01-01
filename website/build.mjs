@@ -239,7 +239,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
 for (const file of readdirSync(SRC)) {
-  if (file !== 'fonts' && !/\.(html|md)$/.test(file))
+  if (file !== 'fonts' && file !== 'cards' && !/\.(html|md)$/.test(file))
     copyFileSync(join(SRC, file), join(OUT, file));
 }
 // Self-hosted fonts (see src/fonts/README.md).
@@ -247,6 +247,9 @@ cpSync(join(SRC, 'fonts'), join(OUT, 'fonts'), {
   recursive: true,
   filter: (path) => !path.endsWith('.md'),
 });
+
+// Printable partner cards, linked by email only (see README, "Partner cards").
+cpSync(join(SRC, 'cards'), join(OUT, 'cards'), { recursive: true });
 
 const home = readFileSync(join(SRC, 'home.html'), 'utf8')
   .replaceAll('{{APP_STORE_BADGE}}', APP_STORE_BADGE)
