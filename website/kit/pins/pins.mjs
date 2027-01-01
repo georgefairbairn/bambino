@@ -6,6 +6,8 @@
  *   B: one pin per name page (name, origin, meaning, 2025 US/UK/AU ranks)
  *   C: the app pin (headline, positioning line, real app screenshot)
  *
+ * The state and country ranking pages use layout A, with each name's rank.
+ *
  * build.mjs calls writePins() when the packages in website/package.json are
  * installed (Netlify installs them), so the PNGs are made at deploy time and
  * never committed (website/public/pins/ is gitignored). Pinterest takes them
@@ -110,12 +112,33 @@ export function shortMeaning(text, max = 150) {
 }
 
 function listPin(list, NAMES, icon) {
-  const words = list.title.split(' ');
-  const last = words.pop();
   const rows = list.rows
     .map((r) => NAMES[r.slug])
     .filter((n) => n && !skipName(n))
-    .slice(0, 6);
+    .slice(0, 6)
+    .map((n) => ({ name: n.name, note: gloss(n) }));
+  return rowsPin(list.title, rows, icon);
+}
+
+/**
+ * A ranking page's pin: its top three girl and boy names, each with its rank.
+ * Null where the no-Arabic-names rule would leave a gap in a top three (England
+ * and Wales in 2025), since a ranking can't quietly skip its first name.
+ */
+export function regionRows(region, NAMES) {
+  const top = (rows, who) =>
+    rows.slice(0, 3).map((r) => ({
+      name: r.name,
+      note: `#${r.rank} for ${who} in ${region.year}`,
+      skip: skipName(NAMES[r.slug] ?? {}) || /arabic/i.test(r.meaning ?? ''),
+    }));
+  const rows = [...top(region.girls, 'girls'), ...top(region.boys, 'boys')];
+  return rows.some((r) => r.skip) ? null : rows;
+}
+
+function rowsPin(title, rows, icon) {
+  const words = title.split(' ');
+  const last = words.pop();
   return page(
     brand(icon),
     h(
@@ -130,7 +153,7 @@ function listPin(list, NAMES, icon) {
         flexWrap: 'wrap',
         width: INNER,
         fontFamily: 'Gabarito',
-        fontSize: list.title.length > 30 ? 84 : 100,
+        fontSize: title.length > 30 ? 84 : 100,
         lineHeight: 1.04,
       },
       `${words.join(' ')} `,
@@ -151,7 +174,7 @@ function listPin(list, NAMES, icon) {
             gap: 22,
           },
           h('div', { fontFamily: 'Gabarito', fontSize: 50, width: 260 }, n.name),
-          h('div', { fontSize: 26, color: MUTED, width: 500 }, gloss(n)),
+          h('div', { fontSize: 26, color: MUTED, width: 500 }, n.note),
         ),
       ),
     ),
@@ -292,6 +315,26 @@ function appPin(icon, shot) {
   );
 }
 
+// pins-feed.js releases pins by their place in the manifest, 20 a day from 15
+// December 2026, so anything added later goes after the pins already out. 380 is
+// where 3 January 2027 starts. Links from there on say they came from Pinterest,
+// since its app often sends no referrer; earlier links stay as they were published.
+const ADDED_FROM = 380;
+const fromPinterest = (it) => ({ ...it, link: `${it.link}?utm_source=pinterest` });
+const REGION_ORDER = ['us', 'ca', 'au', 'uk', 'ie'];
+
+/** Puts one extra pin after every three others, from place `from` on. */
+export function mixIn(items, extra, from = ADDED_FROM) {
+  const out = items.slice(0, from);
+  const rest = items.slice(from);
+  const queue = [...extra];
+  while (rest.length || queue.length) {
+    if (queue.length) out.push(queue.shift());
+    out.push(...rest.splice(0, 3));
+  }
+  return out;
+}
+
 /** Renders every pin into outDir and writes outDir/manifest.json. */
 export async function writePins({ data, outDir, siteUrl }) {
   const { default: satori } = await import('satori');
@@ -312,7 +355,7 @@ export async function writePins({ data, outDir, siteUrl }) {
     writeFileSync(join(outDir, file), png);
   };
 
-  const { names: NAMES, lists: LISTS, latest: LATEST, rankLimit: LIMIT } = data;
+  const { names: NAMES, lists: LISTS, regions: REGIONS, latest: LATEST, rankLimit: LIMIT } = data;
   const listItems = [];
   for (const l of LISTS.filter((x) => !skipList(x))) {
     await render(listPin(l, NAMES, icon), `list-${l.slug}.png`);
@@ -322,6 +365,21 @@ export async function writePins({ data, outDir, siteUrl }) {
       description: `${l.intro} Find meanings and US, UK and Australian popularity on Bambino.`,
       link: `${siteUrl}/names/${l.slug}/`,
       image: `${siteUrl}/pins/list-${l.slug}.png`,
+    });
+  }
+  const regionItems = [];
+  const order = (r) => REGION_ORDER.indexOf(r.country);
+  for (const r of [...REGIONS].sort((a, b) => order(a) - order(b))) {
+    const rows = regionRows(r, NAMES);
+    if (!rows) continue;
+    const title = `Most popular baby names in ${r.place}`;
+    await render(rowsPin(title, rows, icon), `region-${r.slug}.png`);
+    regionItems.push({
+      id: `region-${r.slug}`,
+      title: `${title}, ${r.year}`,
+      description: `The top 100 girl and boy names in ${r.place} in ${r.year}, from ${r.source}, with meanings and the names climbing fastest.`,
+      link: `${siteUrl}/names/${r.slug}/`,
+      image: `${siteUrl}/pins/region-${r.slug}.png`,
     });
   }
   // Names in order of their best 2025 rank in any country, so the most
@@ -358,6 +416,10 @@ export async function writePins({ data, outDir, siteUrl }) {
     items.push(it);
   });
   items.push(...listItems.slice(li));
-  writeFileSync(join(outDir, 'manifest.json'), JSON.stringify({ app, items }));
-  return items.length + 1;
+  const all = mixIn(items, regionItems).map((it, i) => (i < ADDED_FROM ? it : fromPinterest(it)));
+  writeFileSync(
+    join(outDir, 'manifest.json'),
+    JSON.stringify({ app: fromPinterest(app), items: all }),
+  );
+  return all.length + 1;
 }
