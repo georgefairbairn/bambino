@@ -221,7 +221,11 @@ function write(path, html, { sitemap = true } = {}) {
   if (sitemap) {
     // The banner tag isn't page content, so its tracking tokens don't count as a
     // change (else every page's <lastmod> would move at once).
-    const content = html.replace(SMART_BANNER, `app-id=${APP_STORE_ID}`);
+    // The footer's copyright year is pinned for the same reason: otherwise every
+    // page looks changed on New Year's Day.
+    const content = html
+      .replace(SMART_BANNER, `app-id=${APP_STORE_ID}`)
+      .replace(/<span>© \d{4} /, '<span>© 2026 ');
     const hash = createHash('sha256').update(content).digest('hex').slice(0, 16);
     SITEMAP.set(`/${path}${path ? '/' : ''}`, hash);
   }

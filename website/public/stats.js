@@ -5,6 +5,14 @@
   var KEY = 'phc_mvAvsgtKk252RCDUX3frrCzVDmETGN4xDTsCJovmedAj';
   var URL = 'https://us.i.posthog.com/i/v0/e/';
   if (navigator.webdriver) return; // automated browsers (crawlers, uptime checks)
+  // Search and AI crawlers that run scripts name themselves in the user agent. Counted
+  // as visits, they drown out the few real ones each time we ask to be indexed.
+  if (
+    /bot[/;)]|crawl|spider|slurp|headless|lighthouse|bingpreview|googleother|google-(inspectiontool|read-aloud)|facebookexternalhit/i.test(
+      navigator.userAgent,
+    )
+  )
+    return;
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   var id = 'web-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
   var path = location.pathname;
