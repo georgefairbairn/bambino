@@ -8,6 +8,10 @@
 //   node scripts/channel-readout.mjs sources [--from=YYYY-MM-DD] [--to=YYYY-MM-DD]
 //     First-time downloads by App Store campaign (ct=) and source type, from the
 //     App Store Connect Analytics "App Downloads" report.
+//   node scripts/channel-readout.mjs store [--from=YYYY-MM-DD] [--to=YYYY-MM-DD] [--country=US]
+//     How often the App Store showed Bambino, and how many people tapped, opened
+//     the page or downloaded, by source type, then App Store search by country.
+//     The last two or three days are always low: Apple is still filling them in.
 //   node scripts/channel-readout.mjs request
 //     Asks Apple to start producing analytics reports (once per app). Apple only
 //     allows this with an Admin-role key: set ASC_ADMIN_KEY_ID and
@@ -214,11 +218,60 @@ async function sources() {
   for (const [k, n] of sum(detailed, label)) console.log(`  ${k.padEnd(48)} ${n}`);
 }
 
+async function store() {
+  const inCountry = (r) => !args.country || r.Territory === args.country;
+  const [engagement, downloads] = await Promise.all([
+    reportRows('App Store Discovery and Engagement Standard'),
+    reportRows('App Downloads Standard'),
+  ]);
+  // "Open" and "Re-download" taps come from people who already have the app.
+  const column = (r) => {
+    if (r['Download Type']) return /first-time/i.test(r['Download Type']) ? 'downloads' : null;
+    if (r.Event === 'Impression') return 'shown';
+    if (r.Event === 'Page view') return 'pageViews';
+    return r.Event === 'Tap' && r['Engagement Type'] === 'Get' ? 'getTaps' : null;
+  };
+  const table = (title, key, keep, byDate = false) => {
+    const m = new Map();
+    for (const r of [...engagement, ...downloads].filter(keep)) {
+      const c = column(r);
+      if (!c) continue;
+      const e = m.get(key(r)) ?? { shown: 0, pageViews: 0, getTaps: 0, downloads: 0 };
+      e[c] += Number(r.Counts ?? 0);
+      m.set(key(r), e);
+    }
+    const cells = (a) => a.map((v) => String(v).padStart(11)).join('');
+    console.log(`\n${title.padEnd(22)}${cells(['shown', 'page views', 'Get taps', 'downloads'])}`);
+    const rows = byDate
+      ? [...m].sort(([a], [b]) => a.localeCompare(b))
+      : [...m].sort((a, b) => b[1].shown - a[1].shown).slice(0, 12);
+    for (const [k, e] of rows)
+      console.log(`${k.padEnd(22)}${cells([e.shown, e.pageViews, e.getTaps, e.downloads])}`);
+  };
+  const isSearch = (r) => r['Source Type'] === 'App Store search';
+  console.log(
+    `App Store reach, ${from} to ${to}${args.country ? `, ${args.country}` : ''} (people who share analytics with developers only)`,
+  );
+  table('By source', (r) => r['Source Type'], inCountry);
+  table(
+    'Search by country',
+    (r) => r.Territory,
+    (r) => isSearch(r) && inCountry(r),
+  );
+  table(
+    'Search by day',
+    (r) => r.Date,
+    (r) => isSearch(r) && inCountry(r),
+    true,
+  );
+}
+
 const cmd = process.argv[2];
 if (cmd === 'codes') await codes();
 else if (cmd === 'sources') await sources();
+else if (cmd === 'store') await store();
 else if (cmd === 'request') await request();
 else {
-  console.log('usage: codes | sources | request  [--from=YYYY-MM-DD] [--to=YYYY-MM-DD]');
+  console.log('usage: codes | sources | store | request  [--from=YYYY-MM-DD] [--to=YYYY-MM-DD]');
   process.exit(1);
 }
