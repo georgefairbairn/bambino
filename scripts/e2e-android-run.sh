@@ -51,12 +51,47 @@ if [ -n "${BASE_SHA:-}" ]; then
   shots=$(git diff --name-only --diff-filter=AM "$BASE_SHA" HEAD -- '.maestro/screenshots/play-*.yml' '.maestro/screenshots/android-*.yml' | tr '\n' ' ')
 fi
 echo "Android screenshot flows changed by this PR: ${shots:-none}"
-for flow in .maestro/core-journey.yml $shots; do
+# Taps on our notifications (#990). Maestro can't tap one, so hand the app the
+# intent Android sends when a push is tapped: Firebase's message id, plus the
+# push's data as JSON in "body".
+tap_notification() {
+  adb shell "am start -W -n xyz.bambinobaby.app/.MainActivity --es google.message_id e2e-$RANDOM --es message E2E --es body '{\"type\":\"$1\"}'"
+}
+notification_flow() {
+  maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$@" --test-output-dir e2e-artifacts/logs/notification-taps
+}
+notification_taps() {
+  # From the background, with Filters open.
+  notification_flow .maestro/notification-taps/setup.yml || return 1
+  adb shell input keyevent KEYCODE_HOME
+  sleep 2
+  tap_notification match
+  notification_flow -e SHOT=notification-match-background .maestro/notification-taps/on-matches.yml || return 1
+  adb shell input keyevent KEYCODE_HOME
+  sleep 2
+  tap_notification partner_nudge
+  notification_flow -e SHOT=notification-nudge-background .maestro/notification-taps/on-explore.yml || return 1
+  # From closed.
+  adb shell am force-stop xyz.bambinobaby.app
+  tap_notification match
+  notification_flow -e SHOT=notification-match-closed .maestro/notification-taps/on-matches.yml || return 1
+}
+# Signed out, a tap shows the usual first screen. Clears the app, so run it last.
+notification_tap_signed_out() {
+  adb shell pm clear xyz.bambinobaby.app
+  tap_notification match
+  notification_flow .maestro/notification-taps/signed-out.yml
+}
+
+for flow in .maestro/core-journey.yml notification_taps $shots notification_tap_signed_out; do
   name=$(basename "$flow" .yml)
   echo "::group::$flow"
   scripts/e2e-convex-dev.sh ensure || true
-  if ! maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" \
-    --test-output-dir "e2e-artifacts/logs/$name" 2>&1 | tee "e2e-artifacts/logs/$name.log"; then
+  case "$flow" in
+    *.yml) run=(maestro test -e CONVEX_URL="$EXPO_PUBLIC_CONVEX_URL" "$flow" --test-output-dir "e2e-artifacts/logs/$name") ;;
+    *) run=("$flow") ;;
+  esac
+  if ! "${run[@]}" 2>&1 | tee "e2e-artifacts/logs/$name.log"; then
     case "$name" in
       android-*)
         echo "::endgroup::"

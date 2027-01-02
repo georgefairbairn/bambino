@@ -4,12 +4,14 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { Platform } from 'react-native';
 import * as Sentry from '@sentry/react-native';
 
 import { api } from '@/convex/_generated/api';
 import { Events, trackEvent } from '@/lib/analytics';
+import { notificationRoute } from '@/lib/notification-route';
 import type { PushPrimingReason } from '@/components/push/push-priming-sheet';
 
 Notifications.setNotificationHandler({
@@ -107,21 +109,29 @@ export function usePushRegistration() {
   }, [isSignedIn, setPushToken]);
 }
 
-// Survives remounts of the tabs, so one tap is counted once.
-let lastOpenedId: string | null = null;
-
-/** Reports taps on our notifications, so we can see whether they bring people back. */
+/**
+ * Opens the screen a tapped notification is about (#990), and reports the tap
+ * so we can see whether notifications bring people back.
+ *
+ * Mount inside the signed-in tabs: a tap while signed out, or one that starts
+ * the app, waits natively until the tabs are up.
+ */
 export function useNotificationOpened() {
+  const router = useRouter();
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
     if (!response) return;
-    const { identifier, content } = response.notification.request;
-    // The reminder reuses its identifier, so the delivery date tells taps apart.
-    const id = `${identifier}:${response.notification.date}`;
-    if (id === lastOpenedId) return;
-    lastOpenedId = id;
-    trackEvent(Events.NOTIFICATION_OPENED, { type: String(content.data?.type ?? 'unknown') });
-  }, [response]);
+    const type = response.notification.request.content.data?.type;
+    trackEvent(Events.NOTIFICATION_OPENED, { type: String(type ?? 'unknown') });
+    const route = notificationRoute(type);
+    // dismissTo rather than navigate, which would open a second Explore on top
+    // of Filters instead of going back to the one underneath.
+    if (route) router.dismissTo(route);
+    // Handled. Otherwise it's still there when the tabs remount, and would move
+    // the person again. It also lets the swipes reminder, which reuses its
+    // identifier, count as a new tap next time.
+    Notifications.clearLastNotificationResponse();
+  }, [response, router]);
 }
 
 /**

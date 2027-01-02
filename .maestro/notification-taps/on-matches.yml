@@ -1,0 +1,11 @@
+# After a tap on "It's a match!": the Matches tab, with the test matches.
+appId: xyz.bambinobaby.app
+---
+- extendedWaitUntil:
+    visible: '10 names.*'
+    timeout: 180000
+- assertVisible: 'Hazel.*'
+- assertNotVisible: 'Names available'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${SHOT}
