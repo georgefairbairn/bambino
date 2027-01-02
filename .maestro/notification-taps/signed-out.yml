@@ -1,0 +1,7 @@
+# After a tap with nobody signed in: the welcome screen, as on any launch.
+appId: xyz.bambinobaby.app
+---
+- extendedWaitUntil:
+    visible:
+      id: 'welcome-start'
+    timeout: 180000

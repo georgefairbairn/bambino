@@ -1,0 +1,10 @@
+# After a tap on "Sam liked 6 new names": the cards, with Filters closed.
+appId: xyz.bambinobaby.app
+---
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 180000
+- assertNotVisible: 'Names available'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${SHOT}

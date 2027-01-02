@@ -1,0 +1,19 @@
+# Run by scripts/e2e-android-run.sh after the core journey, which taps the
+# notifications itself (#990). Links the signed-in account to a test partner
+# with matches, and ends with Filters open on top of Explore.
+appId: xyz.bambinobaby.app
+---
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: '.*\+clerk_test@example\.com'
+    timeout: 60000
+- copyTextFrom: '.*\+clerk_test@example\.com'
+- runScript: ../scripts/seed-store-screenshots.js
+- tapOn: 'Explore names'
+- extendedWaitUntil:
+    visible: 'Pronounce name'
+    timeout: 60000
+- tapOn: 'Filters.*'
+- extendedWaitUntil:
+    visible: 'Names available'
+    timeout: 60000
