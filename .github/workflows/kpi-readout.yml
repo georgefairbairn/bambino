@@ -62,6 +62,10 @@ jobs:
           echo "KPI_PARTNER_NUDGE_BEGIN"
           npx convex run partnerNudge:readout
           echo "KPI_PARTNER_NUDGE_END"
+          # Do couples come back after their first day (#987)?
+          echo "KPI_COUPLE_RETURN_BEGIN"
+          npx convex run kpi:coupleReturn
+          echo "KPI_COUPLE_RETURN_END"
       - name: Crash-free sessions (Sentry release health)
         continue-on-error: true
         env:
