@@ -227,3 +227,95 @@ export const matchedCouples = internalAction({
     };
   },
 });
+
+const BACK_FROM_MS = 20 * 60 * 60 * 1000;
+const BACK_TO_MS = 7 * DAY;
+const QUIET_MS = 3 * DAY;
+
+/**
+ * Do couples come back after their first day (#987)? Nothing stores when a
+ * couple linked, so a couple starts when its second partner signed up: most
+ * people link during sign-up. Counts only, so it's safe in a public log.
+ *
+ * Run: npx convex run kpi:coupleReturn
+ */
+export const coupleReturn = internalQuery({
+  args: { days: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const users = await ctx.db.query('users').collect();
+    const byId = new Map(users.map((u) => [u._id, u]));
+    const couples = linkedCouples(
+      users.map((u) => ({
+        id: u._id,
+        partnerId: u.partnerId ?? null,
+        test: isTestEmail(u.email),
+        genderFilter: u.genderFilter ?? 'both',
+      })),
+    );
+
+    const rows = await Promise.all(
+      couples.map(async ([a, b]) => {
+        const pair = [byId.get(a.id)!, byId.get(b.id)!];
+        const start = Math.max(...pair.map((u) => u.createdAt));
+        const [match, back, recent] = await Promise.all([
+          ctx.db
+            .query('matches')
+            .withIndex('by_user1_user2', (q) => q.eq('user1Id', a.id).eq('user2Id', b.id))
+            .first(),
+          Promise.all(
+            pair.map((u) =>
+              ctx.db
+                .query('selections')
+                .withIndex('by_user_createdAt', (q) =>
+                  q
+                    .eq('userId', u._id)
+                    .gt('createdAt', start + BACK_FROM_MS)
+                    .lt('createdAt', start + BACK_TO_MS),
+                )
+                .first(),
+            ),
+          ),
+          Promise.all(
+            pair.map((u) =>
+              ctx.db
+                .query('selections')
+                .withIndex('by_user_createdAt', (q) =>
+                  q.eq('userId', u._id).gt('createdAt', now - QUIET_MS),
+                )
+                .first(),
+            ),
+          ),
+        ]);
+        return {
+          start,
+          matched: match !== null,
+          peopleBack: back.filter(Boolean).length,
+          quiet: recent.every((s) => s === null),
+          peopleWithPush: pair.filter((u) => u.pushToken && u.pushNotificationsEnabled !== false)
+            .length,
+        };
+      }),
+    );
+
+    // Their first week has to be over, so nobody is counted too early.
+    const since = now - (args.days ?? 30) * DAY;
+    const cohort = rows.filter((r) => r.start > since && r.start <= now - BACK_TO_MS);
+    const quiet = rows.filter((r) => r.quiet && r.matched);
+    return {
+      firstWeek: {
+        couples: cohort.length,
+        matched: cohort.filter((r) => r.matched).length,
+        someoneSwipedAgain: cohort.filter((r) => r.peopleBack > 0).length,
+        bothSwipedAgain: cohort.filter((r) => r.peopleBack === 2).length,
+        someoneHasPush: cohort.filter((r) => r.peopleWithPush > 0).length,
+      },
+      // Matched couples where neither has swiped for three days. A nudge about
+      // the other's likes (#968) can't reach these.
+      quietNow: {
+        couples: quiet.length,
+        someoneHasPush: quiet.filter((r) => r.peopleWithPush > 0).length,
+      },
+    };
+  },
+});

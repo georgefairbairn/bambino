@@ -150,3 +150,69 @@ describe('kpi.matchedCouples', () => {
     });
   });
 });
+
+describe('kpi.coupleReturn', () => {
+  test('counts couples who swipe again in their first week, and the quiet ones', async () => {
+    const t = newTest();
+    const ivy = await seedName(t, 'Ivy');
+    const now = Date.now();
+    const couple = async (key: string, startDaysAgo: number, opts: { test?: boolean } = {}) => {
+      const email = (side: string) =>
+        opts.test ? `${key}${side}+clerk_test@example.com` : `${key}${side}@example.test`;
+      // The first partner signed up two days before the couple was complete.
+      const first = await seedUser(t, {
+        clerkId: `${key}1`,
+        email: email('1'),
+        createdAt: now - (startDaysAgo + 2) * DAY,
+        pushToken: key === 'back' ? 'token' : undefined,
+      });
+      const second = await seedUser(t, {
+        clerkId: `${key}2`,
+        email: email('2'),
+        createdAt: now - startDaysAgo * DAY,
+        // Has a token but switched notifications off: can't be reached.
+        pushToken: 'token',
+        pushNotificationsEnabled: false,
+      });
+      await t.run(async (ctx) => {
+        await ctx.db.patch(first, { partnerId: second });
+        await ctx.db.patch(second, { partnerId: first });
+      });
+      await seedMatch(t, first, second, ivy);
+      return { first, second };
+    };
+    const swipe = (userId: Id<'users'>, daysAgo: number) =>
+      t.run(async (ctx) => {
+        const at = now - daysAgo * DAY;
+        await ctx.db.insert('selections', {
+          userId,
+          nameId: ivy,
+          selectionType: 'like',
+          createdAt: at,
+          updatedAt: at,
+        });
+      });
+
+    const back = await couple('back', 10);
+    await swipe(back.first, 10.5); // before they were a couple
+    await swipe(back.first, 8);
+    const gone = await couple('gone', 10);
+    await swipe(gone.first, 9.9); // first day only
+    await swipe(gone.second, 1); // back, but after their first week
+    const fresh = await couple('fresh', 2); // first week not over
+    await swipe(fresh.first, 1);
+    const tester = await couple('tester', 10, { test: true });
+    await swipe(tester.first, 8);
+
+    expect(await t.query(internal.kpi.coupleReturn, {})).toEqual({
+      firstWeek: {
+        couples: 2,
+        matched: 2,
+        someoneSwipedAgain: 1,
+        bothSwipedAgain: 0,
+        someoneHasPush: 1,
+      },
+      quietNow: { couples: 1, someoneHasPush: 1 },
+    });
+  });
+});
