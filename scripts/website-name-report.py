@@ -22,7 +22,11 @@ Left out everywhere, as on the other study pages: Wren and Wrenley (George),
 Arabic-origin names (marketing visuals rule) and the "popular names users
 skip" list. Spelling twins (Nora/Norah, Elliot/Elliott) keep only the first.
 
-Usage: python3 scripts/website-name-report.py --study=<raw run json> [--year=2027]
+The report year stays the one already in name-report.json (a January run
+must not turn the 2027 report into 2028); pass --year to start a new one.
+swipe-study.yml runs this after each monthly study, so the page stays current.
+
+Usage: python3 scripts/website-name-report.py --study=<raw run json> [--year=2028]
 """
 import argparse
 import json
@@ -51,6 +55,14 @@ def twin_key(name):
     k = re.sub(r'(h|e)$', '', k)
     k = re.sub(r'(ie|y|ey)$', 'i', k)
     return k
+
+
+def current_year():
+    try:
+        with open(OUT) as f:
+            return json.load(f).get('year')
+    except FileNotFoundError:
+        return None
 
 
 def main():
@@ -130,7 +142,7 @@ def main():
     picks = top(picks, PICKS)
 
     report = {
-        'year': args.year or int(study['generatedAt'][:4]) + 1,
+        'year': args.year or current_year() or int(study['generatedAt'][:4]) + 1,
         'generatedAt': study['generatedAt'],
         'thresholds': study['thresholds'],
         'totals': study['totals'],

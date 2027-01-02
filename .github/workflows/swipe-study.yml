@@ -62,6 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/website-swipe-study.py study.json
+          python3 scripts/website-name-report.py --study=study.json
           node website/build.mjs
           if git diff --quiet -- website; then
             echo "Website figures unchanged."
@@ -78,6 +79,6 @@ jobs:
           if [ -z "$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f head="${GITHUB_REPOSITORY_OWNER}:$branch" -f state=open --jq '.[0].number')" ]; then
             gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Refresh the website's swipe study figures ($day)" \
               -f head="$branch" -f base=master \
-              -f body="Monthly swipe study run: updates website/data/swipe-study.json (via scripts/website-swipe-study.py) and the rebuilt pages, so /names/couples-agree/ and /press/ show the latest figures. Opened by swipe-study.yml; push a commit to start PR checks, then merge once green." >/dev/null \
+              -f body="Monthly swipe study run: updates website/data/swipe-study.json (via scripts/website-swipe-study.py) and the rebuilt pages, so /names/couples-agree/, /names/2027-report/ (scripts/website-name-report.py) and /press/ show the latest figures. Opened by swipe-study.yml; push a commit to start PR checks, then merge once green." >/dev/null \
               || echo "::notice::Pushed $branch. Actions can't open PRs in this repo, so the Marketing run opens it."
           fi
